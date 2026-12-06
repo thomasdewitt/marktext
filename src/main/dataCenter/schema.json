@@ -2,9 +2,5 @@
   "screenshotFolderPath": {
     "description": "The place to store screen capture images.",
     "type": "string"
-  },
-  "webImages": {
-    "description": "Images from web which you used in MarkText",
-    "type": "array"
   }
 }

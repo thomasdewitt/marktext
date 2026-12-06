@@ -30,8 +30,7 @@ class DataCenter extends EventEmitter {
 
   init() {
     const defaultData = {
-      screenshotFolderPath: path.join(this.userDataPath, 'screenshot'),
-      webImages: []
+      screenshotFolderPath: path.join(this.userDataPath, 'screenshot')
     }
 
     if (!this.hasDataCenterFile) {
@@ -43,35 +42,6 @@ class DataCenter extends EventEmitter {
 
   async getAll() {
     return this.store.store
-  }
-
-  addImage(key, url) {
-    const items = this.store.get(key)
-    const alreadyHas = items.some((item) => item.url === url)
-    let item
-    if (alreadyHas) {
-      item = items.find((item) => item.url === url)
-      item.timeStamp = +new Date()
-    } else {
-      item = {
-        url,
-        timeStamp: +new Date()
-      }
-      items.push(item)
-    }
-
-    ipcMain.emit('broadcast-web-image-added', { type: key, item })
-    return this.store.set(key, items)
-  }
-
-  removeImage(type, url) {
-    const items = this.store.get(type)
-    const index = items.indexOf(url)
-    const item = items[index]
-    if (index === -1) return
-    items.splice(index, 1)
-    ipcMain.emit('broadcast-web-image-removed', { type, item })
-    return this.store.set(type, items)
   }
 
   /**

@@ -78,10 +78,7 @@ export const usePreferencesStore = defineStore('preferences', {
     // Edit modes of the current window (not part of persistent settings)
     typewriter: false, // typewriter mode
     focus: false, // focus mode
-    sourceCode: false, // source code mode
-
-    // user configration
-    webImages: []
+    sourceCode: false // source code mode
   }),
 
   getters: {
