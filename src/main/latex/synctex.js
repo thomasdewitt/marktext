@@ -250,14 +250,98 @@ export const lookupPoint = (page, x, y) => {
  * @param {string} pdfPath The PDF in the build folder.
  * @param {{page: number, x: number, y: number}} position
  * @returns {Promise<{file: string, line: number} | null>} null when the page
- *   has nothing SyncTeX recorded.
+ *   has nothing SyncTeX recorded. A click in the reference list answers with
+ *   its entry in the .bib (see below) rather than the build folder's .bbl.
  */
 export const pdfToSource = async (pdfPath, { page, x, y }) => {
   const data = await readSynctex(pdfPath)
   const found = lookupPoint(data.pages[page], x, y)
   if (!found) return null
   const file = data.files.get(found.tag)
-  return file ? { file, line: found.line } : null
+  if (!file) return null
+  if (/\.bbl$/i.test(file)) {
+    const entry = await bibSource(pdfPath, data, file, found.line).catch(() => null)
+    if (entry) return entry
+  }
+  return { file, line: found.line }
+}
+
+// ---------------------------------------------------------------------------
+// The bibliography: from the .bbl to the .bib
+//
+// The reference list is typeset from the .bbl that BibTeX or biber wrote into
+// the build folder, so SyncTeX names a line of that file. The writer's text
+// is the entry in their .bib, which is where a click there goes.
+
+/**
+ * The key of the bibliography entry a line of a .bbl belongs to: the nearest
+ * `\bibitem[…]{key}` (BibTeX) or `\entry{key}{type}` (biblatex) at or above it.
+ * @returns {string | null}
+ */
+export const bblKeyAt = (bblText, line) => {
+  const lines = bblText.split('\n')
+  const ENTRY = /\\(?:bibitem\s*(?:\[(?:[^[\]]|\[[^\]]*\])*\])?\s*\{([^}]+)\}|entry\s*\{([^}]+)\}\s*\{)/
+  for (let i = Math.min(line, lines.length) - 1; i >= 0; i--) {
+    // Past a biblatex entry's \endentry, the line is in none (a BibTeX
+    // entry runs on to the next \bibitem); so is a line above the first.
+    if (i < line - 1 && /^\s*\\endentry\b/.test(lines[i])) return null
+    const m = ENTRY.exec(lines[i])
+    if (m) return (m[1] || m[2]).trim()
+  }
+  return null
+}
+
+/**
+ * The .bib files a build used, as absolute paths: from `\bibdata{…}` in the
+ * .aux (BibTeX) or the data sources in the .bcf (biber), resolved against the
+ * root document's folder, where latexmk runs.
+ */
+export const bibFiles = async (pdfPath, rootDir) => {
+  const base = pdfPath.replace(/\.pdf$/i, '')
+  const names = []
+  const aux = await fs.readFile(`${base}.aux`, 'utf8').catch(() => '')
+  for (const m of aux.matchAll(/\\bibdata\{([^}]*)\}/g)) names.push(...m[1].split(','))
+  const bcf = await fs.readFile(`${base}.bcf`, 'utf8').catch(() => '')
+  for (const m of bcf.matchAll(/<bcf:datasource[^>]*>([^<]+)<\/bcf:datasource>/g)) names.push(m[1])
+  const found = []
+  for (const raw of names) {
+    const name = raw.trim()
+    if (!name) continue
+    const file = /\.bib$/i.test(name) ? name : `${name}.bib`
+    for (const dir of [rootDir, path.dirname(pdfPath)]) {
+      const full = path.resolve(dir, file)
+      if (await fs.access(full).then(() => true, () => false)) {
+        if (!found.includes(full)) found.push(full)
+        break
+      }
+    }
+  }
+  return found
+}
+
+/** The line (1-based) where an entry opens in a .bib (`@article{key,`), or 0. */
+export const bibEntryLine = (bibText, key) => {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const re = new RegExp(`@\\s*[a-z]+\\s*[{(]\\s*${escaped}\\s*,`, 'i')
+  const m = re.exec(bibText)
+  if (!m) return 0
+  let line = 1
+  for (let i = 0; i < m.index; i++) if (bibText.charCodeAt(i) === 10) line++
+  return line
+}
+
+// The .bib entry of a click in the reference list, or null.
+const bibSource = async (pdfPath, data, bblFile, line) => {
+  const key = bblKeyAt(await fs.readFile(bblFile, 'utf8'), line)
+  if (!key) return null
+  // The root document is the first input SyncTeX lists, the job's own file.
+  const root = [...data.files.values()].find((f) => /\.tex$/i.test(f))
+  if (!root) return null
+  for (const bib of await bibFiles(pdfPath, path.dirname(root))) {
+    const at = bibEntryLine(await fs.readFile(bib, 'utf8'), key)
+    if (at) return { file: bib, line: at }
+  }
+  return null
 }
 
 /**

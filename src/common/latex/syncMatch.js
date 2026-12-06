@@ -1065,6 +1065,34 @@ const candidateWindows = (fold, q, first, last) => {
   return found.slice(0, CANDIDATES).map(({ at }) => [Math.max(0, at - 400), Math.min(folded.length, at + 400)])
 }
 
+// A .bib entry opening on this line: `@article{key,`. A click in the
+// reference list lands there (synctex.js follows the .bbl to the .bib).
+const BIB_ENTRY = /^[ \t]*@[ \t]*[A-Za-z]+[ \t]*[{(]/
+
+// The folded range of the .bib entry opening at `line` (up to the next
+// entry), or null when the line opens none.
+const bibEntryRange = (text, fold, line) => {
+  const starts = lineStarts(text)
+  if (line < 1 || line > starts.length) return null
+  const lineText = (l) => text.slice(starts[l - 1], l < starts.length ? starts[l] : text.length)
+  if (!BIB_ENTRY.test(lineText(line))) return null
+  let end = line + 1
+  while (end <= starts.length && !BIB_ENTRY.test(lineText(end))) end++
+  const endIndex = end <= starts.length ? starts[end - 1] : text.length
+  return [foldedAt(fold.origin, starts[line - 1]), foldedAt(fold.origin, endIndex)]
+}
+
+// The places in folded[from, to) where `word` occurs as a whole word.
+const wholeWordAt = (folded, word, from, to) => {
+  const found = []
+  for (let at = folded.indexOf(word, from); at !== -1 && at + word.length <= to; at = folded.indexOf(word, at + 1)) {
+    const before = at === 0 ? ' ' : folded[at - 1]
+    const after = at + word.length >= folded.length ? ' ' : folded[at + word.length]
+    if (before === ' ' && after === ' ') found.push(at)
+  }
+  return found
+}
+
 // How much of the most an alignment could score it must reach to be believed.
 const CONFIDENT = 0.4
 // The words either side of the click tried when the whole context fails.
@@ -1109,8 +1137,12 @@ export const refineInSource = (text, line, context) => {
 
   // First the lines SyncTeX names. If the words are not (well) there, the
   // best of the places elsewhere that hold them, when clearly better.
-  const [from, to] = windowAround(text, fold, line)
-  const prefer = [foldedAt(fold.origin, indexOf(text, { line, column: 0 })), foldedAt(fold.origin, indexOf(text, { line: line + 1, column: 0 }))]
+  // A click in the reference list is answered from its .bib entry alone: the
+  // printed neighbours of the clicked word are partly the previous
+  // reference's, and the entry's fields are in another order than the print.
+  const entry = bibEntryRange(text, fold, line)
+  const [from, to] = entry || windowAround(text, fold, line)
+  const prefer = entry || [foldedAt(fold.origin, indexOf(text, { line, column: 0 })), foldedAt(fold.origin, indexOf(text, { line: line + 1, column: 0 }))]
   const search = (ctx) => {
     const query = contextQuery(ctx)
     const { q, first, last } = query
@@ -1123,7 +1155,7 @@ export const refineInSource = (text, line, context) => {
       return false
     }
     let result = align(q, fold.folded, from, to, prefer)
-    if (!covers(result) || result.score < needed) {
+    if (!entry && (!covers(result) || result.score < needed)) {
       let best = null
       for (const [a, b] of candidateWindows(fold, q, first, last)) {
         const r = align(q, fold.folded, a, b, prefer)
@@ -1138,10 +1170,24 @@ export const refineInSource = (text, line, context) => {
   // word (the context runs from the text into a footnote below it), the
   // words right around the click.
   const found = search(context) || search({ ...context, before: context.before.slice(-NARROW), after: context.after.slice(0, NARROW) })
-  if (!found) return lineStart()
+  const answer = (index, kind) => ({ ...positionOf(text, index), exact: true, kind })
+  // In a .bib entry, the clicked word alone when the entry holds it once: a
+  // year, which the print puts after the authors and the .bib in a field of
+  // its own.
+  const alone = () => {
+    if (!entry) return null
+    const query = contextQuery({ ...context, before: [], after: [] })
+    if (query.first === -1) return null
+    const word = query.q.slice(query.first, query.last + 1)
+    const places = word.length >= 2 ? wholeWordAt(fold.folded, word, from, to) : []
+    if (places.length !== 1) return null
+    const k = query.caret - query.first
+    const j = places[0]
+    return answer(k >= word.length ? fold.originEnd[j + word.length - 1] : fold.origin[j + k], 'text')
+  }
+  if (!found) return alone() || lineStart()
   const { q, caret, first, last, result } = found
 
-  const answer = (index, kind) => ({ ...positionOf(text, index), exact: true, kind })
   const kindAt = (index) => {
     for (const span of fold.spans) {
       if ((span.kind === 'math' || span.kind === 'display') && span.start <= index && index < span.end) return 'math'
@@ -1152,6 +1198,12 @@ export const refineInSource = (text, line, context) => {
   const matched = (k) => {
     const p = result.pairs.get(k)
     return p && p.how === 'match' && fold.folded[p.j] === q[k] ? p : null
+  }
+  if (entry) {
+    let any = false
+    for (let k = first; k <= last && !any; k++) any = Boolean(matched(k))
+    const lone = any ? null : alone()
+    if (lone) return lone
   }
   // A boundary at the word's end: after its last character.
   const prev = caret > first ? matched(caret - 1) : null
