@@ -1167,5 +1167,12 @@
     "notPaired": "This file has no paired page",
     "leaveSourceCode": "Leave source code mode to jump between the page and the text",
     "closePreview": "Close preview"
+  },
+  "docToolbar": {
+    "sourceCode": "Source code mode",
+    "showPreview": "Show preview",
+    "hidePreview": "Hide preview",
+    "building": "Building…",
+    "line": "Line"
   }
 }

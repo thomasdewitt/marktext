@@ -288,3 +288,26 @@ test('the close button hides the pane, and the View menu brings it back', async 
   await fromMenu('mt::blog-preview-toggle') // View > Toggle Blog Preview
   await win.locator('.blog-preview').waitFor({ state: 'visible' })
 })
+
+test('the title bar button hides and shows the pane, and is there only for a paired tab', async () => {
+  const button = win.locator('[data-testid="toggle-preview"]')
+  await button.click()
+  await until(async () => !(await win.locator('.blog-preview').isVisible()), 'pane hidden')
+  await button.click()
+  await win.locator('.blog-preview').waitFor({ state: 'visible' })
+
+  await switchTo('other.md')
+  assert.equal(await button.count(), 0, 'no preview button for a note with no page')
+  await switchTo('post.md')
+  await button.waitFor()
+})
+
+test('the title bar button switches source code mode on and off', async () => {
+  const button = win.locator('[data-testid="toggle-source-code"]')
+  await button.click()
+  await win.locator('.source-code').waitFor()
+  assert.equal(await t.store('preferences', (s) => s.sourceCode), true)
+  await button.click()
+  await until(async () => (await win.locator('.source-code').count()) === 0, 'source code mode off')
+  assert.equal(await t.store('preferences', (s) => s.sourceCode), false)
+})

@@ -140,6 +140,27 @@ test('a build error is reported with its file and line, and the good PDF stays',
   assert.deepEqual(paperFiles(), ['main.pdf', 'main.tex', 'note.md'])
 })
 
+test('the error count in the title bar jumps to the line of the first error', { skip: !hasTex }, async () => {
+  const badge = win.locator('[data-testid="latex-errors"]')
+  assert.equal((await badge.innerText()).trim(), '1')
+  assert.match(await badge.getAttribute('title'), /Line 2: Undefined control sequence/)
+  await win.keyboard.press('ControlOrMeta+End')
+  await badge.click()
+  await win.locator('.text-editor .cm-line.mt-flash').waitFor()
+  assert.match(await win.locator('.text-editor .cm-line.mt-flash').innerText(), /\\oops/)
+  // Typing lands there.
+  await win.keyboard.type('%')
+  await until(async () => (await tab()).markdown.split('\n')[1].startsWith('%'), 'typed at the start of line 2')
+})
+
+test('source code mode shows a .tex as plain source, in the same editor', { skip: !hasTex }, async () => {
+  const button = win.locator('[data-testid="toggle-source-code"]')
+  await button.click()
+  await win.locator('.text-editor.plain').waitFor()
+  assert.equal(await win.locator('.source-code').count(), 0, 'not the Markdown source editor')
+  await button.click()
+})
+
 test('no renderer errors', { skip: !hasTex }, () => {
   assert.deepEqual(t.errors(), [])
 })

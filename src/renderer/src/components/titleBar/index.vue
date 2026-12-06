@@ -25,6 +25,7 @@
           <span class="save-dot" :class="{ show: !isSaved }"></span>
         </span>
       </div>
+      <doc-toolbar v-if="filename"></doc-toolbar>
       <div :class="showCustomTitleBar ? 'left-toolbar title-no-drag' : 'right-toolbar'">
         <div
           v-if="showCustomTitleBar"
@@ -117,6 +118,7 @@ import { minimizePath, restorePath, maximizePath, closePath } from '../../assets
 import { PATH_SEPARATOR } from '../../config'
 import { isOsx as isOsxPlatform } from '@/util'
 import { useEditorStore } from '@/store/editor'
+import DocToolbar from './docToolbar.vue'
 
 const props = defineProps({
   project: Object,
@@ -291,7 +293,8 @@ img {
   vertical-align: top;
 }
 .title {
-  padding: 0 142px;
+  /* Room for the toolbars on both sides, the same on each so that the name stays centred. */
+  padding: 0 240px;
   height: 100%;
   line-height: var(--titleBarHeight);
   font-size: 14px;
