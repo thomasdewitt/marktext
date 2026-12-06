@@ -15,7 +15,7 @@
 //   mt-tex               the TeX of a formula shown as source: one being
 //                        edited, one that cannot be rendered, display math
 //                        inside a paragraph
-//   mt-flash (a line)    the line a jump landed on, for a moment
+//   mt-flash             the line or word a jump landed on, for a moment
 //
 // Colours come from the app theme's CSS variables. Fonts and sizes come from
 // variables the component holding the editor sets from the preferences:
@@ -79,7 +79,11 @@ export const theme = EditorView.theme({
   '.mt-underline': { textDecoration: 'underline', textDecorationColor: 'var(--editorColor40)' },
   '.mt-math': { cursor: 'text' },
   '.mt-tex': { fontFamily: CODE_FONT, fontSize: '0.875em', color: 'var(--editorColor80)' },
-  '.mt-flash': { animation: 'mt-flash 1.4s ease-out' },
+  '.mt-flash': { animation: 'mt-flash 1.4s ease-out', borderRadius: '2px' },
+  // Matches of the find bar's search, and the one selected.
+  '.cm-searchMatch': { backgroundColor: 'rgba(255, 196, 0, 0.3)' },
+  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'rgba(255, 150, 0, 0.6)' },
+  '.cm-panels': { display: 'none' },
   '@keyframes mt-flash': {
     from: { backgroundColor: 'rgba(255, 196, 0, 0.3)' },
     to: { backgroundColor: 'rgba(255, 196, 0, 0)' }

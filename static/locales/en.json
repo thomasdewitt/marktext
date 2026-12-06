@@ -1172,6 +1172,8 @@
     "detach": "Move preview to its own window",
     "dock": "Move preview back beside the editor",
     "closeWindow": "Close",
+    "nothingThere": "Nothing in the source for this place",
+    "notInPdf": "This line is not in the PDF",
     "none": "This document has no preview",
     "noPdf": "No PDF yet",
     "building": "Building…"

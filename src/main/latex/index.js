@@ -7,12 +7,20 @@
 //                       or { tabId, failure: { code, message } } when no build could run
 //
 // A `.tex` is also built every time it is saved (see `buildAfterSave`).
+//
+// And the first stage of sync between a built PDF and its source (see
+// synctex.js; the renderer refines the answer to a character with
+// common/latex/syncMatch.js):
+//
+//   'mt::latex-pdf-to-source' { pdfPath, position }     (invoke) → { file, line } | null
+//   'mt::latex-source-to-pdf' { pdfPath, file, line }   (invoke) → [PDF box]
 
 import { BrowserWindow, app, ipcMain } from 'electron'
 import log from 'electron-log'
 import { documentKind } from 'common/filesystem/documentKind'
 import { LatexBuilder } from './build'
 import { pruneBuildDirs } from './buildDir'
+import { pdfToSource, sourceToPdf } from './synctex'
 
 let builder = null
 
@@ -43,6 +51,8 @@ export const setupLatex = () => {
   ipcMain.handle('mt::latex-build', (event, { tabId, pathname }) =>
     buildLatex(BrowserWindow.fromWebContents(event.sender), tabId, pathname)
   )
+  ipcMain.handle('mt::latex-pdf-to-source', (_event, { pdfPath, position }) => pdfToSource(pdfPath, position))
+  ipcMain.handle('mt::latex-source-to-pdf', (_event, { pdfPath, file, line }) => sourceToPdf(pdfPath, { file, line }))
   app.on('before-quit', () => builder && builder.dispose())
   pruneBuildDirs().then(
     (removed) => removed.length && log.info(`Removed ${removed.length} unused LaTeX build folder(s).`),

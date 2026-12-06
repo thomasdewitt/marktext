@@ -57,7 +57,7 @@
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import bus from '@/bus'
+import { goToPlace } from '@/editor/jump'
 import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 import { dispatchIpcLocally } from '@/util/ipcSubscriptions'
@@ -86,12 +86,11 @@ const problem = computed(() => {
 
 const toggleSourceCode = () => dispatchIpcLocally('mt::toggle-view-mode-entry', 'sourceCode')
 
+// To the first error, in whichever file of the document it is.
 const goToFirstError = () => {
   const error = problem.value && problem.value.error
-  const tab = currentFile.value
-  // An error in another file of the document (an \input) is only shown, not jumped to.
-  if (!error || !error.line || !window.fileUtils.isSamePathSync(error.file, tab.pathname)) return
-  bus.emit('text-editor:go-to', { tabId: tab.id, position: { line: error.line, column: 0 }, flash: true })
+  if (!error || !error.line) return
+  goToPlace({ pathname: error.file || currentFile.value.pathname, position: { line: error.line, column: 0 }, flash: 'line' })
 }
 </script>
 

@@ -9,26 +9,34 @@
 import { Annotation, Compartment, EditorState, StateEffect, StateField } from '@codemirror/state'
 import { Decoration, EditorView, drawSelection, keymap } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, selectAll, undo } from '@codemirror/commands'
+import { find, findExtension, findState, findStep, replace } from './find'
 import { theme } from './theme'
 import { toOffset, toPosition } from './positions'
 
 const FLASH_MS = 1400
+const IS_MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
 
 // Marks a change that came from outside the editor (the file was reloaded),
 // which is not an edit to report.
 const external = Annotation.define()
 
-// The line a jump landed on, tinted for a moment.
+// Where a jump landed, tinted for a moment: its line, or just its word (a
+// paragraph written on one line is too much to tint for a jump to one
+// character of it). The effect's value is { from, to } for a word, { from }
+// for a line, or null to clear.
 const setFlash = StateEffect.define()
 const flashLine = Decoration.line({ class: 'mt-flash' })
+const flashWord = Decoration.mark({ class: 'mt-flash' })
 const flashField = StateField.define({
   create: () => Decoration.none,
   update(value, transaction) {
     value = value.map(transaction.changes)
     for (const effect of transaction.effects) {
-      if (effect.is(setFlash)) {
-        value = effect.value === null ? Decoration.none : Decoration.set([flashLine.range(effect.value)])
-      }
+      if (!effect.is(setFlash)) continue
+      const place = effect.value
+      if (place === null) value = Decoration.none
+      else if (place.to > place.from) value = Decoration.set([flashWord.range(place.from, place.to)])
+      else value = Decoration.set([flashLine.range(place.from)])
     }
     return value
   },
@@ -45,8 +53,11 @@ const flashField = StateField.define({
  * @param {() => void} [options.onChange] Called after each edit. Read `text()` when the text is needed;
  *   it is not passed, so that typing in a long file does not copy the file on every key.
  * @param {(position: {line: number, column: number}) => void} [options.onCaret] Called when the caret moves.
+ * @param {(position: {line: number, column: number}) => void} [options.onModClick] Called for a click with
+ *   Cmd (macOS) or Ctrl held, with the place clicked: "show me this in the preview". Such a click does
+ *   nothing else.
  */
-export const createEditor = ({ parent, text = '', language = null, onChange, onCaret }) => {
+export const createEditor = ({ parent, text = '', language = null, onChange, onCaret, onModClick }) => {
   const languageSlot = new Compartment()
   let flashTimer = null
 
@@ -60,6 +71,18 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         theme,
         flashField,
+        findExtension(),
+        EditorView.domEventHandlers({
+          mousedown(event, view) {
+            const mod = IS_MAC ? event.metaKey : event.ctrlKey
+            if (!onModClick || !mod || event.button !== 0 || event.shiftKey || event.altKey) return false
+            const offset = view.posAtCoords({ x: event.clientX, y: event.clientY })
+            if (offset === null) return false
+            event.preventDefault()
+            onModClick(toPosition(view.state.doc, offset))
+            return true
+          }
+        }),
         languageSlot.of(languageLayer || []),
         EditorView.updateListener.of((update) => {
           if (onChange && update.docChanged && update.transactions.some((tr) => !tr.annotation(external))) {
@@ -118,12 +141,16 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
      * Put the caret at a position, bring it into view and take the focus.
      *
      * @param {{line: number, column?: number}} position
-     * @param {{flash?: boolean}} [options] Tint the line for a moment.
+     * @param {{flash?: false | 'line' | 'word'}} [options] Tint the line, or the word at the
+     *   position (the line when there is no word there), for a moment.
      */
     goTo(position, { flash = false } = {}) {
       const offset = toOffset(view.state.doc, position)
       const effects = [EditorView.scrollIntoView(offset, { y: 'center' })]
-      if (flash) effects.push(setFlash.of(view.state.doc.lineAt(offset).from))
+      if (flash) {
+        const word = flash === 'word' ? view.state.wordAt(offset) : null
+        effects.push(setFlash.of(word ? { from: word.from, to: word.to } : { from: view.state.doc.lineAt(offset).from }))
+      }
       view.dispatch({ selection: { anchor: offset }, effects })
       view.focus()
       if (flash) {
@@ -136,6 +163,12 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
     undo: () => undo(view),
     redo: () => redo(view),
     selectAll: () => selectAll(view),
+
+    // What the find bar asks for (see find.js).
+    find: (value, options) => find(view, value, options),
+    findStep: (direction) => findStep(view, direction),
+    replace: (replacement, options) => replace(view, replacement, options),
+    findState: () => findState(view),
 
     focus: () => view.focus(),
 

@@ -22,6 +22,9 @@
         <!-- Mounted with the first such tab and then kept, so that its tabs
              keep their undo history while a Markdown tab is in front. -->
         <text-editor v-if="textEditorMounted" v-show="!isMarkdown"></text-editor>
+        <!-- The find bar, for whichever editor is in front (Markdown's source
+             code mode has none). -->
+        <editor-search v-if="!isMarkdown || !sourceCode"></editor-search>
       </div>
       <!-- The preview of the document in front, when it is shown beside the
            editor. Mounted with the first document that has one and then
@@ -54,6 +57,7 @@ import Tabs from './tabs.vue'
 import Editor from './editor.vue'
 import SourceCode from './sourceCode.vue'
 import TextEditor from './textEditor.vue'
+import EditorSearch from '../search'
 import TabNotifications from './notifications.vue'
 import PreviewPane from '../preview/PreviewPane.vue'
 import { previewOf } from '../preview/previewOf'
@@ -142,6 +146,7 @@ watch(
 // docked pane or from the window.
 const onSync = (payload) => {
   if (payload.kind === 'page') bus.emit('blog-preview:go-to-source', payload.click)
+  else if (payload.kind === 'pdf') bus.emit('pdf-preview:go-to-source', payload)
 }
 
 // Scroll the preview, wherever it is, to a place in the document. Showing it

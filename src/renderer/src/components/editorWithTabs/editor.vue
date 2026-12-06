@@ -54,7 +54,6 @@
         </div>
       </template>
     </el-dialog>
-    <editor-search v-if="!sourceCode"></editor-search>
   </div>
 </template>
 
@@ -75,7 +74,6 @@ import LinkTools from 'muya/lib/ui/linkTools'
 import FootnoteTool from 'muya/lib/ui/footnoteTool'
 import TableBarTools from 'muya/lib/ui/tableTools'
 import FrontMenu from 'muya/lib/ui/frontMenu'
-import EditorSearch from '../search'
 import { connectEditor as connectBlogPreview } from '../blogPreview/editorBridge'
 import bus from '@/bus'
 import { DEFAULT_EDITOR_FONT_FAMILY } from '@/config'
