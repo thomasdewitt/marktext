@@ -111,10 +111,6 @@ export const useProjectStore = defineStore('project', {
       this.activeItem = activeItem
     },
 
-    CHANGE_CLIPBOARD(data) {
-      this.clipboard = data
-    },
-
     ASK_FOR_OPEN_PROJECT() {
       window.electron.ipcRenderer.send('mt::ask-for-open-project-in-sidebar')
     },

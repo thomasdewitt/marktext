@@ -14,15 +14,7 @@ export const useMainStore = defineStore('main', {
     init: false // whether MarkText is initialized
   }),
 
-  getters: {
-    // Add any getters here if needed
-  },
-
   actions: {
-    SET_WIN_STATUS(status) {
-      this.windowActive = status
-    },
-
     SET_INITIALIZED() {
       this.init = true
     },

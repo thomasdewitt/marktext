@@ -9,6 +9,26 @@ const FENCED_CODE = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$/g
  * Block Lexer
  */
 
+const alignOf = (cell) => {
+  if (/^ *-+: *$/.test(cell)) return 'right'
+  if (/^ *:-+: *$/.test(cell)) return 'center'
+  if (/^ *:-+ *$/.test(cell)) return 'left'
+  return null
+}
+
+// A gfm table token from a `table` or `nptable` match, or null when the header and the
+// delimiter row have different numbers of cells. `pipedRows`: each row is between pipes.
+const tableToken = (cap, pipedRows) => {
+  const header = splitCells(cap[1].replace(/^ *| *\| *$/g, ''))
+  const align = cap[2].replace(/^ *|\| *$/g, '').split(/ *\| */).map(alignOf)
+  if (header.length !== align.length) return null
+  const rows = cap[3] ? cap[3].replace(/\n$/, '').split('\n') : []
+  const cells = rows.map((row) =>
+    splitCells(pipedRows ? row.replace(/^ *\| *| *\| *$/g, '') : row, header.length)
+  )
+  return { type: 'table', header, align, cells }
+}
+
 function Lexer (opts) {
   this.tokens = []
   this.tokens.links = Object.create(null)
@@ -256,37 +276,10 @@ Lexer.prototype.token = function (src, top) {
 
     // table no leading pipe (gfm)
     cap = this.rules.nptable.exec(src)
-    if (cap) {
-      item = {
-        type: 'table',
-        header: splitCells(cap[1].replace(/^ *| *\| *$/g, '')),
-        align: cap[2].replace(/^ *|\| *$/g, '').split(/ *\| */),
-        cells: cap[3] ? cap[3].replace(/\n$/, '').split('\n') : []
-      }
-
-      if (item.header.length === item.align.length) {
-        src = src.substring(cap[0].length)
-
-        for (i = 0; i < item.align.length; i++) {
-          if (/^ *-+: *$/.test(item.align[i])) {
-            item.align[i] = 'right'
-          } else if (/^ *:-+: *$/.test(item.align[i])) {
-            item.align[i] = 'center'
-          } else if (/^ *:-+ *$/.test(item.align[i])) {
-            item.align[i] = 'left'
-          } else {
-            item.align[i] = null
-          }
-        }
-
-        for (i = 0; i < item.cells.length; i++) {
-          item.cells[i] = splitCells(item.cells[i], item.header.length)
-        }
-
-        this.tokens.push(item)
-
-        continue
-      }
+    if (cap && (item = tableToken(cap, false))) {
+      src = src.substring(cap[0].length)
+      this.tokens.push(item)
+      continue
     }
 
     // hr
@@ -545,39 +538,10 @@ Lexer.prototype.token = function (src, top) {
 
     // table (gfm)
     cap = this.rules.table.exec(src)
-    if (cap) {
-      item = {
-        type: 'table',
-        header: splitCells(cap[1].replace(/^ *| *\| *$/g, '')),
-        align: cap[2].replace(/^ *|\| *$/g, '').split(/ *\| */),
-        cells: cap[3] ? cap[3].replace(/\n$/, '').split('\n') : []
-      }
-
-      if (item.header.length === item.align.length) {
-        src = src.substring(cap[0].length)
-
-        for (i = 0; i < item.align.length; i++) {
-          if (/^ *-+: *$/.test(item.align[i])) {
-            item.align[i] = 'right'
-          } else if (/^ *:-+: *$/.test(item.align[i])) {
-            item.align[i] = 'center'
-          } else if (/^ *:-+ *$/.test(item.align[i])) {
-            item.align[i] = 'left'
-          } else {
-            item.align[i] = null
-          }
-        }
-
-        for (i = 0; i < item.cells.length; i++) {
-          item.cells[i] = splitCells(
-            item.cells[i].replace(/^ *\| *| *\| *$/g, ''),
-            item.header.length)
-        }
-
-        this.tokens.push(item)
-
-        continue
-      }
+    if (cap && (item = tableToken(cap, true))) {
+      src = src.substring(cap[0].length)
+      this.tokens.push(item)
+      continue
     }
 
     // lheading

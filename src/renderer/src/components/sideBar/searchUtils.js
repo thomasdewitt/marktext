@@ -11,38 +11,14 @@ export const getSelectedText = (searchMatches) => {
   return typeof value === 'string' ? value : ''
 }
 
+// The date in a note's name, "M-D-YY" with anything after a space ("3-14-26 notes.md"),
+// as `{ time }`; null when there is none or it is not a real day.
 export const parseDateFromFilename = (name) => {
-  const trimmed = name?.trim()
-  if (!trimmed) {
-    return null
-  }
-
-  const match = trimmed.match(DATE_FILENAME_REG)
-  if (!match) {
-    return null
-  }
-
-  const month = Number.parseInt(match[1], 10)
-  const day = Number.parseInt(match[2], 10)
-  const yearPart = Number.parseInt(match[3], 10)
-
-  if (!Number.isInteger(month) || !Number.isInteger(day) || month < 1 || month > 12 || day < 1 || day > 31) {
-    return null
-  }
-
-  const fullYear = 2000 + yearPart
-  const candidate = new Date(Date.UTC(fullYear, month - 1, day))
-  if (
-    candidate.getUTCFullYear() !== fullYear ||
-    candidate.getUTCMonth() !== month - 1 ||
-    candidate.getUTCDate() !== day
-  ) {
-    return null
-  }
-
-  return {
-    time: candidate.getTime()
-  }
+  const match = name?.trim().match(DATE_FILENAME_REG)
+  if (!match) return null
+  const [month, day, year] = match.slice(1, 4).map(Number)
+  const date = new Date(Date.UTC(2000 + year, month - 1, day))
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? { time: date.getTime() } : null
 }
 
 export const compareSearchResults = (a, b, pathApi) => {

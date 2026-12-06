@@ -1,24 +1,13 @@
 import { CLASS_OR_ID } from '../../../config'
 import { getImageInfo } from '../../../utils'
+import { iconVNode } from '../snabbdom'
 import ImageIcon from '../../../assets/pngicon/image/2.png'
 import ImageFailIcon from '../../../assets/pngicon/image_fail/2.png'
 import DeleteIcon from '../../../assets/pngicon/delete/2.png'
 
 const renderIcon = (h, className, icon) => {
   const selector = `a.${className}`
-  const iconVnode = h(
-    'i.icon',
-    h(
-      'i.icon-inner',
-      {
-        style: {
-          background: `url(${icon}) no-repeat`,
-          'background-size': '100%'
-        }
-      },
-      ''
-    )
-  )
+  const iconVnode = iconVNode(icon)
 
   return h(
     selector,

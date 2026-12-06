@@ -1,5 +1,5 @@
 import BaseFloat from '../baseFloat'
-import { patch, h } from '../../parser/render/snabbdom'
+import { patch, h, iconVNode } from '../../parser/render/snabbdom'
 import getIcons from './config'
 
 import './index.css'
@@ -51,19 +51,7 @@ class ImageToolbar extends BaseFloat {
     const { attrs } = imageInfo.token
     const dataAlign = attrs['data-align']
     const children = icons.map(i => {
-      let icon
-      let iconWrapperSelector
-      if (i.icon) {
-        // SVG icon Asset
-        iconWrapperSelector = 'div.icon-wrapper'
-        icon = h('i.icon', h('i.icon-inner', {
-          style: {
-            background: `url(${i.icon}) no-repeat`,
-            'background-size': '100%'
-          }
-        }, ''))
-      }
-      const iconWrapper = h(iconWrapperSelector, icon)
+      const iconWrapper = h('div.icon-wrapper', iconVNode(i.icon))
       let itemSelector = `li.item.${i.type}`
 
       if (i.type === dataAlign || !dataAlign && i.type === 'inline') {

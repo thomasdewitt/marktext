@@ -1,5 +1,5 @@
 import BaseFloat from '../baseFloat'
-import { patch, h } from '../../parser/render/snabbdom'
+import { patch, h, iconVNode } from '../../parser/render/snabbdom'
 import WarningIcon from '../../assets/pngicon/warning/2.png'
 
 import './index.css'
@@ -90,14 +90,7 @@ class LinkTools extends BaseFloat {
   render () {
     const { oldVnode, toolContainer, identifier, footnotes } = this
     const hasFootnote = footnotes.has(identifier)
-    const iconWrapperSelector = 'div.icon-wrapper'
-    const icon = h('i.icon', h('i.icon-inner', {
-      style: {
-        background: `url(${WarningIcon}) no-repeat`,
-        'background-size': '100%'
-      }
-    }, ''))
-    const iconWrapper = h(iconWrapperSelector, icon)
+    const iconWrapper = h('div.icon-wrapper', iconVNode(WarningIcon))
     let text = 'Can\'t find footnote with syntax [^abc]:'
     if (hasFootnote) {
       const footnoteBlock = footnotes.get(identifier)

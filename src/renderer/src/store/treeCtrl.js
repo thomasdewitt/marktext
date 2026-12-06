@@ -1,41 +1,6 @@
 import { getUniqueId } from '../util'
 import { PATH_SEPARATOR } from '../config'
-
-const DATE_FILENAME_REG = /^(\d{1,2})-(\d{1,2})-(\d{2})(?:\s+([^.]+))?(?:\.md)?$/i
-
-const parseDateFromFilename = (name) => {
-  const trimmed = name?.trim()
-  if (!trimmed) {
-    return null
-  }
-
-  const match = trimmed.match(DATE_FILENAME_REG)
-  if (!match) {
-    return null
-  }
-
-  const month = Number.parseInt(match[1], 10)
-  const day = Number.parseInt(match[2], 10)
-  const yearPart = Number.parseInt(match[3], 10)
-
-  if (!Number.isInteger(month) || !Number.isInteger(day) || month < 1 || month > 12 || day < 1 || day > 31) {
-    return null
-  }
-
-  const fullYear = 2000 + yearPart
-  const candidate = new Date(Date.UTC(fullYear, month - 1, day))
-  if (
-    candidate.getUTCFullYear() !== fullYear ||
-    candidate.getUTCMonth() !== month - 1 ||
-    candidate.getUTCDate() !== day
-  ) {
-    return null
-  }
-
-  return {
-    time: candidate.getTime()
-  }
-}
+import { parseDateFromFilename } from '../components/sideBar/searchUtils'
 
 // Order of files in a folder: undated names first (alphabetically), then
 // dated notes, newest first. `a` and `b` are `{ name, date }`.

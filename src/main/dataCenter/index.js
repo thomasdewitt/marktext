@@ -4,7 +4,6 @@ import EventEmitter from 'events'
 import { BrowserWindow, dialog, ipcMain } from 'electron'
 import schema from './schema'
 import Store from 'electron-store'
-import log from 'electron-log'
 import { ensureDirSync } from 'common/filesystem'
 import { IMAGE_EXTENSIONS } from 'common/filesystem/paths'
 
@@ -54,40 +53,12 @@ class DataCenter extends EventEmitter {
     return Promise.resolve(value)
   }
 
-  async setItem(key, value) {
-    if (key === 'screenshotFolderPath') {
-      ensureDirSync(value)
-    }
-    ipcMain.emit('broadcast-user-data-changed', { [key]: value })
-    return this.store.set(key, value)
-  }
-
-  /**
-   * Change multiple setting entries.
-   *
-   * @param {Object.<string, *>} settings A settings object or subset object with key/value entries.
-   */
-  setItems(settings) {
-    if (!settings) {
-      log.error('Cannot change settings without entires: object is undefined or null.')
-      return
-    }
-
-    Object.keys(settings).forEach((key) => {
-      this.setItem(key, settings[key])
-    })
-  }
-
   _listenForIpcMain() {
     // events from the renderer process
     ipcMain.on('mt::ask-for-user-data', async (e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       const userData = await this.getAll()
       win.webContents.send('mt::user-preference', userData)
-    })
-
-    ipcMain.on('mt::set-user-data', (e, userData) => {
-      this.setItems(userData)
     })
 
     // TODO: Replace sync. call.

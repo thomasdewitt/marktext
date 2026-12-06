@@ -453,12 +453,6 @@ class WindowManager extends EventEmitter {
         }
       }
     })
-
-    ipcMain.on('broadcast-user-data-changed', (userData) => {
-      for (const { browserWindow } of this._windows.values()) {
-        browserWindow.webContents.send('mt::user-preference', userData)
-      }
-    })
   }
 }
 

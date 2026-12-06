@@ -37,6 +37,10 @@ const ipc = createIpcRegistry()
 
 const autoSaveTimers = new Map()
 
+// Hand a file to the main process to save (`channel` is Save or Save As).
+const sendFileToMain = (channel, { id, filename, pathname, markdown }, options, defaultPath) =>
+  window.electron.ipcRenderer.send(channel, id, filename, pathname, markdown, deepClone(options), defaultPath)
+
 // Whether two heading lists show the same outline. This runs on every
 // keystroke, so it compares the few fields directly (a generic deep-equal
 // took several milliseconds on these lists).
@@ -303,19 +307,8 @@ export const useEditorStore = defineStore('editor', {
     LISTEN_FOR_SAVE() {
       const projectStore = useProjectStore()
       const answer = (channel) => () => {
-        const { id, filename, pathname, markdown } = this.currentFile
-        if (!id) return
-        const options = getOptionsFromState(this.currentFile)
-        const defaultPath = getRootFolderFromState(projectStore)
-        window.electron.ipcRenderer.send(
-          channel,
-          id,
-          filename,
-          pathname,
-          markdown,
-          deepClone(options),
-          defaultPath
-        )
+        if (!this.currentFile.id) return
+        sendFileToMain(channel, this.currentFile, getOptionsFromState(this.currentFile), getRootFolderFromState(projectStore))
       }
       ipc.subscribe('mt::editor-ask-file-save', answer('mt::response-file-save'))
       ipc.subscribe('mt::editor-ask-file-save-as', answer('mt::response-file-save-as'))
@@ -549,21 +542,11 @@ export const useEditorStore = defineStore('editor', {
     LISTEN_FOR_MOVE_TO() {
       const projectStore = useProjectStore()
       ipc.subscribe('mt::editor-move-file', () => {
-        const { id, filename, pathname, markdown } = this.currentFile
-        const options = getOptionsFromState(this.currentFile)
-        const defaultPath = getRootFolderFromState(projectStore)
+        const { id, pathname } = this.currentFile
         if (!id) return
         if (!pathname) {
           // if current file is a newly created file, just save it!
-          window.electron.ipcRenderer.send(
-            'mt::response-file-save',
-            id,
-            filename,
-            pathname,
-            markdown,
-            deepClone(options),
-            defaultPath
-          )
+          sendFileToMain('mt::response-file-save', this.currentFile, getOptionsFromState(this.currentFile), getRootFolderFromState(projectStore))
         } else {
           // if not, move to a new(maybe) folder
           window.electron.ipcRenderer.send('mt::response-file-move-to', { id, pathname })
@@ -579,21 +562,11 @@ export const useEditorStore = defineStore('editor', {
 
     RESPONSE_FOR_RENAME() {
       const projectStore = useProjectStore()
-      const { id, filename, pathname, markdown } = this.currentFile
-      const options = getOptionsFromState(this.currentFile)
-      const defaultPath = getRootFolderFromState(projectStore)
+      const { id, pathname } = this.currentFile
       if (!id) return
       if (!pathname) {
         // if current file is a newly created file, just save it!
-        window.electron.ipcRenderer.send(
-          'mt::response-file-save',
-          id,
-          filename,
-          pathname,
-          markdown,
-          deepClone(options),
-          defaultPath
-        )
+        sendFileToMain('mt::response-file-save', this.currentFile, getOptionsFromState(this.currentFile), getRootFolderFromState(projectStore))
       } else {
         bus.emit('rename')
       }
@@ -1102,18 +1075,7 @@ export const useEditorStore = defineStore('editor', {
         if (!shouldCreateUntitled && projectPath) {
           // Defer save to ensure the file and editor are fully initialized
           setTimeout(() => {
-            const { id, filename, pathname, markdown } = fileState
-            const options = getOptionsFromState(fileState)
-            const defaultPath = projectPath
-            window.electron.ipcRenderer.send(
-              'mt::response-file-save',
-              id,
-              filename,
-              pathname,
-              markdown,
-              deepClone(options),
-              defaultPath
-            )
+            sendFileToMain('mt::response-file-save', fileState, getOptionsFromState(fileState), projectPath)
           }, 500)
         }
       } else {
@@ -1336,16 +1298,7 @@ export const useEditorStore = defineStore('editor', {
 
         const tab = this.tabs.find((t) => t.id === id)
         if (tab && !tab.isSaved) {
-          const defaultPath = getRootFolderFromState(projectStore)
-          window.electron.ipcRenderer.send(
-            'mt::response-file-save',
-            id,
-            filename,
-            pathname,
-            markdown,
-            deepClone(options),
-            defaultPath
-          )
+          sendFileToMain('mt::response-file-save', { id, filename, pathname, markdown }, options, getRootFolderFromState(projectStore))
         }
       }, autoSaveDelay)
       autoSaveTimers.set(id, timer)

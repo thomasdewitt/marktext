@@ -127,10 +127,6 @@ export const usePreferencesStore = defineStore('preferences', {
       window.electron.ipcRenderer.send('mt::set-user-preference', { [type]: value })
     },
 
-    SET_USER_DATA({ type, value }) {
-      window.electron.ipcRenderer.send('mt::set-user-data', { [type]: value })
-    },
-
     SELECT_DEFAULT_DIRECTORY_TO_OPEN() {
       window.electron.ipcRenderer.send('mt::select-default-directory-to-open')
     },
