@@ -10,7 +10,6 @@ import {
   isImageFile
 } from 'common/filesystem/paths'
 import path from 'path'
-import commandExists from 'command-exists'
 import { loadTranslations } from '../common/i18n'
 
 const grepPath = process.env.MARKTEXT_GREP_PATH || 'grep'
@@ -46,40 +45,6 @@ const fileUtilsAPI = {
   isImageFile: (filepath) => isImageFile(filepath)
 }
 
-const commandAPI = {
-  exists: (command) => {
-    try {
-      // First try command-exists for PATH-resolved commands.
-      if (commandExists.sync(command)) {
-        return true
-      }
-
-      // PicGo on macOS sometimes lives outside the GUI PATH; probe the
-      // common installation locations as a fallback.
-      if (command === 'picgo' && process.platform === 'darwin') {
-        const commonPaths = [
-          '/usr/local/bin/picgo',
-          '/opt/homebrew/bin/picgo',
-          `${process.env.HOME}/.npm-global/bin/picgo`,
-          `${process.env.HOME}/.npm/bin/picgo`,
-          '/usr/local/lib/node_modules/.bin/picgo'
-        ]
-
-        for (const picgoPath of commonPaths) {
-          if (fs.pathExistsSync(picgoPath)) {
-            return true
-          }
-        }
-      }
-
-      return false
-    } catch (error) {
-      console.error('Error checking command existence:', error)
-      return false
-    }
-  }
-}
-
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise
 // just add to the DOM global.
@@ -92,7 +57,6 @@ if (process.contextIsolated) {
     contextBridge.exposeInMainWorld('grepPath', grepPath)
     contextBridge.exposeInMainWorld('fileUtils', fileUtilsAPI)
     contextBridge.exposeInMainWorld('path', path)
-    contextBridge.exposeInMainWorld('commandExists', commandAPI)
     contextBridge.exposeInMainWorld('i18nUtils', i18nUtils)
   } catch (error) {
     console.error(error)
@@ -102,6 +66,5 @@ if (process.contextIsolated) {
   window.grepPath = grepPath
   window.fileUtils = fileUtilsAPI
   window.path = path
-  window.commandExists = commandAPI
   window.i18nUtils = i18nUtils
 }

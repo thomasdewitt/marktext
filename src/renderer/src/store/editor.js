@@ -290,19 +290,6 @@ export const useEditorStore = defineStore('editor', {
       this.currentFile.searchMatches = { value, matches, index }
     },
 
-    SHOW_IMAGE_DELETION_URL(deletionUrl) {
-      notice
-        .notify({
-          title: i18n.global.t('store.editor.imageDeletionUrlTitle'),
-          message: i18n.global.t('store.editor.imageDeletionUrlMessage', { url: deletionUrl }),
-          showConfirm: true,
-          time: 20000
-        })
-        .then(() => {
-          window.electron.clipboard.writeText(deletionUrl)
-        })
-    },
-
     // We need to update line endings menu when changing tabs.
     UPDATE_LINE_ENDING_MENU() {
       const { lineEnding } = this.currentFile

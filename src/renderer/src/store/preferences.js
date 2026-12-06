@@ -89,18 +89,7 @@ export const usePreferencesStore = defineStore('preferences', {
 
     // user configration
     imageFolderPath: '',
-    webImages: [],
-    cloudImages: [],
-    currentUploader: 'none',
-    githubToken: '',
-    imageBed: {
-      github: {
-        owner: '',
-        repo: '',
-        branch: ''
-      }
-    },
-    cliScript: ''
+    webImages: []
   }),
 
   getters: {

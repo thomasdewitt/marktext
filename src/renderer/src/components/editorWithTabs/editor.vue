@@ -90,7 +90,6 @@ import Printer from '@/services/printService'
 import { SpellcheckerLanguageCommand } from '@/commands'
 import { SpellChecker } from '@/spellchecker'
 import { isOsx, animatedScrollTo } from '@/util'
-import { moveImageToFolder, moveToRelativeFolder, uploadImage } from '@/util/fileSystem'
 import { guessClipboardFilePath } from '@/util/clipboard'
 import { getCssForOptions, getHtmlToc } from '@/util/pdf'
 import { addCommonStyle, setEditorWidth, setWrapCodeBlocks } from '@/util/theme'
@@ -647,11 +646,6 @@ const handReplace = ({ value, opt }) => {
   editorStore.SEARCH(searchMatches)
 }
 
-const handleUploadedImage = (url, deletionUrl) => {
-  insertImage(url)
-  editorStore.SHOW_IMAGE_DELETION_URL(deletionUrl)
-}
-
 const scrollToCursor = (duration = 300) => {
   nextTick(() => {
     const { container } = editor.value
@@ -1143,7 +1137,6 @@ onMounted(() => {
   bus.on('replaceValue', handReplace)
   bus.on('find-action', handleFindAction)
   bus.on('insert-image', insertImage)
-  bus.on('image-uploaded', handleUploadedImage)
   bus.on('file-changed', handleFileChange)
   bus.on('editor-blur', blurEditor)
   bus.on('editor-focus', focusEditor)
@@ -1244,7 +1237,6 @@ onBeforeUnmount(() => {
   bus.off('replaceValue', handReplace)
   bus.off('find-action', handleFindAction)
   bus.off('insert-image', insertImage)
-  bus.off('image-uploaded', handleUploadedImage)
   bus.off('file-changed', handleFileChange)
   bus.off('editor-blur', blurEditor)
   bus.off('editor-focus', focusEditor)

@@ -32,17 +32,7 @@ class DataCenter extends EventEmitter {
     const defaultData = {
       imageFolderPath: path.join(this.userDataPath, 'images'),
       screenshotFolderPath: path.join(this.userDataPath, 'screenshot'),
-      webImages: [],
-      cloudImages: [],
-      currentUploader: 'none',
-      githubToken: '',
-      imageBed: {
-        github: {
-          owner: '',
-          repo: '',
-          branch: ''
-        }
-      }
+      webImages: []
     }
 
     if (!this.hasDataCenterFile) {
