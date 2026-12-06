@@ -299,47 +299,26 @@ export const useEditorStore = defineStore('editor', {
       }
     },
 
-    // need pass some data to main process when `save` menu item clicked
+    // The Save and Save As menu items ask for the current file; answer with it.
     LISTEN_FOR_SAVE() {
       const projectStore = useProjectStore()
-      ipc.subscribe('mt::editor-ask-file-save', () => {
+      const answer = (channel) => () => {
         const { id, filename, pathname, markdown } = this.currentFile
+        if (!id) return
         const options = getOptionsFromState(this.currentFile)
         const defaultPath = getRootFolderFromState(projectStore)
-        if (id) {
-          window.electron.ipcRenderer.send(
-            'mt::response-file-save',
-            id,
-            filename,
-            pathname,
-            markdown,
-            deepClone(options),
-            defaultPath
-          )
-        }
-      })
-    },
-
-    // need pass some data to main process when `save as` menu item clicked
-    LISTEN_FOR_SAVE_AS() {
-      const projectStore = useProjectStore()
-      ipc.subscribe('mt::editor-ask-file-save-as', () => {
-        const { id, filename, pathname, markdown } = this.currentFile
-        const options = getOptionsFromState(this.currentFile)
-        const defaultPath = getRootFolderFromState(projectStore)
-
-        if (id) {
-          window.electron.ipcRenderer.send(
-            'mt::response-file-save-as',
-            id,
-            filename,
-            pathname,
-            markdown,
-            deepClone(options),
-            defaultPath
-          )
-        }
-      })
+        window.electron.ipcRenderer.send(
+          channel,
+          id,
+          filename,
+          pathname,
+          markdown,
+          deepClone(options),
+          defaultPath
+        )
+      }
+      ipc.subscribe('mt::editor-ask-file-save', answer('mt::response-file-save'))
+      ipc.subscribe('mt::editor-ask-file-save-as', answer('mt::response-file-save-as'))
     },
 
     LISTEN_FOR_SET_PATHNAME() {
