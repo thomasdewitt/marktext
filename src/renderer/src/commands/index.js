@@ -114,12 +114,6 @@ const commands = [
     }
   },
   {
-    id: 'file.import-file',
-    execute: async () => {
-      window.electron.ipcRenderer.send('mt::cmd-import-file')
-    }
-  },
-  {
     id: 'file.export-file',
     subcommands: [
       {

@@ -21,13 +21,6 @@ export const useNotificationStore = defineStore('notification', {
 
         notice.notify(options)
       })
-
-      ipc.subscribe('mt::pandoc-not-exists', async (e, opts) => {
-        const options = Object.assign(DEFAULT_OPTS, opts)
-        options.showConfirm = true
-        await notice.notify(options)
-        window.electron.shell.openExternal('http://pandoc.org')
-      })
     },
 
     tearDownIpc() {

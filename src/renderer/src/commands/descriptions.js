@@ -23,7 +23,6 @@ const getCommandDescriptions = () => {
         'file.open-file': t('commands.file.openFile'),
         'file.open-folder': t('commands.file.openFolder'),
         'file.quick-open': t('commands.file.quickOpen'),
-        'file.import-file': t('commands.file.importFile'),
 
         // 文件保存和导出
         'file.save': t('commands.file.save'),

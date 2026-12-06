@@ -45,23 +45,6 @@ export const preferencesWinOptions = Object.freeze({
   zoomFactor: 1.0
 })
 
-export const PANDOC_EXTENSIONS = Object.freeze([
-  'html',
-  'docx',
-  'odt',
-  'latex',
-  'tex',
-  'ltx',
-  'rst',
-  'rest',
-  'org',
-  'wiki',
-  'dokuwiki',
-  'textile',
-  'opml',
-  'epub'
-])
-
 export const BLACK_LIST = Object.freeze(['$RECYCLE.BIN'])
 
 export const EXTENSION_HASN = Object.freeze({

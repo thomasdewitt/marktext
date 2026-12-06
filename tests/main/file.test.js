@@ -74,10 +74,6 @@ vi.mock('../../src/main/utils', () => ({
   getRecommendTitleFromMarkdownString: recommendTitleMock
 }))
 
-vi.mock('../../src/main/utils/pandoc', () => ({
-  default: { exists: () => false }
-}))
-
 vi.mock('../../src/main/i18n', () => ({
   t: (key) => key
 }))
@@ -101,7 +97,6 @@ vi.mock('../../src/main/commands', () => ({
 
 vi.mock('../../src/main/config', () => ({
   EXTENSION_HASN: {},
-  PANDOC_EXTENSIONS: [],
   URL_REG: /^https?:/
 }))
 

@@ -22,13 +22,6 @@
           <div>{{ t('import.title') }}</div>
           <p>{{ t('import.description') }}</p>
         </div>
-        <div class="file-list">
-          <div>.md</div>
-          <div>.html</div>
-          <div>.docx</div>
-          <div>.tex</div>
-          <div>.wiki</div>
-        </div>
       </div>
     </el-dialog>
   </div>
@@ -108,21 +101,6 @@ onBeforeUnmount(() => {
   & img {
     width: 100%;
     height: 100%;
-  }
-}
-.file-list {
-  margin-top: 20px;
-  display: flex;
-  justify-content: space-between;
-  & div {
-    width: 70px;
-    height: 70px;
-    border: 1px solid var(--sideBarTextColor);
-    border-radius: 3px;
-    text-align: center;
-    font-size: 18px;
-    line-height: 70px;
-    color: var(--sideBarTitleColor);
   }
 }
 </style>

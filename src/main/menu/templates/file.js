@@ -137,12 +137,6 @@ export default function (keybindings, userPreference, recentlyUsedFiles) {
       type: 'separator'
     },
     {
-      label: t('menu.file.import'),
-      click(menuItem, browserWindow) {
-        actions.importFile(browserWindow)
-      }
-    },
-    {
       label: t('menu.file.export'),
       submenu: [
         {

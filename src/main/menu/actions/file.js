@@ -7,11 +7,10 @@ import { MARKDOWN_EXTENSIONS, isMarkdownFile } from 'common/filesystem/paths'
 import { checkUpdates, userSetting } from './marktext'
 import { showTabBar } from './view'
 import { COMMANDS } from '../../commands'
-import { EXTENSION_HASN, PANDOC_EXTENSIONS, URL_REG } from '../../config'
+import { EXTENSION_HASN, URL_REG } from '../../config'
 import { normalizeAndResolvePath, writeFile } from '../../filesystem'
 import { writeMarkdownFile } from '../../filesystem/markdown'
 import { getPath, getRecommendTitleFromMarkdownString } from '../../utils'
-import pandoc from '../../utils/pandoc'
 import { t } from '../../i18n'
 import { applyPostAssets, findSiblingPostAssets } from '../../filesystem/blogPostAssets'
 import { readBlogHtml } from '../../filesystem/blogPostFrontMatter'
@@ -259,25 +258,6 @@ const showUnsavedFilesMessage = async (win, files) => {
   }
 }
 
-const noticePandocNotFound = (win) => {
-  return win.webContents.send('mt::pandoc-not-exists', {
-    title: t('dialog.importWarning'),
-    type: 'warning',
-    message: t('dialog.installPandoc'),
-    time: 10000
-  })
-}
-
-const openPandocFile = async (windowId, pathname) => {
-  try {
-    const converter = pandoc(pathname, 'markdown')
-    const data = await converter()
-    ipcMain.emit('app-open-markdown-by-id', windowId, data)
-  } catch (err) {
-    log.error('Error while converting file:', err)
-  }
-}
-
 const removePrintServiceFromWindow = (win) => {
   // remove print service content and restore GUI
   win.webContents.send('mt::print-service-clearup')
@@ -510,18 +490,6 @@ ipcMain.on('mt::window::drop', async (e, fileList) => {
   for (const file of fileList) {
     if (isMarkdownFile(file)) {
       openFileOrFolder(win, file)
-      continue
-    }
-
-    // Try to import the file
-    if (PANDOC_EXTENSIONS.some((ext) => file.endsWith(ext))) {
-      const existsPandoc = pandoc.exists()
-      if (!existsPandoc) {
-        noticePandocNotFound(win)
-      } else {
-        openPandocFile(win.id, file)
-      }
-      break
     }
   }
 })
@@ -659,11 +627,6 @@ ipcMain.on('mt::cmd-close-window', (e) => {
   win.close()
 })
 
-ipcMain.on('mt::cmd-import-file', (e) => {
-  const win = BrowserWindow.fromWebContents(e.sender)
-  importFile(win)
-})
-
 // --- menu -------------------------------------
 
 export const exportFile = (win, type) => {
@@ -675,28 +638,6 @@ export const exportFile = (win, type) => {
 export const openBlogPost = (win) => {
   if (win && win.webContents) {
     win.webContents.send('mt::show-blog-post-dialog')
-  }
-}
-
-export const importFile = async (win) => {
-  const existsPandoc = pandoc.exists()
-
-  if (!existsPandoc) {
-    return noticePandocNotFound(win)
-  }
-
-  const { filePaths } = await dialog.showOpenDialog(win, {
-    properties: ['openFile'],
-    filters: [
-      {
-        name: 'All Files',
-        extensions: PANDOC_EXTENSIONS
-      }
-    ]
-  })
-
-  if (filePaths && filePaths[0]) {
-    openPandocFile(win.id, filePaths[0])
   }
 }
 
@@ -812,7 +753,6 @@ export const loadFileCommands = (commandManager) => {
   commandManager.add(COMMANDS.FILE_CLOSE_TAB, closeTab)
   commandManager.add(COMMANDS.FILE_CLOSE_WINDOW, closeWindow)
   commandManager.add(COMMANDS.FILE_EXPORT_FILE, exportFile)
-  commandManager.add(COMMANDS.FILE_IMPORT_FILE, importFile)
   commandManager.add(COMMANDS.FILE_MOVE_FILE, moveTo)
   commandManager.add(COMMANDS.FILE_NEW_FILE, newEditorWindow)
   commandManager.add(COMMANDS.FILE_NEW_TAB, newBlankTab)
