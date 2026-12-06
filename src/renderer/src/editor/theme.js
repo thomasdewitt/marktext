@@ -8,7 +8,11 @@
 //                        Environments, display math, tables, raw HTML.
 //   mt-syntax            markup that is not content (\emph, braces, **, $)
 //   mt-h1 … mt-h4        heading text
-//   mt-em mt-strong mt-mono mt-underline
+//   mt-em mt-strong mt-mono mt-underline mt-strike mt-highlight mt-sub mt-sup
+//   mt-quote (a line)    a line of a block quote: a rule down its left side
+//   mt-hr (a line)       a horizontal rule: a line drawn behind its dimmed `---`
+//   mt-task              a task list item's checkbox (a widget: an input in a span)
+//   mt-image             an image shown below its source line (a widget: an img in a div)
 //   mt-chip              a citation or cross-reference key
 //   mt-comment
 //   mt-math              a rendered inline formula (a widget)
@@ -77,6 +81,25 @@ export const theme = EditorView.theme({
     padding: '1px 3px'
   },
   '.mt-underline': { textDecoration: 'underline', textDecorationColor: 'var(--editorColor40)' },
+  '.mt-strike': { textDecoration: 'line-through', color: 'var(--editorColor50)' },
+  '.mt-highlight': { backgroundColor: 'var(--highlightColor, rgba(255, 196, 0, 0.35))', borderRadius: '2px' },
+  '.mt-sub': { fontSize: '0.75em', verticalAlign: 'sub' },
+  '.mt-sup': { fontSize: '0.75em', verticalAlign: 'super' },
+  '.mt-quote': {
+    borderLeft: '3px solid var(--editorColor10)',
+    paddingLeft: '14px',
+    color: 'var(--editorColor80)'
+  },
+  '.mt-hr': {
+    backgroundImage: 'linear-gradient(var(--editorColor10), var(--editorColor10))',
+    backgroundSize: '100% 1px',
+    backgroundPosition: '0 50%',
+    backgroundRepeat: 'no-repeat'
+  },
+  '.mt-task': { display: 'inline-flex', verticalAlign: 'middle', marginRight: '4px' },
+  '.mt-task input': { margin: '0', cursor: 'pointer', accentColor: 'var(--themeColor)' },
+  '.mt-image': { padding: '6px 0' },
+  '.mt-image img': { display: 'block', maxWidth: '100%', borderRadius: '2px' },
   '.mt-math': { cursor: 'text' },
   '.mt-tex': { fontFamily: CODE_FONT, fontSize: '0.875em', color: 'var(--editorColor80)' },
   '.mt-flash': { animation: 'mt-flash 1.4s ease-out', borderRadius: '2px' },

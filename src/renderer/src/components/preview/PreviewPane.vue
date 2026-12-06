@@ -13,6 +13,15 @@
       @go-to-source="(click) => emit('sync', { kind: 'page', click })"
     ></blog-preview>
 
+    <pdf-preview
+      v-if="last.pdf"
+      v-show="kind === 'pdf' && !message"
+      ref="pdfRef"
+      :pdf-path="last.pdf.path"
+      :revision="last.pdf.revision"
+      @sync-click="({ position, context }) => emit('sync', { kind: 'pdf', position, context })"
+    ></pdf-preview>
+
     <div v-if="message" class="preview-message">{{ message }}</div>
 
     <div class="preview-tools">
@@ -74,6 +83,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BlogPreview from '../blogPreview/BlogPreview.vue'
+import PdfPreview from '../pdfPreview/PdfPreview.vue'
 
 const props = defineProps({
   // What to show, or null when the document in front has no preview.
@@ -84,7 +94,9 @@ const props = defineProps({
 
 const emit = defineEmits([
   // A click that asks for its place in the source:
-  //   { kind: 'page', click }   what the page's script reported (see blockMap.js)
+  //   { kind: 'page', click }              what the page's script reported (see blockMap.js)
+  //   { kind: 'pdf', position, context }   a place on a PDF page and the words around it
+  //                                        (see docs/dev/NEW_EDITOR.md)
   'sync',
   // The buttons: hide the preview, move it to its own window, move it back.
   'close',
@@ -97,7 +109,7 @@ const { t } = useI18n()
 const kind = computed(() => (props.preview ? props.preview.kind : null))
 
 // The last preview of each kind, which its view keeps showing while hidden.
-const last = reactive({ page: null })
+const last = reactive({ page: null, pdf: null })
 watch(
   () => props.preview,
   (preview) => {
@@ -115,12 +127,17 @@ const message = computed(() => {
 })
 
 const pageRef = ref(null)
-const viewOf = () => ({ page: pageRef.value })[kind.value] || null
+const pdfRef = ref(null)
+const viewOf = () => ({ page: pageRef.value, pdf: pdfRef.value })[kind.value] || null
 
-/** Scroll the view to a place in the document; what `target` is depends on the kind of view. */
+/**
+ * Scroll the view to a place in the document and mark it. What `target` is
+ * depends on the kind of view: a block of the page (blockMap.js), or for a
+ * PDF `{ boxes, context }` (preview/latexSync.js).
+ */
 const reveal = (target) => {
   const view = viewOf()
-  if (view) view.reveal(target)
+  if (view) view.reveal(target, { flash: true })
 }
 
 /** Read the shown file, and what it loads, from disk again. */

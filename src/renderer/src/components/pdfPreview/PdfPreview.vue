@@ -512,6 +512,10 @@ onBeforeUnmount(() => {
   overflow: auto;
   background: var(--pdfPreviewBgColor, #d6d6d8);
   outline: none;
+  /* Room for the scrollbar from the start: when it appeared with the first
+     pages, the pane got narrower, laid itself out again and dropped a mark
+     made in that moment. */
+  scrollbar-gutter: stable;
 }
 
 .mt-pdf-message {
