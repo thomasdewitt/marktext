@@ -138,12 +138,6 @@ const handleFileChange = ({ id, markdown: newMarkdown, cursor, scrollTop }) => {
   takePendingHeadingJump()
 }
 
-const handleInvalidateImageCache = () => {
-  if (editor.value) {
-    editor.value.invalidateImageCache()
-  }
-}
-
 const handleSelectAll = () => {
   if (!sourceCode.value) {
     return
@@ -324,7 +318,6 @@ onMounted(() => {
     codeMirrorConfig.theme = 'one-dark'
   }
 
-  bus.on('invalidate-image-cache', handleInvalidateImageCache)
   bus.on('file-changed', handleFileChange)
   bus.on('selectAll', handleSelectAll)
   bus.on('image-action', handleImageAction)
@@ -361,7 +354,6 @@ onBeforeUnmount(() => {
   viewDestroyed.value = true
   if (commitTimer.value) clearTimeout(commitTimer.value)
 
-  bus.off('invalidate-image-cache', handleInvalidateImageCache)
   bus.off('file-changed', handleFileChange)
   bus.off('selectAll', handleSelectAll)
   bus.off('image-action', handleImageAction)
