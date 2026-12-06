@@ -10,6 +10,7 @@ import footerHeaderCss from '../assets/styles/headerFooterStyle.css?inline'
 import { EXPORT_DOMPURIFY_CONFIG } from '../config'
 import { sanitize } from '../utils'
 import { collectEqLabelsFromTex, resolveEquation } from './eqLabels'
+import initLoadLanguage from '../prism/loadLanguage'
 import { validEmoji } from '../ui/emojis'
 import {
   extractFrontmatter,
@@ -17,6 +18,34 @@ import {
   slugify,
   buildBlogPostHtml
 } from './blogPostTemplate'
+
+// Prism's grammars beyond the four it starts with are separate modules, which
+// add themselves to the global Prism.
+globalThis.Prism = Prism
+const loadLanguage = initLoadLanguage(Prism)
+
+/**
+ * Load the Prism grammars for the code blocks of a document: for each, the
+ * first word of its info string, as Muya loaded them when it opened the
+ * document. A word that names no grammar is left alone.
+ *
+ * @param {string} markdown
+ * @param {{isGitlabCompatibilityEnabled?: boolean}} [options]
+ * @returns {Promise<string[]>} The words found.
+ */
+export const loadCodeLanguages = async (markdown, { isGitlabCompatibilityEnabled = false } = {}) => {
+  const words = new Set()
+  marked(markdown, {
+    isGitlabCompatibilityEnabled,
+    highlight(code, lang) {
+      if (lang) words.add(lang)
+      return code
+    },
+    mathRenderer: () => ' '
+  })
+  for (const word of words) await loadLanguage(word)
+  return [...words]
+}
 
 export const getSanitizeHtml = (markdown, options) => {
   const html = marked(markdown, options)
@@ -74,6 +103,7 @@ class ExportHtml {
   async renderHtml(toc) {
     this.mathRendererCalled = false
     this.eqLabels = this.collectEqLabels()
+    await loadCodeLanguages(this.markdown, this.options)
     let html = marked(this.markdown, {
       eqLabels: this.eqLabels,
       superSubScript: this.options.superSubScript,
