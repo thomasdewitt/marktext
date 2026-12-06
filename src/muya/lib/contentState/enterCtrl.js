@@ -623,7 +623,6 @@ const enterCtrl = (ContentState) => {
     const preParagraphBlock = getParagraphBlock(block)
     const blockNeedFocus = this.codeBlockUpdate(preParagraphBlock)
     const tableNeedFocus = this.tableBlockUpdate(preParagraphBlock)
-    const htmlNeedFocus = this.updateHtmlBlock(preParagraphBlock)
     const mathNeedFocus = this.updateMathBlock(preParagraphBlock)
     let cursorBlock
 
@@ -633,9 +632,6 @@ const enterCtrl = (ContentState) => {
         break
       case !!tableNeedFocus:
         cursorBlock = tableNeedFocus
-        break
-      case !!htmlNeedFocus:
-        cursorBlock = htmlNeedFocus.children?.[0]?.children?.[0] || htmlNeedFocus // the second line
         break
       case !!mathNeedFocus:
         cursorBlock = mathNeedFocus
@@ -650,12 +646,7 @@ const enterCtrl = (ContentState) => {
       /^(?:p|pre|hr|h\d)$/.test(cursorBlock.type) && cursorBlock.children?.[0]
         ? cursorBlock.children[0].key
         : cursorBlock.key
-    let offset = cursorBlock === getParagraphBlock(newBlock) ? cursorOffset : 0
-    if (htmlNeedFocus) {
-      const { text } = cursorBlock
-      const match = /^[^\n]+\n[^\n]*/.exec(text)
-      offset = match && match[0] ? match[0].length : 0
-    }
+    const offset = cursorBlock === getParagraphBlock(newBlock) ? cursorOffset : 0
 
     this.cursor = {
       start: { key, offset },

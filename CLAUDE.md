@@ -43,7 +43,7 @@ Use `npm ci`, not `npm install`, so the lockfile's exact versions are what gets 
 - Paste is forced to plain text.
 - The paragraph menu in the left gutter only offers "turn into" items; duplicate, new paragraph, delete and the heading entries were removed on purpose.
 - Dragging an image file in inserts a reference to its existing path; nothing is copied or embedded.
-- `<iframe>` survives sanitization (for interactive plots in blog posts).
+- The editor has no HTML blocks: HTML that markdown reads as a block loads as ordinary paragraphs of its source, written back unchanged, and typing `<div>` + Enter or pasting HTML leaves it as text. The blog preview pane shows the HTML. (Paragraph > HTML Block and Quick Insert can still make one on request.) `<iframe>` survives sanitization, for interactive plots in blog posts.
 - A saved tab whose file changes on disk reloads without asking.
 - New untitled notes get `M-D-YY` filenames; dated notes sort newest first.
 - Equation numbers from `\label` can be stale in untouched paragraphs until the next full render.

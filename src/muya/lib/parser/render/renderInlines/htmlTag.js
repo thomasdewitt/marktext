@@ -5,7 +5,9 @@ import sanitize, { isValidAttribute } from '../../../utils/dompurify'
 export default function htmlTag (h, cursor, block, token, outerClass) {
   const { tag, openTag, closeTag, children, attrs } = token
   const className = children ? this.getClassName(outerClass, block, token, cursor) : CLASS_OR_ID.AG_GRAY
-  const tagClassName = className === CLASS_OR_ID.AG_HIDE ? className : CLASS_OR_ID.AG_HTML_TAG
+  // The tags of a block-level element (an iframe, a div) stay in view: the editor does
+  // not render such elements, so without its tags the element would show as nothing.
+  const tagClassName = className === CLASS_OR_ID.AG_HIDE && !BLOCK_TYPE6.includes(tag) ? className : CLASS_OR_ID.AG_HTML_TAG
   const { start, end } = token.range
   const openContent = this.highlight(h, block, start, start + openTag.length, token)
   const closeContent = closeTag

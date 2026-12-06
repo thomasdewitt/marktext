@@ -288,18 +288,13 @@ const importRegister = (ContentState) => {
         }
 
         case 'html': {
-          const text = token.text.trim()
-          // TODO: Treat html block which only contains one img as paragraph, we maybe add image block in the future.
-          const isSingleImage = /^<img[^<>]+>$/.test(text)
-          if (isSingleImage) {
+          // The editor has no HTML blocks: what markdown reads as an HTML block is
+          // edited as ordinary paragraphs of its source text, one per stretch between
+          // blank lines, so the text stays editable and Enter can split it. The
+          // markdown written back is the same text.
+          for (const text of token.text.trim().split(/\n[ \t]*\n/)) {
             block = this.createBlock('p')
-            const contentBlock = this.createBlock('span', {
-              text
-            })
-            this.appendChild(block, contentBlock)
-            this.appendChild(parentList[0], block)
-          } else {
-            block = this.createHtmlBlock(text)
+            this.appendChild(block, this.createBlock('span', { text }))
             this.appendChild(parentList[0], block)
           }
           break

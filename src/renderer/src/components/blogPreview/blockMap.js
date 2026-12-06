@@ -11,6 +11,7 @@
 // Blocks are described by plain objects so that all of this runs without the
 // editor (see `describeBlock`, and editorBridge.js for the live editor).
 
+import { gfm as markdownBlockRules } from 'muya/lib/parser/marked/blockRules'
 import { clickContext, locateClick, renderedWords, sourceWords, wordOverlap } from './textMatch'
 
 // Text leaves that the page does not show: a footnote's identifier, a code
@@ -40,7 +41,10 @@ const elementTags = (block, text, htmlTags) => {
       const content = text.trim()
       if (!content) return [] // an empty paragraph exports as a blank line
       // A paragraph holding only an <img> tag is an HTML block in markdown.
-      return /^<img[^<>]+>$/.test(content) ? ['img'] : ['p']
+      if (/^<img[^<>]+>$/.test(content)) return ['img']
+      // The editor keeps HTML as paragraphs of its source; the page has the HTML's
+      // own elements.
+      return markdownBlockRules.html.test(content) ? htmlTags(content) : ['p']
     }
     case 'ul':
     case 'ol':

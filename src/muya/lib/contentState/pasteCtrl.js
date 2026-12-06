@@ -1,5 +1,4 @@
 import {
-  PARAGRAPH_TYPES,
   PREVIEW_DOMPURIFY_CONFIG,
   HAS_TEXT_BLOCK_REG,
   IMAGE_EXT_REG,
@@ -9,7 +8,6 @@ import { sanitize, getUniqueId, getImageInfo as getImageSrc, getPageTitle } from
 import { getImageInfo } from '../utils/getImageInfo'
 
 const LIST_REG = /ul|ol/
-const LINE_BREAKS_REG = /\n/
 
 const pasteCtrl = (ContentState) => {
   // check paste type: `MERGE` or `NEWLINE`
@@ -62,8 +60,8 @@ const pasteCtrl = (ContentState) => {
           }
         }
 
-        // TODO: We could try to import HTML elements such as headings, text and lists to markdown for better UX.
-        type = PARAGRAPH_TYPES.find((type) => type === tag) ? 'copyAsHtml' : type
+        // Other HTML is pasted as markdown, which the editor keeps as paragraphs of
+        // its source (it has no HTML blocks).
       }
     }
     return type
@@ -312,17 +310,6 @@ const pasteCtrl = (ContentState) => {
       }
     }
 
-    const appendHtml = (text) => {
-      startBlock.text =
-        startBlock.text.substring(0, start.offset) + text + startBlock.text.substring(start.offset)
-      const { key } = start
-      const offset = start.offset + text.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
-    }
-
     // Prepare paste
     if (startBlock.type === 'span' && startBlock.functionType === 'languageInput') {
       // Extract the first line from the language identifier (GH#553)
@@ -403,39 +390,6 @@ const pasteCtrl = (ContentState) => {
       this.cursor = {
         start: { key, offset },
         end: { key, offset }
-      }
-      return this.partialRender()
-    }
-
-    // Handle paste event and transform data into internal block structure.
-    if (copyType === 'copyAsHtml') {
-      switch (type) {
-        case 'normal': {
-          const htmlBlock = this.createBlockP(text.trim())
-          this.insertAfter(htmlBlock, parent)
-          this.removeBlock(parent)
-          // handler heading
-          this.insertHtmlBlock(htmlBlock)
-          break
-        }
-        case 'pasteAsPlainText': {
-          const lines = text.trim().split(LINE_BREAKS_REG)
-          let htmlBlock = null
-
-          if (!startBlock.text || lines.length > 1) {
-            htmlBlock = this.createBlockP((startBlock.text ? lines.slice(1) : lines).join('\n'))
-          }
-          if (htmlBlock) {
-            this.insertAfter(htmlBlock, parent)
-            this.insertHtmlBlock(htmlBlock)
-          }
-          if (startBlock.text) {
-            appendHtml(lines[0])
-          } else {
-            this.removeBlock(parent)
-          }
-          break
-        }
       }
       return this.partialRender()
     }
