@@ -120,7 +120,7 @@ test('the image toolbar and resize handles follow the image while the editor scr
     (top) => document.querySelector('.ag-inline-image-selected .ag-image-container').getBoundingClientRect().top < top - 20,
     before.image.top
   )
-  await win.waitForTimeout(100)
+  await t.settle()
   assertToolsOnImage(await imageTools())
 })
 

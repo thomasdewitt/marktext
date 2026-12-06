@@ -75,7 +75,7 @@ test('a diagram keeps its drawing when the caret enters and leaves the block', a
   await win.waitForSelector('figure[data-role=MERMAID].ag-active')
   await t.caretAtEndOf('Second paragraph.')
   await win.waitForSelector('figure[data-role=MERMAID]:not(.ag-active)')
-  await win.waitForTimeout(300)
+  await t.settle()
 
   const states = await win.evaluate(() => window.previewStates)
   assert.ok(states.length > 0, 'the editor re-rendered')

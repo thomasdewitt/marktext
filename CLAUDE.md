@@ -20,9 +20,11 @@ npm run test:e2e -- navigator               # only specs whose file name contain
 MT_E2E_SHOTS=/tmp/shots npm run test:e2e    # also keep the screenshots specs take
 ```
 
-The end-to-end suite (`tests/e2e/`) launches the built app through Playwright's Electron driver with a throwaway copy of `sample-notes/` and its own user-data directory, so it can type, click, hover and drag in the real editor and read back the markdown a save would write. It runs the code in `out/`, so rebuild after editing `src/`. On Linux without a display it wraps itself in `xvfb-run`. `tests/e2e/harness.mjs` is short; read it before writing a spec.
+The end-to-end suite (`tests/e2e/`) launches the built app through Playwright's Electron driver with a throwaway copy of `sample-notes/` and its own user-data directory, so it can type, click, hover and drag in the real editor and read back the markdown a save would write. It runs the code in `out/`, so rebuild after editing `src/`. On Linux without a display it wraps itself in `xvfb-run`. Spec files run side by side, one app window each (4 at once on an 8 GB machine; `MT_E2E_JOBS=1` for one at a time). `tests/e2e/harness.mjs` is short; read it before writing a spec.
 
 Things that have cost time in specs:
+
+- Wait with `t.settle()` (the page has stopped changing: no DOM mutation, scroll or markdown change) or `until(check)`, not a fixed sleep. `settle` cannot see a timer that has not fired yet, such as a float shown after a hover delay: wait for that by its selector.
 
 - Playwright's `keyboard.press('Control+z')` and other accelerators do not reach the app's menu shortcuts. Send them with `webContents.sendInputEvent`, or send what the menu item sends (`webContents.send('mt::editor-edit-action', 'undo')`); see `tests/e2e/specs/inline.helpers.mjs` and `shell.spec.mjs`.
 - After a click that opens or switches a file, the editor takes the keyboard focus a moment later. Wait for it before typing into anything else.

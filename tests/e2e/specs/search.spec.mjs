@@ -2,20 +2,11 @@
 
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { startApp } from '../harness.mjs'
+import { startApp, until } from '../harness.mjs'
 
 let t
 let win
 
-const until = async (check, message, timeout = 8000) => {
-  const start = Date.now()
-  for (;;) {
-    const value = await check()
-    if (value) return value
-    if (Date.now() - start > timeout) assert.fail(`Timed out waiting: ${message}`)
-    await win.waitForTimeout(50)
-  }
-}
 const selectedText = () => win.evaluate(() => document.getSelection().toString())
 const currentFilename = () => t.store('editor', (s) => s.currentFile.filename)
 
@@ -44,7 +35,7 @@ const clickFirstHit = async () => {
     () => win.evaluate(() => !!document.activeElement?.closest('.editor-component')),
     'editor focused after clicking a hit'
   )
-  await win.waitForTimeout(150)
+  await t.settle()
 }
 
 before(async () => {

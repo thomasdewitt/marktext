@@ -11,7 +11,7 @@ import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { startApp } from '../harness.mjs'
+import { startApp, until } from '../harness.mjs'
 
 // A page shaped like a Thought Cloud post, at site/post/index.html under the
 // workspace. There is no git repository around it, so the preview may read
@@ -59,15 +59,6 @@ let t
 let win
 let htmlPath
 
-const until = async (check, message, timeout = 10000) => {
-  const start = Date.now()
-  for (;;) {
-    const value = await check()
-    if (value) return value
-    if (Date.now() - start > timeout) assert.fail(`Timed out waiting: ${message}`)
-    await win.waitForTimeout(50)
-  }
-}
 
 // What a menu item or its keyboard shortcut sends to the window.
 const fromMenu = (channel) =>
@@ -167,7 +158,7 @@ test('with the editor dragged to its narrowest, its text wraps inside it', async
   await win.mouse.down()
   await win.mouse.move(divider.x - 2000, y, { steps: 8 }) // as far left as it goes
   await win.mouse.up()
-  await win.waitForTimeout(300)
+  await t.settle()
 
   const { paneRight, textRight, paneWidth } = await win.evaluate(() => {
     const pane = document.querySelector('.editor-side').getBoundingClientRect()
@@ -187,7 +178,7 @@ test('with the editor dragged to its narrowest, its text wraps inside it', async
   await win.mouse.down()
   await win.mouse.move(divider.x + divider.width / 2, y, { steps: 8 })
   await win.mouse.up()
-  await win.waitForTimeout(300)
+  await t.settle()
 })
 
 test('a held page shows that it is not being updated', async () => {

@@ -24,7 +24,7 @@ export const startWith = async (markdown) => {
       },
       file
     )
-    await win.waitForTimeout(300)
+    await t.settle()
     return file
   }
 
@@ -104,13 +104,12 @@ export const startWith = async (markdown) => {
   t.clickOn = async (text, { at = 0.5, clickCount = 1 } = {}) => {
     const box = await t.boxOf(text)
     await win.mouse.click(box.x + box.width * at, box.y + box.height / 2, { clickCount })
-    await win.waitForTimeout(150)
+    await t.settle()
   }
 
   /** Select a word by double-clicking it. */
   t.selectWord = async (text) => {
     await t.clickOn(text, { clickCount: 2 })
-    await win.waitForTimeout(150)
   }
 
   /** Rest the mouse pointer on `text` without clicking. */
@@ -136,7 +135,7 @@ export const startWith = async (markdown) => {
       },
       { keyCode, modifiers }
     )
-    await win.waitForTimeout(250)
+    await t.settle()
   }
 
   /** The names of the floating tools (format toolbar, link tools, ...) that are showing. */

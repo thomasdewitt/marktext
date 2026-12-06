@@ -29,7 +29,7 @@ const openDoc = async (markdown) => {
     const editor = document.querySelector('#ag-editor-id')
     return document.querySelectorAll('.tabs-container li').length <= 1 && editor.textContent.includes(expected)
   }, word)
-  await t.win.waitForTimeout(250)
+  await t.settle()
 }
 
 /** Click the block showing `text` and put the caret `offset` characters in (at its end when null). */
@@ -62,7 +62,6 @@ const caret = () =>
 const press = async (...keys) => {
   for (const key of keys) {
     await t.press(key)
-    await t.win.waitForTimeout(60)
   }
 }
 
@@ -76,7 +75,7 @@ const chord = async (modifiers) => {
     contents.sendInputEvent({ type: 'keyDown', keyCode: 'Z', modifiers: mods })
     contents.sendInputEvent({ type: 'keyUp', keyCode: 'Z', modifiers: mods })
   }, modifiers)
-  await t.win.waitForTimeout(200)
+  await t.settle()
 }
 const undo = () => chord([SHORTCUT_MODIFIER])
 const redo = () => chord([SHORTCUT_MODIFIER, 'shift'])

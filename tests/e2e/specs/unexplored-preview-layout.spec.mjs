@@ -49,6 +49,7 @@ const topOf = async (text) => (await t.boxOf(text)).y
 const leaveBlocks = async () => {
   await t.clickOn('Paragraph below the first equation.')
   await win.waitForSelector('figure.ag-active', { state: 'detached' })
+  await t.settle()
 }
 
 test('a document that starts with an equation opens with the equation rendered', async () => {

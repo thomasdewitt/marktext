@@ -3,7 +3,7 @@
 
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { startApp } from '../harness.mjs'
+import { startApp, until } from '../harness.mjs'
 
 const section = (title, level) =>
   `${'#'.repeat(level)} ${title}\n\n` +
@@ -33,14 +33,6 @@ after(() => t?.close())
 
 const row = (kind, text) => win.locator(`.nav-row.${kind}`, { hasText: text }).first()
 
-const until = async (check, message, timeout = 5000) => {
-  const end = Date.now() + timeout
-  while (Date.now() < end) {
-    if (await check()) return
-    await win.waitForTimeout(50)
-  }
-  assert.fail(`timed out: ${message}`)
-}
 
 // Distance of a heading from the top of the editor's visible area.
 const headingOffset = (text) =>
@@ -72,7 +64,7 @@ test('clicking a heading far down a closed file opens the file scrolled to that 
     return offset !== null && Math.abs(offset - 30) < 8
   }, 'Simple black beans scrolled to the top')
   // Still there once the opened file has settled.
-  await win.waitForTimeout(1000)
+  await t.settle(300)
   const offset = await headingOffset('Simple black beans')
   assert.ok(Math.abs(offset - 30) < 8, `heading stayed at the top (${offset})`)
   assert.equal(await caretHeading(), 'Simple black beans')

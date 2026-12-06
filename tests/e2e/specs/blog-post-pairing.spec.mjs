@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { startApp } from '../harness.mjs'
+import { startApp, until } from '../harness.mjs'
 
 let t
 let win
@@ -48,15 +48,6 @@ const PAGE = 'site/thought-cloud/paired-post/index.html'
 const pagePath = () => path.join(t.workspace, PAGE)
 const readPage = () => fs.readFileSync(pagePath(), 'utf8')
 
-const until = async (check, message, timeout = 15000) => {
-  const start = Date.now()
-  for (;;) {
-    const value = await check()
-    if (value) return value
-    if (Date.now() - start > timeout) assert.fail(`Timed out waiting: ${message}`)
-    await win.waitForTimeout(100)
-  }
-}
 
 const blogPost = () => t.store('editor', (s) => s.currentFile && s.currentFile.blogPost && { ...s.currentFile.blogPost })
 
@@ -71,7 +62,7 @@ const openNote = async (relative) => {
     () => t.store('editor', (s, p) => s.currentFile && s.currentFile.pathname === p, file),
     `${relative} open`
   )
-  await win.waitForTimeout(400)
+  await t.settle()
 }
 
 const appendToParagraph = async (text, extra) => {

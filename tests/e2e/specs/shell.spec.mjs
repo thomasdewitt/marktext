@@ -2,20 +2,11 @@
 
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { startApp } from '../harness.mjs'
+import { startApp, until } from '../harness.mjs'
 
 let t
 let win
 
-const until = async (check, message, timeout = 8000) => {
-  const start = Date.now()
-  for (;;) {
-    const value = await check()
-    if (value) return value
-    if (Date.now() - start > timeout) assert.fail(`Timed out waiting: ${message}`)
-    await win.waitForTimeout(50)
-  }
-}
 // What a menu item or its keyboard shortcut sends to the window.
 const fromMenu = (channel, ...args) =>
   t.app.evaluate(

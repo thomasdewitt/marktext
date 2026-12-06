@@ -4,7 +4,7 @@
 
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { startApp } from '../harness.mjs'
+import { startApp, until } from '../harness.mjs'
 
 // Many paragraphs full of the letter "a", and one phrase that occurs once.
 const FILLER = Array.from(
@@ -21,15 +21,6 @@ before(async () => {
 })
 after(() => t?.close())
 
-const until = async (check, message, timeout = 8000) => {
-  const start = Date.now()
-  for (;;) {
-    const value = await check()
-    if (value) return value
-    if (Date.now() - start > timeout) assert.fail(`Timed out waiting: ${message}`)
-    await win.waitForTimeout(50)
-  }
-}
 // What the Find menu item or its shortcut sends to the window.
 const openFindBar = async () => {
   await t.app.evaluate(({ BrowserWindow }) =>
@@ -97,13 +88,16 @@ const centreOfWord = (word) =>
   }, word)
 
 test('selected text opens the find bar already searched for', async () => {
+  // Closing the find bar in the test before scrolls the editor a moment later.
+  await t.settle()
   const { x, y } = await centreOfWord('zebra')
+  await t.settle()
   await win.mouse.dblclick(x, y)
   await until(
     async () => (await win.evaluate(() => String(document.getSelection()))).trim() === 'zebra',
     'the word is selected'
   )
-  await win.waitForTimeout(200) // the editor reports a selection a moment after the click
+  await t.settle() // the editor reports a selection a moment after the click
 
   await openFindBar()
   await until(async () => (await field().inputValue()) === 'zebra', 'field holds the selection')
@@ -118,7 +112,7 @@ test('a key released in the editor as the focus leaves it raises no error', asyn
   // Cmd/Ctrl+F does this: the F key comes up in the editor, and before the
   // editor's deferred handler for it runs, the focus is in the find field.
   await win.locator('#ag-editor-id').click()
-  await win.waitForTimeout(100)
+  await t.settle()
   await win.evaluate(() => {
     const inEditor = document.getSelection().anchorNode.parentElement
     inEditor.dispatchEvent(new KeyboardEvent('keyup', { key: 'f', bubbles: true }))

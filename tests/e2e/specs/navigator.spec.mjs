@@ -4,22 +4,13 @@ import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { startApp } from '../harness.mjs'
+import { startApp, until } from '../harness.mjs'
 
 let t
 let win
 
 const rowLabels = () => win.locator('.nav-row .label').allTextContents()
 const row = (kind, text) => win.locator(`.nav-row.${kind}`, { hasText: text }).first()
-const until = async (check, message, timeout = 5000) => {
-  const start = Date.now()
-  for (;;) {
-    const value = await check()
-    if (value) return value
-    if (Date.now() - start > timeout) assert.fail(`Timed out waiting: ${message}`)
-    await win.waitForTimeout(50)
-  }
-}
 // Distance from the top of the editor's scroll area to a heading.
 const headingOffset = (text) =>
   win.evaluate((text) => {
@@ -173,7 +164,7 @@ test('the + button creates a file next to the current one and opens it', async (
     () => win.evaluate(() => !!document.activeElement?.closest('.editor-component')),
     'editor focused on the new file'
   )
-  await win.waitForTimeout(150)
+  await t.settle()
 })
 
 test('creating a file under a name that exists leaves the existing file alone', async () => {

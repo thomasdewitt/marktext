@@ -68,6 +68,59 @@ export const makeWorkspace = (extraFiles = {}) => {
   return ws
 }
 
+/**
+ * Wait until the page has been still for `quiet` ms: no DOM mutation or scroll anywhere and no
+ * change to the current tab's markdown. The editor reports edits synchronously or after
+ * a debounce of at most 50 ms, so 80 ms of quiet means its work is done. This replaces
+ * fixed sleeps; it cannot see a timer that has not fired yet and changed nothing so far
+ * (a float shown after a hover delay), so wait for such things by their selector.
+ */
+export const settle = (win, quiet = 80) =>
+  win.evaluate(async (quietMs) => {
+    if (!window.__mtLastMutation) {
+      window.__mtLastMutation = performance.now()
+      const touch = () => {
+        window.__mtLastMutation = performance.now()
+      }
+      new MutationObserver(touch).observe(document.documentElement, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true
+      })
+      // Scrolling (a smooth scroll to the caret, say) moves things without changing the DOM.
+      window.addEventListener('scroll', touch, true)
+    }
+    const markdown = () => {
+      const pinia = document.querySelector('#app')?.__vue_app__?.config.globalProperties.$pinia
+      return pinia?._s.get('editor')?.currentFile?.markdown
+    }
+    let last = markdown()
+    let stableSince = performance.now()
+    const deadline = performance.now() + 5000
+    while (performance.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 15))
+      const now = performance.now()
+      const current = markdown()
+      if (current !== last) {
+        last = current
+        stableSince = now
+      }
+      if (now - stableSince >= quietMs && now - window.__mtLastMutation >= quietMs) return
+    }
+  }, quiet)
+
+/** Poll `check` until it returns something truthy, and return that; fail after `timeout` ms. */
+export const until = async (check, message, timeout = 15000) => {
+  const start = Date.now()
+  for (;;) {
+    const value = await check()
+    if (value) return value
+    if (Date.now() - start > timeout) throw new Error(`Timed out waiting: ${message}`)
+    await new Promise((resolve) => setTimeout(resolve, 25))
+  }
+}
+
 const NOISE = /dbus|viz_main_impl|use-openssl-ca|ERR_FILE_NOT_FOUND|Autofill\.|gpu_process_host/
 
 /**
@@ -99,6 +152,11 @@ export const startApp = async ({
     args: [
       REPO,
       '--no-sandbox',
+      // Several app windows run side by side and cover each other; a covered window
+      // must not have its timers and animation frames throttled.
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+      '--disable-background-timer-throttling',
       '--user-data-dir',
       userData,
       ...(project ? [workspace] : []),
@@ -108,28 +166,51 @@ export const startApp = async ({
     // MARKTEXT_ERROR_INTERACTION: an unexpected error is logged (and fails the
     // spec's "no renderer errors" test) instead of opening a dialog that
     // blocks the run until someone clicks it away.
-    env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1', MARKTEXT_ERROR_INTERACTION: '1' }
+    env: {
+      ...process.env,
+      ELECTRON_DISABLE_SECURITY_WARNINGS: '1',
+      MARKTEXT_ERROR_INTERACTION: '1'
+    }
   })
 
   const logs = []
   const record = (line) => {
     if (!NOISE.test(line)) logs.push(line)
   }
-  app.process().stderr.on('data', (chunk) => String(chunk).split('\n').filter(Boolean).forEach(record))
-  app.process().stdout.on('data', (chunk) => String(chunk).split('\n').filter(Boolean).forEach(record))
+  app
+    .process()
+    .stderr.on('data', (chunk) => String(chunk).split('\n').filter(Boolean).forEach(record))
+  app
+    .process()
+    .stdout.on('data', (chunk) => String(chunk).split('\n').filter(Boolean).forEach(record))
 
-  const win = await app.firstWindow()
-  win.on('console', (message) => record(`[console.${message.type()}] ${message.text()}`))
-  win.on('pageerror', (error) => record(`[pageerror] ${error.message}\n${error.stack}`))
-  await win.waitForSelector('.editor-container', { timeout: 30000 })
-  await app.evaluate(({ BrowserWindow }, { width, height }) => {
-    const [browserWindow] = BrowserWindow.getAllWindows()
-    browserWindow.setContentSize(width, height)
-  }, size)
-  if (open.length) {
-    await win.waitForSelector('#ag-editor-id .ag-paragraph', { timeout: 30000 })
+  // A failed start must not leave the app running: the spec's `after` has nothing to close.
+  let win
+  try {
+    win = await app.firstWindow()
+    win.on('console', (message) => record(`[console.${message.type()}] ${message.text()}`))
+    win.on('pageerror', (error) => record(`[pageerror] ${error.message}\n${error.stack}`))
+    await win.waitForSelector('.editor-container', { timeout: 30000 })
+    // The screen may not fit the size asked for; the window gets what fits.
+    const [width, height] = await app.evaluate(({ BrowserWindow }, wanted) => {
+      const [browserWindow] = BrowserWindow.getAllWindows()
+      browserWindow.setContentSize(wanted.width, wanted.height)
+      browserWindow.webContents.setBackgroundThrottling(false)
+      return browserWindow.getContentSize()
+    }, size)
+    // The resize reaches the page a moment later, and changes no DOM that `settle` could see.
+    await win.waitForFunction(
+      ([w, h]) => window.innerWidth === w && window.innerHeight === h,
+      [width, height]
+    )
+    if (open.length) {
+      await win.waitForSelector('#ag-editor-id .ag-paragraph', { timeout: 30000 })
+    }
+    await settle(win, 150)
+  } catch (error) {
+    await app.close().catch(() => {})
+    throw error
   }
-  await win.waitForTimeout(600)
 
   /** Run `fn(store, arg)` in the page against a Pinia store ('editor', 'project', 'layout', …). */
   const store = (name, fn, arg) =>
@@ -137,7 +218,10 @@ export const startApp = async ({
       ([storeName, source, value]) => {
         const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia
         // eslint-disable-next-line no-new-func
-        return new Function('s', 'arg', `return (${source})(s, arg)`)(pinia._s.get(storeName), value)
+        return new Function('s', 'arg', `return (${source})(s, arg)`)(
+          pinia._s.get(storeName),
+          value
+        )
       },
       [name, fn.toString(), arg]
     )
@@ -153,14 +237,20 @@ export const startApp = async ({
     logs,
     store,
 
+    /** Wait until the page has stopped changing (see `settle`). */
+    settle: (quiet) => settle(win, quiet),
+
     /** Markdown of the current tab, as the store holds it (what a save would write). */
     markdown: async () => {
-      await win.waitForTimeout(250)
+      await settle(win)
       return store('editor', (s) => (s.currentFile ? s.currentFile.markdown : null))
     },
 
     /** Errors the renderer or main process reported so far. */
-    errors: () => logs.filter((line) => /\[pageerror\]|\[console\.error\]|TypeError|ReferenceError|Unhandled/.test(line)),
+    errors: () =>
+      logs.filter((line) =>
+        /\[pageerror\]|\[console\.error\]|TypeError|ReferenceError|Unhandled/.test(line)
+      ),
 
     /** Screenshot into $MT_E2E_SHOTS (no-op when unset). Returns the path. */
     shot: async (name) => {
@@ -176,7 +266,12 @@ export const startApp = async ({
 
     /** Put the caret at the end of the first block whose text contains `text`. */
     caretAtEndOf: async (text) => {
-      const block = win.locator('#ag-editor-id span.ag-paragraph, #ag-editor-id [id^="ag-"]:not(:has([id^="ag-"]))', { hasText: text }).first()
+      const block = win
+        .locator(
+          '#ag-editor-id span.ag-paragraph, #ag-editor-id [id^="ag-"]:not(:has([id^="ag-"]))',
+          { hasText: text }
+        )
+        .first()
       await block.click()
       await win.keyboard.press('End')
     },

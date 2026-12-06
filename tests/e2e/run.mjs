@@ -5,6 +5,7 @@
 
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -28,8 +29,14 @@ if (!specs.length) {
   process.exit(1)
 }
 
-// One spec file at a time: each one drives its own Electron window.
-const nodeArgs = ['--test', '--test-concurrency=1', '--test-timeout=180000', ...specs]
+// Each spec file drives its own Electron window, so files run side by side: one per two
+// cores and per 2 GB of memory (4 on an 8 GB M1), or MT_E2E_JOBS. Larger files go first
+// so a long one does not start last and leave the others idle.
+const jobs =
+  Number(process.env.MT_E2E_JOBS) ||
+  Math.max(1, Math.min(8, Math.floor(os.availableParallelism() / 2), Math.floor(os.totalmem() / 2 ** 31)))
+specs.sort((a, b) => fs.statSync(path.join(REPO, b)).size - fs.statSync(path.join(REPO, a)).size)
+const nodeArgs = ['--test', `--test-concurrency=${jobs}`, '--test-timeout=180000', ...specs]
 const headless = process.platform === 'linux' && !process.env.DISPLAY
 const result = headless
   ? run('xvfb-run', ['-a', '-s', '-screen 0 1440x900x24', process.execPath, ...nodeArgs])

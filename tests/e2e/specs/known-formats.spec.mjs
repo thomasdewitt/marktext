@@ -27,7 +27,7 @@ const selectBetween = async (from, to) => {
   await t.win.mouse.down()
   await t.win.mouse.move(b.x, b.y + b.height / 2, { steps: 8 })
   await t.win.mouse.up()
-  await t.win.waitForTimeout(200)
+  await t.settle()
 }
 
 for (const [markdown, word, expected] of [

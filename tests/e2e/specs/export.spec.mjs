@@ -4,21 +4,12 @@ import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { startApp } from '../harness.mjs'
+import { startApp, until } from '../harness.mjs'
 
 let t
 let win
 let outDir
 
-const until = async (check, message, timeout = 15000) => {
-  const start = Date.now()
-  for (;;) {
-    const value = await check()
-    if (value) return value
-    if (Date.now() - start > timeout) assert.fail(`Timed out waiting: ${message}`)
-    await win.waitForTimeout(100)
-  }
-}
 
 // Answer the save dialog with `file`, then do what the menu item does.
 const exportAs = async (type, file) => {

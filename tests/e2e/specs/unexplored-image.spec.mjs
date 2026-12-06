@@ -58,7 +58,7 @@ after(() => t?.close())
 const open = async (markdown = DOCUMENT) => {
   await t.openDocument(markdown)
   await win.waitForSelector(IMAGE)
-  await win.waitForTimeout(200)
+  await t.settle()
 }
 
 const handleCount = () => win.evaluate(() => document.querySelectorAll('.ag-transformer .circle').length)
@@ -132,7 +132,7 @@ test('Escape in the image selector closes it and returns the keyboard to the edi
   await win.waitForFunction(() => !!document.querySelector('.ag-float-wrapper[data-popper-placement] > .ag-list-picker'))
 
   await t.press('Escape')
-  await win.waitForTimeout(300)
+  await t.settle()
   assert.deepEqual(await t.shownFloats(), [])
   assert.equal(await focusIsInEditor(), true)
   assert.equal(await t.markdown(), DOCUMENT)
