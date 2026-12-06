@@ -89,9 +89,12 @@ Click context     { word, offset, before, after }
 ```js
 createEditor({ parent, text, language, onChange, onCaret })
 // language: a CodeMirror Extension from a language layer, or null for plain text
-// returns { view, text(), setText(text), caret(), goTo(position, { flash }), focus(), destroy() }
+// onChange(): called after each edit, with no arguments; read text() when you need it
+// onCaret(position): called when the caret moves
+// returns { view, text(), setText(text), setLanguage(ext), caret(), goTo(position, { flash }), focus(), destroy() }
 ```
 
+`positions.js` converts between document offsets and `{ line, column }`.
 `theme.js` holds the classes every language layer uses, so that Markdown and
 LaTeX look like one editor:
 
