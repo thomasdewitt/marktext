@@ -30,9 +30,12 @@ class Clipboard {
       }
       this._copyType = 'normal'
     }
-    const pasteHandler = event => {
-      contentState.pasteHandler(event, this._pasteType)
+    // The paste is in the block tree only once `pasteHandler` has finished (it waits for
+    // the HTML to be cleaned up); announce the change then, or a save would miss it.
+    const pasteHandler = async event => {
+      const type = this._pasteType
       this._pasteType = 'pasteAsPlainText'
+      await contentState.pasteHandler(event, type)
       this.muya.dispatchChange()
     }
 

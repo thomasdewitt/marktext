@@ -240,11 +240,15 @@ class ExportMarkdown {
     const textList = codeContent.text.split('\n')
     const { functionType } = block
     if (functionType === 'fencecode') {
-      // Longer than any run of backticks that starts a line of the code, which would
+      // Backticks, unless the language has one (a backtick fence cannot), and longer than
+      // any run of the fence character that starts a line of the code, which would
       // otherwise close the block.
-      const longest = Math.max(2, ...textList.map(text => (/^ {0,3}(`+)/.exec(text) || ['', ''])[1].length))
-      const fence = '`'.repeat(longest + 1)
-      result.push(`${indent}${fence}${block.lang || ''}\n`)
+      const lang = block.lang || ''
+      const char = lang.includes('`') ? '~' : '`'
+      const run = char === '`' ? /^ {0,3}(`+)/ : /^ {0,3}(~+)/
+      const longest = Math.max(2, ...textList.map(text => (run.exec(text) || ['', ''])[1].length))
+      const fence = char.repeat(longest + 1)
+      result.push(`${indent}${fence}${lang}\n`)
       textList.forEach(text => {
         result.push(`${indent}${text}\n`)
       })

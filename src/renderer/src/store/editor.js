@@ -1592,7 +1592,8 @@ const getRootFolderFromState = (projectStore) => {
  * @param {*} trimTrailingNewlineOption The option how we should trim the final newlines.
  */
 const adjustTrailingNewlines = (markdown, trimTrailingNewlineOption) => {
-  if (!markdown) {
+  // An empty document is an empty file, whatever the file's newlines were.
+  if (/^\n*$/.test(markdown || '')) {
     return ''
   }
 

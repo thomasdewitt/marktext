@@ -68,9 +68,9 @@ const inputCtrl = ContentState => {
    * when there is none to delete, or when it is not one this can delete. Cut comes here,
    * and typing, Backspace and Delete over a selection that spans blocks: the browser's
    * own deletion merges the blocks' elements in ways the block tree cannot follow.
-   * Only selections between lines of text (paragraphs, headings, table cells) are
-   * deleted here; one that reaches into a code or math block is left to the browser and
-   * `inputHandler`, which keep such a block whole.
+   * Lines of text (paragraphs, headings, table cells) at the two ends are joined into one.
+   * A code, math or HTML block at an end stays a block of its own: the selected part of
+   * its text goes, and the text before or after the selection stays in it.
    */
   ContentState.prototype.deleteSelection = function () {
     const { start, end } = selection.getCursorRange()
@@ -81,7 +81,7 @@ const inputCtrl = ContentState => {
     const endBlock = this.getBlock(end.key)
     const isText = (block) => /^(?:paragraphContent|atxLine|cellContent)$/.test(block.functionType)
     if (start.key !== end.key && !(isText(startBlock) && isText(endBlock))) {
-      return false
+      return this.deleteSelectionAcrossCode(start, end, startBlock, endBlock, isText)
     }
     this.history.commitPending()
     const { text, caret } = this.joinTextAcross(startBlock, start.offset, endBlock, end.offset)
@@ -96,6 +96,25 @@ const inputCtrl = ContentState => {
     // One undo step, recorded once the tree is final.
     this.history.push({ blocks: this.blocks, renderRange: this.renderRange, cursor: this.cursor })
     this.partialRender()
+    return true
+  }
+
+  // `deleteSelection` for a selection with a code, math or HTML block (a `pre`) at one end.
+  ContentState.prototype.deleteSelectionAcrossCode = function (start, end, startBlock, endBlock, isText) {
+    const startUnit = isText(startBlock) ? startBlock : this.closest(startBlock, 'pre')
+    const endUnit = isText(endBlock) ? endBlock : this.closest(endBlock, 'pre')
+    if (!startUnit || !endUnit || startUnit === endUnit) {
+      return false
+    }
+    this.history.commitPending()
+    startBlock.text = startBlock.text.substring(0, start.offset)
+    endBlock.text = endBlock.text.substring(end.offset)
+    this.removeBlocks(startUnit, endUnit, false)
+    const cursor = { key: start.key, offset: start.offset }
+    this.cursor = { start: cursor, end: { ...cursor }, noHistory: true }
+    if (isText(startBlock)) this.checkInlineUpdate(startBlock)
+    this.history.push({ blocks: this.blocks, renderRange: this.renderRange, cursor: this.cursor })
+    this.render()
     return true
   }
 

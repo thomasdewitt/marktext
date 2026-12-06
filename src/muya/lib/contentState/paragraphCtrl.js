@@ -385,6 +385,8 @@ const paragraphCtrl = (ContentState) => {
     if (!this.isAllowedTransformation(block, paraType, start.key !== end.key)) {
       return
     }
+    // Typing before this is its own undo step.
+    this.history.commitPending()
 
     // Convert back to paragraph.
     if (paraType === 'reset-to-paragraph') {
@@ -546,6 +548,9 @@ const paragraphCtrl = (ContentState) => {
         break
       }
     }
+    // One undo step, whether or not the change moved the caret (turning a paragraph into
+    // a quote does not); a change that recorded itself is not recorded twice.
+    this.history.push({ blocks: this.blocks, renderRange: this.renderRange, cursor: this.cursor })
     if (paraType === 'front-matter' || paraType === 'pre') {
       this.render()
     } else {
@@ -823,25 +828,17 @@ const paragraphCtrl = (ContentState) => {
         } else if (block.functionType === 'languageInput') {
           internalType = 'pre'
         } else if (block.functionType === 'codeContent') {
-          if (block.lang === 'markup') {
-            internalType = 'html'
-          } else if (block.lang === 'latex') {
-            internalType = 'mathblock'
-          }
-
           const rootBlock = this.getAnchor(block)
-          if (rootBlock && rootBlock.functionType !== 'fencecode') {
-            internalType = rootBlock.functionType
-          } else {
-            internalType = 'pre'
-          }
+          internalType = rootBlock && rootBlock.functionType !== 'fencecode' ? rootBlock.functionType : 'pre'
         } else if (block.functionType === 'cellContent') {
           internalType = 'table'
         } else if (block.functionType === 'thematicBreakLine') {
           internalType = 'hr'
         }
 
-        // List and quote content is also a problem because it's shown as paragraph.
+        // Text in a list or quote is shown as a paragraph but counts as the list or quote;
+        // code, tables, rules and headings in one stay what they are.
+        if (internalType) break
         const { affiliation } = this.selectionChange(this.cursor)
         const listTypes = affiliation
           .slice(0, 3) // the third entry should be the ul/ol

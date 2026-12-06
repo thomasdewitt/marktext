@@ -101,6 +101,8 @@ const tableSelectCellsCtrl = ContentState => {
         const row = cells[i]
         for (j = startColIndex; j <= endColIndex; j++) {
           const cell = row[j]
+          // A row can be shorter than the others.
+          if (!cell) continue
           const cellBlock = this.getBlock(cell.id)
           this.cellSelectInfo.selectedCells.push({
             ele: cell,
@@ -213,23 +215,22 @@ const tableSelectCellsCtrl = ContentState => {
   }
 
   ContentState.prototype.selectTable = function (table) {
+    // The table's size from its cells: `table.row` and `table.column` are not kept up to
+    // date when rows are added or removed by editing.
+    const cells = getAllTableCells(table.key)
+    const rows = cells.length
+    const columns = Math.max(...cells.map((row) => row.length))
     // For calculateSelectedCells
     this.cellSelectInfo = {
-      anchor: {
-        row: 0,
-        column: 0
-      },
-      focus: {
-        row: table.row,
-        column: table.column
-      },
-      cells: getAllTableCells(table.key)
+      anchor: { row: 0, column: 0 },
+      focus: { row: rows - 1, column: columns - 1 },
+      cells
     }
     this.calculateSelectedCells()
     this.selectedTableCells = {
       tableId: table.key,
-      row: table.row + 1,
-      column: table.column + 1,
+      row: rows,
+      column: columns,
       cells: this.cellSelectInfo.selectedCells.map(c => {
         delete c.ele
         return c

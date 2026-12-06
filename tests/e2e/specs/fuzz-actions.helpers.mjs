@@ -1,8 +1,10 @@
 // Random editing sessions. Each seed opens a random document and does what a person
 // might do to it, chosen at random: click somewhere, type text and markdown syntax,
-// press Enter, Backspace, Tab and the arrows, select with Shift, apply formats and
-// paragraph types from the menus, undo and redo. After each session:
-//   - the renderer reported no error, and the editor still shows the document;
+// press Enter, Backspace, Tab and the arrows, select with Shift, a double or triple click
+// or Select All, cut, copy and paste, apply formats and paragraph types from the menus,
+// undo and redo. After each session:
+//   - the renderer reported no error, the block tree is whole, and the editor still
+//     shows the document;
 //   - what the tab would save is what the editor holds;
 //   - the saved file, opened, reads as the same document (rendered to the same HTML),
 //     and saving it a second time changes nothing;
@@ -28,12 +30,24 @@ const KEYS = ['Enter', 'Enter', 'Backspace', 'Backspace', 'Delete', 'Tab', 'Shif
   'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Shift+Enter', 'Shift+ArrowRight',
   'Shift+ArrowLeft', 'Shift+ArrowDown', 'Shift+End', 'Shift+Home']
 const FORMATS = ['strong', 'em', 'del', 'inline_code', 'inline_math', 'link', 'u', 'mark', 'sub', 'sup', 'clear']
+// What a paste brings in when nothing was cut or copied yet (paste is plain text).
+const PASTES = ['word', 'two\nlines', 'one\n\ntwo', '- a\n- b', '# head\ntext', '`code` and **bold**',
+  '| a | b |\n|---|---|\n| 1 | 2 |', '```\ncode\n```', '> quote', '$x^2$', '1. one\n2. two']
 const PARAGRAPHS = ['heading 1', 'heading 3', 'paragraph', 'upgrade heading', 'degrade heading', 'ul-bullet',
   'ol-order', 'ul-task', 'loose-list-item', 'pre', 'blockquote', 'mathblock', 'hr', 'front-matter',
   'reset-to-paragraph']
 
 let t
 let win
+// Set when a step hung the app: the next session starts a new one.
+let hung = false
+
+/** `promise`, or a failure if it takes longer than a step ever should. */
+const inTime = (promise, what) =>
+  Promise.race([
+    promise,
+    new Promise((resolve, reject) => setTimeout(() => reject(new Error(`${what} did not finish in 20 s`)), 20000).unref())
+  ])
 
 /** Send what a menu item sends. */
 const menu = (channel, payload) =>
@@ -52,6 +66,20 @@ const bothMarkdowns = () =>
     }
   })
 
+// The session's clipboard: cut and copy fill it, paste uses it. Not the system's, which
+// the sessions running side by side would share.
+let clipboard = ''
+
+/** Send the editor a cut, copy or paste event carrying `text`; return what it left on it. */
+const clipboardEvent = (type, text) =>
+  win.evaluate(([type, text]) => {
+    const clipboardData = new DataTransfer()
+    if (text) clipboardData.setData('text/plain', text)
+    const event = new ClipboardEvent(type, { clipboardData, bubbles: true, cancelable: true })
+    document.querySelector('#ag-editor-id').dispatchEvent(event)
+    return clipboardData.getData('text/plain')
+  }, [type, text])
+
 /** Click a random point of a random block of text. */
 const clickSomewhere = async (r) => {
   const blocks = win.locator('#ag-editor-id .ag-paragraph:visible')
@@ -62,38 +90,50 @@ const clickSomewhere = async (r) => {
   if (!box || box.width < 2) return `click: block ${index} has no box`
   const x = Math.max(1, Math.floor(box.width * r.next()))
   const y = Math.max(1, Math.min(box.height - 1, 8))
-  await blocks.nth(index).click({ position: { x, y }, timeout: 2000 }).catch(() => {})
-  return `click block ${index} at ${x},${y}`
+  const clickCount = r.pick([1, 1, 1, 1, 2, 3])
+  await blocks.nth(index).click({ position: { x, y }, clickCount, timeout: 2000 }).catch(() => {})
+  return `click${clickCount > 1 ? ` x${clickCount}` : ''} block ${index} at ${x},${y}`
 }
 
-const act = async (r) => {
-  const kind = r.pick(['type', 'type', 'type', 'key', 'key', 'key', 'key', 'click', 'format', 'paragraph', 'undo', 'redo'])
+/**
+ * Pick a random action: what to log, and a function that does it (logged first, so a
+ * step that hangs is named). A click is chosen on the page, and names itself.
+ */
+const pickAction = (r) => {
+  const kind = r.pick(['type', 'type', 'type', 'key', 'key', 'key', 'key', 'click', 'format', 'paragraph',
+    'clipboard', 'undo', 'redo', 'selectAll'])
   switch (kind) {
     case 'type': {
       const text = r.pick(TEXT)
-      await t.type(text)
-      return `type ${JSON.stringify(text)}`
+      return [`type ${JSON.stringify(text)}`, () => t.type(text)]
     }
     case 'key': {
       const key = r.pick(KEYS)
-      await t.press(key)
-      return `press ${key}`
+      return [`press ${key}`, () => t.press(key)]
     }
     case 'click':
-      return clickSomewhere(r)
+      return ['click', clickSomewhere]
     case 'format': {
       const type = r.pick(FORMATS)
-      await menu('mt::editor-format-action', { type })
-      return `format ${type}`
+      return [`format ${type}`, () => menu('mt::editor-format-action', { type })]
     }
     case 'paragraph': {
       const type = r.pick(PARAGRAPHS)
-      await menu('mt::editor-paragraph-action', { type })
-      return `paragraph ${type}`
+      return [`paragraph ${type}`, () => menu('mt::editor-paragraph-action', { type })]
+    }
+    case 'clipboard': {
+      const type = r.pick(['cut', 'copy', 'paste', 'paste'])
+      if (type === 'paste') {
+        const text = clipboard && r.next() < 0.5 ? clipboard : r.pick(PASTES)
+        return [`paste ${JSON.stringify(text)}`, async () => { await clipboardEvent('paste', text) }]
+      }
+      return [type, async () => {
+        clipboard = (await clipboardEvent(type)) || clipboard
+        return `${type} (clipboard ${JSON.stringify(clipboard)})`
+      }]
     }
     default:
-      await menu('mt::editor-edit-action', kind)
-      return kind
+      return [kind, () => menu('mt::editor-edit-action', kind)]
   }
 }
 
@@ -140,6 +180,28 @@ const hasBlockSyntaxOnSoftLine = () =>
     return walk(muya.contentState.blocks)
   })
 
+/**
+ * What is wrong with the editor's block tree: containers left with nothing in them, and
+ * code blocks without their language line and code.
+ */
+const treeProblems = () =>
+  win.evaluate(() => {
+    const problems = []
+    const walk = (block) => {
+      const children = block.children || []
+      if (/^(li|ul|ol|p|blockquote|h[1-6]|table|figure)$/.test(block.type) && !children.length) {
+        problems.push(`empty ${block.type} ${block.key}`)
+      }
+      if (block.type === 'pre' && /^(fencecode|indentcode)$/.test(block.functionType)) {
+        const kinds = children.map((child) => child.functionType || child.type).join()
+        if (kinds !== 'languageInput,code') problems.push(`code ${block.key} holds ${kinds}`)
+      }
+      children.forEach(walk)
+    }
+    document.querySelector('#ag-editor-id').parentElement.muya.contentState.blocks.forEach(walk)
+    return problems
+  })
+
 /** Undo or redo as far as the history goes; return the markdown then. */
 const exhaust = async (action) => {
   const canStep = () =>
@@ -162,17 +224,24 @@ export const fuzzSessions = (shard, shards) => {
     if ((seed - FIRST) % shards === shard - 1) seeds.push(seed)
   }
   if (!seeds.length) return
-  before(async () => {
+  const start = async () => {
     t = await startWith('Start.\n')
     win = t.win
-  })
+  }
+  before(start)
   after(() => t?.close())
-  for (const seed of seeds) session(seed)
+  for (const seed of seeds) session(seed, start)
 }
 
-const session = (seed) =>
+const session = (seed, start) =>
   test(`random editing session ${seed}`, async () => {
+    if (hung) {
+      hung = false
+      await t.close().catch(() => {})
+      await start()
+    }
     const original = randomMarkdown(seed, { footnote: seed % 2 === 0 })
+    clipboard = ''
     await t.openDocument(original)
     const opened = await t.markdown()
     const r = rng(seed * 7919)
@@ -184,16 +253,27 @@ const session = (seed) =>
 
     log.push(await clickSomewhere(r))
     for (let step = 0; step < STEPS; step++) {
-      log.push(await act(r))
-      await t.settle(30)
+      try {
+        const [what, run] = pickAction(r)
+        log.push(what)
+        await inTime((async () => {
+          log[log.length - 1] = (await run(r)) || what
+          await t.settle(30)
+        })(), 'the last step')
+      } catch (error) {
+        hung = true
+        throw new Error(failWith(error.message))
+      }
       // A dialog (the table picker) or a float would swallow later keys; close it.
       if (await win.locator('.el-dialog:visible, .el-overlay-dialog:visible').count()) await t.press('Escape')
       // Checked after every step, so a failure names the step that caused it.
       assert.deepEqual(newErrors(), [], failWith('renderer errors'))
+      assert.deepEqual(await treeProblems(), [], failWith('the block tree is broken'))
       const { tab, editor } = await bothMarkdowns()
       // The tab ends the text with newlines as the file did (a preference); the editor
-      // writes one per trailing empty paragraph.
-      assert.equal(tab, editor.replace(/\n+$/, '\n'), failWith('the tab holds other markdown than the editor'))
+      // writes one per trailing empty paragraph. An empty document is an empty file.
+      const expected = editor.replace(/\n+$/, '\n')
+      assert.equal(tab, expected === '\n' ? '' : expected, failWith('the tab holds other markdown than the editor'))
     }
 
     assert.ok(await win.locator('#ag-editor-id .ag-paragraph').count(), failWith('the editor is empty'))

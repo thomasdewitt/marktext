@@ -5,8 +5,10 @@ import ImageIcon from '../../../assets/pngicon/image/2.png'
 import ImageFailIcon from '../../../assets/pngicon/image_fail/2.png'
 import DeleteIcon from '../../../assets/pngicon/delete/2.png'
 
+// A span, not a link: a picture can be in the text of a link, and a link in a link is
+// pulled apart when the page is written as HTML.
 const renderIcon = (h, className, icon) => {
-  const selector = `a.${className}`
+  const selector = `span.${className}`
   const iconVnode = iconVNode(icon)
 
   return h(

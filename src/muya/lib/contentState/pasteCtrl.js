@@ -298,7 +298,11 @@ const pasteCtrl = (ContentState) => {
     }
 
     if (start.key !== end.key) {
+      // Paste replaces the selection: delete it, then paste at the caret. The deletion
+      // reads the page's selection; when that does not match the editor's (it can rest
+      // on the editor itself), nothing is deleted, and pasting again would never end.
       this.cutHandler()
+      if (this.cursor.start.key !== this.cursor.end.key) return
       return this.pasteHandler(event, type, rawText, rawHtml)
     }
 
@@ -475,6 +479,10 @@ const pasteCtrl = (ContentState) => {
               const pBlock = this.createBlockP(lines.slice(1).join('\n'))
               this.insertAfter(pBlock, parent)
               target = pBlock
+              // The rest of the heading went along with the last line.
+              const content = pBlock.children[0]
+              key = content.key
+              offset = content.text.length - cacheText.length
             }
           } else {
             startBlock.text += text

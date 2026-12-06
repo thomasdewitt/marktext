@@ -2,8 +2,9 @@ import { normal, gfm, pedantic } from './blockRules'
 import options from './options'
 import { splitCells, rtrim, getUniqueId } from './utils'
 
-// A fenced code block, from its opening fence to a closing fence of the same kind.
-const FENCED_CODE = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$/gm
+// A closed code fence, to skip blank lines inside it. A backtick fence has no backtick
+// after its opening run, and closes with a run at least as long, of the same character.
+const FENCED_CODE = /^ {0,3}(?:(`{3,})(?!`)[^`\n]*\n[\s\S]*?^ {0,3}\1`*|(~{3,})(?!~)[^\n]*\n[\s\S]*?^ {0,3}\2~*)[ \t]*$/gm
 
 /**
  * Block Lexer

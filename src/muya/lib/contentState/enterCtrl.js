@@ -182,6 +182,8 @@ const enterCtrl = (ContentState) => {
       this.removeBlock(block)
       if (parent.children.length === 0) {
         this.removeBlock(parent)
+        // An item that held nothing but that nested list is replaced by the moved item.
+        if (outerItem.children.length === 0) this.removeBlock(outerItem)
       }
 
       newBlock = newItem.children.find((child) => child.type === 'p')

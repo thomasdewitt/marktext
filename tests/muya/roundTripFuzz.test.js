@@ -52,6 +52,9 @@ describe('lists keep their spacing', () => {
     ['a heading in a tight item keeps the list tight', '- a\n  ## b\n- c\n'],
     ['a quote in a tight item keeps the list tight', '- a\n  > b\n- c\n'],
     ['code holding a fence line gets a longer fence', '````\n```js\n````\n'],
+    ['code whose language has a backtick gets a tilde fence', '~~~`a`\nx\n~~~\n'],
+    ['a line of backticks with a backtick after them opens no fence', '- ````a`\n  \n  ```\n  \n  ```\n'],
+    ['blank lines inside a fence after such a line keep the item tight', '- ````a`\n  ```\n  x\n  \n  y\n  ```\n- b\n'],
     ['# and a no-break space is a paragraph, as CommonMark has it', '#\u00a0not a heading\n']
   ]
   it.each(cases)('%s', (_, markdown) => {
