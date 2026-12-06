@@ -26,6 +26,13 @@
           >
             {{ t('blogPost.dialog.choose') }}
           </button>
+          <button
+            class="button small"
+            data-testid="blog-create-note"
+            @click="createNewNote"
+          >
+            {{ t('blogPost.dialog.createNote') }}
+          </button>
         </div>
       </div>
 
@@ -224,7 +231,7 @@ import bus from '../../bus'
 import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 import { createIpcRegistry } from '../../util/ipcSubscriptions'
-import { choosePath, createPage, pairNote, readNote } from './pairing'
+import { choosePath, createNote, createPage, pairNote, readNote } from './pairing'
 
 const { t } = useI18n()
 const editorStore = useEditorStore()
@@ -292,6 +299,23 @@ const choosePage = async () => {
     htmlPath.value = picked
     openError.value = ''
   }
+}
+
+// A new, empty note for a new post. Like a chosen note, it starts with no
+// page: carrying over the page of the note shown before would pair a live
+// post with an empty note, whose first save would empty the post.
+const createNewNote = async () => {
+  const folder = folderOf(mdPath.value)
+  const picked = await choosePath('new-md', folder ? window.path.join(folder, 'post.md') : 'post.md')
+  if (!picked) return
+  openError.value = ''
+  try {
+    await createNote(picked)
+  } catch (err) {
+    fail(err)
+    return
+  }
+  await setNote(picked)
 }
 
 const createNewPage = async () => {

@@ -363,6 +363,7 @@
       "page": "Blog page (.html)",
       "noneChosen": "None chosen",
       "choose": "Choose...",
+      "createNote": "Create new .md...",
       "createPage": "Create new .html...",
       "pairedStatus": "Each save of this note rewrites the article body of this page.",
       "heldStatus": "Saves of this note leave this page alone until you decide.",
@@ -1441,6 +1442,7 @@
     "noMatchInEditor": "Could not find this text in the editor",
     "notOnPage": "Could not find this block on the page",
     "notPaired": "This file has no paired page",
-    "leaveSourceCode": "Leave source code mode to jump between the page and the text"
+    "leaveSourceCode": "Leave source code mode to jump between the page and the text",
+    "closePreview": "Close preview"
   }
 }

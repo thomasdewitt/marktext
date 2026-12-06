@@ -15,7 +15,7 @@ import pandoc from '../../utils/pandoc'
 import { t } from '../../i18n'
 import { applyPostAssets, findSiblingPostAssets } from '../../filesystem/blogPostAssets'
 import { readBlogHtml } from '../../filesystem/blogPostFrontMatter'
-import { createPage, pairNote, readNote, syncPage } from '../../filesystem/blogPostSync'
+import { createNote, createPage, pairNote, readNote, syncPage } from '../../filesystem/blogPostSync'
 
 // TODO(refactor): "save" and "save as" should be moved to the editor window (editor.js) and
 // the renderer should communicate only with the editor window for file relevant stuff.
@@ -474,6 +474,7 @@ ipcMain.handle('mt::blog-post-sync', (e, request) => syncPage(request))
 ipcMain.handle('mt::blog-post-read-note', (e, mdPath) => readNote(mdPath))
 ipcMain.handle('mt::blog-post-pair', (e, request) => pairNote(request))
 ipcMain.handle('mt::blog-post-create', (e, request) => createPage(request))
+ipcMain.handle('mt::blog-post-create-note', (e, mdPath) => createNote(mdPath))
 ipcMain.handle('mt::blog-post-choose', async (e, { kind, defaultPath }) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   const filters =
@@ -484,6 +485,13 @@ ipcMain.handle('mt::blog-post-choose', async (e, { kind, defaultPath }) => {
     const { filePath, canceled } = await dialog.showSaveDialog(win, {
       defaultPath,
       filters: getExportExtensionFilter('blogPost')
+    })
+    return canceled ? null : filePath || null
+  }
+  if (kind === 'new-md') {
+    const { filePath, canceled } = await dialog.showSaveDialog(win, {
+      defaultPath,
+      filters: [{ name: 'Markdown', extensions: MARKDOWN_EXTENSIONS }]
     })
     return canceled ? null : filePath || null
   }

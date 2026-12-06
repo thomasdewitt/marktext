@@ -24,6 +24,7 @@ import { ipcMain, net, protocol, session, shell } from 'electron'
 import log from 'electron-log'
 import { BLOG_PREVIEW_PARTITION as PARTITION, BLOG_PREVIEW_SCHEME as SCHEME } from 'common/blogPreview'
 import { previewRoot, resolvePreviewPath } from './paths'
+import { watchPage, stopWatchingPage } from './watchPage'
 
 const PRELOAD = path.join(__dirname, '../preload/blogPreview.js')
 
@@ -101,6 +102,17 @@ export const setupBlogPreview = () => {
       throw new Error(`Not an absolute path to an HTML file: ${htmlPath}`)
     }
     return previewUrl(path.normalize(htmlPath))
+  })
+
+  // The editor asks to hear when the page it shows changes on disk (see
+  // watchPage.js), or with null to stop.
+  ipcMain.on('mt::blog-preview-watch', (event, htmlPath) => {
+    if (isPreviewGuest(event.sender)) return
+    if (typeof htmlPath === 'string' && path.isAbsolute(htmlPath) && /\.html?$/i.test(htmlPath)) {
+      watchPage(event.sender, path.normalize(htmlPath))
+    } else {
+      stopWatchingPage(event.sender)
+    }
   })
 }
 

@@ -1396,6 +1396,7 @@
     "noMatchInEditor": "Este texto não foi encontrado no editor",
     "notOnPage": "Este bloco não foi encontrado na página",
     "notPaired": "Este arquivo não tem página associada",
-    "leaveSourceCode": "Saia do modo de código-fonte para alternar entre a página e o texto"
+    "leaveSourceCode": "Saia do modo de código-fonte para alternar entre a página e o texto",
+    "closePreview": "Fechar pré-visualização"
   }
 }

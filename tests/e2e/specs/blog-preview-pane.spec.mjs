@@ -1,7 +1,8 @@
 // The blog preview: a paired markdown file shows its .html page beside the
 // editor, the page reloads in place after a write, a modified click in the
 // page moves the editor's caret there, and the View menu's reveal command
-// scrolls the page to the caret's block.
+// scrolls the page to the caret's block. A change on disk to the page or a file
+// next to it reloads the page too.
 //
 // The pairing itself is teammate work (store/editor.js); here a tab gets its
 // `blogPost` through the store, as that code will set it.
@@ -258,4 +259,41 @@ test('the reload command brings in a change to a file the page loads', async () 
     async () => (await inPage('getComputedStyle(document.querySelector(".article-title")).color')) === 'rgb(1, 2, 3)',
     'the page shows the new style'
   )
+})
+
+test('a change to the page on disk, with no save, reloads it', async () => {
+  fs.writeFileSync(htmlPath, page('<p>Rebuilt by a script outside MarkText.</p>'))
+  await until(
+    async () => (await inPage('document.body.innerText.includes("Rebuilt by a script")')) === true,
+    'the page shows the change'
+  )
+})
+
+test('a change to a file next to the page reloads it', async () => {
+  await until(pageLoaded, 'page loaded')
+  fs.writeFileSync(path.join(t.workspace, 'site/post/data.json'), '{ "value": 43 }')
+  await until(
+    () => inPage('document.getElementById("plot").contentDocument?.getElementById("out")?.textContent === "loaded 43"'),
+    'the plot shows the new data'
+  )
+})
+
+test('a write by MarkText itself reloads the page once', async () => {
+  await until(pageLoaded, 'page loaded')
+  await inPage('window.__beforeWrite = true')
+  fs.writeFileSync(htmlPath, page('<p>Written by a save.</p>'))
+  const { revision } = await t.store('editor', (s) => ({ ...s.tabs.find((tab) => tab.pathname.endsWith('post.md')).blogPost }))
+  await setBlogPost({ htmlPath, held: false, revision: revision + 1 })
+  await until(async () => (await inPage('window.__beforeWrite')) !== true, 'reloaded after the write')
+  await until(pageLoaded, 'reloaded page loaded')
+  await inPage('window.__afterFirstReload = true')
+  await win.waitForTimeout(1500) // longer than the watcher's report takes
+  assert.equal(await inPage('window.__afterFirstReload'), true, 'no second reload from the watcher')
+})
+
+test('the close button hides the pane, and the View menu brings it back', async () => {
+  await win.locator('[data-testid="blog-preview-close"]').click()
+  await until(async () => !(await win.locator('.blog-preview').isVisible()), 'pane hidden')
+  await fromMenu('mt::blog-preview-toggle') // View > Toggle Blog Preview
+  await win.locator('.blog-preview').waitFor({ state: 'visible' })
 })

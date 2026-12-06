@@ -83,6 +83,8 @@ export const syncWithPage = (tabId, { htmlPath, markdown, mode, preferences }) =
 /** Ask the main process to pick a file. Resolves to a path or null. */
 export const choosePath = (kind, defaultPath) => invoke('mt::blog-post-choose', { kind, defaultPath })
 
+export const createNote = (mdPath) => invoke('mt::blog-post-create-note', mdPath)
+
 export const readNote = (mdPath) => invoke('mt::blog-post-read-note', mdPath)
 
 export const pairNote = (mdPath, htmlPath) => invoke('mt::blog-post-pair', { mdPath, htmlPath })

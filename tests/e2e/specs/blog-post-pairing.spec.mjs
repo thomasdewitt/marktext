@@ -188,6 +188,59 @@ test('Create new .html builds the page and pairs the note', async () => {
   assert.match(bodyOf(fs.readFileSync(newPage, 'utf8')), /Brand new text\. Edited\./)
 })
 
+test('Create new .md makes an empty note, which a new page then pairs with', async () => {
+  const notePath = () => win.locator('.blog-post-dialogs .path').nth(0).getAttribute('title')
+  const pageField = () => win.locator('.blog-post-dialogs .path').nth(1).getAttribute('title')
+  const saveDialogAnswers = (file) =>
+    t.app.evaluate(({ dialog }, file) => {
+      dialog.showSaveDialog = async () => ({ filePath: file, canceled: false })
+    }, file)
+
+  await openNote('blog/fresh.md')
+  await t.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0].webContents.send('mt::show-blog-post-dialog'))
+  await win.locator('[data-testid="blog-create-note"]').waitFor({ state: 'visible' })
+
+  // Answering the save dialog's "Replace" with an existing note leaves it as it is.
+  const freshBefore = t.readFile('blog/fresh.md')
+  await saveDialogAnswers(path.join(t.workspace, 'blog/fresh.md'))
+  await win.locator('[data-testid="blog-create-note"]').click()
+  await win.waitForTimeout(400)
+  assert.equal(t.readFile('blog/fresh.md'), freshBefore)
+
+  // A new note is empty and starts with no page, even though fresh.md had one.
+  const note = path.join(t.workspace, 'blog/new-post.md')
+  await saveDialogAnswers(note)
+  await win.locator('[data-testid="blog-create-note"]').click()
+  await until(async () => (await notePath()) === note, 'new note chosen')
+  assert.equal(t.readFile('blog/new-post.md'), '')
+  assert.equal(await pageField(), '')
+
+  const page = path.join(t.workspace, 'site/thought-cloud/new-post/index.html')
+  fs.mkdirSync(path.dirname(page), { recursive: true })
+  await saveDialogAnswers(page)
+  await win.locator('[data-testid="blog-create-page"]').click()
+  await until(() => fs.existsSync(page), 'page created')
+  await win.locator('[data-testid="blog-open-confirm"]').click()
+  await until(
+    () => t.store('editor', (s, p) => s.currentFile && s.currentFile.pathname === p && s.currentFile.blogPost, note),
+    'new note open and paired'
+  )
+  assert.equal(t.readFile('blog/new-post.md'), '---\nblog_html: ../site/thought-cloud/new-post/index.html\n---\n')
+
+  // Writing the post: the note changes on disk, the tab reloads, a save fills the page.
+  fs.appendFileSync(note, '\n# New post\n\nIts first words.\n')
+  await until(
+    () => t.store('editor', (s) => s.currentFile.markdown.includes('Its first words.')),
+    'note reloaded'
+  )
+  await t.store('editor', (s) => { s.BLOG_POST_SYNC(s.currentFile.id, 'save') })
+  await until(async () => (await blogPost()).revision === 1, 'page written on save')
+  const html = fs.readFileSync(page, 'utf8')
+  assert.match(bodyOf(html), /Its first words\./)
+  assert.ok(html.includes('<h1 class="article-title">New post</h1>'), html.match(/<h1[^>]*>.*<\/h1>/)?.[0])
+})
+
 test('an iframe keeps its data-max-height in the page', async () => {
   // The site's embed-resize.js caps a self-sizing iframe by this attribute.
   await openNote('blog/paired.md')

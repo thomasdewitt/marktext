@@ -89,6 +89,18 @@ export const createPage = async ({ htmlPath, page }) => {
 }
 
 /**
+ * Create an empty note at `mdPath` for a new post. A file that is already
+ * there is left as it is (the save dialog's "Replace" must not empty it).
+ */
+export const createNote = async (mdPath) => {
+  try {
+    await fsPromises.writeFile(mdPath, '', { flag: 'wx' })
+  } catch (err) {
+    if (err.code !== 'EEXIST') throw err
+  }
+}
+
+/**
  * The note at `mdPath` with its text and, if it names one, its page.
  * @returns {Promise<{ markdown: string, htmlPath: string|null }>}
  */

@@ -2,6 +2,17 @@
   <div class="blog-preview">
     <div ref="hostRef" class="blog-preview-page"></div>
     <div v-if="held" class="blog-preview-hint">{{ t('blogPreview.pageNotUpdated') }}</div>
+    <button
+      class="blog-preview-close"
+      data-testid="blog-preview-close"
+      :title="t('blogPreview.closePreview')"
+      :aria-label="t('blogPreview.closePreview')"
+      @click="setPreviewVisible(false)"
+    >
+      <svg class="icon" aria-hidden="true">
+        <use xlink:href="#icon-close-small"></use>
+      </svg>
+    </button>
   </div>
 </template>
 
@@ -10,7 +21,10 @@
 // for how it is served and locked down, and src/preload/blogPreview.js for
 // the script that runs in it). It reloads after every write of the page
 // (`blogPost.revision`), forwards modified clicks to the editor and scrolls
-// to the blocks the editor asks for (see editorBridge.js).
+// to the blocks the editor asks for (see editorBridge.js). It also reloads
+// when the page or a file next to it changes on disk (see
+// src/main/blogPreview/watchPage.js). The button in its corner hides the
+// pane, as View > Toggle Blog Preview does.
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -20,7 +34,8 @@ import bus from '@/bus'
 import notice from '@/services/notification'
 import { useEditorStore } from '@/store/editor'
 import { BLOG_PREVIEW_PARTITION } from 'common/blogPreview'
-import { pairedPage } from './paneState'
+import { createIpcRegistry } from '../../util/ipcSubscriptions'
+import { pairedPage, setPreviewVisible } from './paneState'
 
 const { t } = useI18n()
 const { currentFile } = storeToRefs(useEditorStore())
@@ -41,6 +56,9 @@ let shownPath = null
 let pendingReveal = null
 // The page was written again while it was still loading.
 let isStale = false
+// When the page last started loading: files changed before then are in it.
+let loadedAt = 0
+const ipc = createIpcRegistry()
 
 const onMessage = ({ channel, args }) => {
   if (channel === 'go-to-source') {
@@ -94,6 +112,9 @@ const show = async (pathname) => {
   }
   if (pathname !== htmlPath.value) return // the tab changed meanwhile
   shownPath = pathname
+  loadedAt = Date.now()
+  // Kept while another tab is in front, so the page is current on return.
+  window.electron.ipcRenderer.send('mt::blog-preview-watch', pathname)
   if (!view) {
     createView(url)
   } else {
@@ -132,6 +153,7 @@ watch([htmlPath, revision], ([path, current], [, previous]) => {
 // outside MarkText: the site's stylesheet, a script, data the page draws from.
 const reload = () => {
   if (!view) return
+  loadedAt = Date.now()
   if (isReady) {
     // A plain reload: Chromium keeps the old page on screen until the new
     // one paints, and the preload puts the same text back in view.
@@ -140,6 +162,11 @@ const reload = () => {
   } else {
     isStale = true
   }
+}
+
+// A change on disk that a reload since (after a save, say) has already shown is skipped.
+const onPageChanged = (_event, { changedAt }) => {
+  if (changedAt >= loadedAt) reload()
 }
 
 const onReveal = (target) => {
@@ -154,12 +181,15 @@ onMounted(() => {
   bus.on('blog-preview:reveal', onReveal)
   // The same command reloads the editor's images (see LISTEN_FOR_RELOAD_IMAGES).
   bus.on('invalidate-image-cache', reload)
+  ipc.subscribe('mt::blog-preview-page-changed', onPageChanged)
   if (htmlPath.value) show(htmlPath.value)
 })
 
 onBeforeUnmount(() => {
   bus.off('blog-preview:reveal', onReveal)
   bus.off('invalidate-image-cache', reload)
+  ipc.tearDown()
+  window.electron.ipcRenderer.send('mt::blog-preview-watch', null)
 })
 </script>
 
@@ -182,7 +212,7 @@ onBeforeUnmount(() => {
 .blog-preview-hint {
   position: absolute;
   top: 8px;
-  right: 12px;
+  right: 40px; /* left of the close button */
   padding: 2px 8px;
   border-radius: 3px;
   font-size: 12px;
@@ -190,5 +220,31 @@ onBeforeUnmount(() => {
   background: var(--floatBgColor);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
   pointer-events: none;
+}
+.blog-preview-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--editorColor80);
+  background: var(--floatBgColor);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  opacity: 0.7;
+}
+.blog-preview-close:hover {
+  opacity: 1;
+}
+.blog-preview-close .icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
 }
 </style>
