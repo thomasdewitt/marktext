@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import log from 'electron-log'
 import bus from '../bus'
 import { hasKeys, getUniqueId, deepClone } from '../util'
+import { EMPTY_LATEX_BUILD, LIVE_BUILD_DELAY_MS, afterBuild, tabsOfBuild, tabsToBuild, unsavedInputs } from './latexBuilds'
 import {
   createDocumentState,
   getOptionsFromState,
@@ -37,6 +38,8 @@ import {
 const ipc = createIpcRegistry()
 
 const autoSaveTimers = new Map()
+// By tab id: the timer of a LaTeX build waiting for the typing to pause.
+const liveBuildTimers = new Map()
 
 // Hand a file to the main process to save (`channel` is Save or Save As).
 const sendFileToMain = (channel, { id, filename, pathname, markdown }, options, defaultPath) =>
@@ -174,6 +177,7 @@ export const useEditorStore = defineStore('editor', {
       const oldId = tab.id
       const oldNotifications = tab.notifications
       const oldBlogPost = tab.blogPost
+      const oldLatex = tab.latex
       let oldHistory = null
       if (tab.history.index >= 0 && tab.history.stack.length >= 1) {
         // Allow to restore the old document.
@@ -192,6 +196,7 @@ export const useEditorStore = defineStore('editor', {
       tab.id = oldId
       tab.notifications = oldNotifications
       tab.blogPost = oldBlogPost
+      tab.latex = oldLatex
       if (oldHistory) {
         tab.history = oldHistory
       }
@@ -206,6 +211,8 @@ export const useEditorStore = defineStore('editor', {
       // otherwise the reloaded tab is marked dirty and (with autosave) silently
       // rewrites the on-disk file with Muya's normalised formatting.
       tab._pendingMuyaRoundtrip = kindOfTab(tab) === 'markdown'
+      // A LaTeX file changed by another program is built like a saved one.
+      this.BUILD_LATEX(tab)
 
       if (isMixedLineEndings) {
         this.pushTabNotification({
@@ -341,33 +348,21 @@ export const useEditorStore = defineStore('editor', {
         }
         if (tab) {
           Object.assign(tab, { filename, pathname, isSaved: true })
+          this.BUILD_LATEX(tab)
         }
       })
 
       ipc.subscribe('mt::latex-build-started', (_, { tabId }) => {
-        const tab = this.tabs.find((f) => f.id === tabId)
-        if (tab) tab.latex = { ...EMPTY_LATEX_BUILD, ...tab.latex, building: true }
+        const asked = this.tabs.find((f) => f.id === tabId)
+        if (!asked) return
+        for (const tab of tabsOfBuild(this.tabs, tabId, asked.latex && asked.latex.root)) {
+          tab.latex = { ...EMPTY_LATEX_BUILD, ...tab.latex, building: true }
+        }
       })
 
       ipc.subscribe('mt::latex-built', (_, { tabId, ...result }) => {
-        const tab = this.tabs.find((f) => f.id === tabId)
-        if (!tab) return
-        const previous = tab.latex || EMPTY_LATEX_BUILD
-        if (result.failure) {
-          tab.latex = { ...previous, building: false, ok: false, failure: result.failure }
-          return
-        }
-        const { ok, pdf, pdfChangedAt, errors, warnings } = result
-        tab.latex = {
-          building: false,
-          ok,
-          pdf,
-          pdfChangedAt,
-          // A new revision is a PDF to draw again.
-          revision: previous.revision + (pdf && pdfChangedAt !== previous.pdfChangedAt ? 1 : 0),
-          errors,
-          warnings,
-          failure: null
+        for (const tab of tabsOfBuild(this.tabs, tabId, result.root)) {
+          tab.latex = afterBuild(tab.latex, result)
         }
       })
 
@@ -375,6 +370,7 @@ export const useEditorStore = defineStore('editor', {
         const tab = this.tabs.find((f) => f.id === tabId)
         if (tab) {
           tab.isSaved = true
+          this.BUILD_LATEX(tab)
         }
       })
 
@@ -828,6 +824,8 @@ export const useEditorStore = defineStore('editor', {
         autoSaveTimers.delete(file.id)
       }
       forgetBlogPostTab(file.id)
+      clearTimeout(liveBuildTimers.get(file.id))
+      liveBuildTimers.delete(file.id)
 
       if (file.id === currentFile.id) {
         const fileState = this.tabs[index] || this.tabs[index - 1] || this.tabs[0] || {}
@@ -1168,9 +1166,7 @@ export const useEditorStore = defineStore('editor', {
       this.BLOG_POST_ATTACH(this.tabs.find((t) => t.id === docState.id))
       // A LaTeX file is built when it opens, so that its PDF is there to show.
       // This costs nothing when the build folder is up to date.
-      if (kindOfTab(docState) === 'latex') {
-        window.electron.ipcRenderer.invoke('mt::latex-build', { tabId: docState.id, pathname })
-      }
+      this.BUILD_LATEX(this.tabs.find((t) => t.id === docState.id))
 
       if (isMixedLineEndings) {
         const { filename, lineEnding } = markdownDocument
@@ -1244,6 +1240,7 @@ export const useEditorStore = defineStore('editor', {
             // current-file path below. Without this the edit is silently lost.
             if (newTabMarkdown !== oldTabMarkdown) {
               tab.isSaved = false
+              this.BUILD_LATEX_SOON(tab)
               if (tab.pathname && autoSave) {
                 const options = getOptionsFromState(tab)
                 this.HANDLE_AUTO_SAVE({
@@ -1301,6 +1298,7 @@ export const useEditorStore = defineStore('editor', {
 
       if (markdown !== oldMarkdown && !wasPendingRoundtrip) {
         this.currentFile.isSaved = false
+        this.BUILD_LATEX_SOON(this.currentFile)
         if (pathname && autoSave) {
           const options = getOptionsFromState(this.currentFile)
           this.HANDLE_AUTO_SAVE({
@@ -1312,6 +1310,34 @@ export const useEditorStore = defineStore('editor', {
           })
         }
       }
+    },
+
+    /**
+     * Build the LaTeX document a tab's text goes into, from what the editor
+     * holds now (see latexBuilds.js). Nothing happens for a tab that no
+     * LaTeX document reads.
+     */
+    BUILD_LATEX(tab) {
+      if (!tab) return
+      clearTimeout(liveBuildTimers.get(tab.id))
+      liveBuildTimers.delete(tab.id)
+      const targets = tabsToBuild(this.tabs, tab)
+      if (!targets.length) return
+      const unsaved = unsavedInputs(this.tabs)
+      for (const target of targets) {
+        window.electron.ipcRenderer.invoke('mt::latex-build', { tabId: target.id, pathname: target.pathname, unsaved })
+      }
+    },
+
+    /** The same a moment after the last edit, so that the PDF follows the typing. */
+    BUILD_LATEX_SOON(tab) {
+      if (!tabsToBuild(this.tabs, tab).length) return
+      const { id } = tab
+      clearTimeout(liveBuildTimers.get(id))
+      liveBuildTimers.set(
+        id,
+        setTimeout(() => this.BUILD_LATEX(this.tabs.find((t) => t.id === id)), LIVE_BUILD_DELAY_MS)
+      )
     },
 
     HANDLE_AUTO_SAVE({ id, filename, pathname, markdown, options }) {
@@ -1620,17 +1646,6 @@ const getRootFolderFromState = (projectStore) => {
 
   return ''
 }
-
-const EMPTY_LATEX_BUILD = Object.freeze({
-  building: false,
-  ok: true,
-  pdf: null,
-  pdfChangedAt: null,
-  revision: 0,
-  errors: [],
-  warnings: [],
-  failure: null
-})
 
 /**
  * The text of a tab as it is saved. A Markdown file's final newlines follow

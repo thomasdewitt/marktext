@@ -110,7 +110,8 @@ export const engineOption = async (rootPath, io = diskIo) => {
   return ENGINES.pdflatex
 }
 
-const diskIo = {
+/** Reading from the disk: what `findRoot` and `engineOption` do unless told otherwise. */
+export const diskIo = {
   readFile: (file) => fs.readFile(file, 'utf8'),
   listTex: async (dir) => {
     const entries = await fs.readdir(dir, { withFileTypes: true })

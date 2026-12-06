@@ -54,20 +54,29 @@ export const normalizeMarkdownPath = (pathname) => {
  * @param {IMarkdownDocumentOptions} options The markdown document options
  */
 export const writeMarkdownFile = (pathname, content, options) => {
-  const { adjustLineEndingOnSave, lineEnding } = options
-  const { encoding, isBom } = options.encoding
   const extension = path.extname(pathname) || '.md'
-
-  if (adjustLineEndingOnSave) {
-    content = convertLineEndings(content, lineEnding)
-  }
-
-  const buffer = iconv.encode(content, encoding, { addBOM: isBom })
 
   // Atomic write-to-temp + rename; survives a crash or power loss without
   // truncating the prior on-disk content (fixes the long-standing TODO
   // about safeSaveDocuments).
-  return atomicWriteFile(pathname, buffer, extension)
+  return atomicWriteFile(pathname, encodeDocument(content, options), extension)
+}
+
+/**
+ * The bytes a save writes for a buffer: its line endings and encoding as the
+ * document's options say.
+ *
+ * @param {string} content The buffer.
+ * @param {IMarkdownDocumentOptions} options The document's options.
+ * @returns {Buffer}
+ */
+export const encodeDocument = (content, options) => {
+  const { adjustLineEndingOnSave, lineEnding } = options
+  const { encoding, isBom } = options.encoding
+  if (adjustLineEndingOnSave) {
+    content = convertLineEndings(content, lineEnding)
+  }
+  return iconv.encode(content, encoding, { addBOM: isBom })
 }
 
 /**

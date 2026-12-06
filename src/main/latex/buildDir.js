@@ -8,6 +8,8 @@
 //       source.txt       the root document's path, for whoever looks in here
 //       last-used        touched by every build; its mtime is the folder's age
 //       main.aux, main.log, main.pdf, main.synctex.gz, ...
+//       source/          the text being compiled (sourceCopy.js)
+//       shown/           the build a preview shows (shown.js)
 
 import crypto from 'crypto'
 import fs from 'fs/promises'
@@ -50,6 +52,16 @@ export const useBuildDir = async (rootPath, root = cacheRoot()) => {
   await fs.writeFile(path.join(dir, SOURCE_FILE), `${path.resolve(rootPath)}\n`)
   await fs.writeFile(path.join(dir, STAMP_FILE), '')
   return dir
+}
+
+/** The root document a build folder belongs to, or null for a folder that is not one. */
+export const rootOfBuildDir = async (dir) => {
+  try {
+    return (await fs.readFile(path.join(dir, SOURCE_FILE), 'utf8')).trim() || null
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null
+    throw error
+  }
 }
 
 /**

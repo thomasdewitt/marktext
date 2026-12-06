@@ -159,11 +159,12 @@ const builtPdf = () => {
   return (tab && kindOfTab(tab) === 'latex' && tab.latex && tab.latex.pdf) || null
 }
 
-// The text of a source file as it is now: a tab's, or the file's on disk.
+// The text of a source file as it is now: a tab's, or the file's on disk
+// (with the editor's line endings, so that the two compare line by line).
 const textOf = async (pathname) => {
   const tab = editorStore.tabs.find((candidate) => candidate.pathname && window.fileUtils.isSamePathSync(candidate.pathname, pathname))
   if (tab) return tab.id === shownId ? editor.text() : tab.markdown
-  return (await window.fileUtils.readFile(pathname)).toString('utf8')
+  return (await window.fileUtils.readFile(pathname)).toString('utf8').replace(/\r\n?/g, '\n')
 }
 
 // A click in the PDF: the caret goes to the character clicked.

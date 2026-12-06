@@ -15,7 +15,6 @@ import { t } from '../../i18n'
 import { applyPostAssets, findSiblingPostAssets } from '../../filesystem/blogPostAssets'
 import { readBlogHtml } from '../../filesystem/blogPostFrontMatter'
 import { createNote, createPage, pairNote, readNote, syncPage } from '../../filesystem/blogPostSync'
-import { buildAfterSave } from '../../latex'
 
 // TODO(refactor): "save" and "save as" should be moved to the editor window (editor.js) and
 // the renderer should communicate only with the editor window for file relevant stuff.
@@ -211,7 +210,6 @@ export const handleResponseForSave = async (e, id, filename, pathname, markdown,
   return writeMarkdownFile(filePath, markdown, options)
     .then(() => {
       notifyBlogPostNoteSaved(win, id, filePath, markdown)
-      buildAfterSave(win, id, filePath)
       if (!alreadyTracked) {
         // This tab wasn't tracking a file before
         ipcMain.emit('window-add-file-path', win.id, filePath)
