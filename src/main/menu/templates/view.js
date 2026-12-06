@@ -69,16 +69,16 @@ export default function (keybindings) {
     }, {
       type: 'separator'
     }, {
-      label: t('menu.view.toggleBlogPreview'),
-      accelerator: keybindings.getAccelerator('view.toggle-blog-preview'),
+      label: t('menu.view.togglePreview'),
+      accelerator: keybindings.getAccelerator('view.toggle-preview'),
       click (_, focusedWindow) {
-        actions.toggleBlogPreview(focusedWindow)
+        actions.togglePreview(focusedWindow)
       }
     }, {
-      label: t('menu.view.revealInBlogPreview'),
-      accelerator: keybindings.getAccelerator('view.reveal-in-blog-preview'),
+      label: t('menu.view.revealInPreview'),
+      accelerator: keybindings.getAccelerator('view.reveal-in-preview'),
       click (_, focusedWindow) {
-        actions.revealInBlogPreview(focusedWindow)
+        actions.revealInPreview(focusedWindow)
       }
     }, {
       type: 'separator'

@@ -61,13 +61,14 @@ import bus from '@/bus'
 import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 import { dispatchIpcLocally } from '@/util/ipcSubscriptions'
-import { pairedPage, previewVisible, setPreviewVisible } from '../blogPreview/paneState'
+import { previewOf } from '../preview/previewOf'
+import { previewVisible, setPreviewVisible } from '../preview/paneState'
 
 const { t } = useI18n()
 const { currentFile } = storeToRefs(useEditorStore())
 const { sourceCode } = storeToRefs(usePreferencesStore())
 
-const hasPreview = computed(() => !!pairedPage(currentFile.value))
+const hasPreview = computed(() => !!previewOf(currentFile.value))
 
 const latex = computed(() => (currentFile.value && currentFile.value.latex) || null)
 const building = computed(() => !!latex.value && latex.value.building)

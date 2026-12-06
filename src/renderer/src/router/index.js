@@ -1,5 +1,6 @@
 import App from '@/pages/app'
 import Preference from '@/pages/preference'
+import Preview from '@/pages/preview'
 import General from '@/prefComponents/general'
 import Editor from '@/prefComponents/editor'
 import Markdown from '@/prefComponents/markdown'
@@ -9,7 +10,11 @@ import Keybindings from '@/prefComponents/keybindings'
 const routes = (type) => [
   {
     path: '/',
-    redirect: type === 'editor' ? '/editor' : '/preference'
+    redirect: type === 'editor' ? '/editor' : type === 'preview' ? '/preview' : '/preference'
+  },
+  {
+    path: '/preview',
+    component: Preview
   },
   {
     path: '/editor',

@@ -131,8 +131,8 @@
       "toc": "Table des matières",
       "toggleTableOfContents": "Basculer la table des matières",
       "reloadImages": "Recharger les images",
-      "toggleBlogPreview": "Afficher/masquer l’aperçu du blog",
-      "revealInBlogPreview": "Montrer le curseur dans l’aperçu du blog",
+      "togglePreview": "Afficher/masquer l’aperçu du blog",
+      "revealInPreview": "Montrer le curseur dans l’aperçu du blog",
       "showDeveloperTools": "Afficher les outils de développement",
       "reloadWindow": "Recharger la fenêtre"
     },

@@ -131,8 +131,8 @@
       "toc": "목차",
       "toggleTableOfContents": "목차 토글",
       "reloadImages": "이미지 새로고침",
-      "toggleBlogPreview": "블로그 미리보기 전환",
-      "revealInBlogPreview": "블로그 미리보기에서 커서 위치 표시",
+      "togglePreview": "블로그 미리보기 전환",
+      "revealInPreview": "블로그 미리보기에서 커서 위치 표시",
       "showDeveloperTools": "개발자 도구 보기",
       "reloadWindow": "창 새로고침"
     },

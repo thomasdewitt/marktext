@@ -152,7 +152,7 @@ test('the page reloads when its revision changes and keeps the same text in view
 })
 
 test('with the editor dragged to its narrowest, its text wraps inside it', async () => {
-  const divider = await win.locator('.blog-preview-divider').boundingBox()
+  const divider = await win.locator('.preview-divider').boundingBox()
   const y = divider.y + divider.height / 2
   await win.mouse.move(divider.x + divider.width / 2, y)
   await win.mouse.down()
@@ -173,7 +173,7 @@ test('with the editor dragged to its narrowest, its text wraps inside it', async
   assert.ok(textRight <= paneRight, `text ends at ${textRight}, inside the editor that ends at ${paneRight}`)
 
   // Put the divider back near the middle for the tests that follow.
-  const moved = await win.locator('.blog-preview-divider').boundingBox()
+  const moved = await win.locator('.preview-divider').boundingBox()
   await win.mouse.move(moved.x + moved.width / 2, y)
   await win.mouse.down()
   await win.mouse.move(divider.x + divider.width / 2, y, { steps: 8 })
@@ -234,7 +234,7 @@ test('a modified click on a sentence far down the page puts the caret there', as
 test('the reveal command scrolls the page to the caret block', async () => {
   await inPage('window.scrollTo(0, document.body.scrollHeight), true')
   await t.caretAtEndOf(word(5))
-  await fromMenu('mt::blog-preview-reveal-caret')
+  await fromMenu('mt::preview-reveal-caret')
   await until(async () => {
     const top = await paragraphTop(6) // the 6th <p>: the save added one above
     const height = await inPage('window.innerHeight')
@@ -283,9 +283,9 @@ test('a write by MarkText itself reloads the page once', async () => {
 })
 
 test('the close button hides the pane, and the View menu brings it back', async () => {
-  await win.locator('[data-testid="blog-preview-close"]').click()
+  await win.locator('[data-testid="preview-close"]').click()
   await until(async () => !(await win.locator('.blog-preview').isVisible()), 'pane hidden')
-  await fromMenu('mt::blog-preview-toggle') // View > Toggle Blog Preview
+  await fromMenu('mt::preview-toggle') // View > Toggle Preview
   await win.locator('.blog-preview').waitFor({ state: 'visible' })
 })
 

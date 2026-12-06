@@ -7,7 +7,7 @@ beforeAll(async () => {
     getItem: (key) => (stored.has(key) ? stored.get(key) : null),
     setItem: (key, value) => stored.set(key, String(value))
   }
-  paneState = await import('../../src/renderer/src/components/blogPreview/paneState')
+  paneState = await import('../../src/renderer/src/components/preview/paneState')
 })
 
 describe('the preview pane width', () => {
@@ -30,17 +30,16 @@ describe('the preview pane width', () => {
     expect(paneState.previewWidth(1000, 'x')).toBe(450)
   })
 
-  it('remembers the share and the visibility', () => {
+  it('remembers the share, the visibility and the placement', () => {
+    expect(paneState.previewVisible.value).toBe(true)
+    expect(paneState.previewDetached.value).toBe(false)
     paneState.setPreviewFraction(0.3)
     paneState.setPreviewVisible(false)
-    expect(localStorage.getItem('blog-preview-fraction')).toBe('0.3')
-    expect(localStorage.getItem('blog-preview-visible')).toBe('false')
+    paneState.setPreviewDetached(true)
+    expect(localStorage.getItem('preview-fraction')).toBe('0.3')
+    expect(localStorage.getItem('preview-visible')).toBe('false')
+    expect(localStorage.getItem('preview-detached')).toBe('true')
     expect(paneState.previewVisible.value).toBe(false)
-  })
-
-  it('reads a missing blogPost as unpaired', () => {
-    expect(paneState.pairedPage({ pathname: '/a.md' })).toBeNull()
-    expect(paneState.pairedPage({ blogPost: null })).toBeNull()
-    expect(paneState.pairedPage({ blogPost: { htmlPath: '/p/index.html' } })).toBe('/p/index.html')
+    expect(paneState.previewDetached.value).toBe(true)
   })
 })

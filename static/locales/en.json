@@ -133,8 +133,8 @@
       "toc": "Table of Contents",
       "toggleTableOfContents": "Toggle Table of Contents",
       "reloadImages": "Reload Images and Blog Preview",
-      "toggleBlogPreview": "Toggle Blog Preview",
-      "revealInBlogPreview": "Show Caret in Blog Preview",
+      "togglePreview": "Toggle Preview",
+      "revealInPreview": "Show Caret in Preview",
       "showDeveloperTools": "Show Developer Tools",
       "reloadWindow": "Reload Window"
     },
@@ -1165,8 +1165,16 @@
     "noMatchInEditor": "Could not find this text in the editor",
     "notOnPage": "Could not find this block on the page",
     "notPaired": "This file has no paired page",
-    "leaveSourceCode": "Leave source code mode to jump between the page and the text",
-    "closePreview": "Close preview"
+    "leaveSourceCode": "Leave source code mode to jump between the page and the text"
+  },
+  "preview": {
+    "close": "Hide preview",
+    "detach": "Move preview to its own window",
+    "dock": "Move preview back beside the editor",
+    "closeWindow": "Close",
+    "none": "This document has no preview",
+    "noPdf": "No PDF yet",
+    "building": "Building…"
   },
   "docToolbar": {
     "sourceCode": "Source code mode",

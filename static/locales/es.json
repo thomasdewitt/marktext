@@ -131,8 +131,8 @@
       "toc": "Tabla de Contenidos",
       "toggleTableOfContents": "Alternar Tabla de Contenidos",
       "reloadImages": "Recargar Imágenes",
-      "toggleBlogPreview": "Alternar vista previa del blog",
-      "revealInBlogPreview": "Mostrar cursor en la vista previa del blog",
+      "togglePreview": "Alternar vista previa del blog",
+      "revealInPreview": "Mostrar cursor en la vista previa del blog",
       "showDeveloperTools": "Mostrar Herramientas de Desarrollador",
       "reloadWindow": "Recargar Ventana"
     },

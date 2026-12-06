@@ -131,8 +131,8 @@
       "toc": "Índice",
       "toggleTableOfContents": "Alternar Índice",
       "reloadImages": "Recarregar Imagens",
-      "toggleBlogPreview": "Alternar pré-visualização do blog",
-      "revealInBlogPreview": "Mostrar cursor na pré-visualização do blog",
+      "togglePreview": "Alternar pré-visualização do blog",
+      "revealInPreview": "Mostrar cursor na pré-visualização do blog",
       "showDeveloperTools": "Mostrar Ferramentas de Desenvolvedor",
       "reloadWindow": "Recarregar Janela"
     },

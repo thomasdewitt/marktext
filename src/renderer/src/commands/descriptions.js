@@ -4,8 +4,8 @@ import { t, i18n } from '../i18n'
 const KEYS = {
   'file.line-ending': 'commands.file.changeLineEnding',
   'file.close': 'commands.file.closeTab',
-  'view.toggle-blog-preview': 'menu.view.toggleBlogPreview',
-  'view.reveal-in-blog-preview': 'menu.view.revealInBlogPreview'
+  'view.toggle-preview': 'menu.view.togglePreview',
+  'view.reveal-in-preview': 'menu.view.revealInPreview'
 }
 
 const camelCase = (words) =>

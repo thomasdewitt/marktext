@@ -19,6 +19,7 @@ import SettingWindow from '../windows/setting'
 import { setLanguage } from '../i18n'
 import { guardBlogPreviewGuest, prepareBlogPreviewWebview, setupBlogPreview } from '../blogPreview'
 import { setupLatex } from '../latex'
+import { setupPreviewWindows } from '../preview'
 
 class App {
   /**
@@ -151,6 +152,7 @@ class App {
     const { preferences } = this._accessor
     setupBlogPreview()
     setupLatex()
+    setupPreviewWindows(this._accessor)
 
     // Seed i18n with the persisted language.
     const { language } = preferences.getAll()

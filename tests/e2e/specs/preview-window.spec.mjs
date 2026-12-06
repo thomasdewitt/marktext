@@ -1,0 +1,171 @@
+// The preview in a window of its own: moved out of the editor window with
+// the pane's button, it follows the tab in front, takes clicks back to the
+// source, and comes back beside the editor from its own button.
+//
+// These tests share one app and build on each other, in order.
+
+import { test, after, before } from 'node:test'
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { startApp, until } from '../harness.mjs'
+
+let t
+let win
+let htmlPath
+
+const PARAGRAPHS = 30
+const word = (n) => `marker${String(n).padStart(2, '0')}`
+const sentence = (n) => `Paragraph ${n} talks about ${word(n)} at some length so that it wraps onto a second line in a narrow window.`
+const markdown = Array.from({ length: PARAGRAPHS }, (_, i) => sentence(i + 1)).join('\n\n') + '\n'
+const page = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>A test post</title></head>
+<body><div class="body markup">
+${Array.from({ length: PARAGRAPHS }, (_, i) => `<p>${sentence(i + 1)}</p>`).join('\n')}
+</div></body></html>
+`
+
+// The editor window and the preview window, as Electron sees them.
+const windows = () =>
+  t.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows().map((w) => ({ title: w.getTitle(), preview: w.webContents.getURL().includes('type=preview') }))
+  )
+const previewWindowCount = async () => (await windows()).filter((w) => w.preview).length
+
+// Wait for the preview window and give it a size: the headless display has
+// no screen size for the app to fit a new window to.
+const previewWindowOpen = async () => {
+  await until(async () => (await previewWindowCount()) === 1, 'a preview window')
+  await t.app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('type=preview')).setSize(700, 800)
+  })
+}
+
+// The preview window's own page (the pane, not the blog page inside it).
+const previewPage = () => t.app.windows().find((p) => p.url().includes('type=preview'))
+
+const fromMenu = (channel) =>
+  t.app.evaluate(({ BrowserWindow }, channel) => {
+    const editor = BrowserWindow.getAllWindows().find((w) => !w.webContents.getURL().includes('type=preview'))
+    editor.webContents.send(channel)
+  }, channel)
+
+// Run `source` (an expression) in the blog page, wherever its webview is.
+const inPage = (source) =>
+  t.app.evaluate(({ webContents }, source) => {
+    const guest = webContents.getAllWebContents().find((w) => w.getType() === 'webview')
+    return guest ? guest.executeJavaScript(source) : null
+  }, source)
+const webviewCount = () =>
+  t.app.evaluate(({ webContents }) => webContents.getAllWebContents().filter((w) => w.getType() === 'webview').length)
+const pageLoaded = () => inPage('document.readyState === "complete" && !!document.querySelector(".body.markup")')
+
+const switchTo = (name) =>
+  t.store('editor', (s, name) => s.UPDATE_CURRENT_FILE(s.tabs.find((tab) => tab.pathname.endsWith(name))), name)
+
+before(async () => {
+  t = await startApp({
+    open: ['other.md', 'post.md'],
+    files: { 'post.md': markdown, 'other.md': 'An unpaired note.\n', 'site/post/index.html': page },
+    size: { width: 1200, height: 800 }
+  })
+  win = t.win
+  htmlPath = path.join(t.workspace, 'site/post/index.html')
+  await switchTo('post.md')
+  await t.store('editor', (s, htmlPath) => {
+    s.tabs.find((tab) => tab.pathname.endsWith('post.md')).blogPost = { htmlPath, held: false, revision: 0 }
+  }, htmlPath)
+  await win.locator('.blog-preview webview').waitFor({ state: 'visible' })
+  await until(pageLoaded, 'the page loaded beside the editor')
+})
+after(() => t?.close())
+
+test('the pane button moves the preview to its own window', async () => {
+  await win.locator('[data-testid="preview-detach"]').click()
+  await previewWindowOpen()
+  await until(async () => (await win.locator('.preview-pane').count()) === 0, 'no pane left beside the editor')
+  await until(async () => (await webviewCount()) === 1 && (await pageLoaded()), 'the page loaded in the window, and only there')
+  assert.equal(await inPage('document.title'), 'A test post')
+  const titles = (await windows()).filter((w) => w.preview).map((w) => w.title)
+  assert.deepEqual(titles, ['post.md — Preview'])
+})
+
+test('the window follows the tab in front', async () => {
+  await switchTo('other.md')
+  const message = previewPage().locator('.preview-message')
+  await message.waitFor({ state: 'visible' })
+  assert.equal(await message.textContent(), 'This document has no preview')
+  assert.equal(await previewWindowCount(), 1, 'the window stays open')
+
+  await switchTo('post.md')
+  await until(async () => (await message.count()) === 0, 'the page is back')
+})
+
+test('a modified click in the window puts the caret in the editor', async () => {
+  const n = 24
+  const point = await inPage(`(() => {
+    const p = [...document.querySelectorAll('.body.markup p')].find((el) => el.textContent.includes('${word(n)}'))
+    p.scrollIntoView({ block: 'center' })
+    const text = p.firstChild
+    const range = document.createRange()
+    const at = text.nodeValue.indexOf('${word(n)}')
+    range.setStart(text, at + 2)
+    range.setEnd(text, at + 3)
+    const r = range.getBoundingClientRect()
+    return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }
+  })()`)
+  await win.waitForTimeout(200)
+  await t.app.evaluate(({ webContents }, { point, modifiers }) => {
+    const guest = webContents.getAllWebContents().find((w) => w.getType() === 'webview')
+    const event = { x: point.x, y: point.y, button: 'left', clickCount: 1, modifiers }
+    guest.sendInputEvent({ type: 'mouseDown', ...event })
+    guest.sendInputEvent({ type: 'mouseUp', ...event })
+  }, { point, modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] })
+
+  const caret = await until(
+    () => win.evaluate(() => {
+      const selection = document.getSelection()
+      const node = selection && selection.anchorNode
+      const block = node && (node.nodeType === 3 ? node.parentElement : node).closest('#ag-editor-id .ag-paragraph')
+      return block && block.textContent.includes('Paragraph 24') ? { text: node.textContent, offset: selection.anchorOffset } : null
+    }),
+    'the caret in paragraph 24'
+  )
+  const at = caret.text.indexOf(word(n))
+  assert.ok(caret.offset >= at + 1 && caret.offset <= at + 4, `caret in ${word(n)}: ${caret.offset} vs ${at}`)
+})
+
+test('the reveal command scrolls the page in the window to the caret', async () => {
+  await inPage('window.scrollTo(0, document.body.scrollHeight), true')
+  await t.caretAtEndOf(word(3))
+  await fromMenu('mt::preview-reveal-caret')
+  await until(async () => {
+    const top = await inPage(`[...document.querySelectorAll('.body.markup p')][2].getBoundingClientRect().top`)
+    return top > 0 && top < (await inPage('window.innerHeight'))
+  }, 'paragraph 3 in view in the window')
+})
+
+test('the window button brings the preview back beside the editor', async () => {
+  await previewPage().locator('[data-testid="preview-dock"]').click()
+  await until(async () => (await previewWindowCount()) === 0, 'the window closed')
+  await win.locator('.blog-preview webview').waitFor({ state: 'visible' })
+  await until(pageLoaded, 'the page loaded beside the editor again')
+})
+
+test('closing the window hides the preview, and showing it again reopens the window', async () => {
+  await win.locator('[data-testid="preview-detach"]').click()
+  await previewWindowOpen()
+  await until(pageLoaded, 'the page loaded in the window')
+
+  await t.app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('type=preview')).close()
+  })
+  await until(async () => (await previewWindowCount()) === 0, 'the window closed')
+  const button = win.locator('[data-testid="toggle-preview"]')
+  await until(async () => !(await button.evaluate((el) => el.classList.contains('on'))), 'the preview counts as hidden')
+  assert.equal(await win.locator('.preview-pane').count(), 0, 'and is not beside the editor either')
+
+  await button.click()
+  await previewWindowOpen()
+  await until(pageLoaded, 'with the page')
+  assert.deepEqual(t.errors(), [])
+})

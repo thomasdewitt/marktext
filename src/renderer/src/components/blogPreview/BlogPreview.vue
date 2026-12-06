@@ -2,47 +2,39 @@
   <div class="blog-preview">
     <div ref="hostRef" class="blog-preview-page"></div>
     <div v-if="held" class="blog-preview-hint">{{ t('blogPreview.pageNotUpdated') }}</div>
-    <button
-      class="blog-preview-close"
-      data-testid="blog-preview-close"
-      :title="t('blogPreview.closePreview')"
-      :aria-label="t('blogPreview.closePreview')"
-      @click="setPreviewVisible(false)"
-    >
-      <svg class="icon" aria-hidden="true">
-        <use xlink:href="#icon-close-small"></use>
-      </svg>
-    </button>
   </div>
 </template>
 
 <script setup>
-// The paired page of the current tab, in a <webview> (see src/main/blogPreview
-// for how it is served and locked down, and src/preload/blogPreview.js for
-// the script that runs in it). It reloads after every write of the page
-// (`blogPost.revision`), forwards modified clicks to the editor and scrolls
-// to the blocks the editor asks for (see editorBridge.js). It also reloads
-// when the page or a file next to it changes on disk (see
-// src/main/blogPreview/watchPage.js). The button in its corner hides the
-// pane, as View > Toggle Blog Preview does.
+// A blog post's page, in a <webview> (see src/main/blogPreview for how it is
+// served and locked down, and src/preload/blogPreview.js for the script that
+// runs in it). It reloads after every write of the page (`revision`) and when
+// the page or a file next to it changes on disk (see
+// src/main/blogPreview/watchPage.js), reports modified clicks
+// (`go-to-source`) and scrolls to the block it is asked for (`reveal`).
+//
+// It reads nothing but its props, so the same component serves beside the
+// editor and in the preview's own window (see ../preview/PreviewPane.vue).
 
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { storeToRefs } from 'pinia'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import log from 'electron-log'
-import bus from '@/bus'
 import notice from '@/services/notification'
-import { useEditorStore } from '@/store/editor'
 import { BLOG_PREVIEW_PARTITION } from 'common/blogPreview'
 import { createIpcRegistry } from '../../util/ipcSubscriptions'
-import { pairedPage, setPreviewVisible } from './paneState'
+
+const props = defineProps({
+  // The page to show. Null keeps the last one (its tab is not in front).
+  htmlPath: { type: String, default: null },
+  // Changes when MarkText wrote the page again.
+  revision: { type: Number, default: 0 },
+  // The page is behind the note: a write is being held back.
+  held: { type: Boolean, default: false }
+})
+// A modified click in the page: what the page's script reported.
+const emit = defineEmits(['go-to-source'])
 
 const { t } = useI18n()
-const { currentFile } = storeToRefs(useEditorStore())
-
-const htmlPath = computed(() => pairedPage(currentFile.value))
-const revision = computed(() => currentFile.value?.blogPost?.revision ?? null)
-const held = computed(() => !!currentFile.value?.blogPost?.held)
 
 const hostRef = ref(null)
 let view = null
@@ -62,7 +54,7 @@ const ipc = createIpcRegistry()
 
 const onMessage = ({ channel, args }) => {
   if (channel === 'go-to-source') {
-    bus.emit('blog-preview:go-to-source', args[0])
+    emit('go-to-source', args[0])
   } else if (channel === 'revealed' && !args[0].found) {
     notice.notify({ title: '', message: t('blogPreview.notOnPage'), type: 'warning', time: 2500 })
   }
@@ -110,7 +102,7 @@ const show = async (pathname) => {
     log.error('Blog preview:', error)
     return
   }
-  if (pathname !== htmlPath.value) return // the tab changed meanwhile
+  if (pathname !== props.htmlPath) return // the tab changed meanwhile
   shownPath = pathname
   loadedAt = Date.now()
   // Kept while another tab is in front, so the page is current on return.
@@ -139,7 +131,7 @@ const navigate = (url) => {
   })
 }
 
-watch([htmlPath, revision], ([path, current], [, previous]) => {
+watch([() => props.htmlPath, () => props.revision], ([path, current], [, previous]) => {
   if (!path) return
   if (path !== shownPath) {
     show(path)
@@ -149,8 +141,9 @@ watch([htmlPath, revision], ([path, current], [, previous]) => {
 })
 
 // Reads the page and everything it loads from disk again. Called after each
-// write of the page, and by View > Reload Images and Preview for changes made
-// outside MarkText: the site's stylesheet, a script, data the page draws from.
+// write of the page, and by the host for View > Reload Images and Preview
+// (changes made outside MarkText: the site's stylesheet, a script, data the
+// page draws from).
 const reload = () => {
   if (!view) return
   loadedAt = Date.now()
@@ -169,7 +162,8 @@ const onPageChanged = (_event, { changedAt }) => {
   if (changedAt >= loadedAt) reload()
 }
 
-const onReveal = (target) => {
+// Scroll the page to a block: `target` is what blockMap.js's findBlockElement returns.
+const reveal = (target) => {
   if (view && isReady) {
     view.send('reveal', target)
   } else {
@@ -177,17 +171,14 @@ const onReveal = (target) => {
   }
 }
 
+defineExpose({ reveal, reload })
+
 onMounted(() => {
-  bus.on('blog-preview:reveal', onReveal)
-  // The same command reloads the editor's images (see LISTEN_FOR_RELOAD_IMAGES).
-  bus.on('invalidate-image-cache', reload)
   ipc.subscribe('mt::blog-preview-page-changed', onPageChanged)
-  if (htmlPath.value) show(htmlPath.value)
+  if (props.htmlPath) show(props.htmlPath)
 })
 
 onBeforeUnmount(() => {
-  bus.off('blog-preview:reveal', onReveal)
-  bus.off('invalidate-image-cache', reload)
   ipc.tearDown()
   window.electron.ipcRenderer.send('mt::blog-preview-watch', null)
 })
@@ -195,10 +186,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .blog-preview {
-  flex: none; /* its width is set by the split (editorWithTabs/index.vue) */
   position: relative;
+  width: 100%;
   height: 100%;
-  min-width: 0;
   background: #fff; /* the site's page background, also while loading */
 }
 .blog-preview-page,
@@ -212,7 +202,7 @@ onBeforeUnmount(() => {
 .blog-preview-hint {
   position: absolute;
   top: 8px;
-  right: 40px; /* left of the close button */
+  right: 72px; /* left of the pane's buttons */
   padding: 2px 8px;
   border-radius: 3px;
   font-size: 12px;
@@ -220,31 +210,5 @@ onBeforeUnmount(() => {
   background: var(--floatBgColor);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
   pointer-events: none;
-}
-.blog-preview-close {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  color: var(--editorColor80);
-  background: var(--floatBgColor);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-  opacity: 0.7;
-}
-.blog-preview-close:hover {
-  opacity: 1;
-}
-.blog-preview-close .icon {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
 }
 </style>

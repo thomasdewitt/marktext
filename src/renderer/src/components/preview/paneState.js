@@ -1,13 +1,16 @@
-// Whether the blog preview pane is shown, and how wide, remembered across
-// sessions in the window's localStorage (as the sidebar width is).
+// Whether the preview of a document is shown, where (beside the editor or in
+// a window of its own) and how wide, remembered across sessions in the
+// window's localStorage (as the sidebar width is).
 
 import { ref } from 'vue'
 
-const VISIBLE_KEY = 'blog-preview-visible'
-const FRACTION_KEY = 'blog-preview-fraction'
+const VISIBLE_KEY = 'preview-visible'
+const DETACHED_KEY = 'preview-detached'
+const FRACTION_KEY = 'preview-fraction'
 
-// Below these the editor or the page stops being usable. The site's CSS is
-// responsive, so the page copes with a phone-sized pane.
+// Below these the editor or the preview stops being usable. A blog page's CSS
+// is responsive and a PDF is scaled to the pane, so both cope with a
+// phone-sized pane.
 export const MIN_EDITOR_WIDTH = 320
 export const MIN_PREVIEW_WIDTH = 260
 const DEFAULT_FRACTION = 0.45
@@ -28,10 +31,13 @@ export const previewWidth = (total, fraction) => {
   return Math.round(Math.min(Math.max(total * clampFraction(fraction), low), high))
 }
 
-/** Whether the pane is shown for a paired file (the View menu toggles it). */
+/** Whether the preview is shown for a document that has one. */
 export const previewVisible = ref(localStorage.getItem(VISIBLE_KEY) !== 'false')
 
-/** The share of the editor area the pane takes. */
+/** Whether the preview, when shown, is in its own window rather than beside the editor. */
+export const previewDetached = ref(localStorage.getItem(DETACHED_KEY) === 'true')
+
+/** The share of the editor area the docked preview takes. */
 export const previewFraction = ref(clampFraction(localStorage.getItem(FRACTION_KEY)))
 
 export const setPreviewVisible = (visible) => {
@@ -39,10 +45,12 @@ export const setPreviewVisible = (visible) => {
   localStorage.setItem(VISIBLE_KEY, String(previewVisible.value))
 }
 
+export const setPreviewDetached = (detached) => {
+  previewDetached.value = !!detached
+  localStorage.setItem(DETACHED_KEY, String(previewDetached.value))
+}
+
 export const setPreviewFraction = (fraction) => {
   previewFraction.value = clampFraction(fraction)
   localStorage.setItem(FRACTION_KEY, String(previewFraction.value))
 }
-
-/** The paired page of a tab, or null (`blogPost` is missing on older tabs). */
-export const pairedPage = (file) => (file && file.blogPost && file.blogPost.htmlPath) || null

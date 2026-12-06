@@ -131,8 +131,8 @@
       "toc": "Inhaltsverzeichnis",
       "toggleTableOfContents": "Inhaltsverzeichnis umschalten",
       "reloadImages": "Bilder neu laden",
-      "toggleBlogPreview": "Blog-Vorschau ein/aus",
-      "revealInBlogPreview": "Cursor in der Blog-Vorschau zeigen",
+      "togglePreview": "Blog-Vorschau ein/aus",
+      "revealInPreview": "Cursor in der Blog-Vorschau zeigen",
       "showDeveloperTools": "Entwicklertools anzeigen",
       "reloadWindow": "Fenster neu laden"
     },

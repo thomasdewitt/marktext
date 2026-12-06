@@ -70,18 +70,18 @@ export const toggleTypewriterMode = (win) => {
   toggleTypeMode(win, 'typewriter')
 }
 
-// The blog preview: the paired .html page beside the editor
-// (renderer/src/components/blogPreview).
-export const toggleBlogPreview = (win) => {
+// The preview of the document in front: a blog post's page or a LaTeX
+// document's PDF (renderer/src/components/preview).
+export const togglePreview = (win) => {
   if (win && win.webContents) {
-    win.webContents.send('mt::blog-preview-toggle')
+    win.webContents.send('mt::preview-toggle')
   }
 }
 
-// Scroll the blog preview to the block the caret is in.
-export const revealInBlogPreview = (win) => {
+// Scroll the preview to where the caret is.
+export const revealInPreview = (win) => {
   if (win && win.webContents) {
-    win.webContents.send('mt::blog-preview-reveal-caret')
+    win.webContents.send('mt::preview-reveal-caret')
   }
 }
 
@@ -101,8 +101,8 @@ export const loadViewCommands = (commandManager) => {
   commandManager.add(COMMANDS.VIEW_TOGGLE_SIDEBAR, toggleSidebar)
   commandManager.add(COMMANDS.VIEW_TOGGLE_TABBAR, toggleTabBar)
   commandManager.add(COMMANDS.VIEW_TOGGLE_TOC, showTableOfContents)
-  commandManager.add(COMMANDS.VIEW_TOGGLE_BLOG_PREVIEW, toggleBlogPreview)
-  commandManager.add(COMMANDS.VIEW_REVEAL_IN_BLOG_PREVIEW, revealInBlogPreview)
+  commandManager.add(COMMANDS.VIEW_TOGGLE_PREVIEW, togglePreview)
+  commandManager.add(COMMANDS.VIEW_REVEAL_IN_PREVIEW, revealInPreview)
   commandManager.add(COMMANDS.VIEW_TYPEWRITER_MODE, toggleTypewriterMode)
 
   commandManager.add(COMMANDS.VIEW_DEV_RELOAD, debugReloadWindow)

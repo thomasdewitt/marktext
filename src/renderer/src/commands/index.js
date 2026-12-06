@@ -583,15 +583,15 @@ const commands = [
     }
   },
   {
-    id: 'view.toggle-blog-preview',
+    id: 'view.toggle-preview',
     execute: async () => {
-      dispatchIpcLocally('mt::blog-preview-toggle')
+      dispatchIpcLocally('mt::preview-toggle')
     }
   },
   {
-    id: 'view.reveal-in-blog-preview',
+    id: 'view.reveal-in-preview',
     execute: async () => {
-      dispatchIpcLocally('mt::blog-preview-reveal-caret')
+      dispatchIpcLocally('mt::preview-reveal-caret')
     }
   },
 
