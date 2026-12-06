@@ -366,7 +366,8 @@ export const lookupLine = (pages, tag, line) => {
   pages.forEach((page, number) => {
     if (!page) return
     page.boxes.forEach((box, index) => {
-      if (box.tag === tag) add(box.line, number, index)
+      // An empty box (hyperref leaves them at \begin{document} on later pages) shows nothing.
+      if (box.tag === tag && box.width > 0) add(box.line, number, index)
     })
     for (const node of page.nodes) {
       if (node.tag !== tag) continue

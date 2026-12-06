@@ -252,8 +252,6 @@ const SILENT = {
   baselineskip: 0,
   parindent: 0,
   parskip: 0,
-  affil: 0,
-  correspondence: 0,
   runningtitle: 1,
   runningauthor: 1,
   received: 1,
@@ -261,8 +259,7 @@ const SILENT = {
   revised: 1,
   accepted: 1,
   published: 1,
-  firstpage: 1,
-  Author: 0
+  firstpage: 1
 }
 // Of these, the arguments that print text after all (`\href{url}{text}`
 // prints its second, `\multicolumn{n}{spec}{text}` its third).
@@ -274,6 +271,22 @@ const CITE = /^(?:[cC]ite\w*|[pP]arencite|[tT]extcite|[aA]utocite|[fF]ootcite|[s
 const REF = /^(?:ref|eqref|autoref|cref|Cref|pageref|nameref|vref|Vref|labelcref|subref)$/
 const GENERATED = new Set(['today', 'thepage', 'pageref', 'item', 'bibitem'])
 const SECTIONING = new Set(['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph', 'subparagraph'])
+// The title block's commands: \maketitle prints their arguments, which may
+// be given in the preamble. How many arguments print (Copernicus's
+// \Author[1]{Given}{Surname} has two); optional ones (an affiliation's
+// number) do not.
+const TITLE_ARGS = {
+  title: 1,
+  subtitle: 1,
+  author: 1,
+  date: 1,
+  Author: 2,
+  affil: 1,
+  affiliation: 1,
+  address: 1,
+  institute: 1,
+  correspondence: 1
+}
 // Commands that print exactly their name.
 const NAMED = { LaTeX: 'latex', TeX: 'tex', LaTeXe: 'latex2e', BibTeX: 'bibtex', ss: 'ss', SS: 'ss', o: 'o', O: 'o', aa: 'a', AA: 'a', ae: 'ae', AE: 'ae', oe: 'oe', OE: 'oe', l: 'l', L: 'l', i: 'i', j: 'j', dh: 'd', DH: 'd', th: 'th', TH: 'th' }
 // Math operators printed as their names.
@@ -470,10 +483,21 @@ export const foldLatex = (text) => {
   const envs = [] // { name, start, numbered, rowNumbered }
   let math = null // { start, display, closer, env }
   let preamble = /\\begin\s*\{document\}/.test(text)
+  // The end of the title block arguments being read (see TITLE_ARGS), which
+  // print even in the preamble, and the closing braces between them.
+  let titleArgsEnd = -1
+  const argBreaks = new Set()
 
   let i = 0
   while (i < text.length) {
     const ch = text[i]
+
+    if (argBreaks.has(i)) {
+      // The end of a title block argument, or an optional argument after it.
+      if (text[i] === '}') sep(i)
+      i++
+      continue
+    }
 
     if (ch === '%') {
       // A comment runs to the line end and takes the line end with it.
@@ -579,6 +603,23 @@ export const foldLatex = (text) => {
 
       if ((name === 'nonumber' || name === 'notag') && envs.length) envs[envs.length - 1].rowNumbered = false
 
+      if (name in TITLE_ARGS) {
+        // Read on into the arguments, a word break between each two.
+        let end = skipOptional(k)
+        const first = end
+        for (let n = TITLE_ARGS[name]; n > 0; n--) {
+          const [, aEnd] = argument(end)
+          argBreaks.add(aEnd - 1)
+          end = skipOptional(aEnd)
+          // Optional arguments between them print nothing either.
+          for (let o = aEnd; o < end; o++) argBreaks.add(o)
+        }
+        titleArgsEnd = end
+        sep(start)
+        i = first
+        continue
+      }
+
       if (CITE.test(name)) {
         let j = skipOptional(k)
         const [aStart, aEnd] = argument(j)
@@ -598,10 +639,10 @@ export const foldLatex = (text) => {
         i = aEnd
         continue
       }
-      if (name === 'footnote' || name === 'footnotetext') {
+      if (name === 'footnote' || name === 'footnotetext' || name === 'thanks') {
         const j = skipOptional(k)
         const [aStart, aEnd] = argument(j)
-        if (name === 'footnote') placeholder({ kind: 'footnote', start, end: aEnd, target: start })
+        if (name !== 'footnotetext') placeholder({ kind: 'footnote', start, end: aEnd, target: start })
         spans.push({ kind: 'footnote', start, end: aEnd })
         sep(start)
         i = text[aStart] === '{' ? aStart + 1 : aStart
@@ -737,7 +778,7 @@ export const foldLatex = (text) => {
       i++
       continue
     }
-    if (preamble) {
+    if (preamble && i >= titleArgsEnd) {
       // Before \begin{document} only the arguments of commands like \title print.
       i++
       continue
@@ -1380,7 +1421,22 @@ export const locateOnPage = (words, context, nearBoxes = []) => {
   const query = { ...context }
   const { q, caret, first, last } = contextQuery(query)
   if (!q.trim()) return null
-  const result = align(q, page.folded, from, to)
+  let result = align(q, page.folded, from, to)
+  // When the words near the boxes do not hold the clicked word itself (the
+  // title block, which SyncTeX credits to the class's \maketitle and not to
+  // the \title line), the whole of the pages given, if that does.
+  const holdsWord = (r) => {
+    for (let k = first; k <= last; k++) {
+      const p = r && r.pairs.get(k)
+      if (p && p.how === 'match' && page.folded[p.j] === q[k]) return true
+    }
+    return false
+  }
+  const narrowed = from > 0 || to < page.folded.length
+  if (narrowed && first !== -1 && q[first] !== PLACEHOLDER && (!holdsWord(result) || result.score < CONFIDENT * selfScore(q))) {
+    const wide = align(q, page.folded, 0, page.folded.length)
+    if (holdsWord(wide) && (!result || wide.score > result.score)) result = wide
+  }
   if (!result || result.score < Math.min(CONFIDENT * selfScore(q), 12)) return null
 
   const boxOf = (w, c) => {

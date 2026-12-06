@@ -523,9 +523,18 @@ export const gradeDocument = async ({ pdf, root, samples = 400, seed = 1, reach 
     forward.time += performance.now() - t0
     forward.total++
     const target = words[w]
-    const wordOk = box && candidates[box.index] === target
+    // Every caret between the same two letters is the same place: before or
+    // after the punctuation between them ("gap|-abort", "gap-|abort"), and,
+    // for a word hyphenated at a line end, the start of its second part.
+    const lo = offset > 0 ? entry.chars[offset - 1].rawIndex + 1 : rawOffset
+    const carets = []
+    for (let r = lo; r <= rawOffset; r++) carets.push({ word: target, x: target.edges[r] })
+    const nextWord = words[w + 1]
+    if (offset === entry.chars.length && /-$/.test(target.text) && nextWord) carets.push({ word: nextWord, x: nextWord.edges[0] })
+    const got = box && candidates[box.index]
+    const wordOk = Boolean(got && carets.some((c) => c.word === got))
     forward.word += wordOk ? 1 : 0
-    const charOk = wordOk && Math.abs(box.caret - target.edges[rawOffset]) < 0.01
+    const charOk = wordOk && carets.some((c) => c.word === got && Math.abs(box.caret - c.x) < 0.01)
     forward.char += charOk ? 1 : 0
     if (!charOk && forward.misses.length < 12) {
       forward.misses.push({ word: target.text, rawOffset, got: box ? `${candidates[box.index].text}@${box.caret.toFixed(1)} (want ${target.edges[rawOffset].toFixed(1)})` : 'none', context: context && [...context.before, `[${context.word}|${context.offset}]`, ...context.after].join(' '), boxes: boxes.length })
