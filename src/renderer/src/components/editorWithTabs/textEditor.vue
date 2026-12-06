@@ -13,9 +13,9 @@
 </template>
 
 <script setup>
-// The editor for every kind of file that is not Markdown (see
-// common/filesystem/documentKind): one CodeMirror view (src/renderer/src/editor)
-// whose document is the current tab's text.
+// The editor for every kind of file (see common/filesystem/documentKind):
+// one CodeMirror view (src/renderer/src/editor) whose document is the
+// current tab's text, read through the language layer of its kind.
 //
 // Each tab keeps its own document, undo history and scroll position while
 // another tab is in front. Every edit goes to the store at once, so what a
@@ -45,7 +45,7 @@ const editorStore = useEditorStore()
 const navigatorStore = useNavigatorStore()
 const ipc = createIpcRegistry()
 const { currentFile } = storeToRefs(editorStore)
-const { editorFontFamily, codeFontFamily, fontSize, lineHeight, sourceCode } = storeToRefs(
+const { editorFontFamily, codeFontFamily, fontSize, lineHeight, sourceCode, superSubScript, footnote } = storeToRefs(
   usePreferencesStore()
 )
 
@@ -60,10 +60,21 @@ let summaryTimer = null
 // Shown as plain source: a kind with no language layer, or source code mode.
 const layer = computed(() => (sourceCode.value ? null : languageLayer(kindOfTab(currentFile.value))))
 const isPlain = computed(() => !layer.value)
+// What a layer is told about the document and the preferences (see languages/index.js).
+const layerOptions = computed(() => ({
+  pathname: (currentFile.value && currentFile.value.pathname) || null,
+  superSubScript: superSubScript.value,
+  footnote: footnote.value
+}))
+// The layer as the editor takes it, or null for plain source.
+const layerExtension = () => (layer.value ? layer.value.extension(layerOptions.value) : null)
 
-// The headings of the text, in the shape the sidebar lists them.
-const headings = (text) =>
-  layer.value ? layer.value.outline(text).map(({ level, title, line }) => ({ lvl: level, content: title, line })) : []
+// The headings of the text, in the shape the sidebar lists them (in source
+// code mode too: the sidebar is the same document's).
+const headings = (text) => {
+  const reader = languageLayer(kindOfTab(currentFile.value))
+  return reader ? reader.outline(text).map(({ level, title, line }) => ({ lvl: level, content: title, line })) : []
+}
 // The lines of the shown tab's headings, as last listed: for jumps from the
 // sidebar and for marking there the heading the caret is under.
 let headingLines = []
@@ -101,9 +112,9 @@ const show = (tab, text) => {
     snapshots.delete(tab.id)
     if (kept) {
       editor.restore(kept)
-      editor.setLanguage(layer.value && layer.value.extension())
+      editor.setLanguage(layerExtension())
     } else {
-      editor.open(text, layer.value && layer.value.extension())
+      editor.open(text, layerExtension())
     }
     summarize()
   }
@@ -200,12 +211,11 @@ const onFindAction = (action) => isInFront() && editorStore.SEARCH(editor.findSt
 // The store announces a tab coming to the front and a tab reloaded from disk.
 const onFileChanged = ({ id, markdown }) => {
   const tab = currentFile.value
-  if (!editor || !tab || tab.id !== id || kindOfTab(tab) === 'markdown') return
+  if (!editor || !tab || tab.id !== id) return
   if (typeof markdown === 'string') show(tab, markdown)
 }
 
-// The Edit menu's items arrive on the bus. They are for this editor while
-// one of its tabs is in front (Muya is not mounted then).
+// The menus' items arrive on the bus.
 const isInFront = () => !!editor && !!currentFile.value && currentFile.value.id === shownId
 const menuActions = {
   undo: () => isInFront() && editor.undo(),
@@ -213,8 +223,34 @@ const menuActions = {
   selectAll: () => isInFront() && editor.selectAll()
 }
 
-watch(layer, (value) => {
-  if (editor) editor.setLanguage(value && value.extension())
+// A Format or Paragraph menu item, by the name the menu sends. Nothing
+// happens for a kind of document the menu does not apply to.
+const runMenuCommand = (menu) => (name) => {
+  const command = isInFront() && layer.value && layer.value[menu] && layer.value[menu][name]
+  if (command) editor.run(command)
+}
+
+// The Format menu ticks the formats in force at the selection. The main
+// process is told when they change.
+let reportedFormats = ''
+const reportFormats = (state) => {
+  const formats = layer.value && layer.value.activeFormats ? layer.value.activeFormats(state) : []
+  const key = formats.join(' ')
+  if (key === reportedFormats) return
+  reportedFormats = key
+  editorStore.SELECTION_FORMATS(formats.map((type) => ({ type })))
+}
+
+const onCaret = (position, state) => {
+  reportHeadingAtCaret(position)
+  reportFormats(state)
+}
+
+// The layer changes with the kind of document and source code mode, and is
+// told again when the document gets another path (Save As) or a preference
+// it reads changes.
+watch([layer, layerOptions], () => {
+  if (editor) editor.setLanguage(layerExtension())
 })
 
 // A closed tab's document is not kept.
@@ -233,6 +269,8 @@ const busHandlers = {
   searchValue: onSearch,
   replaceValue: onReplace,
   'find-action': onFindAction,
+  format: runMenuCommand('format'),
+  paragraph: runMenuCommand('paragraph'),
   ...menuActions
 }
 
@@ -240,7 +278,7 @@ onMounted(() => {
   editor = createEditor({
     parent: hostRef.value,
     onChange: commit,
-    onCaret: reportHeadingAtCaret,
+    onCaret,
     onModClick: revealInPdf
   })
   for (const [name, handler] of Object.entries(busHandlers)) bus.on(name, handler)

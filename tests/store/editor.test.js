@@ -153,78 +153,12 @@ describe('editor store', () => {
     expect(store.tabs[0].notifications).toEqual([])
   })
 
-  it('does not mark a tab dirty when Muya normalises markdown after an external file change', () => {
-    const store = useEditorStore()
-    const tab = {
-      id: 'tab-1',
-      pathname: '/tmp/example.md',
-      filename: 'example.md',
-      markdown: '# Heading\n',
-      isSaved: true,
-      trimTrailingNewline: 1,
-      notifications: [],
-      history: {
-        stack: [],
-        index: -1
-      }
-    }
-
-    store.tabs = [tab]
-    store.currentFile = tab
-
-    // An external program rewrote the file; the watcher delivers the raw content.
-    store.loadChange({
-      pathname: '/tmp/example.md',
-      data: {
-        markdown: '#Heading\n- item\n',
-        filename: 'example.md',
-        pathname: '/tmp/example.md',
-        encoding: { encoding: 'utf8', isBom: false },
-        lineEnding: 'lf',
-        adjustLineEndingOnSave: false,
-        trimTrailingNewline: 1
-      }
-    })
-
-    const reloaded = store.currentFile
-    expect(reloaded.isSaved).toBe(true)
-    expect(reloaded._pendingMuyaRoundtrip).toBe(true)
-
-    // Muya re-exports the normalised markdown on its first change event.
-    store.LISTEN_FOR_CONTENT_CHANGE({
-      id: 'muya',
-      markdown: '# Heading\n\n- item\n',
-      wordCount: null,
-      cursor: null,
-      muyaIndexCursor: null,
-      history: null,
-      toc: [],
-      blocks: []
-    })
-
-    // The normalising round-trip must not mark the reloaded tab dirty.
-    expect(store.currentFile.isSaved).toBe(true)
-    expect(store.currentFile._pendingMuyaRoundtrip).toBe(false)
-
-    // A subsequent real edit is still tracked as dirty.
-    store.LISTEN_FOR_CONTENT_CHANGE({
-      id: 'muya',
-      markdown: '# Heading\n\n- item\n\nnew text\n',
-      wordCount: null,
-      cursor: null,
-      muyaIndexCursor: null,
-      history: null,
-      toc: [],
-      blocks: []
-    })
-    expect(store.currentFile.isSaved).toBe(false)
-  })
-
-  it('does not mark a freshly opened file as unsaved when Muya normalises markdown on first change', () => {
+  it('keeps a file exactly as opened, and marks it unsaved on the first edit', () => {
     const store = useEditorStore()
     store.NEW_TAB_WITH_CONTENT({
       markdownDocument: {
-        markdown: '#Heading\n- item\n',
+        // No space after the #, no blank line, no final newline: the text is the file's.
+        markdown: '#Heading\n- item',
         filename: 'example.md',
         pathname: '/tmp/example.md',
         encoding: { encoding: 'utf8', isBom: false },
@@ -233,67 +167,19 @@ describe('editor store', () => {
         trimTrailingNewline: 1
       }
     })
-
     const tab = store.currentFile
+    expect(tab.markdown).toBe('#Heading\n- item')
     expect(tab.isSaved).toBe(true)
-    expect(tab._pendingMuyaRoundtrip).toBe(true)
 
-    // Simulate Muya's first change event with re-exported (normalised) markdown.
-    store.LISTEN_FOR_CONTENT_CHANGE({
-      id: 'muya',
-      markdown: '# Heading\n\n- item\n',
-      wordCount: null,
-      cursor: null,
-      muyaIndexCursor: null,
-      history: null,
-      toc: [],
-      blocks: []
-    })
-
+    // What the editor reads from the whole text a moment later is not an edit.
+    const toc = [{ lvl: 1, content: 'Heading', line: 1 }]
+    store.LISTEN_FOR_CONTENT_CHANGE({ id: tab.id, markdown: '#Heading\n- item', wordCount: { word: 2 }, toc })
     expect(store.currentFile.isSaved).toBe(true)
-    expect(store.currentFile._pendingMuyaRoundtrip).toBe(false)
-    expect(store.currentFile.markdown).toBe('# Heading\n\n- item\n')
-  })
+    expect(store.listToc).toEqual(toc)
 
-  it('marks the file as unsaved on the next real edit after the round-trip event', () => {
-    const store = useEditorStore()
-    store.NEW_TAB_WITH_CONTENT({
-      markdownDocument: {
-        markdown: '#Heading\n',
-        filename: 'example.md',
-        pathname: '/tmp/example.md',
-        encoding: { encoding: 'utf8', isBom: false },
-        lineEnding: 'lf',
-        adjustLineEndingOnSave: false,
-        trimTrailingNewline: 1
-      }
-    })
-
-    // Muya's normalising round-trip
-    store.LISTEN_FOR_CONTENT_CHANGE({
-      id: 'muya',
-      markdown: '# Heading\n',
-      wordCount: null,
-      cursor: null,
-      muyaIndexCursor: null,
-      history: null,
-      toc: [],
-      blocks: []
-    })
-    expect(store.currentFile.isSaved).toBe(true)
-
-    // Real user edit
-    store.LISTEN_FOR_CONTENT_CHANGE({
-      id: 'muya',
-      markdown: '# Heading\n\nnew text\n',
-      wordCount: null,
-      cursor: null,
-      muyaIndexCursor: null,
-      history: null,
-      toc: [],
-      blocks: []
-    })
+    store.LISTEN_FOR_CONTENT_CHANGE({ id: tab.id, markdown: '#Heading\n- item\n- another' })
     expect(store.currentFile.isSaved).toBe(false)
+    expect(store.currentFile.markdown).toBe('#Heading\n- item\n- another')
   })
 
   it('persists zoom changes to preferences via SET_SINGLE_PREFERENCE', () => {
@@ -309,47 +195,6 @@ describe('editor store', () => {
       value: 1.25
     })
     expect(global.window.electron.webFrame.setZoomFactor).toHaveBeenCalledWith(1.25)
-  })
-
-  it('clears the round-trip flag even when Muya output happens to match the input', () => {
-    const store = useEditorStore()
-    store.NEW_TAB_WITH_CONTENT({
-      markdownDocument: {
-        markdown: '# Heading\n',
-        filename: 'example.md',
-        pathname: '/tmp/example.md',
-        encoding: { encoding: 'utf8', isBom: false },
-        lineEnding: 'lf',
-        adjustLineEndingOnSave: false,
-        trimTrailingNewline: 1
-      }
-    })
-
-    // Identical round-trip — no diff, but flag must still be cleared so the
-    // next real edit is correctly tracked as dirty.
-    store.LISTEN_FOR_CONTENT_CHANGE({
-      id: 'muya',
-      markdown: '# Heading\n',
-      wordCount: null,
-      cursor: null,
-      muyaIndexCursor: null,
-      history: null,
-      toc: [],
-      blocks: []
-    })
-    expect(store.currentFile._pendingMuyaRoundtrip).toBe(false)
-
-    store.LISTEN_FOR_CONTENT_CHANGE({
-      id: 'muya',
-      markdown: '# Heading\n\nedit\n',
-      wordCount: null,
-      cursor: null,
-      muyaIndexCursor: null,
-      history: null,
-      toc: [],
-      blocks: []
-    })
-    expect(store.currentFile.isSaved).toBe(false)
   })
 
   it('marks the file dirty (not saved) when the line ending changes in memory', () => {

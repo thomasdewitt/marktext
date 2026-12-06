@@ -17,13 +17,7 @@
       <recent v-if="!hasCurrentFile && init"></recent>
       <editor-with-tabs
         v-if="hasCurrentFile && init"
-        :markdown="markdown"
-        :cursor="cursor"
-        :muyaIndexCursor="muyaIndexCursor"
-        :source-code="sourceCode"
         :show-tab-bar="showTabBar"
-        :text-direction="textDirection"
-        :platform="platform"
       ></editor-with-tabs>
       <command-palette></command-palette>
       <about-dialog></about-dialog>
@@ -77,7 +71,7 @@ const timer = ref(null)
 // States from Pini
 const { windowActive, platform, init } = storeToRefs(mainStore)
 const { showTabBar } = storeToRefs(layoutStore)
-const { sourceCode, theme, customCss, textDirection, zoom } = storeToRefs(preferencesStore)
+const { theme, customCss, zoom } = storeToRefs(preferencesStore)
 const { projectTree } = storeToRefs(projectStore)
 const { currentFile } = storeToRefs(editorStore)
 
@@ -85,9 +79,7 @@ const pathname = computed(() => currentFile.value?.pathname)
 const filename = computed(() => currentFile.value?.filename)
 const isSaved = computed(() => currentFile.value?.isSaved)
 const markdown = computed(() => currentFile.value?.markdown)
-const cursor = computed(() => currentFile.value?.cursor)
 const wordCount = computed(() => currentFile.value?.wordCount)
-const muyaIndexCursor = computed(() => currentFile.value?.muyaIndexCursor)
 
 const hasCurrentFile = computed(() => {
   return markdown.value !== undefined

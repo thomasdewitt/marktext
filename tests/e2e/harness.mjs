@@ -219,7 +219,7 @@ export const startApp = async ({
       [width, height]
     )
     if (open.length) {
-      await win.waitForSelector('#ag-editor-id .ag-paragraph, .text-editor .cm-content', { timeout: 30000 })
+      await win.waitForSelector('.text-editor .cm-content', { timeout: 30000 })
     }
     await settle(win, 150)
   } catch (error) {
@@ -276,28 +276,60 @@ export const startApp = async ({
       return file
     },
 
-    /** The editor's block elements: paragraphs, headings, list items … */
-    editor: () => win.locator('#ag-editor-id'),
+    /** The editor's text: one `.cm-line` per line of the document that is on screen. */
+    editor: () => win.locator('.text-editor .cm-content'),
 
-    /** Put the caret at the end of the first block whose text contains `text`. */
-    caretAtEndOf: async (text) => {
-      const block = win
-        .locator(
-          '#ag-editor-id span.ag-paragraph, #ag-editor-id [id^="ag-"]:not(:has([id^="ag-"]))',
-          { hasText: text }
-        )
-        .first()
-      await block.click()
-      await win.keyboard.press('End')
-    },
+    /**
+     * Run `fn(view, arg)` in the page against the editor's CodeMirror view.
+     * `fn` is sent as source, so it can use nothing from this file.
+     */
+    view: (fn, arg) =>
+      win.evaluate(
+        ([source, value]) => {
+          const view = document.querySelector('.text-editor .cm-content').cmTile.root.view
+          // eslint-disable-next-line no-new-func
+          return new Function('view', 'arg', `return (${source})(view, arg)`)(view, value)
+        },
+        [fn.toString(), arg]
+      ),
 
-    /** Replace the whole document through the editor (select all, type). */
-    setDocument: async (text) => {
-      await win.locator('#ag-editor-id').click()
-      await win.keyboard.press('ControlOrMeta+a')
-      await win.keyboard.press('Backspace')
-      await win.keyboard.type(text)
-    },
+    /** Put the caret at the end of the first line that contains `text`, and focus the editor. */
+    caretAtEndOf: (text) =>
+      api.view((view, text) => {
+        const at = view.state.doc.toString().indexOf(text)
+        if (at < 0) throw new Error(`No line contains "${text}"`)
+        view.dispatch({ selection: { anchor: view.state.doc.lineAt(at).to }, scrollIntoView: true })
+        view.focus()
+      }, text),
+
+    /** Put the caret just after the first occurrence of `text`, and focus the editor. */
+    caretAfter: (text) =>
+      api.view((view, text) => {
+        const at = view.state.doc.toString().indexOf(text)
+        if (at < 0) throw new Error(`The document does not contain "${text}"`)
+        view.dispatch({ selection: { anchor: at + text.length }, scrollIntoView: true })
+        view.focus()
+      }, text),
+
+    /** Select the first occurrence of `text`, and focus the editor. */
+    select: (text) =>
+      api.view((view, text) => {
+        const at = view.state.doc.toString().indexOf(text)
+        if (at < 0) throw new Error(`The document does not contain "${text}"`)
+        view.dispatch({ selection: { anchor: at, head: at + text.length }, scrollIntoView: true })
+        view.focus()
+      }, text),
+
+    /** Replace the whole document, as one edit of the user's, leaving the caret at its end. */
+    setDocument: (text) =>
+      api.view((view, text) => {
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: text },
+          selection: { anchor: text.length },
+          userEvent: 'input'
+        })
+        view.focus()
+      }, text),
 
     type: (text, options) => win.keyboard.type(text, options),
     press: (key) => win.keyboard.press(key),

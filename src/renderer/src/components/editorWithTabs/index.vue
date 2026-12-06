@@ -3,28 +3,8 @@
     <tabs v-show="showTabBar"></tabs>
     <div ref="containerRef" class="container">
       <div class="editor-side">
-        <!-- Markdown is edited in Muya, with CodeMirror 5 over it in source
-             code mode; every other kind of file in the new editor. -->
-        <template v-if="isMarkdown">
-          <editor
-            :markdown="markdown"
-            :cursor="cursor"
-            :text-direction="textDirection"
-            :platform="platform"
-          ></editor>
-          <source-code
-            v-if="sourceCode"
-            :markdown="markdown"
-            :muyaIndexCursor="muyaIndexCursor"
-            :text-direction="textDirection"
-          ></source-code>
-        </template>
-        <!-- Mounted with the first such tab and then kept, so that its tabs
-             keep their undo history while a Markdown tab is in front. -->
-        <text-editor v-if="textEditorMounted" v-show="!isMarkdown"></text-editor>
-        <!-- The find bar, for whichever editor is in front (Markdown's source
-             code mode has none). -->
-        <editor-search v-if="!isMarkdown || !sourceCode"></editor-search>
+        <text-editor></text-editor>
+        <editor-search></editor-search>
       </div>
       <!-- The preview of the document in front, when it is shown beside the
            editor. Mounted with the first document that has one and then
@@ -54,8 +34,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import Tabs from './tabs.vue'
-import Editor from './editor.vue'
-import SourceCode from './sourceCode.vue'
 import TextEditor from './textEditor.vue'
 import EditorSearch from '../search'
 import TabNotifications from './notifications.vue'
@@ -73,44 +51,15 @@ import {
 import bus from '@/bus'
 import { useEditorStore } from '@/store/editor'
 import { createIpcRegistry } from '@/util/ipcSubscriptions'
-import { kindOfTab } from 'common/filesystem/documentKind'
 
 defineProps({
-  markdown: {
-    type: String,
-    required: true
-  },
-  cursor: {
-    validator(value) {
-      return typeof value === 'object'
-    },
-    required: true
-  },
-  muyaIndexCursor: {
-    type: Object
-  },
-  sourceCode: {
-    type: Boolean,
-    required: true
-  },
   showTabBar: {
     type: Boolean,
-    required: true
-  },
-  textDirection: {
-    type: String,
-    required: true
-  },
-  platform: {
-    type: String,
     required: true
   }
 })
 
 const { currentFile } = storeToRefs(useEditorStore())
-const isMarkdown = computed(() => kindOfTab(currentFile.value) === 'markdown')
-const textEditorMounted = ref(false)
-watch(isMarkdown, (markdown) => { if (!markdown) textEditorMounted.value = true }, { immediate: true })
 
 // --- The preview --------------------------------------------------------------
 //

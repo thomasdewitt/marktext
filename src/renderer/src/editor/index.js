@@ -52,7 +52,8 @@ const flashField = StateField.define({
  * @param {import('@codemirror/state').Extension} [options.language] A language layer, or nothing for plain text.
  * @param {() => void} [options.onChange] Called after each edit. Read `text()` when the text is needed;
  *   it is not passed, so that typing in a long file does not copy the file on every key.
- * @param {(position: {line: number, column: number}) => void} [options.onCaret] Called when the caret moves.
+ * @param {(position: {line: number, column: number}, state: EditorState) => void} [options.onCaret]
+ *   Called when the caret or the selection moves, with the caret's place and the editor's state.
  * @param {(position: {line: number, column: number}) => void} [options.onModClick] Called for a click with
  *   Cmd (macOS) or Ctrl held, with the place clicked: "show me this in the preview". Such a click does
  *   nothing else.
@@ -89,7 +90,7 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
             onChange()
           }
           if (onCaret && (update.selectionSet || update.docChanged)) {
-            onCaret(toPosition(update.state.doc, update.state.selection.main.head))
+            onCaret(toPosition(update.state.doc, update.state.selection.main.head), update.state)
           }
         })
       ]
@@ -157,6 +158,17 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
         clearTimeout(flashTimer)
         flashTimer = setTimeout(() => view.dispatch({ effects: setFlash.of(null) }), FLASH_MS)
       }
+    },
+
+    /**
+     * Run a command of a language layer (a Format or Paragraph menu item)
+     * and keep the focus in the text.
+     * @returns {boolean} Whether the command did anything.
+     */
+    run(command) {
+      const done = command(view)
+      view.focus()
+      return done
     },
 
     // What the Edit menu's items do here.

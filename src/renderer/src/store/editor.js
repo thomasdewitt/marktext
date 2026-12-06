@@ -22,8 +22,6 @@ import { useProjectStore } from './project'
 import { useLayoutStore } from './layout'
 import { useMainStore } from '.'
 import { useNavigatorStore } from './navigator'
-import { headingsFromMarkdown } from './markdownHeading'
-import { kindOfTab } from 'common/filesystem/documentKind'
 import { i18n } from '../i18n'
 import { createIpcRegistry } from '../util/ipcSubscriptions'
 import {
@@ -204,13 +202,6 @@ export const useEditorStore = defineStore('editor', {
       // from the Open Blog Post dialog wrote the key into the file).
       this.BLOG_POST_ATTACH(tab)
 
-      // Handing the reloaded markdown to Muya triggers an import/export
-      // round-trip that can normalise the text (whitespace, list indentation,
-      // heading spacing, etc.). Suppress the false "unsaved" mark on that first
-      // change event, exactly like NEW_TAB_WITH_CONTENT does on file-open —
-      // otherwise the reloaded tab is marked dirty and (with autosave) silently
-      // rewrites the on-disk file with Muya's normalised formatting.
-      tab._pendingMuyaRoundtrip = kindOfTab(tab) === 'markdown'
       // A LaTeX file changed by another program is built like a saved one.
       this.BUILD_LATEX(tab)
 
@@ -1150,11 +1141,6 @@ export const useEditorStore = defineStore('editor', {
 
       const { isMixedLineEndings } = markdownDocument
       const docState = createDocumentState(Object.assign(markdownDocument, options))
-      docState.markdown = savedTextOf(docState, docState.markdown)
-      // Muya re-parses the markdown and emits a 'change' event with its own
-      // re-exported version. Suppress the false "unsaved" mark on that first event.
-      docState._pendingMuyaRoundtrip = kindOfTab(docState) === 'markdown'
-
       if (selected) {
         this.UPDATE_CURRENT_FILE(docState)
       } else {
@@ -1197,116 +1183,37 @@ export const useEditorStore = defineStore('editor', {
       })
     },
 
-    // Content change from realtime preview editor and source code editor
-    LISTEN_FOR_CONTENT_CHANGE({
-      id,
-      markdown,
-      wordCount,
-      cursor,
-      muyaIndexCursor,
-      history,
-      toc,
-      blocks
-    }) {
-      const preferencesStore = usePreferencesStore()
-      const { autoSave } = preferencesStore
-      const {
-        id: currentId,
-        filename,
-        pathname,
-        markdown: oldMarkdown
-      } = this.currentFile
+    /**
+     * The editor's news of a tab: its text after an edit, and, a moment
+     * later, what was read from the whole text (word count, headings).
+     */
+    LISTEN_FOR_CONTENT_CHANGE({ id, markdown, wordCount, toc }) {
+      if (!id) throw new Error('Listen for document change but id was not set!')
+      const tab = this.tabs.find((t) => t.id === id)
+      if (!tab) return
+      const isCurrent = tab.id === this.currentFile.id
 
-      if (!id) {
-        throw new Error('Listen for document change but id was not set!')
-      } else if (!currentId || this.tabs.length === 0) {
-        return
-      } else if (id === 'muya' && kindOfTab(this.currentFile) !== 'markdown') {
-        // Muya is not shown for this tab and still holds another tab's
-        // document; whatever it reports is not this file's text.
-        return
-      } else if (id !== 'muya' && currentId !== id) {
-        for (const tab of this.tabs) {
-          if (tab.id && tab.id === id) {
-            const oldTabMarkdown = tab.markdown
-            const newTabMarkdown = savedTextOf(tab, markdown)
-            tab.markdown = newTabMarkdown
-            if (cursor) tab.cursor = cursor
-            if (history) tab.history = history
-            tab.tocList = headingsOf(tab, newTabMarkdown, toc)
-            // A commit for a non-current tab (e.g. source-code mode flushing its
-            // pending edit on tab switch) still changes the buffer relative to
-            // disk, so mark it dirty and schedule an autosave just like the
-            // current-file path below. Without this the edit is silently lost.
-            if (newTabMarkdown !== oldTabMarkdown) {
-              tab.isSaved = false
-              this.BUILD_LATEX_SOON(tab)
-              if (tab.pathname && autoSave) {
-                const options = getOptionsFromState(tab)
-                this.HANDLE_AUTO_SAVE({
-                  id: tab.id,
-                  filename: tab.filename,
-                  pathname: tab.pathname,
-                  markdown: newTabMarkdown,
-                  options
-                })
-              }
-            }
-            break
-          }
-        }
-        return
-      }
-
-      markdown = savedTextOf(this.currentFile, markdown)
-      this.currentFile.markdown = markdown
-
-      this.currentFile.blocks = blocks || []
-
-      // First change event after handing markdown to Muya is just its
-      // import/export round-trip — clear the flag and skip dirty-marking below.
-      const wasPendingRoundtrip = this.currentFile._pendingMuyaRoundtrip
-      if (wasPendingRoundtrip) {
-        this.currentFile._pendingMuyaRoundtrip = false
-      }
-
-      if (oldMarkdown.length === 0 && markdown.length === 1 && markdown[0] === '\n') {
-        return
-      }
-
+      const changed = markdown !== tab.markdown
+      tab.markdown = markdown
       if (wordCount) {
-        const previousSelection = this.currentFile.wordCount?.selection
-        const incomingSelection = wordCount.selection
-          ? normalizeSelectionWordCount(wordCount.selection)
-          : normalizeSelectionWordCount(previousSelection)
-
-        this.currentFile.wordCount = {
-          ...wordCount,
-          selection: incomingSelection
-        }
+        tab.wordCount = { ...wordCount, selection: normalizeSelectionWordCount(tab.wordCount?.selection) }
       }
-      if (cursor) this.currentFile.cursor = cursor
-      if (muyaIndexCursor) this.currentFile.muyaIndexCursor = muyaIndexCursor
-      if (history) this.currentFile.history = history
-      // The WYSIWYG editor reports its headings; the source-code editor does
-      // not, so read them from the text.
-      const headings = headingsOf(this.currentFile, markdown, toc)
-      if (!sameHeadings(headings, this.listToc)) {
-        this.listToc = headings
+      if (Array.isArray(toc)) {
+        tab.tocList = toc
+        // The sidebar redraws when the list is replaced, so only when it differs.
+        if (isCurrent && !sameHeadings(toc, this.listToc)) this.listToc = toc
       }
-      this.currentFile.tocList = this.listToc
 
-      if (markdown !== oldMarkdown && !wasPendingRoundtrip) {
-        this.currentFile.isSaved = false
-        this.BUILD_LATEX_SOON(this.currentFile)
-        if (pathname && autoSave) {
-          const options = getOptionsFromState(this.currentFile)
+      if (changed) {
+        tab.isSaved = false
+        this.BUILD_LATEX_SOON(tab)
+        if (tab.pathname && usePreferencesStore().autoSave) {
           this.HANDLE_AUTO_SAVE({
-            id: currentId,
-            filename,
-            pathname,
+            id: tab.id,
+            filename: tab.filename,
+            pathname: tab.pathname,
             markdown,
-            options
+            options: getOptionsFromState(tab)
           })
         }
       }
@@ -1645,76 +1552,6 @@ const getRootFolderFromState = (projectStore) => {
   }
 
   return ''
-}
-
-/**
- * The text of a tab as it is saved. A Markdown file's final newlines follow
- * the tab's setting; any other file is saved exactly as it is in the editor.
- */
-const savedTextOf = (tab, text) =>
-  kindOfTab(tab) === 'markdown' ? adjustTrailingNewlines(text, tab.trimTrailingNewline) : text
-
-/**
- * The headings of a tab's text: the ones the editor reported, or, for
- * Markdown edited as source, the ones read from the text.
- */
-const headingsOf = (tab, text, reported) => {
-  if (Array.isArray(reported)) return reported
-  return kindOfTab(tab) === 'markdown' ? headingsFromMarkdown(text) : []
-}
-
-/**
- * Trim the final newlines according `trimTrailingNewlineOption`.
- *
- * @param {string} markdown The text to trim.
- * @param {*} trimTrailingNewlineOption The option how we should trim the final newlines.
- */
-const adjustTrailingNewlines = (markdown, trimTrailingNewlineOption) => {
-  // An empty document is an empty file, whatever the file's newlines were.
-  if (/^\n*$/.test(markdown || '')) {
-    return ''
-  }
-
-  switch (trimTrailingNewlineOption) {
-    // Trim trailing newlines.
-    case 0: {
-      return trimTrailingNewlines(markdown)
-    }
-    // Ensure single trailing newline.
-    case 1: {
-      // Muya will always add a final new line to the markdown text. Check first whether
-      // only one newline exist to prevent copying the string.
-      const lastIndex = markdown.length - 1
-      if (markdown[lastIndex] === '\n') {
-        if (markdown.length === 1) {
-          // Just return nothing because adding a final new line makes no sense.
-          return ''
-        } else if (markdown[lastIndex - 1] !== '\n') {
-          return markdown
-        }
-      }
-
-      // Otherwise trim trailing newlines and add one.
-      markdown = trimTrailingNewlines(markdown)
-      if (markdown.length === 0) {
-        // Just return nothing because adding a final new line makes no sense.
-        return ''
-      }
-      return markdown + '\n'
-    }
-    // Disabled, use text as it is.
-    default:
-      return markdown
-  }
-}
-
-/**
- * Trim trailing newlines from `text`.
- *
- * @param {string} text The text to trim.
- */
-const trimTrailingNewlines = (text) => {
-  return text.replace(/[\r?\n]+$/, '')
 }
 
 const createEmptySelectionWordCount = () => ({
