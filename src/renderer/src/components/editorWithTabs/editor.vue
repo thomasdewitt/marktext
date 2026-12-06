@@ -12,12 +12,6 @@
     :dir="textDirection"
   >
     <div ref="editorRef" class="editor-component"></div>
-    <div v-show="imageViewerVisible" class="image-viewer">
-      <span class="icon-close" @click="setImageViewerVisible(false)">
-        <CloseIcon />
-      </span>
-      <div ref="imageViewerRef"></div>
-    </div>
     <el-dialog
       v-model="dialogTableVisible"
       :show-close="isShowClose"
@@ -94,14 +88,12 @@ import { addCommonStyle, setEditorWidth, setWrapCodeBlocks } from '@/util/theme'
 import { usePreferencesStore } from '@/store/preferences'
 import { useEditorStore } from '@/store/editor'
 import { useNavigatorStore } from '@/store/navigator'
-import { useProjectStore } from '@/store/project'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 
 import 'muya/themes/default.css'
 import '@/assets/themes/codemirror/one-dark.css'
 // import 'view-image/lib/imgViewer.css'
-import CloseIcon from '@/assets/icons/close.svg'
 
 const { t } = useI18n()
 const STANDAR_Y = 320
@@ -120,12 +112,9 @@ const props = defineProps({
 const preferencesStore = usePreferencesStore()
 const navigatorStore = useNavigatorStore()
 const editorStore = useEditorStore()
-const projectStore = useProjectStore()
 
 // Use storeToRefs to extract reactive properties from the stores
 const {
-  // Preferences
-  preferences,
   preferLooseListItem,
   autoPairBracket,
   autoPairMarkdownSyntax,
@@ -162,9 +151,6 @@ const {
 // Editor store refs
 const { currentFile } = storeToRefs(editorStore)
 
-// Project store refs
-const { projectTree } = storeToRefs(projectStore)
-
 // Component state
 const defaultFontFamily = DEFAULT_EDITOR_FONT_FAMILY
 const selectionChange = ref(null)
@@ -175,7 +161,6 @@ const selectionChange = ref(null)
 const editor = shallowRef(null)
 const isShowClose = ref(false)
 const dialogTableVisible = ref(false)
-const imageViewerVisible = ref(null)
 const tableChecker = reactive({
   rows: 4,
   columns: 3
@@ -183,12 +168,10 @@ const tableChecker = reactive({
 
 // Template refs
 const editorRef = ref(null)
-const imageViewerRef = ref(null)
 const rowInput = ref(null)
 
 // Non-reactive variables
 let printer = null
-let imageViewer = null
 
 // Watchers
 watch(typewriter, (value) => {
@@ -455,16 +438,6 @@ const imageAction = async (image, id, alt = '') => {
 
 const imagePathPicker = () => {
   return editorStore.ASK_FOR_IMAGE_PATH()
-}
-
-const keyup = (event) => {
-  if (event.key === 'Escape') {
-    setImageViewerVisible(false)
-  }
-}
-
-const setImageViewerVisible = (status) => {
-  imageViewerVisible.value = status
 }
 
 const handleLanguageChanged = () => {
@@ -918,6 +891,36 @@ const handleResetPaddingBottom = () => {
 }
 const resizeObserverForEditor = new ResizeObserver(handleResetPaddingBottom)
 
+// What the editor answers on the bus, from mount to unmount.
+const busListeners = [
+  ['language-changed', handleLanguageChanged],
+  ['invalidate-image-cache', handleInvalidateImageCache],
+  ['undo', handleUndo],
+  ['redo', handleRedo],
+  ['selectAll', handleSelectAll],
+  ['export', handleExport],
+  ['print-service-clearup', handlePrintServiceClearup],
+  ['paragraph', handleEditParagraph],
+  ['format', handleInlineFormat],
+  ['searchValue', handleSearch],
+  ['replaceValue', handReplace],
+  ['find-action', handleFindAction],
+  ['insert-image', insertImage],
+  ['file-changed', handleFileChange],
+  ['editor-blur', blurEditor],
+  ['editor-focus', focusEditor],
+  ['copyAsMarkdown', handleCopyPaste],
+  ['copyAsHtml', handleCopyPaste],
+  ['pasteAsPlainText', handleCopyPaste],
+  ['duplicate', handleParagraph],
+  ['createParagraph', handleParagraph],
+  ['deleteParagraph', handleParagraph],
+  ['insertParagraph', handleInsertParagraph],
+  ['scroll-to-header', scrollToHeader],
+  ['navigator:go-to-heading', handleGoToHeading],
+  ['screenshot-captured', handleScreenShot]
+]
+
 onMounted(() => {
   printer = new Printer()
   const ele = editorRef.value
@@ -983,42 +986,14 @@ onMounted(() => {
     editor.value.setMarkdown(props.markdown, initialCursor, true, initialIndexCursor)
   }
 
-  // Listen for language changes and update Muya's translation function
-  bus.on('language-changed', handleLanguageChanged)
-
   if (typewriter.value) {
     scrollToCursor()
   }
 
-  // listen for bus events.
-  bus.on('invalidate-image-cache', handleInvalidateImageCache)
-  bus.on('undo', handleUndo)
-  bus.on('redo', handleRedo)
-  bus.on('selectAll', handleSelectAll)
-  bus.on('export', handleExport)
-  bus.on('print-service-clearup', handlePrintServiceClearup)
-  bus.on('paragraph', handleEditParagraph)
-  bus.on('format', handleInlineFormat)
-  bus.on('searchValue', handleSearch)
-  bus.on('replaceValue', handReplace)
-  bus.on('find-action', handleFindAction)
-  bus.on('insert-image', insertImage)
-  bus.on('file-changed', handleFileChange)
-  bus.on('editor-blur', blurEditor)
-  bus.on('editor-focus', focusEditor)
-  bus.on('copyAsMarkdown', handleCopyPaste)
-  bus.on('copyAsHtml', handleCopyPaste)
-  bus.on('pasteAsPlainText', handleCopyPaste)
-  bus.on('duplicate', handleParagraph)
-  bus.on('createParagraph', handleParagraph)
-  bus.on('deleteParagraph', handleParagraph)
-  bus.on('insertParagraph', handleInsertParagraph)
-  bus.on('scroll-to-header', scrollToHeader)
-  bus.on('navigator:go-to-heading', handleGoToHeading)
+  for (const [event, handler] of busListeners) bus.on(event, handler)
   // The first file opened into an empty window: the editor is created for it
   // after the file-changed event that would otherwise carry out the jump.
   takePendingHeadingJump()
-  bus.on('screenshot-captured', handleScreenShot)
 
   editor.value.on('change', (changes) => {
     // WORKAROUND: "id: 'muya',
@@ -1070,8 +1045,6 @@ onMounted(() => {
     editorStore.SELECTION_FORMATS(formats)
   })
 
-  document.addEventListener('keyup', keyup)
-
   setWrapCodeBlocks(wrapCodeBlocks.value)
   setEditorWidth(editorLineWidth.value)
 
@@ -1088,34 +1061,7 @@ let disconnectBlogPreview = () => {}
 
 onBeforeUnmount(() => {
   disconnectBlogPreview()
-  bus.off('invalidate-image-cache', handleInvalidateImageCache)
-  bus.off('undo', handleUndo)
-  bus.off('redo', handleRedo)
-  bus.off('selectAll', handleSelectAll)
-  bus.off('export', handleExport)
-  bus.off('print-service-clearup', handlePrintServiceClearup)
-  bus.off('paragraph', handleEditParagraph)
-  bus.off('format', handleInlineFormat)
-  bus.off('searchValue', handleSearch)
-  bus.off('replaceValue', handReplace)
-  bus.off('find-action', handleFindAction)
-  bus.off('insert-image', insertImage)
-  bus.off('file-changed', handleFileChange)
-  bus.off('editor-blur', blurEditor)
-  bus.off('editor-focus', focusEditor)
-  bus.off('copyAsMarkdown', handleCopyPaste)
-  bus.off('copyAsHtml', handleCopyPaste)
-  bus.off('pasteAsPlainText', handleCopyPaste)
-  bus.off('duplicate', handleParagraph)
-  bus.off('createParagraph', handleParagraph)
-  bus.off('deleteParagraph', handleParagraph)
-  bus.off('insertParagraph', handleInsertParagraph)
-  bus.off('scroll-to-header', scrollToHeader)
-  bus.off('navigator:go-to-heading', handleGoToHeading)
-  bus.off('screenshot-captured', handleScreenShot)
-  bus.off('language-changed', handleLanguageChanged)
-
-  document.removeEventListener('keyup', keyup)
+  for (const [event, handler] of busListeners) bus.off(event, handler)
 
   resizeObserverForEditor.disconnect()
 
@@ -1160,43 +1106,5 @@ onBeforeUnmount(() => {
 .typewriter .editor-component {
   padding-top: calc(50vh - 136px);
   padding-bottom: calc(50vh - 54px);
-}
-
-.image-viewer {
-  position: fixed;
-  backdrop-filter: blur(5px);
-  top: 0;
-  right: 0;
-  left: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
-  z-index: 11;
-  & .icon-close {
-    z-index: 1000;
-    width: 30px;
-    height: 30px;
-    position: absolute;
-    top: 50px;
-    left: 50px;
-    display: block;
-    & svg {
-      fill: #efefef;
-      width: 100%;
-      height: 100%;
-    }
-  }
-}
-
-.iv-container {
-  width: 100%;
-  height: 100%;
-}
-
-.iv-snap-view {
-  opacity: 1;
-  bottom: 20px;
-  right: 20px;
-  top: auto;
-  left: auto;
 }
 </style>

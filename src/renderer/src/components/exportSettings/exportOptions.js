@@ -66,4 +66,3 @@ export const getExportThemeList = () => [{
 export const pageSizeList = getPageSizeList()
 export const headerFooterTypes = getHeaderFooterTypes()
 export const headerFooterStyles = getHeaderFooterStyles()
-export const exportThemeList = getExportThemeList()

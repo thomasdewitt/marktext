@@ -198,11 +198,7 @@ const tabCtrl = ContentState => {
       startBlock.text = startBlock.text.substring(0, start.offset) +
         tabCharacter + endBlock.text.substring(end.offset)
       const key = start.key
-      const offset = start.offset + tabCharacter.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, start.offset + tabCharacter.length)
       return this.partialRender()
     } else if (start.key === end.key && isCodeContent) {
       // Indent the selected lines of code, or with Shift take one level of
@@ -482,11 +478,7 @@ const tabCtrl = ContentState => {
     if (nextCell) {
       const { key } = nextCell
 
-      const offset = 0
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, 0)
 
       const figure = this.closest(nextCell, 'figure')
       this.singleRender(figure)

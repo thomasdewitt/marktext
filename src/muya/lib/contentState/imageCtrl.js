@@ -150,11 +150,7 @@ const imageCtrl = ContentState => {
 
     block.text = oldText.substring(0, start) + imageText + oldText.substring(end)
     // The caret goes after the image, which is drawn only while the caret is outside its text.
-    const offset = start + imageText.length
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(key, start + imageText.length)
 
     this.singleRender(block)
     return this.muya.dispatchChange()

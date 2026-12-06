@@ -89,12 +89,7 @@ const containerCtrl = ContentState => {
     const preBlock = mathBlock.children[0]
     const firstLine = preBlock.children[0].children[0]
 
-    const { key } = firstLine
-    const offset = 0
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(firstLine.key, 0)
     this.partialRender()
   }
 
@@ -110,12 +105,7 @@ const containerCtrl = ContentState => {
         const result = this.initContainerBlock(functionType, block, 'gitlab')
         if (result) {
           // Set cursor at the first line
-          const { key } = result
-          const offset = 0
-          this.cursor = {
-            start: { key, offset },
-            end: { key, offset }
-          }
+          this.setCaret(result.key, 0)
 
           // Force render
           this.partialRender()

@@ -330,10 +330,7 @@ const pasteCtrl = (ContentState) => {
       startBlock.text = language
 
       const key = startBlock.key
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
 
       // Hide code picker float box
       const { eventCenter } = this.muya
@@ -349,12 +346,7 @@ const pasteCtrl = (ContentState) => {
       const prePartText = blockText.substring(0, start.offset)
       const postPartText = blockText.substring(end.offset)
       startBlock.text = prePartText + text + postPartText
-      const { key } = startBlock
-      const offset = start.offset + text.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(startBlock.key, start.offset + text.length)
 
       return this.partialRender()
     }
@@ -387,10 +379,7 @@ const pasteCtrl = (ContentState) => {
           startBlock.text.substring(end.offset)
       }
 
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
       return this.partialRender()
     }
 

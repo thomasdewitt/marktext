@@ -13,8 +13,7 @@ describe('muya utils', () => {
     utils = await import('../../src/muya/lib/utils/index')
   })
 
-  it('computes odd/even helpers', () => {
-    expect(utils.isOdd(3)).toBe(true)
+  it('computes even helpers', () => {
     expect(utils.isEven(4)).toBe(true)
     expect(utils.isLengthEven('ab')).toBe(true)
     expect(utils.isLengthEven('abc')).toBe(false)

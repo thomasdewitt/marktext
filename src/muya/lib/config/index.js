@@ -12,8 +12,6 @@ export const HTML_TAGS = Object.freeze(htmlTags)
 // TYPE1 ~ TYPE7 according to https://github.github.com/gfm/#html-blocks
 export const BLOCK_TYPE1 = Object.freeze(['script', 'pre', 'style'])
 
-export const BLOCK_TYPE2_REG = /^<!--(?=\s).*\s+-->$/
-
 export const BLOCK_TYPE6 = Object.freeze([
   'address',
   'article',
@@ -79,12 +77,6 @@ export const BLOCK_TYPE6 = Object.freeze([
   'track',
   'ul'
 ])
-
-export const BLOCK_TYPE7 = Object.freeze(
-  htmlTags.filter((tag) => {
-    return !BLOCK_TYPE1.find((t) => t === tag) && !BLOCK_TYPE6.find((t) => t === tag)
-  })
-)
 
 export const IMAGE_EXT_REG = /\.(?:jpeg|jpg|png|gif|svg|webp)(?=\?|$)/i
 
@@ -294,16 +286,6 @@ export const CLASS_OR_ID = Object.freeze(
     'AG_TIGHT_LIST_ITEM',
     'AG_TOOL_BAR',
     'AG_WARN'
-  ])
-)
-
-export const DAED_REMOVE_SELECTOR = Object.freeze(
-  new Set([
-    '.ag-image-marked-text::before',
-    '.ag-image-marked-text.ag-image-fail::before',
-    '.ag-hide',
-    '.ag-gray',
-    '.ag-warn'
   ])
 )
 

@@ -29,10 +29,7 @@ const emojiCtrl = ContentState => {
       token.content = emojiText
       token.raw = `:${emojiText}:`
       startBlock.text = generator(tokens)
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
       this.partialRender()
       // The pick comes from a click or a key the picker handles, so no `input`
       // event follows to report the change.

@@ -77,17 +77,22 @@ const codeBlockCtrl = (ContentState) => {
       }
 
       // Set cursor at the first line
-      const { key } = nextSibling.children[0]
-      const offset = 0
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(nextSibling.children[0].key, 0)
     } else {
       block.text = block.text.replace(/^(`+)([^`]+$)/g, `$1${lang}`)
       this.codeBlockUpdate(block)
     }
     this.partialRender()
+  }
+
+  // A code block (`pre` > language input, `code` > code content) holding `text`.
+  ContentState.prototype.createCodeBlock = function (text = '', lang = '', functionType = 'fencecode') {
+    const preBlock = this.createBlock('pre', { functionType, lang })
+    const codeBlock = this.createBlock('code', { lang })
+    this.appendChild(codeBlock, this.createBlock('span', { text, lang, functionType: 'codeContent' }))
+    this.appendChild(preBlock, this.createBlock('span', { text: lang, functionType: 'languageInput' }))
+    this.appendChild(preBlock, codeBlock)
+    return preBlock
   }
 
   /**
@@ -133,12 +138,7 @@ const codeBlockCtrl = (ContentState) => {
       this.appendChild(codeBlock, codeContent)
       this.appendChild(block, inputBlock)
       this.appendChild(block, codeBlock)
-      const { key } = codeContent
-      const offset = code.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(codeContent.key, code.length)
       return true
     }
     return false

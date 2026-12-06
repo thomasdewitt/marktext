@@ -59,11 +59,7 @@ const tableBlockCtrl = ContentState => {
     }
     this.appendChild(figureBlock, table)
     const { key } = this.firstInDescendant(table) // fist cell key in thead
-    const offset = 0
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(key, 0)
     this.partialRender()
   }
 
@@ -139,11 +135,7 @@ const tableBlockCtrl = ContentState => {
         figure.type = 'p'
         figure.text = ''
         const key = newLine.key
-        const offset = 0
-        this.cursor = {
-          start: { key, offset },
-          end: { key, offset }
-        }
+        this.setCaret(key, 0)
         this.muya.eventCenter.dispatch('stateChange')
         this.partialRender()
         break
@@ -220,11 +212,7 @@ const tableBlockCtrl = ContentState => {
 
           const cursorBlock = this.firstInDescendant(headerRow)
           const key = cursorBlock.key
-          const offset = cursorBlock.text.length
-          this.cursor = {
-            start: { key, offset },
-            end: { key, offset }
-          }
+          this.setCaret(key, cursorBlock.text.length)
           this.muya.eventCenter.dispatch('stateChange')
           this.partialRender()
         }

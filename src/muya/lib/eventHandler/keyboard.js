@@ -1,7 +1,7 @@
 import { EVENT_KEYS, KEYS_TO_IGNORE } from '../config'
 import selection from '../selection'
 import { findNearestParagraph } from '../selection/dom'
-import { getParagraphReference, getImageInfo } from '../utils'
+import { getParagraphReference } from '../utils'
 import { checkEditEmoji } from '../ui/emojis'
 
 // Floats that are operated with Enter, Tab, Escape and the up/down arrows while the caret
@@ -129,18 +129,6 @@ class Keyboard {
       switch (event.code) {
         case EVENT_KEYS.Enter:
           return contentState.docEnterHandler(event)
-        case EVENT_KEYS.Space: {
-          if (contentState.selectedImage) {
-            const { token } = contentState.selectedImage
-            const { src } = getImageInfo(token.src || token.attrs.src)
-            if (src) {
-              eventCenter.dispatch('preview-image', {
-                data: src
-              })
-            }
-          }
-          break
-        }
         case EVENT_KEYS.Backspace: {
           return contentState.docBackspaceHandler(event)
         }

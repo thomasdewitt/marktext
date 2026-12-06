@@ -54,66 +54,6 @@ export const search = (text) => {
   return matchedLangs.map(({ name }) => getModeFromName(name)).filter((lang) => !!lang)
 }
 
-/**
- * set cursor at the end of last line.
- */
-export const setCursorAtLastLine = (cm) => {
-  const lastLine = cm.lastLine()
-  const lineHandle = cm.getLineHandle(lastLine)
-
-  cm.focus()
-  cm.setCursor(lastLine, lineHandle.text.length)
-}
-
-// if cursor at firstLine return true
-export const isCursorAtFirstLine = (cm) => {
-  const cursor = cm.getCursor()
-  const { line, ch, outside } = cursor
-
-  return line === 0 && ch === 0 && outside
-}
-
-export const isCursorAtLastLine = (cm) => {
-  const lastLine = cm.lastLine()
-  const cursor = cm.getCursor()
-  const { line, outside, sticky } = cursor
-  return line === lastLine && (outside || !sticky)
-}
-
-export const isCursorAtBegin = (cm) => {
-  const cursor = cm.getCursor()
-  const { line, ch, hitSide } = cursor
-  return line === 0 && ch === 0 && !!hitSide
-}
-
-export const onlyHaveOneLine = (cm) => {
-  return cm.lineCount() === 1
-}
-
-export const isCursorAtEnd = (cm) => {
-  const lastLine = cm.lastLine()
-  const lastLineHandle = cm.getLineHandle(lastLine)
-  const cursor = cm.getCursor()
-  const { line, ch, hitSide } = cursor
-
-  return line === lastLine && ch === lastLineHandle.text.length && !!hitSide
-}
-
-export const getBeginPosition = () => {
-  return {
-    anchor: { line: 0, ch: 0 },
-    head: { line: 0, ch: 0 }
-  }
-}
-
-export const getEndPosition = (cm) => {
-  const lastLine = cm.lastLine()
-  const lastLineHandle = cm.getLineHandle(lastLine)
-  const line = lastLine
-  const ch = lastLineHandle.text.length
-  return { anchor: { line, ch }, head: { line, ch } }
-}
-
 export const setCursorAtFirstLine = (cm) => {
   cm.focus()
   cm.setCursor(0, 0)

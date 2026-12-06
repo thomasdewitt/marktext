@@ -165,11 +165,7 @@ const inputCtrl = ContentState => {
     ) {
       event.preventDefault()
       block.text += event.data
-      const offset = block.text.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, block.text.length)
       this.singleRender(block)
       return this.inputHandler(event, true)
     }

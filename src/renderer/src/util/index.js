@@ -30,20 +30,6 @@ export const merge = function (...args) {
   return Object.assign({}, ...args)
 }
 
-export const dataURItoBlob = function (dataURI) {
-  const data = dataURI.split(';base64,')
-  const byte = window.atob(data[1])
-  const mime = data[0].split(':')[1]
-  const ab = new ArrayBuffer(byte.length)
-  const ia = new Uint8Array(ab)
-  const len = byte.length
-  let i
-  for (i = 0; i < len; i++) {
-    ia[i] = byte.charCodeAt(i)
-  }
-  return new window.Blob([ab], { type: mime })
-}
-
 export const adjustCursor = (cursor, preline, line, nextline) => {
   let newCursor = Object.assign({}, { line: cursor.line, ch: cursor.ch })
   // It's need to adjust the cursor when cursor is at begin or end in table row.

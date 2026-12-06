@@ -111,11 +111,6 @@ onMounted(() => {
     currentCategory.value = route.name
   }
   window.electron.ipcRenderer.on('settings::change-tab', onIpcCategoryChange)
-  // 监听语言变化，刷新搜索索引
-  const languageChanged = () => { restaurants.value = loadAll() }
-  window.addEventListener('languageChanged', languageChanged)
-  // 卸载时移除监听
-  onUnmounted(() => window.removeEventListener('languageChanged', languageChanged))
 })
 
 onUnmounted(() => {

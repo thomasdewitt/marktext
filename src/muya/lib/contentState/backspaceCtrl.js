@@ -235,12 +235,7 @@ const backspaceCtrl = (ContentState) => {
         }
 
         this.removeBlock(figureBlock)
-        const { key } = cursorBlock
-        const offset = 0
-        this.cursor = {
-          start: { key, offset },
-          end: { key, offset }
-        }
+        this.setCaret(cursorBlock.key, 0)
         return this.render()
       }
     }
@@ -254,12 +249,7 @@ const backspaceCtrl = (ContentState) => {
       event.preventDefault()
       event.stopPropagation()
       startBlock.text = ''
-      const { key } = startBlock
-      const offset = 0
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(startBlock.key, 0)
 
       return this.singleRender(startBlock)
     }
@@ -294,10 +284,7 @@ const backspaceCtrl = (ContentState) => {
         startBlock.text =
           startBlock.text.substring(0, offset) + startBlock.text.substring(endOffset)
       }
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
       return this.singleRender(startBlock)
     }
     // If select multiple paragraph or multiple characters in one paragraph, just let
@@ -330,11 +317,7 @@ const backspaceCtrl = (ContentState) => {
         const text = startBlock.text
 
         startBlock.text = text.substring(0, start.offset - 1) + text.substring(start.offset)
-        const offset = start.offset - 1
-        this.cursor = {
-          start: { key, offset },
-          end: { key, offset }
-        }
+        this.setCaret(key, start.offset - 1)
         return this.singleRender(startBlock)
       }
     }
@@ -360,10 +343,7 @@ const backspaceCtrl = (ContentState) => {
       const key = startBlock.key
       const offset = startBlock.text.length
 
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
       return this.singleRender(startBlock)
     }
 
@@ -372,12 +352,7 @@ const backspaceCtrl = (ContentState) => {
       event.stopPropagation()
       event.preventDefault()
       startBlock.text = ''
-      const { key } = startBlock
-      const offset = 0
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(startBlock.key, 0)
 
       return this.singleRender(startBlock)
     }
@@ -403,11 +378,7 @@ const backspaceCtrl = (ContentState) => {
         this.insertBefore(pBlock, figureBlock)
         this.removeBlock(figureBlock)
         const key = pBlock.children[0].key
-        const offset = 0
-        this.cursor = {
-          start: { key, offset },
-          end: { key, offset }
-        }
+        this.setCaret(key, 0)
 
         this.partialRender()
       }
@@ -441,10 +412,7 @@ const backspaceCtrl = (ContentState) => {
         this.insertBefore(pBlock, referenceBlock)
         this.removeBlock(referenceBlock)
 
-        this.cursor = {
-          start: { key, offset },
-          end: { key, offset }
-        }
+        this.setCaret(key, offset)
         this.partialRender()
       }
     } else if (left === 0 && block.functionType === 'cellContent') {
@@ -471,10 +439,7 @@ const backspaceCtrl = (ContentState) => {
       }
 
       if (key !== undefined && offset !== undefined) {
-        this.cursor = {
-          start: { key, offset },
-          end: { key, offset }
-        }
+        this.setCaret(key, offset)
 
         this.partialRender()
       }
@@ -549,10 +514,7 @@ const backspaceCtrl = (ContentState) => {
           break
       }
 
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
 
       if (inlineDegrade.type !== 'STOP') {
         this.partialRender()
@@ -581,10 +543,7 @@ const backspaceCtrl = (ContentState) => {
         this.joinListsAfter(preBlock)
       }
 
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
       let needRenderAll = false
 
       if (

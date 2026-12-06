@@ -46,11 +46,7 @@ const footnoteCtrl = ContentState => {
     const newBlock = this.createBlockP(`[^${identifier}]: `)
     this.insertAfter(newBlock, lastBlock)
     const key = newBlock.children[0].key
-    const offset = newBlock.children[0].text.length
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(key, newBlock.children[0].text.length)
     const sectionWrapper = this.updateFootnote(newBlock, newBlock.children[0])
     const id = sectionWrapper.key
     const footnoteEle = document.querySelector(`#${id}`)

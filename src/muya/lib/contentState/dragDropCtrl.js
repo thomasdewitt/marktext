@@ -140,11 +140,7 @@ const dragDropCtrl = ContentState => {
               }
 
               const key = imageBlock.children[0].key
-              const offset = 0
-              this.cursor = {
-                start: { key, offset },
-                end: { key, offset }
-              }
+              this.setCaret(key, 0)
               this.render()
               this.muya.eventCenter.dispatch('stateChange')
             }
@@ -192,11 +188,7 @@ const dragDropCtrl = ContentState => {
         }
 
         const key = imageBlock.children[0].key
-        const offset = 0
-        this.cursor = {
-          start: { key, offset },
-          end: { key, offset }
-        }
+        this.setCaret(key, 0)
         this.render()
       }
       this.muya.eventCenter.dispatch('stateChange')

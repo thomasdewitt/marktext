@@ -39,11 +39,7 @@ const clickCtrl = (ContentState) => {
           const paragraphBlock = this.createBlockP()
           this.insertAfter(paragraphBlock, archor)
           const key = paragraphBlock.children[0].key
-          const offset = 0
-          this.cursor = {
-            start: { key, offset },
-            end: { key, offset }
-          }
+          this.setCaret(key, 0)
 
           return this.render()
         }

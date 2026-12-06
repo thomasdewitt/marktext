@@ -468,10 +468,7 @@ const updateCtrl = ContentState => {
     const key = setextBlock.children[0].key
     const offset = setextBlock.children[0].text.length
 
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(key, offset)
 
     return setextBlock
   }
@@ -532,18 +529,6 @@ const updateCtrl = ContentState => {
   }
 
   ContentState.prototype.updateIndentCode = function (block, line) {
-    const lang = ''
-    const codeBlock = this.createBlock('code', {
-      lang
-    })
-    const inputBlock = this.createBlock('span', {
-      functionType: 'languageInput'
-    })
-    const preBlock = this.createBlock('pre', {
-      functionType: 'indentcode',
-      lang
-    })
-
     const text = line ? line.text : block.text
 
     const lines = text.split('\n')
@@ -559,15 +544,7 @@ const updateCtrl = ContentState => {
         paragraphLines.push(l)
       }
     }
-    const codeContent = this.createBlock('span', {
-      text: codeLines.join('\n'),
-      functionType: 'codeContent',
-      lang
-    })
-
-    this.appendChild(codeBlock, codeContent)
-    this.appendChild(preBlock, inputBlock)
-    this.appendChild(preBlock, codeBlock)
+    const preBlock = this.createCodeBlock(codeLines.join('\n'), '', 'indentcode')
     this.insertBefore(preBlock, block)
 
     if (paragraphLines.length > 0 && line) {
@@ -580,7 +557,7 @@ const updateCtrl = ContentState => {
       this.removeBlock(block)
     }
 
-    const key = codeBlock.children[0].key
+    const key = preBlock.children[1].children[0].key
     const { start, end } = this.cursor
     this.cursor = {
       start: { key, offset: start.offset - 4 },

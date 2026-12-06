@@ -206,10 +206,7 @@ const arrowCtrl = ContentState => {
       block
     )
     this.verticalCaretGoal = { key, offset, x }
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(key, offset)
     return this.partialRender()
   }
 
@@ -296,11 +293,7 @@ const arrowCtrl = ContentState => {
       event.stopPropagation()
       if (!preBlock) return
       const key = preBlock.key
-      const offset = preBlock.text.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, preBlock.text.length)
 
       return this.partialRender()
     } else if (
@@ -329,11 +322,7 @@ const arrowCtrl = ContentState => {
         this.insertAfter(newBlock, lastBlock)
         key = newBlock.children[0].key
       }
-      const offset = 0
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, 0)
 
       this.partialRender()
       if (newBlock) {

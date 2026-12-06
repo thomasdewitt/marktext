@@ -5,22 +5,9 @@ export { getUniqueId, getLongUniqueId } from './random'
 
 const TIMEOUT = 1500
 
-const HTML_TAG_REPLACEMENTS = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;'
-}
-
-export const isMetaKey = ({ key }) =>
-  key === 'Shift' || key === 'Control' || key === 'Alt' || key === 'Meta'
-
 export const noop = () => {}
 
 export const identity = (i) => i
-
-export const isOdd = (number) => Math.abs(number) % 2 === 1
 
 export const isEven = (number) => Math.abs(number) % 2 === 0
 
@@ -105,64 +92,11 @@ export const debounce = (func, wait = 50) => {
   }
 }
 
-export const deepCopyArray = (array) => {
-  const result = []
-  const len = array.length
-  let i
-  for (i = 0; i < len; i++) {
-    if (typeof array[i] === 'object' && array[i] !== null) {
-      if (Array.isArray(array[i])) {
-        result.push(deepCopyArray(array[i]))
-      } else {
-        result.push(deepCopy(array[i]))
-      }
-    } else {
-      result.push(array[i])
-    }
-  }
-  return result
-}
-
-// TODO: @jocs rewrite deepCopy
-export const deepCopy = (object) => {
-  const obj = {}
-  Object.keys(object).forEach((key) => {
-    if (typeof object[key] === 'object' && object[key] !== null) {
-      if (Array.isArray(object[key])) {
-        obj[key] = deepCopyArray(object[key])
-      } else {
-        obj[key] = deepCopy(object[key])
-      }
-    } else {
-      obj[key] = object[key]
-    }
-  })
-  return obj
-}
-
-export const loadImage = async (url, detectContentType = false) => {
-  if (detectContentType) {
-    const isImage = await checkImageContentType(url)
-    if (!isImage) throw new Error('not an image')
-  }
-  return new Promise((resolve, reject) => {
-    const image = new Image()
-    image.onload = () => {
-      resolve({
-        url,
-        width: image.width,
-        height: image.height
-      })
-    }
-    image.onerror = (err) => {
-      reject(err)
-    }
-    image.src = url
-  })
-}
-
-export const isOnline = () => {
-  return navigator.onLine === true
+// A copy of plain data: arrays, objects and the values in them.
+export const deepCopy = (value) => {
+  if (Array.isArray(value)) return value.map(deepCopy)
+  if (value === null || typeof value !== 'object') return value
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, deepCopy(item)]))
 }
 
 export const getPageTitle = (url) => {
@@ -171,7 +105,7 @@ export const getPageTitle = (url) => {
     return ''
   }
   // No need to request the title when off line.
-  if (!isOnline()) {
+  if (!navigator.onLine) {
     return ''
   }
 
@@ -331,18 +265,6 @@ export const unescapeHTML = (str) =>
       })[tag] || tag
   )
 
-export const escapeInBlockHtml = (html) => {
-  return html.replace(/(<(style|script|title)[^<>]*>)([\s\S]*?)(<\/\2>)/g, (m, p1, p2, p3, p4) => {
-    return `${escapeHTML(p1)}${p3}${escapeHTML(p4)}`
-  })
-}
-
-export const escapeHtmlTags = (html) => {
-  return html.replace(/[&<>"']/g, (x) => {
-    return HTML_TAG_REPLACEMENTS[x]
-  })
-}
-
 export const wordCount = (markdown) => {
   const paragraph = markdown.split(/\n{2,}/).filter((line) => line).length
   let word = 0
@@ -363,6 +285,22 @@ export const wordCount = (markdown) => {
 export const mixins = (constructor, ...object) => {
   return Object.assign(constructor.prototype, ...object)
 }
+
+const HTML_TAG_REPLACEMENTS = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}
+
+const escapeHtmlTags = (html) => html.replace(/[&<>"']/g, (x) => HTML_TAG_REPLACEMENTS[x])
+
+// The text of <style>, <script> and <title> elements shows as text.
+export const escapeInBlockHtml = (html) =>
+  html.replace(/(<(style|script|title)[^<>]*>)([\s\S]*?)(<\/\2>)/g, (m, p1, p2, p3, p4) => {
+    return `${escapeHTML(p1)}${p3}${escapeHTML(p4)}`
+  })
 
 export const sanitize = (html, purifyOptions, disableHtml) => {
   if (disableHtml) {
@@ -400,17 +338,6 @@ export const collectFootnotes = (blocks) => {
   }
 
   return map
-}
-
-export const getDefer = () => {
-  const defer = {}
-  const promise = new Promise((resolve, reject) => {
-    defer.resolve = resolve
-    defer.reject = reject
-  })
-  defer.promise = promise
-
-  return defer
 }
 
 /**

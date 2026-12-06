@@ -182,6 +182,11 @@ class ContentState {
     return this.currentCursor
   }
 
+  // Put a collapsed caret at `offset` in the block with `key`.
+  setCaret(key, offset) {
+    this.cursor = { start: { key, offset }, end: { key, offset } }
+  }
+
   init() {
     const lastBlock = this.getLastBlock()
     const { key, text } = lastBlock
@@ -191,10 +196,7 @@ class ContentState {
       matches: [], // matches
       index: -1 // active match
     }
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(key, offset)
   }
 
   getHistory() {

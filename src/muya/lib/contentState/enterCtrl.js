@@ -228,12 +228,7 @@ const enterCtrl = (ContentState) => {
       }
     }
 
-    const { key } = newBlock.children[0]
-    const offset = 0
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(newBlock.children[0].key, 0)
     return this.partialRender()
   }
 
@@ -330,11 +325,7 @@ const enterCtrl = (ContentState) => {
       // Just to feet the `updateFootnote` API and add one white space.
       block.text += ' '
       const key = block.key
-      const offset = block.text.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, block.text.length)
       return this.updateFootnote(this.getParent(block), block)
     }
 
@@ -348,10 +339,7 @@ const enterCtrl = (ContentState) => {
       block.text = text.substring(0, offset) + '\n' + indent + text.substring(offset)
 
       offset += 1 + indent.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
       return this.partialRender()
     } else if (block.type === 'span' && block.functionType === 'codeContent') {
       const { text, key } = block
@@ -370,10 +358,7 @@ const enterCtrl = (ContentState) => {
         offset += this.tabSize
       }
 
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
       return this.partialRender()
     }
 
@@ -384,11 +369,7 @@ const enterCtrl = (ContentState) => {
       const { text, key } = block
       const brTag = '<br/>'
       block.text = text.substring(0, start.offset) + brTag + text.substring(start.offset)
-      const offset = start.offset + brTag.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, start.offset + brTag.length)
       return this.partialRender([block])
     }
 
@@ -440,10 +421,7 @@ const enterCtrl = (ContentState) => {
       const { key } = getFirstBlockInNextRow(row)
       const offset = 0
 
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(key, offset)
       return this.partialRender()
     }
 
@@ -648,10 +626,7 @@ const enterCtrl = (ContentState) => {
         : cursorBlock.key
     const offset = cursorBlock === getParagraphBlock(newBlock) ? cursorOffset : 0
 
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(key, offset)
 
     let needRenderAll = false
 

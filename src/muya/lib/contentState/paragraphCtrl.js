@@ -63,6 +63,19 @@ const paragraphCtrl = (ContentState) => {
     return { parent, startIndex, endIndex }
   }
 
+  // Move the selected blocks (children of their closest common parent) into `wrapper`,
+  // which takes their place; `wrap` can put each in a block of its own first.
+  ContentState.prototype.wrapSelectedBlocks = function (wrapper, wrap = (child) => child) {
+    const { parent, startIndex, endIndex } = this.getCommonParent()
+    const children = parent ? parent.children : this.blocks
+    const selected = children.slice(startIndex, endIndex + 1)
+    this.insertAfter(wrapper, selected[selected.length - 1])
+    for (const child of selected) {
+      this.removeBlock(child, children)
+      this.appendChild(wrapper, wrap(child))
+    }
+  }
+
   ContentState.prototype.handleFrontMatter = function () {
     const firstBlock = this.blocks[0]
     if (firstBlock.type === 'pre' && firstBlock.functionType === 'frontmatter') return
@@ -105,12 +118,7 @@ const paragraphCtrl = (ContentState) => {
     this.appendChild(codeBlock, emptyCodeContent)
     this.appendChild(frontMatter, codeBlock)
     this.insertBefore(frontMatter, firstBlock)
-    const { key } = emptyCodeContent
-    const offset = 0
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(emptyCodeContent.key, 0)
   }
 
   // TODO: New created nestled list items missing "listType" key and value.
@@ -192,30 +200,20 @@ const paragraphCtrl = (ContentState) => {
           this.updateList(paragraph, listType, undefined, block)
         }
       } else {
-        const { parent, startIndex, endIndex } = this.getCommonParent()
-        const children = parent ? parent.children : this.blocks
-        const referBlock = children[endIndex]
         const listWrapper = this.createBlock(listType === 'order' ? 'ol' : 'ul')
         listWrapper.listType = listType
         if (listType === 'order') listWrapper.start = 1
-
-        children.slice(startIndex, endIndex + 1).forEach((child) => {
-          if (child !== referBlock) {
-            this.removeBlock(child, children)
-          } else {
-            this.insertAfter(listWrapper, child)
-            this.removeBlock(child, children)
-          }
+        this.wrapSelectedBlocks(listWrapper, (child) => {
           const listItem = this.createBlock('li')
           listItem.listItemType = listType
           listItem.isLooseListItem = preferLooseListItem
-          this.appendChild(listWrapper, listItem)
           if (listType === 'task') {
             const checkbox = this.createBlock('input')
             checkbox.checked = false
             this.appendChild(listItem, checkbox)
           }
           this.appendChild(listItem, child)
+          return listItem
         })
       }
     }
@@ -267,50 +265,15 @@ const paragraphCtrl = (ContentState) => {
       this.removeBlock(codeBlock)
 
       const cursorBlock = this.firstInDescendant(states[0])
-      const { key, text } = cursorBlock
-      const offset = text.length
-      this.cursor = {
-        start: { key, offset },
-        end: { key, offset }
-      }
+      this.setCaret(cursorBlock.key, cursorBlock.text.length)
     } else {
       if (start.key === end.key) {
         if (startBlock.type === 'span') {
           const anchorBlock = this.getParent(startBlock)
-          const lang = ''
-          const preBlock = this.createBlock('pre', {
-            functionType: 'fencecode',
-            lang
-          })
-
-          const codeBlock = this.createBlock('code', {
-            lang
-          })
-
-          const inputBlock = this.createBlock('span', {
-            functionType: 'languageInput'
-          })
-
-          const codeContent = this.createBlock('span', {
-            text: startBlock.text,
-            lang,
-            functionType: 'codeContent'
-          })
-
-          this.appendChild(codeBlock, codeContent)
-          this.appendChild(preBlock, inputBlock)
-          this.appendChild(preBlock, codeBlock)
+          const preBlock = this.createCodeBlock(startBlock.text)
           this.insertBefore(preBlock, anchorBlock)
-
           this.removeBlock(anchorBlock)
-
-          const { key } = inputBlock
-          const offset = 0
-
-          this.cursor = {
-            start: { key, offset },
-            end: { key, offset }
-          }
+          this.setCaret(preBlock.children[0].key, 0)
         } else {
           this.cursor = {
             start: this.cursor.start,
@@ -320,47 +283,13 @@ const paragraphCtrl = (ContentState) => {
       } else if (!hasFencedCodeBlockParent()) {
         const { parent, startIndex, endIndex } = this.getCommonParent()
         const children = parent ? parent.children : this.blocks
-        const referBlock = children[endIndex]
-        const lang = ''
-        const preBlock = this.createBlock('pre', {
-          functionType: 'fencecode',
-          lang
-        })
-        const codeBlock = this.createBlock('code', {
-          lang
-        })
-
+        const selected = children.slice(startIndex, endIndex + 1)
         const { isGitlabCompatibilityEnabled, listIndentation } = this
-        const markdown = new ExportMarkdown(
-          children.slice(startIndex, endIndex + 1),
-          listIndentation,
-          isGitlabCompatibilityEnabled
-        ).generate()
-        const codeContent = this.createBlock('span', {
-          text: markdown,
-          lang,
-          functionType: 'codeContent'
-        })
-        const inputBlock = this.createBlock('span', {
-          functionType: 'languageInput'
-        })
-        this.appendChild(codeBlock, codeContent)
-        this.appendChild(preBlock, inputBlock)
-        this.appendChild(preBlock, codeBlock)
-        this.insertAfter(preBlock, referBlock)
-        let i
-        const removeCache = []
-        for (i = startIndex; i <= endIndex; i++) {
-          const child = children[i]
-          removeCache.push(child)
-        }
-        removeCache.forEach((b) => this.removeBlock(b))
-        const key = inputBlock.key
-        const offset = 0
-        this.cursor = {
-          start: { key, offset },
-          end: { key, offset }
-        }
+        const markdown = new ExportMarkdown(selected, listIndentation, isGitlabCompatibilityEnabled).generate()
+        const preBlock = this.createCodeBlock(markdown)
+        this.insertAfter(preBlock, children[endIndex])
+        selected.forEach((b) => this.removeBlock(b))
+        this.setCaret(preBlock.children[0].key, 0)
       }
     }
   }
@@ -388,20 +317,7 @@ const paragraphCtrl = (ContentState) => {
         this.removeBlock(startBlock)
         this.appendChild(quoteBlock, startBlock)
       } else {
-        const { parent, startIndex, endIndex } = this.getCommonParent()
-        const children = parent ? parent.children : this.blocks
-        const referBlock = children[endIndex]
-        const quoteBlock = this.createBlock('blockquote')
-
-        children.slice(startIndex, endIndex + 1).forEach((child) => {
-          if (child !== referBlock) {
-            this.removeBlock(child, children)
-          } else {
-            this.insertAfter(quoteBlock, child)
-            this.removeBlock(child, children)
-          }
-          this.appendChild(quoteBlock, child)
-        })
+        this.wrapSelectedBlocks(this.createBlock('blockquote'))
       }
     }
   }
@@ -428,12 +344,7 @@ const paragraphCtrl = (ContentState) => {
     }
 
     const cursorBlock = containerBlock.children[0].children[0].children[0]
-    const { key } = cursorBlock
-    const offset = 0
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(cursorBlock.key, 0)
   }
 
   ContentState.prototype.showTablePicker = function () {
@@ -461,10 +372,7 @@ const paragraphCtrl = (ContentState) => {
     const match = /^[^\n]+\n[^\n]*/.exec(text)
     const offset = match && match[0] ? match[0].length : 0
 
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(key, offset)
   }
 
   ContentState.prototype.updateParagraph = function (paraType, insertMode = false) {
@@ -634,12 +542,7 @@ const paragraphCtrl = (ContentState) => {
           }
         }
 
-        const { key } = pBlock.children[0]
-        const offset = 0
-        this.cursor = {
-          start: { key, offset },
-          end: { key, offset }
-        }
+        this.setCaret(pBlock.children[0].key, 0)
         break
       }
     }
@@ -679,12 +582,7 @@ const paragraphCtrl = (ContentState) => {
     } else {
       this.insertAfter(newBlock, anchor)
     }
-    const { key } = newBlock.children[0]
-    const offset = text.length
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(newBlock.children[0].key, text.length)
     this.partialRender()
     this.muya.eventCenter.dispatch('stateChange')
   }
@@ -704,12 +602,7 @@ const paragraphCtrl = (ContentState) => {
 
     const cursorBlock = this.firstInDescendant(copiedBlock)
     // set cursor at the end of the first descendant of the duplicated block.
-    const { key, text } = cursorBlock
-    const offset = text.length
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(cursorBlock.key, cursorBlock.text.length)
     this.partialRender()
     return this.muya.eventCenter.dispatch('stateChange')
   }
@@ -744,12 +637,7 @@ const paragraphCtrl = (ContentState) => {
       cursorBlock = this.firstInDescendant(newBlock)
     }
     this.removeBlock(startOutmostBlock)
-    const { key, text } = cursorBlock
-    const offset = text.length
-    this.cursor = {
-      start: { key, offset },
-      end: { key, offset }
-    }
+    this.setCaret(cursorBlock.key, cursorBlock.text.length)
     this.partialRender()
     return this.muya.eventCenter.dispatch('stateChange')
   }

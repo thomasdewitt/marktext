@@ -77,11 +77,7 @@ const deleteCtrl = ContentState => {
           removeWithEmptiedParents(nextBlock)
           this.joinListsAfter(startBlock)
 
-          const offset = start.offset
-          this.cursor = {
-            start: { key, offset },
-            end: { key, offset }
-          }
+          this.setCaret(key, start.offset)
           this.render()
         } else if (isProse(startBlock) && text === '' && nextBlock.editable) {
           // What follows (code, math, a table, a thematic break) cannot take

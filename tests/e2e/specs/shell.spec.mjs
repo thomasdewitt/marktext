@@ -1,4 +1,4 @@
-// The app around the editor: command palette and the find bar.
+// The app around the editor: command palette, preferences and the find bar.
 
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
@@ -47,6 +47,24 @@ test('changing the zoom preference zooms the window', async () => {
     'zoom factor applied'
   )
   await t.store('preferences', (s) => (s.zoom = 1))
+})
+
+test('the preference search finds a setting and opens its page', async () => {
+  const opened = t.app.waitForEvent('window')
+  await t.app.evaluate(({ ipcMain }) => ipcMain.emit('app-create-settings-window', 'general'))
+  const prefs = await opened
+  try {
+    const input = prefs.locator('.pref-autocomplete input')
+    await input.waitFor()
+    await input.pressSequentially('footnote')
+    const hit = prefs.locator('.el-autocomplete-suggestion li', { hasText: 'footnote' }).first()
+    await hit.waitFor()
+    assert.match(await hit.locator('.name').textContent(), /Markdown/)
+    await hit.click()
+    await prefs.waitForFunction(() => location.hash.endsWith('/preference/markdown'))
+  } finally {
+    await prefs.close()
+  }
 })
 
 test('the find bar counts the matches', async () => {
