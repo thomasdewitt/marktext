@@ -41,26 +41,34 @@ LaTeX (papers). In his words, 2026-12-06:
    Thomas uses. Until then it keeps working and `trunk` stays installable.
    Muya's export code (the `marked` fork, `exportHtml`, `blogPostTemplate`)
    stays: it works on the markdown text, not on the block tree.
-3. **LaTeX builds run through latexmk into a cache folder** (done, see
-   `src/main/latex/`). The PDF beside the `.tex` is the last error-free build;
-   the preview shows the build folder's PDF, errors or not.
+3. **LaTeX builds run through latexmk into a cache folder** (`src/main/latex/`),
+   from the text the editor holds, saved or not. Three PDFs come of it: the
+   build folder's own; the one on show (`shown/`), which the preview draws;
+   and the one beside the `.tex`, written only by an error-free build of the
+   saved text. See "Builds" below.
 4. **Sync is two stages.** SyncTeX gives a line and no column (pdfTeX records
    none), and Thomas writes a paragraph per line, so SyncTeX alone is
-   paragraph-accurate. The second stage matches the clicked word and its
-   neighbours against the source text near that line, the way
-   `components/blogPreview/textMatch.js` does for blog pages. Matching against
-   the live buffer also absorbs edits made since the last build.
+   paragraph-accurate. The second stage aligns the clicked word and its
+   neighbours against the source text of that line
+   (`common/latex/syncMatch.js`). Lines are mapped between the text the PDF
+   was built from and the live buffer (`mapLine`), so a click lands right
+   while the editor is ahead of the page.
+5. **The preview belongs to the document** (`components/preview/`): the page
+   of a blog post or the PDF of a LaTeX document, hidden, docked beside the
+   editor, or in its own window (`src/main/preview/`). One `PreviewPane.vue`
+   serves all three; `previewOf(tab)` says what it shows.
 
 ## Layout and owners
 
 | Area | Files | Owner |
 | --- | --- | --- |
-| Build service | `src/main/latex/{build,buildDir,project,log}.js` | lead (done) |
-| Editor core | `src/renderer/src/editor/{index,theme}.js` | lead |
-| App integration: `.tex` tabs, save, build on save, toolbar, pane host (hidden / docked / own window), IPC | `src/renderer/src/components/editorWithTabs/`, `src/main/` | lead |
-| LaTeX language layer | `src/renderer/src/editor/languages/latex/`, `src/renderer/src/editor/widgets/` | collaborator A |
-| PDF pane and sync | `src/renderer/src/components/pdfPreview/`, `src/common/latex/`, `src/main/latex/synctex.js`, `tests/latex/` | collaborator B |
-| Markdown language layer | `src/renderer/src/editor/languages/markdown/` | after the LaTeX layer |
+| Build service | `src/main/latex/{build,buildDir,sourceCopy,shown,project,log,index}.js` | lead |
+| Editor core | `src/renderer/src/editor/{index,theme,find,jump,positions}.js` | lead |
+| App integration: tabs, save, when to build, toolbar, preview host and window, IPC | `components/editorWithTabs/`, `components/preview/`, `store/latexBuilds.js`, `src/main/preview/` | lead |
+| LaTeX language layer | `src/renderer/src/editor/languages/latex/`, `src/renderer/src/editor/widgets/` | A (done) |
+| Markdown language layer | `src/renderer/src/editor/languages/markdown/` | A |
+| PDF pane and sync | `components/pdfPreview/`, `src/common/latex/`, `src/main/latex/synctex.js`, `tests/latex/` | B (done) |
+| Blog page sync on the markdown text | `components/blogPreview/` | B |
 
 Stay inside your own files. If you need a change in someone else's, ask the
 lead session rather than making it.
@@ -73,25 +81,28 @@ lead session rather than making it.
 Source position   { file, line, column }   file absolute; line 1-based;
                                            column 0-based, in UTF-16 units
 PDF position      { page, x, y }           page 1-based; x, y in PDF points
-                                           from the page's top-left corner
-                                           (what `synctex edit -o` takes)
+                                           from the top-left corner of the
+                                           page's media box, y downward
 PDF box           { page, x, y, width, height }
-Click context     { word, offset, before, after }
+Click context     { word, offset, before, after, figure? }
                                            `word` as the PDF shows it, `offset`
                                            the index in it of the character
                                            boundary nearest the click, `before`
-                                           and `after` up to 6 neighbouring
+                                           and `after` up to 15 neighbouring
                                            words each, in reading order
 ```
 
 ### Editor core (lead) — `src/renderer/src/editor/index.js`
 
 ```js
-createEditor({ parent, text, language, onChange, onCaret })
+createEditor({ parent, text, language, onChange, onCaret, onModClick })
 // language: a CodeMirror Extension from a language layer, or null for plain text
 // onChange(): called after each edit, with no arguments; read text() when you need it
 // onCaret(position): called when the caret moves
-// returns { view, text(), setText(text), setLanguage(ext), caret(), goTo(position, { flash }), focus(), destroy() }
+// onModClick(position): a click with Cmd (macOS) or Ctrl held; the click does nothing else
+// returns { view, text(), setText(text), setLanguage(ext), caret(),
+//           goTo(position, { flash: false | 'line' | 'word' }), focus(), destroy(),
+//           find(value, options), findStep('next' | 'prev'), replace(...), findState() }
 ```
 
 `positions.js` converts between document offsets and `{ line, column }`.
@@ -137,50 +148,64 @@ export const decorations = (state, from, to) => [{ from, to, class | widget | li
 ### PDF pane and sync (B)
 
 ```js
-// src/main/latex/synctex.js   (main process; the build folder's PDF has its .synctex.gz beside it)
-pdfToSource(pdfPath, pdfPosition)   // → { file, line } | null
+// src/main/latex/synctex.js   (main process; everything it reads is beside the PDF it is given)
+pdfToSource(pdfPath, pdfPosition)    // → { file, line } | null   a reference-list click answers with the .bib entry
 sourceToPdf(pdfPath, { file, line }) // → [PDF box]
 
 // src/common/latex/syncMatch.js   (no imports: used by main, renderer and tests)
-refineInSource(text, line, context)        // → { line, column, exact } ; `exact` false when it fell back to the line start
+refineInSource(text, line, context)        // → { line, column, exact, kind }
 contextAtSource(text, { line, column })    // → Click context, as the PDF would show the words
-locateOnPage(words, context, nearBoxes)    // words: [{ text, x, y, width, height }] → PDF box | null
+locateOnPage(words, context, nearBoxes)    // → { page, x, y, width, height, caret, index } | null
+mapLine(fromText, toText, line)            // a line of one text in another (built ↔ live)
 ```
 
 ```
 // src/renderer/src/components/pdfPreview/PdfPreview.vue
-props   pdfPath, revision            a new revision means the file was rebuilt
+props   pdfPath, revision            a new revision means the file was written again
 emits   sync-click  { position: PDF position, context: Click context }     on Cmd/Ctrl+click
-exposes reveal(box, { flash })       scroll the box into view and mark it
+exposes reveal({ boxes, context }, { flash })   → Promise<{ found }>
 ```
 
-- A rebuild must not flash or lose the reader's place: draw the new pages
-  before removing the old ones, and keep the scroll position by content.
-- Decide how the pane reads the PDF (the dissertation is 174 pages, so think
-  about not sending the whole file over IPC on every rebuild) and tell the
-  lead what to register at app start.
-- **The accuracy harness is the heart of this.** `tests/latex/`: compile real
-  documents, sample words from the PDF, and measure, in both directions, how
-  often the answer is the exact word and the exact character. Report numbers
-  by category (body text, citations, captions, headings, math, footnotes).
-  A first crude matcher got 345 of 400 words on the STEAM paper; the misses
-  were citations, equation numbers, captions (SyncTeX names the
-  `\includegraphics` line) and words hyphenated across lines. Each has a
-  right answer: a citation lands on its `\cite` key, an equation number on
-  its environment, and so on. Documents to test on: `~/code-and-data/turbulon-model/paper/main.tex`,
-  the dissertation and papers under `~/code-and-data/thomas-context/writing-by-thomas/`
-  where they have sources, anything else with a `.tex` under `~/code-and-data`.
-  **Copy a document to a scratch folder before compiling it. Never build in
-  Thomas's own folders.**
+`components/preview/latexSync.js` puts the two stages together for the app.
+`npm run test:sync-accuracy` grades both directions on real documents
+(copies, in a scratch folder: **never build in Thomas's own folders**).
+On three of his papers: body text 99.5 to 100% exact character, source to
+PDF 100%, a click about 4 ms.
 
-### IPC (lead registers; B and A supply the functions)
+### Builds (lead)
 
-`mt::latex-build`, `mt::latex-pdf-to-source`, `mt::latex-source-to-pdf`.
+```
+~/.cache/marktext/latex/main-3f9c2ab41d07/     (macOS: ~/Library/Caches/marktext/latex)
+  source.txt, last-used      whose folder this is; removed after 60 days unused
+  main.aux, main.log, main.pdf, main.synctex.gz, ...   latexmk's own
+  source/                    the text being compiled: the root, and open files with unsaved changes
+  shown/                     the build on show: main.pdf, its SyncTeX data (naming the
+                             document's own files), .aux/.bcf, and source/ as it was built
+```
+
+- The renderer asks for a build (`store/latexBuilds.js`) when a document
+  opens, when it is saved or reloaded from disk, and 400 ms after each edit,
+  sending the unsaved text of the open files. Builds of one document never
+  overlap; one waits, on the newest text.
+- latexmk runs in the document's folder on `source/<root>` with TEXINPUTS
+  naming `source/` first. It only watches files the last run read, so it is
+  run with `-g` whenever a file joins or leaves `source/`.
+- Read from disk until saved: a `.bib`, a file `\input` by a path starting
+  `./` or `../`, a file outside the root's folder.
+- A build of unsaved text with more errors than the build on show is not
+  shown. A build of the saved text always is.
+
+### IPC
+
+`mt::latex-build { tabId, pathname, unsaved }`, `mt::latex-build-started`,
+`mt::latex-built`, `mt::latex-pdf-to-source`, `mt::latex-source-to-pdf`,
+`mt::latex-built-text`; the preview window: `mt::preview-window-*`,
+`mt::preview-show`, `mt::preview-message`, `mt::preview-event`.
 
 ## Working rules
 
 - Branch from `new-editor`, in your own git worktree. Commit to your own
-  branch (`new-editor-latex`, `new-editor-pdf`). Do not push to `trunk`.
+  branch (`new-editor-markdown`, `new-editor-pdf`). Do not push to `trunk`.
 - No new dependencies without asking the lead. CodeMirror 6
   (`@codemirror/state`, `view`, `language`, `commands`, `search`,
   `lang-markdown`, `@lezer/markdown`) and `pdfjs-dist` are installed at exact
