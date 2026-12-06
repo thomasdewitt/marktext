@@ -22,8 +22,8 @@ import fs from 'fs/promises'
 import path from 'path'
 import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { contextOf, mediaHeight, pageGlyphs, pageWords, wordAt } from '../../../src/renderer/src/components/pdfPreview/pageText'
-import { contextAtSource, foldLatex, foldPlain, locateOnPage, PLACEHOLDER, positionOf, refineInSource } from '../../../src/common/latex/syncMatch'
-import { lookupLine, lookupPoint, readSynctex } from '../../../src/main/latex/synctex'
+import { contextAtSource, foldedSource, foldLatex, foldPlain, indexOf, locateOnPage, PLACEHOLDER, positionOf, refineInSource } from '../../../src/common/latex/syncMatch'
+import { bblKeyAt, bibEntryLine, lookupLine, lookupPoint, pdfToSource, readSynctex } from '../../../src/main/latex/synctex'
 
 // A small seeded generator, so a run can be repeated.
 export const random = (seed) => {
@@ -39,7 +39,8 @@ export const random = (seed) => {
 /** Every page's words, read as the pane reads them. */
 export const readPdfWords = async (pdfPath) => {
   const data = new Uint8Array(await fs.readFile(pdfPath))
-  const task = getDocument({ data, verbosity: 0, fontExtraProperties: true, isEvalSupported: false })
+  // The options the pane opens a PDF with (pdfDocument.js).
+  const task = getDocument({ data, verbosity: 0, isEvalSupported: false })
   const doc = await task.promise
   const pages = []
   for (let n = 1; n <= doc.numPages; n++) {
@@ -251,6 +252,11 @@ const GAP_KINDS = { cite: 'citation', eqnum: 'equation number', ref: 'reference'
 export const gradeDocument = async ({ pdf, root, samples = 400, seed = 1, reach = 6 }) => {
   const rand = random(seed)
   const pages = await readPdfWords(pdf)
+  const bibTexts = new Map()
+  const bibText = async (file) => {
+    if (!bibTexts.has(file)) bibTexts.set(file, await fs.readFile(file, 'utf8'))
+    return bibTexts.get(file)
+  }
   const synctex = await readSynctex(pdf)
 
   // The sources: every input SyncTeX names that lives in the document's folder or the build folder.
@@ -351,6 +357,9 @@ export const gradeDocument = async ({ pdf, root, samples = 400, seed = 1, reach 
 
   let clickTime = 0
   let clicks = 0
+  // Reference-list clicks followed on to the .bib (pdfToSource), graded by
+  // the entry's key and by the letters on each side of the caret there.
+  const bib = { total: 0, entry: 0, word: 0, char: 0, misses: [] }
   for (const [category, keys] of byCategory) {
     // A fixed shuffle, then the first `samples`.
     const order = keys.map((k) => [rand(), k]).sort((a, b) => a[0] - b[0]).map(([, k]) => k)
@@ -403,6 +412,55 @@ export const gradeDocument = async ({ pdf, root, samples = 400, seed = 1, reach 
         continue
       }
       const index = source.text.split('\n').slice(0, answer.line - 1).reduce((n, l) => n + l.length + 1, 0) + answer.column
+
+      if (category === 'bibliography' && entry.placed) {
+        bib.total++
+        const key = bblKeyAt(source.text, found.line)
+        const to = await pdfToSource(pdf, { page, x, y })
+        const text = to && /\.bib$/.test(to.file) ? await bibText(to.file) : null
+        const entryOk = Boolean(text && key && bibEntryLine(text, key) === to.line)
+        bib.entry += entryOk ? 1 : 0
+        if (entryOk) {
+          // The caret in the folded .bib: before folded character `c`.
+          const at = refineInSource(text, to.line, context)
+          const fold = foldedSource(text)
+          const i = indexOf(text, at)
+          let c = fold.folded.length
+          for (let f = 0; f < fold.folded.length; f++) {
+            if (fold.origin[f] >= i && fold.folded[f] !== ' ') {
+              c = f
+              break
+            }
+          }
+          // A caret at a word's end (before the punctuation or space after it) is after that word's last character.
+          let p = c - 1
+          while (p >= 0 && fold.folded[p] === ' ') p--
+          if (p >= 0 && fold.originEnd[p] <= i && (c === fold.folded.length || fold.origin[c] > i)) c = p + 1
+          // The clicked text around the caret: the run of letters it is in,
+          // split at the caret. The .bib may spell out what the reference
+          // list abbreviates ("J." for "Jason"), so the part after the caret
+          // only has to begin the .bib's word.
+          const clicked = foldPlain(word.text)
+          let k = clicked.origin.findIndex((o, n) => o >= offset && clicked.folded[n] !== ' ')
+          if (k === -1) k = clicked.folded.length
+          const W = clicked.folded
+          const segStart = W.lastIndexOf(' ', k - 1) + 1
+          const segEnd = W.indexOf(' ', k) === -1 ? W.length : W.indexOf(' ', k)
+          const before = W.slice(segStart, k)
+          const after = W.slice(k, segEnd)
+          const caretOk = at.exact && fold.folded.slice(c - before.length, c) === before && fold.folded.slice(c, c + after.length) === after
+          let a = c
+          while (a > 0 && fold.folded[a - 1] !== ' ') a--
+          const bibWord = fold.folded.slice(a, fold.folded.indexOf(' ', a) === -1 ? undefined : fold.folded.indexOf(' ', a))
+          const segment = W.slice(segStart, segEnd)
+          const wordOk = at.exact && (bibWord.startsWith(segment) || caretOk)
+          bib.word += wordOk ? 1 : 0
+          bib.char += caretOk ? 1 : 0
+          if (!caretOk && bib.misses.length < 12) bib.misses.push(`${word.text}@${offset} → ${path.basename(to.file)}:${at.line}:${at.column} (${at.kind}) ${JSON.stringify(text.slice(Math.max(0, i - 25), i) + '|' + text.slice(i, i + 25))} | ${[...context.before.slice(-4), `[${context.word}]`, ...context.after.slice(0, 4)].join(' ')}`)
+        } else if (bib.misses.length < 12) {
+          bib.misses.push(`${word.text}: key ${key}, got ${to ? `${path.basename(to.file)}:${to.line}` : 'none'}`)
+        }
+      }
 
       if (entry.placed) {
         // The exact character: the boundary before the folded character at `offset`, or after the last.
@@ -465,16 +523,25 @@ export const gradeDocument = async ({ pdf, root, samples = 400, seed = 1, reach 
     forward.time += performance.now() - t0
     forward.total++
     const target = words[w]
-    const wordOk = box && candidates[box.index] === target
+    // Every caret between the same two letters is the same place: before or
+    // after the punctuation between them ("gap|-abort", "gap-|abort"), and,
+    // for a word hyphenated at a line end, the start of its second part.
+    const lo = offset > 0 ? entry.chars[offset - 1].rawIndex + 1 : rawOffset
+    const carets = []
+    for (let r = lo; r <= rawOffset; r++) carets.push({ word: target, x: target.edges[r] })
+    const nextWord = words[w + 1]
+    if (offset === entry.chars.length && /-$/.test(target.text) && nextWord) carets.push({ word: nextWord, x: nextWord.edges[0] })
+    const got = box && candidates[box.index]
+    const wordOk = Boolean(got && carets.some((c) => c.word === got))
     forward.word += wordOk ? 1 : 0
-    const charOk = wordOk && Math.abs(box.caret - target.edges[rawOffset]) < 0.01
+    const charOk = wordOk && carets.some((c) => c.word === got && Math.abs(box.caret - c.x) < 0.01)
     forward.char += charOk ? 1 : 0
     if (!charOk && forward.misses.length < 12) {
       forward.misses.push({ word: target.text, rawOffset, got: box ? `${candidates[box.index].text}@${box.caret.toFixed(1)} (want ${target.edges[rawOffset].toFixed(1)})` : 'none', context: context && [...context.before, `[${context.word}|${context.offset}]`, ...context.after].join(' '), boxes: boxes.length })
     }
   }
 
-  return { results, forward, clickMs: clickTime / Math.max(1, clicks), forwardMs: forward.time / Math.max(1, forward.total), placedWords: [...byWord.values()].filter((e) => e.placed).length, pdfWords: pdfT.length }
+  return { results, forward, bib, clickMs: clickTime / Math.max(1, clicks), forwardMs: forward.time / Math.max(1, forward.total), placedWords: [...byWord.values()].filter((e) => e.placed).length, pdfWords: pdfT.length }
 }
 
 const pct = (a, b) => (b ? `${((100 * a) / b).toFixed(1)}%` : '-')
@@ -491,11 +558,17 @@ export const report = (name, graded, { misses = false } = {}) => {
   }
   const f = graded.forward
   lines.push(`  source → PDF (body) ${f.total} reveals: right word ${pct(f.word, f.total)}, exact boundary ${pct(f.char, f.total)}`)
+  const b = graded.bib
+  if (b && b.total) lines.push(`  reference list → .bib ${b.total} clicks: right entry ${pct(b.entry, b.total)}, right word ${pct(b.word, b.total)}, exact character ${pct(b.char, b.total)}`)
   if (misses) {
     for (const [category, r] of rows) {
       if (!r.misses.length) continue
       lines.push(`  misses, ${category}:`)
       for (const m of r.misses) lines.push(`    ${m.why} | got ${m.got} (synctex ${m.synctexLine}) | ${m.word}@${m.offset} | ${m.context}`)
+    }
+    if (b && b.misses.length) {
+      lines.push('  misses, reference list → .bib:')
+      for (const m of b.misses) lines.push(`    ${m}`)
     }
     if (f.misses.length) {
       lines.push('  misses, source → PDF:')

@@ -252,8 +252,6 @@ const SILENT = {
   baselineskip: 0,
   parindent: 0,
   parskip: 0,
-  affil: 0,
-  correspondence: 0,
   runningtitle: 1,
   runningauthor: 1,
   received: 1,
@@ -261,8 +259,7 @@ const SILENT = {
   revised: 1,
   accepted: 1,
   published: 1,
-  firstpage: 1,
-  Author: 0
+  firstpage: 1
 }
 // Of these, the arguments that print text after all (`\href{url}{text}`
 // prints its second, `\multicolumn{n}{spec}{text}` its third).
@@ -274,6 +271,22 @@ const CITE = /^(?:[cC]ite\w*|[pP]arencite|[tT]extcite|[aA]utocite|[fF]ootcite|[s
 const REF = /^(?:ref|eqref|autoref|cref|Cref|pageref|nameref|vref|Vref|labelcref|subref)$/
 const GENERATED = new Set(['today', 'thepage', 'pageref', 'item', 'bibitem'])
 const SECTIONING = new Set(['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph', 'subparagraph'])
+// The title block's commands: \maketitle prints their arguments, which may
+// be given in the preamble. How many arguments print (Copernicus's
+// \Author[1]{Given}{Surname} has two); optional ones (an affiliation's
+// number) do not.
+const TITLE_ARGS = {
+  title: 1,
+  subtitle: 1,
+  author: 1,
+  date: 1,
+  Author: 2,
+  affil: 1,
+  affiliation: 1,
+  address: 1,
+  institute: 1,
+  correspondence: 1
+}
 // Commands that print exactly their name.
 const NAMED = { LaTeX: 'latex', TeX: 'tex', LaTeXe: 'latex2e', BibTeX: 'bibtex', ss: 'ss', SS: 'ss', o: 'o', O: 'o', aa: 'a', AA: 'a', ae: 'ae', AE: 'ae', oe: 'oe', OE: 'oe', l: 'l', L: 'l', i: 'i', j: 'j', dh: 'd', DH: 'd', th: 'th', TH: 'th' }
 // Math operators printed as their names.
@@ -470,10 +483,21 @@ export const foldLatex = (text) => {
   const envs = [] // { name, start, numbered, rowNumbered }
   let math = null // { start, display, closer, env }
   let preamble = /\\begin\s*\{document\}/.test(text)
+  // The end of the title block arguments being read (see TITLE_ARGS), which
+  // print even in the preamble, and the closing braces between them.
+  let titleArgsEnd = -1
+  const argBreaks = new Set()
 
   let i = 0
   while (i < text.length) {
     const ch = text[i]
+
+    if (argBreaks.has(i)) {
+      // The end of a title block argument, or an optional argument after it.
+      if (text[i] === '}') sep(i)
+      i++
+      continue
+    }
 
     if (ch === '%') {
       // A comment runs to the line end and takes the line end with it.
@@ -579,6 +603,23 @@ export const foldLatex = (text) => {
 
       if ((name === 'nonumber' || name === 'notag') && envs.length) envs[envs.length - 1].rowNumbered = false
 
+      if (name in TITLE_ARGS) {
+        // Read on into the arguments, a word break between each two.
+        let end = skipOptional(k)
+        const first = end
+        for (let n = TITLE_ARGS[name]; n > 0; n--) {
+          const [, aEnd] = argument(end)
+          argBreaks.add(aEnd - 1)
+          end = skipOptional(aEnd)
+          // Optional arguments between them print nothing either.
+          for (let o = aEnd; o < end; o++) argBreaks.add(o)
+        }
+        titleArgsEnd = end
+        sep(start)
+        i = first
+        continue
+      }
+
       if (CITE.test(name)) {
         let j = skipOptional(k)
         const [aStart, aEnd] = argument(j)
@@ -598,10 +639,10 @@ export const foldLatex = (text) => {
         i = aEnd
         continue
       }
-      if (name === 'footnote' || name === 'footnotetext') {
+      if (name === 'footnote' || name === 'footnotetext' || name === 'thanks') {
         const j = skipOptional(k)
         const [aStart, aEnd] = argument(j)
-        if (name === 'footnote') placeholder({ kind: 'footnote', start, end: aEnd, target: start })
+        if (name !== 'footnotetext') placeholder({ kind: 'footnote', start, end: aEnd, target: start })
         spans.push({ kind: 'footnote', start, end: aEnd })
         sep(start)
         i = text[aStart] === '{' ? aStart + 1 : aStart
@@ -737,7 +778,7 @@ export const foldLatex = (text) => {
       i++
       continue
     }
-    if (preamble) {
+    if (preamble && i >= titleArgsEnd) {
       // Before \begin{document} only the arguments of commands like \title print.
       i++
       continue
@@ -1065,6 +1106,34 @@ const candidateWindows = (fold, q, first, last) => {
   return found.slice(0, CANDIDATES).map(({ at }) => [Math.max(0, at - 400), Math.min(folded.length, at + 400)])
 }
 
+// A .bib entry opening on this line: `@article{key,`. A click in the
+// reference list lands there (synctex.js follows the .bbl to the .bib).
+const BIB_ENTRY = /^[ \t]*@[ \t]*[A-Za-z]+[ \t]*[{(]/
+
+// The folded range of the .bib entry opening at `line` (up to the next
+// entry), or null when the line opens none.
+const bibEntryRange = (text, fold, line) => {
+  const starts = lineStarts(text)
+  if (line < 1 || line > starts.length) return null
+  const lineText = (l) => text.slice(starts[l - 1], l < starts.length ? starts[l] : text.length)
+  if (!BIB_ENTRY.test(lineText(line))) return null
+  let end = line + 1
+  while (end <= starts.length && !BIB_ENTRY.test(lineText(end))) end++
+  const endIndex = end <= starts.length ? starts[end - 1] : text.length
+  return [foldedAt(fold.origin, starts[line - 1]), foldedAt(fold.origin, endIndex)]
+}
+
+// The places in folded[from, to) where `word` occurs as a whole word.
+const wholeWordAt = (folded, word, from, to) => {
+  const found = []
+  for (let at = folded.indexOf(word, from); at !== -1 && at + word.length <= to; at = folded.indexOf(word, at + 1)) {
+    const before = at === 0 ? ' ' : folded[at - 1]
+    const after = at + word.length >= folded.length ? ' ' : folded[at + word.length]
+    if (before === ' ' && after === ' ') found.push(at)
+  }
+  return found
+}
+
 // How much of the most an alignment could score it must reach to be believed.
 const CONFIDENT = 0.4
 // The words either side of the click tried when the whole context fails.
@@ -1109,8 +1178,12 @@ export const refineInSource = (text, line, context) => {
 
   // First the lines SyncTeX names. If the words are not (well) there, the
   // best of the places elsewhere that hold them, when clearly better.
-  const [from, to] = windowAround(text, fold, line)
-  const prefer = [foldedAt(fold.origin, indexOf(text, { line, column: 0 })), foldedAt(fold.origin, indexOf(text, { line: line + 1, column: 0 }))]
+  // A click in the reference list is answered from its .bib entry alone: the
+  // printed neighbours of the clicked word are partly the previous
+  // reference's, and the entry's fields are in another order than the print.
+  const entry = bibEntryRange(text, fold, line)
+  const [from, to] = entry || windowAround(text, fold, line)
+  const prefer = entry || [foldedAt(fold.origin, indexOf(text, { line, column: 0 })), foldedAt(fold.origin, indexOf(text, { line: line + 1, column: 0 }))]
   const search = (ctx) => {
     const query = contextQuery(ctx)
     const { q, first, last } = query
@@ -1123,7 +1196,7 @@ export const refineInSource = (text, line, context) => {
       return false
     }
     let result = align(q, fold.folded, from, to, prefer)
-    if (!covers(result) || result.score < needed) {
+    if (!entry && (!covers(result) || result.score < needed)) {
       let best = null
       for (const [a, b] of candidateWindows(fold, q, first, last)) {
         const r = align(q, fold.folded, a, b, prefer)
@@ -1138,10 +1211,24 @@ export const refineInSource = (text, line, context) => {
   // word (the context runs from the text into a footnote below it), the
   // words right around the click.
   const found = search(context) || search({ ...context, before: context.before.slice(-NARROW), after: context.after.slice(0, NARROW) })
-  if (!found) return lineStart()
+  const answer = (index, kind) => ({ ...positionOf(text, index), exact: true, kind })
+  // In a .bib entry, the clicked word alone when the entry holds it once: a
+  // year, which the print puts after the authors and the .bib in a field of
+  // its own.
+  const alone = () => {
+    if (!entry) return null
+    const query = contextQuery({ ...context, before: [], after: [] })
+    if (query.first === -1) return null
+    const word = query.q.slice(query.first, query.last + 1)
+    const places = word.length >= 2 ? wholeWordAt(fold.folded, word, from, to) : []
+    if (places.length !== 1) return null
+    const k = query.caret - query.first
+    const j = places[0]
+    return answer(k >= word.length ? fold.originEnd[j + word.length - 1] : fold.origin[j + k], 'text')
+  }
+  if (!found) return alone() || lineStart()
   const { q, caret, first, last, result } = found
 
-  const answer = (index, kind) => ({ ...positionOf(text, index), exact: true, kind })
   const kindAt = (index) => {
     for (const span of fold.spans) {
       if ((span.kind === 'math' || span.kind === 'display') && span.start <= index && index < span.end) return 'math'
@@ -1152,6 +1239,12 @@ export const refineInSource = (text, line, context) => {
   const matched = (k) => {
     const p = result.pairs.get(k)
     return p && p.how === 'match' && fold.folded[p.j] === q[k] ? p : null
+  }
+  if (entry) {
+    let any = false
+    for (let k = first; k <= last && !any; k++) any = Boolean(matched(k))
+    const lone = any ? null : alone()
+    if (lone) return lone
   }
   // A boundary at the word's end: after its last character.
   const prev = caret > first ? matched(caret - 1) : null
@@ -1328,7 +1421,22 @@ export const locateOnPage = (words, context, nearBoxes = []) => {
   const query = { ...context }
   const { q, caret, first, last } = contextQuery(query)
   if (!q.trim()) return null
-  const result = align(q, page.folded, from, to)
+  let result = align(q, page.folded, from, to)
+  // When the words near the boxes do not hold the clicked word itself (the
+  // title block, which SyncTeX credits to the class's \maketitle and not to
+  // the \title line), the whole of the pages given, if that does.
+  const holdsWord = (r) => {
+    for (let k = first; k <= last; k++) {
+      const p = r && r.pairs.get(k)
+      if (p && p.how === 'match' && page.folded[p.j] === q[k]) return true
+    }
+    return false
+  }
+  const narrowed = from > 0 || to < page.folded.length
+  if (narrowed && first !== -1 && q[first] !== PLACEHOLDER && (!holdsWord(result) || result.score < CONFIDENT * selfScore(q))) {
+    const wide = align(q, page.folded, 0, page.folded.length)
+    if (holdsWord(wide) && (!result || wide.score > result.score)) result = wide
+  }
   if (!result || result.score < Math.min(CONFIDENT * selfScore(q), 12)) return null
 
   const boxOf = (w, c) => {
