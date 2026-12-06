@@ -34,11 +34,19 @@ class ExportMarkdown {
   }
 
   /**
-   * `tightItem`: the blocks are the content of a tight list item. A fenced code block
-   * there follows the item's text with no blank line, which would make the list loose.
+   * `tightItem`: the blocks are the content of a tight list item. A block that can follow
+   * a line of text directly (a code fence, an ATX heading, a blockquote) follows the
+   * item's text with no blank line there, which would make the list loose.
    */
   translateBlocks2Markdown (blocks, indent = '', listIndent = '', tightItem = false) {
     const result = []
+    const separate = (block) => {
+      const interrupts =
+        (block.type === 'pre' && block.functionType === 'fencecode') ||
+        (/^h[1-6]$/.test(block.type) && block.headingStyle === 'atx') ||
+        block.type === 'blockquote'
+      if (!tightItem || !interrupts) this.insertLineBreak(result, indent)
+    }
 
     for (const block of blocks) {
       switch (block.type) {
@@ -58,7 +66,7 @@ class ExportMarkdown {
         case 'h4':
         case 'h5':
         case 'h6': {
-          this.insertLineBreak(result, indent)
+          separate(block)
           result.push(this.normalizeHeaderText(block, indent))
           break
         }
@@ -122,9 +130,7 @@ class ExportMarkdown {
           break
         }
         case 'pre': {
-          if (!tightItem || block.functionType !== 'fencecode') {
-            this.insertLineBreak(result, indent)
-          }
+          separate(block)
           if (block.functionType === 'frontmatter') {
             result.push(this.normalizeFrontMatter(block, indent))
           } else {
@@ -133,7 +139,7 @@ class ExportMarkdown {
           break
         }
         case 'blockquote': {
-          this.insertLineBreak(result, indent)
+          separate(block)
           result.push(this.normalizeBlockquote(block, indent))
           break
         }
@@ -234,11 +240,15 @@ class ExportMarkdown {
     const textList = codeContent.text.split('\n')
     const { functionType } = block
     if (functionType === 'fencecode') {
-      result.push(`${indent}${block.lang ? '```' + block.lang + '\n' : '```\n'}`)
+      // Longer than any run of backticks that starts a line of the code, which would
+      // otherwise close the block.
+      const longest = Math.max(2, ...textList.map(text => (/^ {0,3}(`+)/.exec(text) || ['', ''])[1].length))
+      const fence = '`'.repeat(longest + 1)
+      result.push(`${indent}${fence}${block.lang || ''}\n`)
       textList.forEach(text => {
         result.push(`${indent}${text}\n`)
       })
-      result.push(indent + '```\n')
+      result.push(`${indent}${fence}\n`)
     } else {
       textList.forEach(text => {
         result.push(`${indent}    ${text}\n`)
@@ -260,7 +270,6 @@ class ExportMarkdown {
 
   normalizeTable (table, indent) {
     const result = []
-    const { row, column } = table
     const tableData = []
     const tHeader = table.children[0]
     const tBody = table.children[1]
@@ -281,13 +290,11 @@ class ExportMarkdown {
 
     const columnWidth = tHeader.children[0].children.map(th => ({ width: 5, align: th.align }))
 
-    let i
-    let j
-
-    for (i = 0; i <= row; i++) {
-      for (j = 0; j <= column; j++) {
-        columnWidth[j].width = Math.max(columnWidth[j].width, tableData[i][j].length + 2) // add 2, because have two space around text
-      }
+    // The rows themselves, not the table's `row` count, which an edit can leave stale.
+    for (const cells of tableData) {
+      cells.forEach((cell, j) => {
+        columnWidth[j].width = Math.max(columnWidth[j].width, cell.length + 2) // a space each side
+      })
     }
     tableData.forEach((r, i) => {
       const rs = indent + '|' + r.map((cell, j) => {

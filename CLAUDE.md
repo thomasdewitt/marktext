@@ -20,7 +20,12 @@ npm run test:e2e -- navigator               # only specs whose file name contain
 MT_E2E_SHOTS=/tmp/shots npm run test:e2e    # also keep the screenshots specs take
 ```
 
-The end-to-end suite (`tests/e2e/`) launches the built app through Playwright's Electron driver with a throwaway copy of `sample-notes/` and its own user-data directory, so it can type, click, hover and drag in the real editor and read back the markdown a save would write. It runs the code in `out/`, so rebuild after editing `src/`. On Linux without a display it wraps itself in `xvfb-run`. Spec files run side by side, one app window each (4 at once on an 8 GB machine; `MT_E2E_JOBS=1` for one at a time). `tests/e2e/harness.mjs` is short; read it before writing a spec.
+Two suites are random but seeded, so a failure names a seed that replays it:
+
+- `tests/muya/roundTripFuzz.test.js` loads and saves random documents (`tests/fuzz/markdownGen.mjs`): no errors, a second save changes nothing, and the saved file reads as the same document. `MT_FUZZ_SEEDS=50000` runs more than the default 2000.
+- `tests/e2e/specs/fuzz-actions.spec.mjs` does random editing in the real app (typing, keys, clicks, menu formats and paragraph types, undo, redo) and checks after each step and at the end: no renderer error, the tab holds what the editor holds, undo all and redo all, and the saved file reads the same once reopened. `MT_FUZZ_SEED=17` replays one session; `MT_FUZZ_SESSIONS=200` runs more than the default 12.
+
+The end-to-end suite (`tests/e2e/`) launches the built app through Playwright's Electron driver with a throwaway copy of `sample-notes/` and its own user-data directory, so it can type, click, hover and drag in the real editor and read back the markdown a save would write. It runs the code in `out/`, so rebuild after editing `src/`. The throwaway workspace and user-data directories are deleted when each app closes (`MT_E2E_KEEP=1` keeps them). On Linux without a display it wraps itself in `xvfb-run`. Spec files run side by side, one app window each (4 at once on an 8 GB machine; `MT_E2E_JOBS=1` for one at a time). `tests/e2e/harness.mjs` is short; read it before writing a spec.
 
 Things that have cost time in specs:
 

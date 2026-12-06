@@ -63,6 +63,35 @@ const inputCtrl = ContentState => {
     }
   }
 
+  /**
+   * Delete the selection from the block tree and leave the caret where it began; false
+   * when there is none to delete. Cut comes here, and typing, Backspace and Delete over
+   * a selection that spans blocks: the browser's own deletion merges the blocks'
+   * elements in ways the block tree cannot follow.
+   */
+  ContentState.prototype.deleteSelection = function () {
+    const { start, end } = selection.getCursorRange()
+    if (!start || !end || (start.key === end.key && start.offset === end.offset)) {
+      return false
+    }
+    const startBlock = this.getBlock(start.key)
+    const endBlock = this.getBlock(end.key)
+    this.history.commitPending()
+    const { text, caret } = this.joinTextAcross(startBlock, start.offset, endBlock, end.offset)
+    startBlock.text = text
+    if (start.key !== end.key) {
+      this.removeBlocks(startBlock, endBlock)
+      this.joinListsAfter(startBlock)
+    }
+    const cursor = { key: start.key, offset: caret }
+    this.cursor = { start: cursor, end: { ...cursor }, noHistory: true }
+    this.checkInlineUpdate(startBlock)
+    // One undo step, recorded once the tree is final.
+    this.history.push({ blocks: this.blocks, renderRange: this.renderRange, cursor: this.cursor })
+    this.partialRender()
+    return true
+  }
+
   ContentState.prototype.checkNotSameToken = function (functionType, oldText, text) {
     if (!/atxLine|paragraphContent|cellContent/.test(functionType)) {
       return false

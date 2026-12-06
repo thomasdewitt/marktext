@@ -20,35 +20,27 @@ class History {
     this.pending = null
   }
 
+  /** Go back one step; false when there is none. */
   undo () {
     this.commitPending()
-    if (this.index > 0) {
-      this.index = this.index - 1
-
-      const state = deepCopy(this.stack[this.index])
-      const { blocks, cursor, renderRange } = state
-      cursor.noHistory = true
-      this.contentState.blocks = blocks
-      this.contentState.renderRange = renderRange
-      this.contentState.cursor = cursor
-      this.contentState.render()
-    }
+    return this.index > 0 && this.restore(this.index - 1)
   }
 
+  /** Go forward one step; false when there is none. */
   redo () {
     this.commitPending()
-    const { index, stack } = this
-    const len = stack.length
-    if (index < len - 1) {
-      this.index = index + 1
-      const state = deepCopy(stack[this.index])
-      const { blocks, cursor, renderRange } = state
-      cursor.noHistory = true
-      this.contentState.blocks = blocks
-      this.contentState.renderRange = renderRange
-      this.contentState.cursor = cursor
-      this.contentState.render()
-    }
+    return this.index < this.stack.length - 1 && this.restore(this.index + 1)
+  }
+
+  restore(index) {
+    this.index = index
+    const { blocks, cursor, renderRange } = deepCopy(this.stack[index])
+    cursor.noHistory = true
+    this.contentState.blocks = blocks
+    this.contentState.renderRange = renderRange
+    this.contentState.cursor = cursor
+    this.contentState.render()
+    return true
   }
 
   push (state) {

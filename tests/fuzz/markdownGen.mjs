@@ -84,14 +84,16 @@ const heading = (r, opts) => {
 }
 
 const codeFence = (r) => {
-  const fence = r.pick(['```', '```', '~~~'])
   const lang = r.pick(['', 'python', 'js', 'bash', 'json', 'mermaid', 'latex'])
   const body = Array.from({ length: r.int(0, 4) }, () =>
-    r.pick([words(r, 1, 5), '  indented', '', 'x = [1, 2]  # comment', '**not bold**', '<div>', '$$'])
+    r.pick([words(r, 1, 5), '  indented', '', 'x = [1, 2]  # comment', '**not bold**', '<div>', '$$', '```js', '````'])
   )
     .join('\n')
     // Blank lines at the ends of a code block are trimmed by a preference; that is meant.
     .replace(/^\n+|\n+$/g, '')
+  // The fence must be longer than any run of backticks starting a line of the code.
+  const longest = Math.max(2, ...body.split('\n').map((line) => (/^`*/.exec(line)[0].length)))
+  const fence = r.chance(0.3) ? '~~~' : '`'.repeat(longest + 1)
   return `${fence}${lang}\n${body}\n${fence}`
 }
 
@@ -127,7 +129,14 @@ const list = (r, opts, depth = 0) => {
     // A second line of the item's text, after a hard break or a soft one.
     if (r.chance(0.1)) text += r.pick(['\n', '  \n', '\\\n']) + pad + inlineLine(r, opts)
     if (depth < 2 && r.chance(0.25)) {
-      const child = r.chance(0.8) ? list(r, opts, depth + 1) : codeFence(r)
+      const child = r.pick([
+        () => list(r, opts, depth + 1),
+        () => list(r, opts, depth + 1),
+        () => list(r, opts, depth + 1),
+        () => codeFence(r),
+        () => `${'#'.repeat(r.int(1, 6))} ${inlineLine(r, opts)}`,
+        () => `> ${inlineLine(r, opts)}`
+      ])()
       text += '\n' + (loose ? '\n' : '') + child.split('\n').map((l) => (l ? pad + l : l)).join('\n')
     }
     items.push(bullet + text)

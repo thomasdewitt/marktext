@@ -31,6 +31,8 @@ class Muya {
     const { markdown } = this.options
     this.markdown = markdown
     this.container = getContainer(container, this.options)
+    // For the end-to-end tests, which reach the editor through the page.
+    this.container.muya = this
     this.eventCenter = new EventCenter()
     this.tooltip = new ToolTip(this)
     // UI plugins
@@ -427,16 +429,14 @@ class Muya {
   }
 
   undo() {
-    this.contentState.history.undo()
-
-    this.dispatchSelectionChange()
-    this.dispatchSelectionFormats()
-    this.dispatchChange()
+    if (this.contentState.history.undo()) this.dispatchHistoryStep()
   }
 
   redo() {
-    this.contentState.history.redo()
+    if (this.contentState.history.redo()) this.dispatchHistoryStep()
+  }
 
+  dispatchHistoryStep() {
     this.dispatchSelectionChange()
     this.dispatchSelectionFormats()
     this.dispatchChange()

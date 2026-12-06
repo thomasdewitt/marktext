@@ -382,15 +382,11 @@ const backspaceCtrl = (ContentState) => {
       return this.singleRender(startBlock)
     }
 
-    const tableHasContent = (table) => {
-      const tHead = table.children[0]
-      const tBody = table.children[1]
-      const tHeadHasContent = tHead.children[0].children.some((th) => th.children[0].text.trim())
-      const tBodyHasContent = tBody.children.some((row) =>
-        row.children.some((td) => td.children[0].text.trim())
+    // A table of only a header row has no body.
+    const tableHasContent = (table) =>
+      table.children.some((part) =>
+        part.children.some((row) => row.children.some((cell) => cell.children[0].text.trim()))
       )
-      return tHeadHasContent || tBodyHasContent
-    }
 
     if (
       block.type === 'span' &&

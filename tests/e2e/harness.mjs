@@ -5,6 +5,7 @@
 // Every app instance gets its own throwaway workspace (a copy of
 // `sample-notes/` plus `tests/e2e/fixtures/`) and its own user-data
 // directory, so runs never touch the repository or your real settings.
+// Both are deleted when the app closes (MT_E2E_KEEP=1 keeps them).
 
 import fs from 'node:fs'
 import os from 'node:os'
@@ -293,6 +294,10 @@ export const startApp = async ({
       // Never leave a "save changes?" dialog blocking the exit.
       await app.evaluate(({ app: electronApp }) => electronApp.exit(0)).catch(() => {})
       await app.close().catch(() => {})
+      // Throwaway copies; left behind, every run adds to what Spotlight indexes.
+      if (!process.env.MT_E2E_KEEP) {
+        for (const dir of [path.dirname(workspace), userData]) fs.rmSync(dir, { recursive: true, force: true })
+      }
     }
   }
   return api

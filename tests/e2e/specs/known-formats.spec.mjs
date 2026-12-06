@@ -19,14 +19,25 @@ const enterAfter = async (markdown, word) => {
   return t.markdown()
 }
 
-// Drag from the left edge of `from` to the left edge of `to`.
+// Select from the start of `from` to the start of `to`, as a drag between them would.
+// Set as a range: a drag lands where the text was when it began, and the press can move it.
 const selectBetween = async (from, to) => {
-  const a = await t.boxOf(from)
-  const b = await t.boxOf(to)
-  await t.win.mouse.move(a.x, a.y + a.height / 2)
-  await t.win.mouse.down()
-  await t.win.mouse.move(b.x, b.y + b.height / 2, { steps: 8 })
-  await t.win.mouse.up()
+  await t.clickOn(from)
+  await t.win.evaluate(([a, b]) => {
+    const find = (word) => {
+      const walker = document.createTreeWalker(document.querySelector('#ag-editor-id'), NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const at = node.data.indexOf(word)
+        if (at !== -1) return [node, at]
+      }
+      throw new Error(`"${word}" is not in the editor`)
+    }
+    const range = document.createRange()
+    range.setStart(...find(a))
+    range.setEnd(...find(b))
+    document.getSelection().removeAllRanges()
+    document.getSelection().addRange(range)
+  }, [from, to])
   await t.settle()
 }
 

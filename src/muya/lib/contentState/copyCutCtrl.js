@@ -28,25 +28,7 @@ const copyCutCtrl = ContentState => {
       this.selectedImage = null
       return
     }
-    const { start, end } = selection.getCursorRange()
-    if (!start || !end) {
-      return
-    }
-    const startBlock = this.getBlock(start.key)
-    const endBlock = this.getBlock(end.key)
-    const { text, caret } = this.joinTextAcross(startBlock, start.offset, endBlock, end.offset)
-    startBlock.text = text
-    if (start.key !== end.key) {
-      this.removeBlocks(startBlock, endBlock)
-      this.joinListsAfter(startBlock)
-    }
-    start.offset = caret
-    this.cursor = {
-      start,
-      end: start
-    }
-    this.checkInlineUpdate(startBlock)
-    this.partialRender()
+    this.deleteSelection()
   }
 
   ContentState.prototype.getClipBoardData = function () {

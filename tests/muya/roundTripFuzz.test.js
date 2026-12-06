@@ -47,7 +47,11 @@ describe('lists keep their spacing', () => {
     ['a change of bullet starts a new tight list', '- b\n- c\n\n* d\n'],
     ['a single last item is not loose because the file ends', '- a\n- b\n\n1. c\n'],
     ['two blank lines inside a fence stay inside it', '- a\n  ```\n  x\n  \n  \n    y\n  ```\n'],
-    ['two blank lines inside an item do not end the list', '- a\n  \n  b\n']
+    ['two blank lines inside an item do not end the list', '- a\n  \n  b\n'],
+    ['a heading in a tight item keeps the list tight', '- a\n  ## b\n- c\n'],
+    ['a quote in a tight item keeps the list tight', '- a\n  > b\n- c\n'],
+    ['code holding a fence line gets a longer fence', '````\n```js\n````\n'],
+    ['# and a no-break space is a paragraph, as CommonMark has it', '#\u00a0not a heading\n']
   ]
   it.each(cases)('%s', (_, markdown) => {
     expect(save(markdown, false)).toBe(markdown)
@@ -55,5 +59,18 @@ describe('lists keep their spacing', () => {
 
   it('a list item split by two blank lines keeps its second paragraph', () => {
     expect(save('- a\n\n\n  b\n', false)).toBe('- a\n  \n  b\n')
+  })
+})
+
+describe('a block tree changed by editing still saves', () => {
+  it('a table whose row was removed by an edit saves the rows it has', () => {
+    const cs = muya.createContentState()
+    cs.importMarkdown('| h |\n| - |\n| a |\n| b |\n')
+    const table = cs.blocks[0].children[0]
+    const body = table.children[1]
+    // An edit that deletes a selection across rows removes the row but leaves the
+    // table's own row count as it was.
+    cs.removeBlock(body.children[0])
+    expect(muya.exportMarkdown(cs)).toBe('| h   |\n| --- |\n| b   |\n')
   })
 })

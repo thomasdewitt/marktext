@@ -51,7 +51,14 @@ test('typing a phrase searches once, for the phrase, not for each prefix of it',
     })
   }, MATCHES)
 
-  await field().pressSequentially('an unusual zebra')
+  // Each letter as an edit of the field, back to back as a quick typist's: a keystroke
+  // at a time from the test can come slower than the pause the search waits for.
+  await field().evaluate((input, text) => {
+    for (const letter of text) {
+      input.value += letter
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, data: letter, inputType: 'insertText' }))
+    }
+  }, 'an unusual zebra')
   await until(async () => (await counter()) === '1 / 1', 'the one match counted')
   assert.equal(await win.locator(MATCHES).count(), 1)
   // "a" alone matches hundreds of places; none of them was ever marked.
@@ -90,8 +97,10 @@ const centreOfWord = (word) =>
 test('selected text opens the find bar already searched for', async () => {
   // Closing the find bar in the test before scrolls the editor a moment later.
   await t.settle()
-  const { x, y } = await centreOfWord('zebra')
+  // Scrolled into view first, then measured where the scroll left it.
+  await centreOfWord('zebra')
   await t.settle()
+  const { x, y } = await centreOfWord('zebra')
   await win.mouse.dblclick(x, y)
   await until(
     async () => (await win.evaluate(() => String(document.getSelection()))).trim() === 'zebra',

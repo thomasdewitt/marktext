@@ -133,7 +133,7 @@ const paragraphCtrl = (ContentState) => {
           })
         })
         this.removeBlock(listBlock)
-        return
+        return true
       }
       // if the old list block is task list, remove checkbox
       if (listBlock.listType === 'task') {

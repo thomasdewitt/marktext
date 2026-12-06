@@ -243,6 +243,26 @@ class Keyboard {
     }
 
     eventCenter.attachDOMEvent(container, 'input', inputHandler)
+
+    // Typing, Backspace or Delete over a selection that spans blocks: delete the
+    // selection from the block tree first, then type at the caret as usual.
+    const beforeInputHandler = (event) => {
+      if (this.isComposed || !/^(insertText|insertReplacementText|delete)/.test(event.inputType)) {
+        return
+      }
+      const { start, end } = selection.getCursorRange()
+      if (!start || !end || start.key === end.key || !contentState.deleteSelection()) {
+        return
+      }
+      event.preventDefault()
+      if (event.inputType.startsWith('insert') && event.data) {
+        document.execCommand('insertText', false, event.data)
+      } else {
+        this.muya.dispatchChange()
+      }
+    }
+
+    eventCenter.attachDOMEvent(container, 'beforeinput', beforeInputHandler)
   }
 
   keyupBinding() {

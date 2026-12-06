@@ -358,6 +358,83 @@ test('a paragraph turned into an item of a tight list leaves the list tight', as
   assert.equal(await t.markdown(), '1. one\n2. two\n3. middle\n')
 })
 
+// --- Found by random editing sessions (fuzz-actions.spec.mjs) -----------------
+
+/** Select from the start of `from` to the start of `to`, as a drag would. */
+const selectRange = async (from, to) => {
+  await caretIn(from)
+  await t.win.evaluate(([a, b]) => {
+    const find = (word) => {
+      const walker = document.createTreeWalker(document.querySelector('#ag-editor-id'), NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const at = node.data.indexOf(word)
+        if (at !== -1) return [node, at]
+      }
+      throw new Error(`"${word}" is not in the editor`)
+    }
+    const range = document.createRange()
+    range.setStart(...find(a))
+    range.setEnd(...find(b))
+    document.getSelection().removeAllRanges()
+    document.getSelection().addRange(range)
+  }, [from, to])
+  await t.settle()
+}
+
+const paragraphMenu = async (type) => {
+  await t.app.evaluate(
+    ({ BrowserWindow }, value) =>
+      BrowserWindow.getAllWindows()[0].webContents.send('mt::editor-paragraph-action', { type: value }),
+    type
+  )
+  await t.settle()
+}
+
+test('typing over a selection from a paragraph into a list replaces the selection', async () => {
+  await openDoc('first para\n\nmiddle\n\n- item one\n- item two\n')
+  await selectRange('para', 'one')
+  await type('X')
+  assert.equal(await t.markdown(), 'first Xone\n\n- item two\n')
+  assert.equal(await caret(), 'first X|one')
+  assert.deepEqual(t.errors(), [])
+})
+
+test('Backspace over a selection from a paragraph into a list deletes it, as one undo step', async () => {
+  await openDoc('first para\n\nmiddle\n\n- item one\n- item two\n')
+  await selectRange('para', 'one')
+  await press('Backspace')
+  assert.equal(await t.markdown(), 'first one\n\n- item two\n')
+  await undo()
+  assert.equal(await t.markdown(), 'first para\n\nmiddle\n\n- item one\n- item two\n')
+  assert.deepEqual(t.errors(), [])
+})
+
+test('the menu item of the list the caret is in takes the list away, in the saved text too', async () => {
+  await openDoc('- a\n- b\n')
+  await caretIn('a')
+  await paragraphMenu('ul-bullet')
+  assert.equal(await t.markdown(), 'a\n\nb\n')
+})
+
+test('Redo with nothing to redo, and the caret outside the editor, does nothing', async () => {
+  await openDoc('only text\n')
+  await t.win.evaluate(() => {
+    document.activeElement.blur()
+    document.getSelection().removeAllRanges()
+  })
+  await redo()
+  await t.settle()
+  assert.equal(await t.markdown(), 'only text\n')
+  assert.deepEqual(t.errors(), [])
+})
+
+test('Backspace at the start of a table that has only a header row raises no error', async () => {
+  await openDoc('before\n\n| a | b |\n| - | - |\n\nafter\n')
+  await caretIn('b', 0)
+  await press('Backspace')
+  assert.deepEqual(t.errors(), [])
+})
+
 test('no renderer errors', () => {
   assert.deepEqual(t.errors(), [])
 })
