@@ -104,3 +104,21 @@ test('Ctrl+Shift+Home and Ctrl+Shift+End select up to the ends of the document',
 test('no renderer errors', () => {
   assert.deepEqual(t.errors(), [])
 })
+
+// Backspace on the last character after a `\ref{...}` leaves the paragraph ending in
+// the hidden reference, and the browser then reports the caret on the paragraph
+// element itself, counting child nodes instead of characters. The caret used to jump
+// to that count of characters from the start of the paragraph.
+for (const markdown of [
+  'Some words first. The increments in Eqn. \\ref{sf}.\n',
+  '$$\na \\label{sf}\n$$\n\nWords $x$ and $y$ first. The increments in Eqn. \\ref{sf}.\n'
+]) {
+  test(`backspace after a \\ref at the end of a paragraph leaves the caret in place: ${JSON.stringify(markdown)}`, async () => {
+    await t.openDocument(markdown)
+    await t.clickOn('increments')
+    await t.press('End')
+    await t.press('Backspace')
+    await t.type('Z')
+    assert.equal(await t.markdown(), markdown.replace('\\ref{sf}.', '\\ref{sf}Z'))
+  })
+}

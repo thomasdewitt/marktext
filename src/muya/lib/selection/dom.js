@@ -57,6 +57,19 @@ export const getOffsetOfParagraph = (node, paragraph) => {
     : offset + getOffsetOfParagraph(node.parentNode, paragraph)
 }
 
+// The text offset within `paragraph` of a DOM position (`node`, `nodeOffset`), as a
+// selection or range reports it. In an element, `nodeOffset` counts child nodes, not
+// characters: the browser leaves the caret on the paragraph itself, for example, when
+// backspace removes the text that followed a hidden `\ref{...}`.
+export const getOffsetOfPosition = (node, nodeOffset, paragraph) => {
+  let offset = getOffsetOfParagraph(node, paragraph)
+  if (node.nodeType === 3) return offset + nodeOffset
+  for (let i = 0; i < nodeOffset && i < node.childNodes.length; i++) {
+    offset += getTextContent(node.childNodes[i], [CLASS_OR_ID.AG_MATH_RENDER, CLASS_OR_ID.AG_RUBY_RENDER]).length
+  }
+  return offset
+}
+
 export const findNearestParagraph = node => {
   if (!node) {
     return null

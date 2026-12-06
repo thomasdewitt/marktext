@@ -1,5 +1,5 @@
 import { EVENT_KEYS, CLASS_OR_ID, isOsx } from '../config'
-import { findNearestParagraph, getOffsetOfParagraph, getTextContent } from '../selection/dom'
+import { findNearestParagraph, getOffsetOfParagraph, getOffsetOfPosition, getTextContent } from '../selection/dom'
 import selection from '../selection'
 
 const RENDERED_PREVIEWS = [CLASS_OR_ID.AG_MATH_RENDER, CLASS_OR_ID.AG_RUBY_RENDER]
@@ -47,14 +47,7 @@ const getOffsetOfPlace = (paragraph, node, nodeOffset, x) => {
     const before = getOffsetOfParagraph(image, paragraph)
     return x < left + width / 2 ? before : before + getTextContent(image, RENDERED_PREVIEWS).length
   }
-  if (node.nodeType === 3) {
-    return getOffsetOfParagraph(node, paragraph) + nodeOffset
-  }
-  let offset = getOffsetOfParagraph(node, paragraph)
-  for (let i = 0; i < nodeOffset; i++) {
-    offset += getTextContent(node.childNodes[i], RENDERED_PREVIEWS).length
-  }
-  return offset
+  return getOffsetOfPosition(node, nodeOffset, paragraph)
 }
 
 const arrowCtrl = ContentState => {
