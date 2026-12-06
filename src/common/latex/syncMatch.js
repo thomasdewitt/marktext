@@ -52,40 +52,37 @@ export const foldChar = (ch) => {
  *   `text` of the character `folded[i]` came from.
  */
 export const foldPlain = (text) => {
-  let folded = ''
   const origin = []
   let gap = false
+  // An array of pieces, not a growing string (see foldLatex).
+  const out = []
+  let last = ''
+  const push = (piece, at) => {
+    out.push(piece)
+    last = piece
+    origin.push(at)
+  }
   for (let i = 0; i < text.length;) {
     const cp = text.codePointAt(i)
     const ch = String.fromCodePoint(cp)
     const width = ch.length
     if (ch === PLACEHOLDER) {
-      if (folded.length && folded[folded.length - 1] !== ' ') {
-        folded += ' '
-        origin.push(i)
-      }
-      folded += PLACEHOLDER
-      origin.push(i)
+      if (out.length && last !== ' ') push(' ', i)
+      push(PLACEHOLDER, i)
       gap = true
     } else {
       const f = foldChar(ch)
       if (!f) {
         gap = true
       } else {
-        if (gap && folded.length && folded[folded.length - 1] !== ' ') {
-          folded += ' '
-          origin.push(i)
-        }
+        if (gap && out.length && last !== ' ') push(' ', i)
         gap = false
-        for (const piece of f) {
-          folded += piece
-          origin.push(i)
-        }
+        for (const piece of f) push(piece, i)
       }
     }
     i += width
   }
-  return { folded, origin }
+  return { folded: out.join(''), origin }
 }
 
 // ---------------------------------------------------------------------------
@@ -366,7 +363,10 @@ const isSpace = (ch) => ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r'
  * }}
  */
 export const foldLatex = (text) => {
-  let folded = ''
+  // Built as an array of pieces: reading the last character of a string grown
+  // with += makes V8 flatten it each time, which made the fold quadratic.
+  const out = []
+  let last = ''
   const origin = []
   const originEnd = []
   const placeholders = new Map()
@@ -374,8 +374,9 @@ export const foldLatex = (text) => {
   let gap = false
 
   const sep = (at) => {
-    if (folded.length && folded[folded.length - 1] !== ' ') {
-      folded += ' '
+    if (out.length && last !== ' ') {
+      out.push(' ')
+      last = ' '
       origin.push(at)
       originEnd.push(at)
     }
@@ -389,7 +390,8 @@ export const foldLatex = (text) => {
     }
     if (gap) sep(start)
     for (const piece of f) {
-      folded += piece
+      out.push(piece)
+      last = piece
       origin.push(start)
       originEnd.push(end)
     }
@@ -399,8 +401,9 @@ export const foldLatex = (text) => {
   }
   const placeholder = (info) => {
     sep(info.start)
-    placeholders.set(folded.length, info)
-    folded += PLACEHOLDER
+    placeholders.set(out.length, info)
+    out.push(PLACEHOLDER)
+    last = PLACEHOLDER
     origin.push(info.start)
     originEnd.push(info.end)
     gap = true
@@ -745,7 +748,7 @@ export const foldLatex = (text) => {
     emit(char, i, i + char.length)
     i += char.length
   }
-  return { folded, origin, originEnd, placeholders, spans }
+  return { folded: out.join(''), origin, originEnd, placeholders, spans }
 }
 
 // ---------------------------------------------------------------------------
