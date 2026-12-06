@@ -1,0 +1,77 @@
+// The Markdown layer: a .md file read as mostly rendered text, still its exact source.
+//
+// Prose is left alone (the editor's theme sets the reading font). Markup is
+// dimmed but stays visible; headings, emphasis, inline code, links and the
+// HTML tags Muya writes for underline, highlight, sub- and superscript are
+// styled; inline formulas are rendered while the selection is away from
+// them; task boxes are checkboxes; images are shown below their line. Code,
+// display math, tables, HTML blocks and front matter are source lines.
+// (decorations.js, images.js)
+//
+// Editing: Enter continues a list, task list or quote, and on an empty item
+// ends it; Backspace just after an item's marker removes the marker (the text
+// stays in the item above); Tab and Shift-Tab indent and outdent list items
+// (lists.js). The formatting and paragraph commands for the menus are in
+// commands.js.
+
+import { Prec } from '@codemirror/state'
+import { ViewPlugin, keymap } from '@codemirror/view'
+import { LanguageSupport, syntaxTree } from '@codemirror/language'
+import { deleteMarkupBackward } from '@codemirror/lang-markdown'
+import { markdownSyntax } from './syntax'
+import { decorations } from './decorations'
+import { documentPath, images } from './images'
+import { indentListItem, insertNewline, outdentListItem } from './lists'
+import { visibleDecorations } from '../decorationSet'
+
+export { decorations } from './decorations'
+export { outline } from './outline'
+export { commands, activeFormats } from './commands'
+
+const markdownView = ViewPlugin.fromClass(
+  class {
+    constructor(view) {
+      this.decorations = visibleDecorations(view, decorations)
+    }
+
+    update(update) {
+      // The selection decides which formulas and task boxes show their
+      // source; the tree grows as the background parse goes on.
+      if (
+        update.docChanged ||
+        update.viewportChanged ||
+        update.selectionSet ||
+        syntaxTree(update.startState) !== syntaxTree(update.state)
+      ) {
+        this.decorations = visibleDecorations(update.view, decorations)
+      }
+    }
+  },
+  { decorations: (plugin) => plugin.decorations }
+)
+
+const markdownKeys = Prec.high(
+  keymap.of([
+    { key: 'Enter', run: insertNewline },
+    { key: 'Backspace', run: deleteMarkupBackward },
+    { key: 'Tab', run: indentListItem },
+    { key: 'Shift-Tab', run: outdentListItem }
+  ])
+)
+
+/**
+ * Everything the editor needs for a .md file.
+ *
+ * @param {object} [options]
+ * @param {string|null} [options.pathname] The file's path; relative image paths are read against its folder.
+ * @param {boolean} [options.superSubScript] Read ^x^ and ~x~ as superscript and subscript
+ *   (the preference of the same name, which the export follows).
+ * @param {boolean} [options.footnote] Read [^label] and [^label]: as footnotes (the preference).
+ */
+export const markdown = ({ pathname = null, superSubScript = true, footnote = true } = {}) => [
+  new LanguageSupport(markdownSyntax({ superSubScript, footnote })),
+  documentPath.of(pathname),
+  markdownView,
+  images,
+  markdownKeys
+]

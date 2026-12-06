@@ -11,10 +11,11 @@
 // looks like from the editor state alone; the view plugin asks it for the
 // lines on screen after each edit, scroll or caret move.
 
-import { Decoration, ViewPlugin } from '@codemirror/view'
+import { ViewPlugin } from '@codemirror/view'
 import { scanLine } from './scan'
 import { latexStructure } from './structure'
 import { inlineMath } from '../../widgets/math'
+import { visibleDecorations } from '../decorationSet'
 
 export { outline } from './outline'
 
@@ -64,51 +65,16 @@ export const decorations = (state, from, to) => {
   return specs
 }
 
-// Decorations are made once per class and reused.
-const marks = new Map()
-const lineClasses = new Map()
-const markFor = (cls) => {
-  if (!marks.has(cls)) marks.set(cls, Decoration.mark({ class: cls }))
-  return marks.get(cls)
-}
-const lineFor = (cls) => {
-  if (!lineClasses.has(cls)) lineClasses.set(cls, Decoration.line({ class: cls }))
-  return lineClasses.get(cls)
-}
-
-/** Turn decorations() output into a CodeMirror decoration set. */
-export const toDecorationSet = (specs) =>
-  Decoration.set(
-    specs.map((spec) => {
-      if (spec.widget) return Decoration.replace({ widget: spec.widget }).range(spec.from, spec.to)
-      if (spec.line) return lineFor(spec.line).range(spec.from)
-      return markFor(spec.class).range(spec.from, spec.to)
-    }),
-    true
-  )
-
-const visibleDecorations = (view) => {
-  const specs = []
-  let decoratedTo = -1 // a line shared by two visible ranges is decorated once
-  for (let { from, to } of view.visibleRanges) {
-    if (from <= decoratedTo) from = decoratedTo + 1
-    if (from > to) continue
-    for (const spec of decorations(view.state, from, to)) specs.push(spec)
-    decoratedTo = view.state.doc.lineAt(to).to
-  }
-  return toDecorationSet(specs)
-}
-
 const latexView = ViewPlugin.fromClass(
   class {
     constructor(view) {
-      this.decorations = visibleDecorations(view)
+      this.decorations = visibleDecorations(view, decorations)
     }
 
     update(update) {
       // The selection decides which formulas show their source.
       if (update.docChanged || update.viewportChanged || update.selectionSet) {
-        this.decorations = visibleDecorations(update.view)
+        this.decorations = visibleDecorations(update.view, decorations)
       }
     }
   },
