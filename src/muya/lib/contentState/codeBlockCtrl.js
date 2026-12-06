@@ -52,11 +52,9 @@ const codeBlockCtrl = (ContentState) => {
    * @param lang Language identifier
    */
   ContentState.prototype.updateCodeLanguage = function (block, lang) {
-    if (!lang || typeof lang !== 'string') {
-      console.error('Invalid code block language string:', lang)
-
-      // Use fallback language
-      lang = ''
+    // An empty string is a code block with no language.
+    if (typeof lang !== 'string') {
+      throw new TypeError(`Invalid code block language: ${lang}`)
     }
 
     // Prevent possible XSS on language input when using lang attribute later on. The input is also sanitized before rendering.

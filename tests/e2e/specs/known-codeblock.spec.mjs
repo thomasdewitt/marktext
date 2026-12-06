@@ -38,7 +38,11 @@ const CODE_DOCUMENT = 'before text\n\n```js\nconst a = 1\n```\n\nafter text\n'
 // Click the copy button of the code block and return what it put on the clipboard.
 const clickCopyButton = async () => {
   await t.app.evaluate(({ clipboard }) => clipboard.writeText('nothing copied'))
-  const box = await t.win.locator('.ag-code-copy').boundingBox()
+  // The button shows only while the pointer is over the code block.
+  const button = t.win.locator('.ag-code-copy')
+  await t.win.locator('pre', { has: button }).hover()
+  await button.waitFor({ state: 'visible' })
+  const box = await button.boundingBox()
   await t.win.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 3 })
   await t.win.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await t.win.waitForTimeout(150)

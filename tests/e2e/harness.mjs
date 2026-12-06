@@ -112,6 +112,17 @@ export const settle = (win, quiet = 80) =>
   }, quiet)
 
 /** Poll `check` until it returns something truthy, and return that; fail after `timeout` ms. */
+// The app's own log (electron-log), where an error of the main process is written.
+const readMainLog = (userData) => {
+  const logs = path.join(userData, 'logs')
+  if (!fs.existsSync(logs)) return '(no log)'
+  return fs
+    .readdirSync(logs, { recursive: true })
+    .filter((name) => name.endsWith('.log'))
+    .map((name) => fs.readFileSync(path.join(logs, name), 'utf8'))
+    .join('\n')
+}
+
 export const until = async (check, message, timeout = 15000) => {
   const start = Date.now()
   for (;;) {
@@ -291,13 +302,25 @@ export const startApp = async ({
     readFile: (relative) => fs.readFileSync(path.join(workspace, relative), 'utf8'),
 
     close: async () => {
-      // Never leave a "save changes?" dialog blocking the exit.
-      await app.evaluate(({ app: electronApp }) => electronApp.exit(0)).catch(() => {})
+      // Exit at once, so no "save changes?" dialog can block it. An error dialog of the
+      // main process still can: then kill the app, and fail rather than wait.
+      const child = app.process()
+      const exited = new Promise((resolve) => {
+        if (child.exitCode !== null || child.signalCode !== null) resolve(true)
+        child.once('exit', () => resolve(true))
+      })
+      app.evaluate(({ app: electronApp }) => electronApp.exit(0)).catch(() => {})
+      let timer
+      const gone = await Promise.race([exited, new Promise((resolve) => (timer = setTimeout(resolve, 10000, false)))])
+      clearTimeout(timer)
+      if (!gone) child.kill('SIGKILL')
       await app.close().catch(() => {})
       // Throwaway copies; left behind, every run adds to what Spotlight indexes.
+      const mainLog = gone ? '' : readMainLog(userData)
       if (!process.env.MT_E2E_KEEP) {
         for (const dir of [path.dirname(workspace), userData]) fs.rmSync(dir, { recursive: true, force: true })
       }
+      if (!gone) throw new Error(`The app did not exit and was killed. Its main-process log:\n${mainLog}`)
     }
   }
   return api

@@ -258,10 +258,11 @@ class ContentState {
       m.active = i === index
     })
 
-    // The `endKey` may already be removed from blocks if range was selected via keyboard (GH#1854).
-    let startIndex = startKey ? blocks.findIndex((block) => block.key === startKey) : 0
-    if (startIndex === -1) {
-      startIndex = 0
+    const startIndex = startKey ? blocks.findIndex((block) => block.key === startKey) : 0
+    // An edit removed the block the range starts at, from the document or from the page:
+    // there is nothing to patch from, so render everything.
+    if (startIndex === -1 || (startKey && !document.querySelector(`#${startKey}`))) {
+      return this.render(isRenderCursor)
     }
 
     let endIndex = blocks.length

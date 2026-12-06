@@ -29,8 +29,7 @@ test('the tools do not pop up while the pointer only passes over a link', async 
 test('the tools show when the pointer rests on a link and go away when typing starts', async () => {
   await t.openDocument(DOCUMENT)
   await t.clickOn('fff', { at: 1 })
-  await t.hoverOn('link')
-  await t.win.waitForSelector(LINK_TOOLS)
+  await t.hoverUntil('link', LINK_TOOLS)
 
   await t.type('x')
   await t.win.waitForFunction((selector) => !document.querySelector(selector), LINK_TOOLS)

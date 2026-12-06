@@ -43,7 +43,11 @@ class SettingWindow extends BaseWindow {
     }
 
     winOptions.backgroundColor = this._getPreferredBackgroundColor(theme)
-    let win = (this.browserWindow = new BrowserWindow(winOptions))
+    const win = (this.browserWindow = new BrowserWindow(winOptions))
+    // macOS can deliver a last `blur` after the window is gone.
+    const send = (...args) => {
+      if (!win.isDestroyed()) win.webContents.send(...args)
+    }
 
     win.webContents.on('did-fail-load', (event, code, desc, url) => {
       log.error(`did-fail-load ${code} ${desc} @ ${url}`)
@@ -65,13 +69,13 @@ class SettingWindow extends BaseWindow {
 
     win.on('focus', () => {
       this.emit('window-focus')
-      win.webContents.send('mt::window-active-status', { status: true })
+      send('mt::window-active-status', { status: true })
     })
 
     // Lost focus
     win.on('blur', () => {
       this.emit('window-blur')
-      win.webContents.send('mt::window-active-status', { status: false })
+      send('mt::window-active-status', { status: false })
     })
 
     win.on('close', (event) => {
@@ -84,9 +88,6 @@ class SettingWindow extends BaseWindow {
     // The window is now destroyed.
     win.on('closed', () => {
       this.emit('window-closed')
-
-      // Free window reference
-      win = null
     })
 
     this.lifecycle = WindowLifecycle.LOADING

@@ -16,8 +16,7 @@ after(() => t?.close())
 test('Enter while the pointer rests on a link splits the paragraph and keeps the text', async () => {
   await t.openDocument(DOCUMENT)
   await t.clickOn('fff', { at: 1 })
-  await t.hoverOn('link')
-  await t.win.waitForSelector('.ag-float-wrapper[data-popper-placement] .ag-link-tools')
+  await t.hoverUntil('link', '.ag-float-wrapper[data-popper-placement] .ag-link-tools')
 
   await t.press('Enter')
   await t.type('typed')

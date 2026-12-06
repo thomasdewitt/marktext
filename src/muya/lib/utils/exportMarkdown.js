@@ -112,7 +112,7 @@ class ExportMarkdown {
             this.insertLineBreak(result, indent)
           }
 
-          this.listType.push({ type: 'ul' })
+          this.listType.push({ type: 'ul', marker: this.listMarkerOf(block) })
           result.push(this.normalizeList(block, indent, listIndent))
           this.listType.pop()
           break
@@ -124,7 +124,7 @@ class ExportMarkdown {
             this.insertLineBreak(result, indent)
           }
           const listCount = block.start !== undefined ? block.start : 1
-          this.listType.push({ type: 'ol', listCount })
+          this.listType.push({ type: 'ol', listCount, marker: this.listMarkerOf(block) })
           result.push(this.normalizeList(block, indent, listIndent))
           this.listType.pop()
           break
@@ -332,11 +332,20 @@ class ExportMarkdown {
     return this.translateBlocks2Markdown(children, indent, listIndent)
   }
 
+  /**
+   * The bullet (or the delimiter after the number) of a list: its first item's. Every
+   * item is written with it, since another one there would start a new list.
+   */
+  listMarkerOf (list) {
+    return list.children.length ? list.children[0].bulletMarkerOrDelimiter : undefined
+  }
+
   normalizeListItem (block, indent) {
     const result = []
     const listInfo = this.listType[this.listType.length - 1]
     const isUnorderedList = listInfo.type === 'ul'
-    let { children, bulletMarkerOrDelimiter } = block
+    let { children } = block
+    const bulletMarkerOrDelimiter = listInfo.marker
     let itemMarker
 
     if (isUnorderedList) {

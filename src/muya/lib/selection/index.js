@@ -481,7 +481,9 @@ class Selection {
           count += textLength
         }
       }
-      return { node, offset }
+      // Past the end of the element's text: its end. (An element's offset counts its
+      // children, not characters.)
+      return { node, offset: node.childNodes.length }
     }
 
     let { node: anchorNode, offset: anchorOffset } = getNodeAndOffset(

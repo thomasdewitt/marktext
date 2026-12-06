@@ -71,7 +71,11 @@ class EditorWindow extends BaseWindow {
 
     winOptions.backgroundColor = this._getPreferredBackgroundColor(theme)
 
-    let win = (this.browserWindow = new BrowserWindow(winOptions))
+    const win = (this.browserWindow = new BrowserWindow(winOptions))
+    // macOS can deliver a last `blur` after the window is gone.
+    const send = (...args) => {
+      if (!win.isDestroyed()) win.webContents.send(...args)
+    }
 
     remoteEnable(win.webContents)
     this.id = win.id
@@ -152,17 +156,17 @@ class EditorWindow extends BaseWindow {
 
     win.on('focus', () => {
       this.emit('window-focus')
-      win.webContents.send('mt::window-active-status', { status: true })
+      send('mt::window-active-status', { status: true })
     })
 
     // Lost focus
     win.on('blur', () => {
       this.emit('window-blur')
-      win.webContents.send('mt::window-active-status', { status: false })
+      send('mt::window-active-status', { status: false })
     })
     ;['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen'].forEach((channel) => {
       win.on(channel, () => {
-        win.webContents.send(`mt::window-${channel}`)
+        send(`mt::window-${channel}`)
       })
     })
 
@@ -180,9 +184,6 @@ class EditorWindow extends BaseWindow {
     win.on('closed', () => {
       this.lifecycle = WindowLifecycle.QUITTED
       this.emit('window-closed')
-
-      // Free window reference
-      win = null
     })
 
     this.lifecycle = WindowLifecycle.LOADING

@@ -1,7 +1,7 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import zlib from 'node:zlib'
-import { startApp } from '../harness.mjs'
+import { startApp, until } from '../harness.mjs'
 
 /** A plain-coloured PNG, so the workspace has a real image to load. */
 const png = (width, height, [r, g, b]) => {
@@ -120,7 +120,16 @@ test('the image toolbar and resize handles follow the image while the editor scr
     (top) => document.querySelector('.ag-inline-image-selected .ag-image-container').getBoundingClientRect().top < top - 20,
     before.image.top
   )
-  await t.settle()
+  // The tools move on the next frame after the scroll, which a busy machine can delay.
+  const follows = async () => {
+    try {
+      assertToolsOnImage(await imageTools())
+      return true
+    } catch {
+      return false
+    }
+  }
+  await until(follows, 'the tools follow the image', 3000).catch(() => {})
   assertToolsOnImage(await imageTools())
 })
 

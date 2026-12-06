@@ -313,6 +313,10 @@ class Keyboard {
           contentState.cursor = { anchor, focus }
           if (needRender) {
             contentState.partialRender()
+          } else {
+            // The next partial render must cover the block the caret is in now, which
+            // may not be the one the last render was around.
+            contentState.setNextRenderRange()
           }
         }
       }

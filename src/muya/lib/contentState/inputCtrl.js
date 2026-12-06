@@ -65,9 +65,12 @@ const inputCtrl = ContentState => {
 
   /**
    * Delete the selection from the block tree and leave the caret where it began; false
-   * when there is none to delete. Cut comes here, and typing, Backspace and Delete over
-   * a selection that spans blocks: the browser's own deletion merges the blocks'
-   * elements in ways the block tree cannot follow.
+   * when there is none to delete, or when it is not one this can delete. Cut comes here,
+   * and typing, Backspace and Delete over a selection that spans blocks: the browser's
+   * own deletion merges the blocks' elements in ways the block tree cannot follow.
+   * Only selections between lines of text (paragraphs, headings, table cells) are
+   * deleted here; one that reaches into a code or math block is left to the browser and
+   * `inputHandler`, which keep such a block whole.
    */
   ContentState.prototype.deleteSelection = function () {
     const { start, end } = selection.getCursorRange()
@@ -76,6 +79,10 @@ const inputCtrl = ContentState => {
     }
     const startBlock = this.getBlock(start.key)
     const endBlock = this.getBlock(end.key)
+    const isText = (block) => /^(?:paragraphContent|atxLine|cellContent)$/.test(block.functionType)
+    if (start.key !== end.key && !(isText(startBlock) && isText(endBlock))) {
+      return false
+    }
     this.history.commitPending()
     const { text, caret } = this.joinTextAcross(startBlock, start.offset, endBlock, end.offset)
     startBlock.text = text

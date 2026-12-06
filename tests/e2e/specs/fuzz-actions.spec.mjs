@@ -103,7 +103,8 @@ const act = async (r) => {
 
 /**
  * `markdown` as HTML, through the editor's own HTML export, without what does not
- * survive a save: empty paragraphs and quotes (markdown has no way to write them).
+ * survive a save: empty paragraphs and quotes (markdown has no way to write them), and
+ * blank lines at the ends of code.
  */
 const renderHtml = (markdown) =>
   win.evaluate(async (text) => {
@@ -112,6 +113,9 @@ const renderHtml = (markdown) =>
     muya.markdown = text
     try {
       return (await muya.exportHtml())
+        // Blank lines at the ends of code and front matter are trimmed on opening (a preference).
+        .replace(/(<(?:pre|code)[^>]*>)\n+/g, '$1')
+        .replace(/\n+(<\/(?:pre|code)>)/g, '$1')
         .replace(/(fnref|fn)\d+/g, '$1#')
         .replace(/>\s+</g, '><')
         .replace(/<p><\/p>|<blockquote><\/blockquote>/g, '')

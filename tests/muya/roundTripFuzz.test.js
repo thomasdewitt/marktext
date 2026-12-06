@@ -73,4 +73,13 @@ describe('a block tree changed by editing still saves', () => {
     cs.removeBlock(body.children[0])
     expect(muya.exportMarkdown(cs)).toBe('| h   |\n| --- |\n| b   |\n')
   })
+
+  it('a list whose items came to have different bullets saves as one list', () => {
+    const cs = muya.createContentState()
+    cs.importMarkdown('- a\n- b\n\n1. c\n2. d\n')
+    // An edit can give an item a bullet of its own; written out, it would start a new list.
+    cs.blocks[0].children[1].bulletMarkerOrDelimiter = '*'
+    cs.blocks[1].children[1].bulletMarkerOrDelimiter = ')'
+    expect(muya.exportMarkdown(cs)).toBe('- a\n- b\n\n1. c\n2. d\n')
+  })
 })

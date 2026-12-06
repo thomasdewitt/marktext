@@ -119,6 +119,23 @@ export const startWith = async (markdown) => {
   }
 
   /**
+   * Rest the pointer on `text` until `selector` (a float the hover shows) is there. On a
+   * busy machine another app window opening under the real pointer can end the hover
+   * before the float's delay is up; the pointer is then moved off and back.
+   */
+  t.hoverUntil = async (text, selector) => {
+    for (let attempt = 0; ; attempt++) {
+      await t.hoverOn(text)
+      try {
+        return await win.waitForSelector(selector, { timeout: 3000 })
+      } catch (error) {
+        if (attempt === 2) throw error
+        await win.mouse.move(5, 5)
+      }
+    }
+  }
+
+  /**
    * Press an application shortcut such as `Control+B`. The app's shortcuts are handled in
    * the main process before the page sees the key, which Playwright's own keyboard does
    * not go through, so the key is sent as window input.

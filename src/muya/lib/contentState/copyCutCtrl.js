@@ -28,7 +28,15 @@ const copyCutCtrl = ContentState => {
       this.selectedImage = null
       return
     }
-    this.deleteSelection()
+    const { start, end } = selection.getCursorRange()
+    if (!start || !end || (start.key === end.key && start.offset === end.offset)) {
+      return
+    }
+    // A selection `deleteSelection` leaves alone (one reaching into a code block) is
+    // deleted by the browser, as Backspace deletes it.
+    if (!this.deleteSelection()) {
+      document.execCommand('delete')
+    }
   }
 
   ContentState.prototype.getClipBoardData = function () {
