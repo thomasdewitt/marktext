@@ -10,7 +10,8 @@
 //     back the newest state.
 // A failure names the seed and the actions, so it can be replayed:
 //   MT_FUZZ_SEED=17 npm run test:e2e -- fuzz-actions
-// MT_FUZZ_SESSIONS=200 runs more sessions (from MT_FUZZ_SEED, or 1).
+// MT_FUZZ_SESSIONS=200 runs more sessions (from MT_FUZZ_SEED, or 1). The sessions are
+// shared out among the fuzz-actions-N spec files, which run side by side.
 
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
@@ -18,7 +19,7 @@ import { startWith } from './inline.helpers.mjs'
 import { rng, randomMarkdown } from '../../fuzz/markdownGen.mjs'
 
 const FIRST = Number(process.env.MT_FUZZ_SEED) || 1
-const SESSIONS = Number(process.env.MT_FUZZ_SESSIONS) || (process.env.MT_FUZZ_SEED ? 1 : 12)
+const SESSIONS = Number(process.env.MT_FUZZ_SESSIONS) || (process.env.MT_FUZZ_SEED ? 1 : 48)
 const STEPS = 20
 
 const TEXT = ['word', ' ', 'two words', '**', '*', '_', '`', '~~', '$', '# ', '## ', '- ', '1. ', '> ',
@@ -33,11 +34,6 @@ const PARAGRAPHS = ['heading 1', 'heading 3', 'paragraph', 'upgrade heading', 'd
 
 let t
 let win
-before(async () => {
-  t = await startWith('Start.\n')
-  win = t.win
-})
-after(() => t?.close())
 
 /** Send what a menu item sends. */
 const menu = (channel, payload) =>
@@ -159,7 +155,22 @@ const exhaust = async (action) => {
   return t.markdown()
 }
 
-for (let seed = FIRST; seed < FIRST + SESSIONS; seed++) {
+// Run the sessions whose place in the run is `shard` (1 to `shards`) counting round.
+export const fuzzSessions = (shard, shards) => {
+  const seeds = []
+  for (let seed = FIRST; seed < FIRST + SESSIONS; seed++) {
+    if ((seed - FIRST) % shards === shard - 1) seeds.push(seed)
+  }
+  if (!seeds.length) return
+  before(async () => {
+    t = await startWith('Start.\n')
+    win = t.win
+  })
+  after(() => t?.close())
+  for (const seed of seeds) session(seed)
+}
+
+const session = (seed) =>
   test(`random editing session ${seed}`, async () => {
     const original = randomMarkdown(seed, { footnote: seed % 2 === 0 })
     await t.openDocument(original)
@@ -203,4 +214,3 @@ for (let seed = FIRST; seed < FIRST + SESSIONS; seed++) {
     assert.equal(await t.markdown(), reopened, failWith('saving an opened file a second time changes it'))
     assert.deepEqual(newErrors(), [], failWith('renderer errors'))
   })
-}

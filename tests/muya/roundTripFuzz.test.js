@@ -4,13 +4,14 @@
 //     stops changing after its first save;
 //   - what is saved reads as the same document as what was loaded: the editor's own
 //     markdown parser renders both to the same HTML.
-// MT_FUZZ_SEEDS=50000 npx vitest run roundTripFuzz   runs more seeds (about 15 s).
+// MT_FUZZ_SEEDS=50000 npx vitest run roundTripFuzz   runs more seeds (about 18 s; much past that
+// vitest runs out of memory keeping a result per seed).
 
 import { describe, it, expect, beforeAll } from 'vitest'
 import { loadMuya } from './headless'
 import { randomMarkdown } from '../fuzz/markdownGen.mjs'
 
-const SEEDS = Number(process.env.MT_FUZZ_SEEDS) || 2000
+const SEEDS = Number(process.env.MT_FUZZ_SEEDS) || 10000
 
 let muya
 let marked
