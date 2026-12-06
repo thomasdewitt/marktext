@@ -3,7 +3,7 @@
 // `npm run test:sync-accuracy`; these pin down the behaviour case by case.
 
 import { describe, expect, it } from 'vitest'
-import { align, contextAtSource, foldLatex, foldPlain, indexOf, locateOnPage, PLACEHOLDER, positionOf, refineInSource } from '../../src/common/latex/syncMatch'
+import { align, contextAtSource, foldLatex, foldPlain, indexOf, locateOnPage, mapLine, PLACEHOLDER, positionOf, refineInSource } from '../../src/common/latex/syncMatch'
 
 // The folded text with placeholders shown as •.
 const folded = (text) => foldLatex(text).folded.replaceAll(PLACEHOLDER, '•').trim()
@@ -257,5 +257,56 @@ describe('positionOf and indexOf', () => {
     const text = 'ab\ncd\n'
     expect(positionOf(text, 4)).toEqual({ line: 2, column: 1 })
     expect(indexOf(text, { line: 2, column: 1 })).toBe(4)
+  })
+})
+
+describe('mapLine', () => {
+  const built = ['one', 'two', 'three', 'four', 'five', 'six'].join('\n')
+
+  it('keeps a line where nothing changed above it', () => {
+    expect(mapLine(built, built, 4)).toBe(4)
+    expect(mapLine(built, built.replace('five', 'FIVE'), 3)).toBe(3)
+  })
+
+  it('follows a line moved by lines added or removed above it', () => {
+    const live = ['one', 'new a', 'new b', 'two', 'three', 'four', 'five', 'six'].join('\n')
+    expect(mapLine(built, live, 4)).toBe(6)
+    expect(mapLine(live, built, 6)).toBe(4)
+    expect(mapLine(live, built, 1)).toBe(1)
+    const shorter = ['one', 'four', 'five', 'six'].join('\n')
+    expect(mapLine(built, shorter, 5)).toBe(3)
+  })
+
+  it('maps an edited line to its new self, between the same neighbours', () => {
+    const live = ['zero', 'one', 'two', 'THREE, rewritten', 'four', 'five', 'six'].join('\n')
+    expect(mapLine(built, live, 3)).toBe(4)
+    expect(mapLine(live, built, 4)).toBe(3)
+  })
+
+  it('maps a removed line to the line after the one above it', () => {
+    const live = ['one', 'two', 'four', 'five', 'six'].join('\n')
+    expect(mapLine(built, live, 3)).toBe(3)
+  })
+
+  it('handles edits in several places at once', () => {
+    const live = ['added', 'one', 'two', 'three', 'four', 'inserted', 'five', 'six', 'appended'].join('\n')
+    expect(mapLine(built, live, 2)).toBe(3)
+    expect(mapLine(built, live, 5)).toBe(7)
+    expect(mapLine(live, built, 7)).toBe(5)
+  })
+
+  it('keeps the answer inside the text', () => {
+    expect(mapLine(built, 'one', 6)).toBe(1)
+    expect(mapLine(built, built, 99)).toBe(6)
+    expect(mapLine(built, '', 3)).toBe(1)
+  })
+
+  it('maps a long document with an edit in a few milliseconds', () => {
+    const lines = Array.from({ length: 3000 }, (_, k) => `line ${k} of the paper`)
+    const live = [...lines.slice(0, 100), 'a new paragraph', ...lines.slice(100, 2000), ...lines.slice(2001)]
+    const t = performance.now()
+    expect(mapLine(lines.join('\n'), live.join('\n'), 1500)).toBe(1501)
+    expect(mapLine(lines.join('\n'), live.join('\n'), 2500)).toBe(2500)
+    expect(performance.now() - t).toBeLessThan(200)
   })
 })

@@ -1518,3 +1518,91 @@ export const locateOnPage = (words, context, nearBoxes = []) => {
   }
   return null
 }
+
+// ---------------------------------------------------------------------------
+// Lines of an edited text
+
+// Past this many line pairs in the changed part, lines are mapped by
+// proportion instead of by a diff.
+const MAX_DIFF_CELLS = 4e6
+
+/**
+ * The line of `toText` that line `line` of `fromText` became.
+ *
+ * SyncTeX's lines are those of the text the PDF was built from, the editor's
+ * those of the live buffer, and they part as soon as a line is added or
+ * removed. Map the caret's line into the built text before `sourceToPdf`,
+ * and SyncTeX's line into the live text before `refineInSource`.
+ *
+ * A line that survived the edit maps to itself in its new place. A line that
+ * was edited or removed maps to the line between its surviving neighbours at
+ * the same distance from the one above, or, with nothing between them now, to
+ * the line after the one above.
+ *
+ * @returns {number} 1-based, within `toText`.
+ */
+export const mapLine = (fromText, toText, line) => {
+  const a = fromText.split('\n')
+  const b = toText.split('\n')
+  const at = Math.min(Math.max(1, line), a.length)
+  if (fromText === toText) return at
+  // The unchanged head and tail.
+  let head = 0
+  while (head < a.length && head < b.length && a[head] === b[head]) head++
+  if (at <= head) return at
+  let tail = 0
+  while (tail < a.length - head && tail < b.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++
+  if (at > a.length - tail) return at + b.length - a.length
+
+  // The changed middle: a[head, a.length - tail) became b[head, b.length - tail).
+  const n = a.length - tail - head
+  const m = b.length - tail - head
+  const i0 = at - 1 - head
+  const result = (j) => Math.min(b.length, Math.max(1, head + j + 1))
+  if (!m) return result(0)
+  if (n * m > MAX_DIFF_CELLS) return result(Math.min(m - 1, Math.round((i0 * m) / n)))
+
+  // Lines as numbers, then the longest common subsequence of the middle.
+  const ids = new Map()
+  const id = (s) => {
+    let v = ids.get(s)
+    if (v === undefined) ids.set(s, (v = ids.size))
+    return v
+  }
+  const A = Int32Array.from({ length: n }, (_, k) => id(a[head + k]))
+  const B = Int32Array.from({ length: m }, (_, k) => id(b[head + k]))
+  const width = m + 1
+  // lcs[i * width + j]: the common subsequence's length of A[i..] and B[j..].
+  const lcs = Math.min(n, m) < 65535 ? new Uint16Array((n + 1) * width) : new Uint32Array((n + 1) * width)
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      lcs[i * width + j] = A[i] === B[j] ? lcs[(i + 1) * width + j + 1] + 1 : Math.max(lcs[(i + 1) * width + j], lcs[i * width + j + 1])
+    }
+  }
+  // Walk it: the surviving pair above line i0 and the one below.
+  let above = [-1, -1]
+  let below = [n, m]
+  let i = 0
+  let j = 0
+  while (i < n && j < m) {
+    if (A[i] === B[j] && lcs[i * width + j] === lcs[(i + 1) * width + j + 1] + 1) {
+      if (i === i0) return result(j)
+      if (i < i0) {
+        above = [i, j]
+      } else {
+        below = [i, j]
+        break
+      }
+      i++
+      j++
+    } else if (lcs[(i + 1) * width + j] >= lcs[i * width + j + 1]) {
+      i++
+    } else {
+      j++
+    }
+  }
+  const first = above[1] + 1
+  const last = below[1] - 1
+  if (first > last) return result(first)
+  return result(Math.min(last, Math.max(first, above[1] + (i0 - above[0]))))
+}
