@@ -39,8 +39,9 @@ const PARAGRAPHS = ['heading 1', 'heading 3', 'paragraph', 'upgrade heading', 'd
 
 let t
 let win
-// Set when a step hung the app: the next session starts a new one.
-let hung = false
+// Set when a session failed: the next one starts a new app, so that it does not begin
+// in what the failure left behind (and a failure is the seed's own).
+let failed = false
 
 /** `promise`, or a failure if it takes longer than a step ever should. */
 const inTime = (promise, what) =>
@@ -181,8 +182,8 @@ const hasBlockSyntaxOnSoftLine = () =>
   })
 
 /**
- * What is wrong with the editor's block tree: containers left with nothing in them, and
- * code blocks without their language line and code.
+ * What is wrong with the editor's block tree: containers left with nothing in them, task
+ * items without their checkbox, and code blocks without their language line and code.
  */
 const treeProblems = () =>
   win.evaluate(() => {
@@ -191,6 +192,9 @@ const treeProblems = () =>
       const children = block.children || []
       if (/^(li|ul|ol|p|blockquote|h[1-6]|table|figure)$/.test(block.type) && !children.length) {
         problems.push(`empty ${block.type} ${block.key}`)
+      }
+      if (block.type === 'li' && block.listItemType === 'task' && children[0]?.type !== 'input') {
+        problems.push(`task item ${block.key} without its checkbox`)
       }
       if (block.type === 'pre' && /^(fencecode|indentcode)$/.test(block.functionType)) {
         const kinds = children.map((child) => child.functionType || child.type).join()
@@ -235,11 +239,17 @@ export const fuzzSessions = (shard, shards) => {
 
 const session = (seed, start) =>
   test(`random editing session ${seed}`, async () => {
-    if (hung) {
-      hung = false
+    if (failed) {
+      failed = false
       await t.close().catch(() => {})
       await start()
     }
+    failed = true
+    await edit(seed)
+    failed = false
+  })
+
+const edit = async (seed) => {
     const original = randomMarkdown(seed, { footnote: seed % 2 === 0 })
     clipboard = ''
     await t.openDocument(original)
@@ -261,7 +271,6 @@ const session = (seed, start) =>
           await t.settle(30)
         })(), 'the last step')
       } catch (error) {
-        hung = true
         throw new Error(failWith(error.message))
       }
       // A dialog (the table picker) or a float would swallow later keys; close it.
@@ -293,4 +302,4 @@ const session = (seed, start) =>
     await t.openDocument(reopened)
     assert.equal(await t.markdown(), reopened, failWith('saving an opened file a second time changes it'))
     assert.deepEqual(newErrors(), [], failWith('renderer errors'))
-  })
+}

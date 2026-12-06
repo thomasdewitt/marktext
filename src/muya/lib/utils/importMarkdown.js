@@ -101,7 +101,8 @@ const importRegister = (ContentState) => {
       switch (token.type) {
         case 'frontmatter': {
           const { lang, style } = token
-          value = token.text.replace(/^\s+/, '').replace(/\s$/, '')
+          // Leading blank lines go; the first line's own indent stays.
+          value = token.text.replace(/^(?:[ \t]*\n)+/, '').replace(/\s$/, '')
           block = this.createBlock('pre', {
             functionType: token.type,
             lang,

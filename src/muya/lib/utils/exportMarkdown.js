@@ -9,6 +9,12 @@
  * The output markdown needs to obey the standards of these Spec.
  */
 
+import { block as blockRules } from '../parser/marked/blockRules'
+
+// The start of an HTML block that can follow a line of text with no blank line between
+// (CommonMark kinds 1 to 6, as the lexer's paragraph rule has them).
+const HTML_INTERRUPTS = new RegExp(`^ {0,3}(?:</?(?:${blockRules._tag})(?: |\n|/?>|$)|<(?:script|pre|style|!--))`, 'i')
+
 class ExportMarkdown {
   constructor (blocks, listIndentation = 1, isGitlabCompatibilityEnabled = false) {
     this.blocks = blocks
@@ -35,8 +41,9 @@ class ExportMarkdown {
 
   /**
    * `tightItem`: the blocks are the content of a tight list item. A block that can follow
-   * a line of text directly (a code fence, an ATX heading, a blockquote) follows the
-   * item's text with no blank line there, which would make the list loose.
+   * a line of text directly (a code fence, an ATX heading, a blockquote, a paragraph of
+   * HTML that markdown reads as an HTML block) follows the item's text with no blank line
+   * there, which would make the list loose.
    */
   translateBlocks2Markdown (blocks, indent = '', listIndent = '', tightItem = false) {
     const result = []
@@ -44,7 +51,8 @@ class ExportMarkdown {
       const interrupts =
         (block.type === 'pre' && block.functionType === 'fencecode') ||
         (/^h[1-6]$/.test(block.type) && block.headingStyle === 'atx') ||
-        block.type === 'blockquote'
+        block.type === 'blockquote' ||
+        (block.type === 'p' && HTML_INTERRUPTS.test(block.children[0].text))
       if (!tightItem || !interrupts) this.insertLineBreak(result, indent)
     }
 
@@ -52,7 +60,7 @@ class ExportMarkdown {
       switch (block.type) {
         case 'p':
         case 'hr': {
-          this.insertLineBreak(result, indent)
+          separate(block)
           result.push(this.translateBlocks2Markdown(block.children, indent))
           break
         }
@@ -292,7 +300,13 @@ class ExportMarkdown {
       })
     }
 
-    const columnWidth = tHeader.children[0].children.map(th => ({ width: 5, align: th.align }))
+    // An edit can leave a row with more cells than the header: every row gets as many
+    // columns as the widest (with empty cells), so that no text is dropped and the header
+    // and delimiter rows still match.
+    const columns = Math.max(...tableData.map(cells => cells.length))
+    tableData.forEach(cells => cells.push(...Array(columns - cells.length).fill('')))
+    const headerCells = tHeader.children[0].children
+    const columnWidth = tableData[0].map((_, j) => ({ width: 5, align: headerCells[j] ? headerCells[j].align : '' }))
 
     // The rows themselves, not the table's `row` count, which an edit can leave stale.
     for (const cells of tableData) {

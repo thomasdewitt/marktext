@@ -365,11 +365,12 @@ const tableBlockCtrl = ContentState => {
     Object.assign(table, { row: newRow, column: newColum })
 
     if (cursorBlock) {
-      const { key } = cursorBlock
-      const offset = 0
-      this.cursor = { start: { key, offset }, end: { key, offset } }
-    } else {
+      this.setCaret(cursorBlock.key, 0)
+    } else if (start) {
       this.cursor = { start, end }
+    } else {
+      // Called for a cell (`cellContentKey`), not for the caret's: the caret goes there.
+      this.setCaret(block.key, 0)
     }
 
     this.partialRender()

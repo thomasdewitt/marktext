@@ -149,7 +149,6 @@ const backspaceCtrl = (ContentState) => {
 
     const startBlock = this.getBlock(start.key)
     const endBlock = this.getBlock(end.key)
-    const maybeLastRow = this.getParent(endBlock)
     const startOutmostBlock = this.findOutMostBlock(startBlock)
     const endOutmostBlock = this.findOutMostBlock(endBlock)
     // Just for fix delete the last `#` or all the atx heading cause error @fixme
@@ -215,17 +214,18 @@ const backspaceCtrl = (ContentState) => {
     // 1. one paragraph bollow table, selectAll, press backspace.
     // 2. select table from the first cell to the last cell, press backsapce.
     const maybeCell = this.getParent(startBlock)
+    // Whether the selection ends at the end of the table's last cell.
+    const isLastCell = (block) => {
+      if (block.functionType !== 'cellContent' || end.offset !== block.text.length) return false
+      const cell = this.getParent(block)
+      const row = this.getParent(cell)
+      return !cell.nextSibling && !row.nextSibling && !this.getParent(row).nextSibling
+    }
     if (/th/.test(maybeCell.type) && start.offset === 0 && !maybeCell.preSibling) {
-      if (
-        (end.offset === endBlock.text.length &&
-          startOutmostBlock === endOutmostBlock &&
-          !endBlock.nextSibling &&
-          !maybeLastRow.nextSibling) ||
-        startOutmostBlock !== endOutmostBlock
-      ) {
+      if ((startOutmostBlock === endOutmostBlock && isLastCell(endBlock)) || startOutmostBlock !== endOutmostBlock) {
         event.preventDefault()
         // need remove the figure block.
-        const figureBlock = this.getBlock(this.closest(startBlock, 'figure'))
+        const figureBlock = this.closest(startBlock, 'figure')
         // if table is the only block, need create a p block.
         const p = this.createBlockP(endBlock.text.substring(end.offset))
         this.insertBefore(p, figureBlock)

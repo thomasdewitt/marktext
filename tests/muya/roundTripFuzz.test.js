@@ -52,6 +52,8 @@ describe('lists keep their spacing', () => {
     ['a heading in a tight item keeps the list tight', '- a\n  ## b\n- c\n'],
     ['a quote in a tight item keeps the list tight', '- a\n  > b\n- c\n'],
     ['code holding a fence line gets a longer fence', '````\n```js\n````\n'],
+    ['HTML after text in a tight item keeps the list tight', '- a\n  </div>\n- b\n'],
+    ['front matter keeps the indent of its first line', '---\n  a: b\n---\n\ntext\n'],
     ['code whose language has a backtick gets a tilde fence', '~~~`a`\nx\n~~~\n'],
     ['a line of backticks with a backtick after them opens no fence', '- ````a`\n  \n  ```\n  \n  ```\n'],
     ['blank lines inside a fence after such a line keep the item tight', '- ````a`\n  ```\n  x\n  \n  y\n  ```\n- b\n'],
@@ -76,6 +78,17 @@ describe('a block tree changed by editing still saves', () => {
     // table's own row count as it was.
     cs.removeBlock(body.children[0])
     expect(muya.exportMarkdown(cs)).toBe('| h   |\n| --- |\n| b   |\n')
+  })
+
+  it('a table row an edit made longer or shorter than the header saves every cell', () => {
+    const cs = muya.createContentState()
+    cs.importMarkdown('| h | k |\n| - | - |\n| a | b |\n| c | d |\n')
+    const [first, second] = cs.blocks[0].children[0].children[1].children
+    // Moves the second row's last cell to the end of the first row.
+    const cell = second.children[1]
+    cs.removeBlock(cell)
+    cs.appendChild(first, cell)
+    expect(muya.exportMarkdown(cs)).toBe('| h   | k   |     |\n| --- | --- | --- |\n| a   | b   | d   |\n| c   |     |     |\n')
   })
 
   it('a list whose items came to have different bullets saves as one list', () => {

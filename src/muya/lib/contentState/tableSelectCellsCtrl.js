@@ -159,6 +159,8 @@ const tableSelectCellsCtrl = ContentState => {
     let lastColumn = null
     let isSameColumn = true
     let hasContent = false
+    // Typing before this is its own undo step.
+    this.history.commitPending()
     for (const cell of cells) {
       const cellBlock = this.getBlock(cell.key)
       const rowBlock = this.getParent(cellBlock)
@@ -185,6 +187,8 @@ const tableSelectCellsCtrl = ContentState => {
     }
 
     if (hasContent) {
+      // Emptying the cells is an undo step: the caret does not move, so nothing else records it.
+      this.history.push({ blocks: this.blocks, renderRange: this.renderRange, cursor: this.cursor })
       this.singleRender(tableBlock, false)
 
       return this.muya.dispatchChange()

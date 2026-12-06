@@ -119,7 +119,8 @@ test('turning a list item into a quote is a step undo and redo know', async () =
 
 test('Select All twice in a table whose rows an edit made shorter selects every cell', async () => {
   await t.openDocument('| h | k |\n| - | - |\n| a1 | a2 |\n| b1 | b2 |\n| c1 | c2 |\n')
-  // Deleting a selection from one row into the next leaves both rows a cell short.
+  // Deleting a selection from one row into the next leaves both rows a cell short
+  // (saved with an empty cell).
   await t.clickOn('a1', { at: 1 })
   const b1 = await t.boxOf('b1')
   await t.win.keyboard.down('Shift')
@@ -127,7 +128,7 @@ test('Select All twice in a table whose rows an edit made shorter selects every 
   await t.win.keyboard.up('Shift')
   await t.settle()
   await t.press('Backspace')
-  assert.equal(await t.markdown(), '| h   | k   |\n| --- | --- |\n| a1  |\n| b2  |\n| c1  | c2  |\n')
+  assert.equal(await t.markdown(), '| h   | k   |\n| --- | --- |\n| a1  |     |\n| b2  |     |\n| c1  | c2  |\n')
   await t.clickOn('c1', { at: 1 })
   const send = (channel, value) =>
     t.app.evaluate(({ BrowserWindow }, [channel, value]) => BrowserWindow.getAllWindows()[0].webContents.send(channel, value), [channel, value])
@@ -136,7 +137,41 @@ test('Select All twice in a table whose rows an edit made shorter selects every 
   await send('mt::editor-edit-action', 'selectAll')
   await t.settle()
   await t.press('Backspace')
-  assert.equal(await t.markdown(), '|     |     |\n| --- | --- |\n|     |\n|     |\n|     |     |\n')
+  assert.equal(await t.markdown(), '|     |     |\n| --- | --- |\n|     |     |\n|     |     |\n|     |     |\n')
+  assert.deepEqual(t.errors(), [])
+})
+
+test('cutting selected table cells empties them, as one undo step', async () => {
+  const markdown = '| a | b |\n| --- | --- |\n| c | d |\n'
+  await t.openDocument(markdown)
+  // Drag from one cell into the next to select both.
+  const c = await t.boxOf('c')
+  const d = await t.boxOf('d')
+  await t.win.mouse.move(c.x + c.width / 2, c.y + c.height / 2)
+  await t.win.mouse.down()
+  await t.win.mouse.move(d.x + d.width / 2, d.y + d.height / 2, { steps: 5 })
+  await t.win.mouse.up()
+  await t.settle()
+  await t.win.evaluate(() => {
+    const event = new ClipboardEvent('cut', { clipboardData: new DataTransfer(), bubbles: true, cancelable: true })
+    document.querySelector('#ag-editor-id').dispatchEvent(event)
+  })
+  assert.equal(await t.markdown(), '| a   | b   |\n| --- | --- |\n|     |     |\n')
+  await t.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('mt::editor-edit-action', 'undo'))
+  assert.equal(await t.markdown(), '| a   | b   |\n| --- | --- |\n| c   | d   |\n')
+  assert.deepEqual(t.errors(), [])
+})
+
+test('typing over a selection from code into a task item keeps its checkbox', async () => {
+  await t.openDocument('```\ncode\n```\n\n- [ ] task\n')
+  await t.clickOn('code', { at: 0.5 })
+  const task = await t.boxOf('task')
+  await t.win.keyboard.down('Shift')
+  await t.win.mouse.click(task.x + task.width / 2, task.y + task.height / 2)
+  await t.win.keyboard.up('Shift')
+  await t.settle()
+  await t.type('X')
+  assert.equal(await t.markdown(), '```\ncoX\n```\n\n- [ ] sk\n')
   assert.deepEqual(t.errors(), [])
 })
 

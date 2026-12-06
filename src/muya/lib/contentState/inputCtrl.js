@@ -193,7 +193,10 @@ const inputCtrl = ContentState => {
 
     let needRender = false
     let needRenderAll = false
-    if (oldStart.key !== oldEnd.key) {
+    // The last selection spanned blocks and the browser replaced it: the caret is where it
+    // began. A caret anywhere else means the page's selection had moved on without the
+    // editor's (after a redo, say), and there is no span to remove.
+    if (oldStart.key !== oldEnd.key && start.key === oldStart.key) {
       const startBlock = this.getBlock(oldStart.key)
       const startOutmostBlock = this.findOutMostBlock(startBlock)
       const endBlock = this.getBlock(oldEnd.key)

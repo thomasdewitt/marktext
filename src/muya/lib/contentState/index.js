@@ -457,7 +457,8 @@ class ContentState {
   }
 
   removeTextOrBlock(block) {
-    if (block.functionType === 'languageInput') return
+    // A code block's language line and a task item's checkbox stay with what holds them.
+    if (block.functionType === 'languageInput' || block.type === 'input') return
     const checkerIn = (block) => {
       if (this.exemption.has(block.key)) {
         return true
