@@ -176,17 +176,17 @@ class Muya {
 
   exportStyledHTML(options) {
     const { markdown } = this
-    return new ExportHtml(markdown, this).generate(options)
+    return new ExportHtml(markdown, this.options).generate(options)
   }
 
   exportHtml() {
     const { markdown } = this
-    return new ExportHtml(markdown, this).renderHtml()
+    return new ExportHtml(markdown, this.options).renderHtml()
   }
 
   exportBlogPost(options) {
     const { markdown } = this
-    return new ExportHtml(markdown, this).generateBlogPost(options)
+    return new ExportHtml(markdown, this.options).generateBlogPost(options)
   }
 
   getWordCount(markdown) {

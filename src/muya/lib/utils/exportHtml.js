@@ -24,9 +24,14 @@ export const getSanitizeHtml = (markdown, options) => {
 }
 
 class ExportHtml {
-  constructor(markdown, muya) {
+  /**
+   * @param {string} markdown
+   * @param {{superSubScript?: boolean, footnote?: boolean, isGitlabCompatibilityEnabled?: boolean}} [options]
+   *   The markdown options, as the preferences of the same names set them.
+   */
+  constructor(markdown, { superSubScript = false, footnote = false, isGitlabCompatibilityEnabled = false } = {}) {
     this.markdown = markdown
-    this.muya = muya
+    this.options = { superSubScript, footnote, isGitlabCompatibilityEnabled }
     this.mathRendererCalled = false
     this.eqLabels = new Map()
   }
@@ -38,9 +43,7 @@ class ExportHtml {
     const eqLabels = new Map()
     let counter = 0
     marked(this.markdown, {
-      isGitlabCompatibilityEnabled: this.muya
-        ? this.muya.options.isGitlabCompatibilityEnabled
-        : false,
+      isGitlabCompatibilityEnabled: this.options.isGitlabCompatibilityEnabled,
       mathRenderer: (math, displayMode) => {
         if (displayMode) {
           counter = collectEqLabelsFromTex(math, eqLabels, counter)
@@ -73,11 +76,9 @@ class ExportHtml {
     this.eqLabels = this.collectEqLabels()
     let html = marked(this.markdown, {
       eqLabels: this.eqLabels,
-      superSubScript: this.muya ? this.muya.options.superSubScript : false,
-      footnote: this.muya ? this.muya.options.footnote : false,
-      isGitlabCompatibilityEnabled: this.muya
-        ? this.muya.options.isGitlabCompatibilityEnabled
-        : false,
+      superSubScript: this.options.superSubScript,
+      footnote: this.options.footnote,
+      isGitlabCompatibilityEnabled: this.options.isGitlabCompatibilityEnabled,
       highlight(code, lang) {
         // Language may be undefined (GH#591)
         if (!lang) {

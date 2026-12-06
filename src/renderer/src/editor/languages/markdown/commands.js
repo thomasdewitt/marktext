@@ -38,7 +38,7 @@ const INLINE_CONTAINERS = new Set([
 ])
 
 // Blocks that are code, math or raw text: no format applies inside them.
-const RAW_BLOCKS = new Set([
+export const RAW_BLOCKS = new Set([
   'FencedCode',
   'CodeBlock',
   'DisplayMath',
