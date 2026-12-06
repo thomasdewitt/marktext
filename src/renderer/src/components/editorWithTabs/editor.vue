@@ -508,6 +508,7 @@ const handReplace = ({ value, opt }) => {
 
 const scrollToCursor = (duration = 300) => {
   nextTick(() => {
+    if (!editor.value) return // unmounted meanwhile
     const { container } = editor.value
     const { y } = editor.value.getSelection().cursorCoords
     animatedScrollTo(container, container.scrollTop + y - STANDAR_Y, duration)
@@ -996,6 +997,9 @@ onMounted(() => {
   takePendingHeadingJump()
 
   editor.value.on('change', (changes) => {
+    // Muya reports a change a moment after it happens; by then this
+    // component may have been unmounted (a tab of another kind came in front).
+    if (!editor.value) return
     // WORKAROUND: "id: 'muya',
     editorStore.LISTEN_FOR_CONTENT_CHANGE(
       Object.assign(changes, { id: 'muya', blocks: editor.value.contentState.getBlocks() })

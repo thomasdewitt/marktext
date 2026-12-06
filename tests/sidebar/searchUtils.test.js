@@ -60,10 +60,10 @@ describe('searchUtils', () => {
 
   it('collects markdown files recursively', () => {
     const tree = {
-      files: [{ isMarkdown: true, pathname: '/a.md' }, { isMarkdown: false, pathname: '/skip.txt' }],
+      files: [{ isDocument: true, pathname: '/a.md' }, { isDocument: false, pathname: '/skip.txt' }],
       folders: [
         {
-          files: [{ isMarkdown: true, pathname: '/nested/b.md' }],
+          files: [{ isDocument: true, pathname: '/nested/b.md' }],
           folders: []
         }
       ]
@@ -111,8 +111,8 @@ describe('searchUtils', () => {
     const projectTree = {
       pathname: '/notes',
       files: [
-        { isMarkdown: true, pathname: '/notes/today.md' },
-        { isMarkdown: true, pathname: '/notes/topic.md' }
+        { isDocument: true, pathname: '/notes/today.md' },
+        { isDocument: true, pathname: '/notes/topic.md' }
       ],
       folders: []
     }

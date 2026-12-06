@@ -26,7 +26,7 @@ describe('treeCtrl mutations', () => {
       name: '1-2-24.md',
       isDirectory: false,
       isFile: true,
-      isMarkdown: true
+      isDocument: true
     })
 
     expect(tree.folders).toHaveLength(1)
@@ -41,7 +41,7 @@ describe('treeCtrl mutations', () => {
       name: 'a.md',
       isDirectory: false,
       isFile: true,
-      isMarkdown: true
+      isDocument: true
     }
 
     treeCtrl.addFile(tree, file)
@@ -51,9 +51,9 @@ describe('treeCtrl mutations', () => {
 
   it('sorts sidebar files by configured compare logic', () => {
     const tree = createTree()
-    treeCtrl.addFile(tree, { pathname: '/notes/zeta.md', name: 'zeta.md', isFile: true, isDirectory: false, isMarkdown: true })
-    treeCtrl.addFile(tree, { pathname: '/notes/1-2-24.md', name: '1-2-24.md', isFile: true, isDirectory: false, isMarkdown: true })
-    treeCtrl.addFile(tree, { pathname: '/notes/alpha.md', name: 'alpha.md', isFile: true, isDirectory: false, isMarkdown: true })
+    treeCtrl.addFile(tree, { pathname: '/notes/zeta.md', name: 'zeta.md', isFile: true, isDirectory: false, isDocument: true })
+    treeCtrl.addFile(tree, { pathname: '/notes/1-2-24.md', name: '1-2-24.md', isFile: true, isDirectory: false, isDocument: true })
+    treeCtrl.addFile(tree, { pathname: '/notes/alpha.md', name: 'alpha.md', isFile: true, isDirectory: false, isDocument: true })
 
     expect(tree.files.map((f) => f.name)).toEqual(['alpha.md', 'zeta.md', '1-2-24.md'])
   })
@@ -75,7 +75,7 @@ describe('treeCtrl mutations', () => {
       name: 'remove.md',
       isDirectory: false,
       isFile: true,
-      isMarkdown: true
+      isDocument: true
     })
 
     treeCtrl.unlinkFile(tree, { pathname: '/notes/remove.md' })
@@ -91,7 +91,7 @@ describe('treeCtrl mutations', () => {
         name: 'relative.md',
         isDirectory: false,
         isFile: true,
-        isMarkdown: true
+        isDocument: true
       })
     ).toThrow('Invalid path!')
   })
@@ -102,7 +102,7 @@ describe('treeCtrl mutations', () => {
       name: path.basename(pathname),
       isDirectory: false,
       isFile: true,
-      isMarkdown: true
+      isDocument: true
     })
     const paths = (folder) => [
       ...folder.files.map((f) => f.pathname),
@@ -178,7 +178,7 @@ describe('treeCtrl mutations', () => {
       name: path.basename(pathname),
       isDirectory: false,
       isFile: true,
-      isMarkdown: true,
+      isDocument: true,
       data: { markdown: 'content the tree must not keep' }
     })
 

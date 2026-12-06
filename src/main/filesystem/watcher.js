@@ -3,7 +3,7 @@ import fsPromises from 'fs/promises'
 import log from 'electron-log'
 import chokidar from 'chokidar'
 import { exists } from 'common/filesystem'
-import { hasMarkdownExtension, checkPathExcludePattern } from 'common/filesystem/paths'
+import { hasDocumentExtension, checkPathExcludePattern } from 'common/filesystem/paths'
 import { getUniqueId } from '../utils'
 import { loadMarkdownFile } from '../filesystem/markdown'
 import { isLinux, isOsx } from '../config'
@@ -65,16 +65,16 @@ const add = async (win, pathname, type, endOfLine, autoGuessEncoding, trimTraili
     return
   }
   const birthTime = stats.birthtime
-  const isMarkdown = hasMarkdownExtension(pathname)
+  const isDocument = hasDocumentExtension(pathname)
   const file = {
     pathname,
     name: path.basename(pathname),
     isFile: true,
     isDirectory: false,
     birthTime,
-    isMarkdown
+    isDocument
   }
-  if (!isMarkdown) return
+  if (!isDocument) return
 
   // An opened file's tab needs the new content; the project tree only lists
   // the file, so a directory watcher doesn't read it.
@@ -105,12 +105,12 @@ const unlink = (win, pathname, type) => {
 }
 
 const change = async (win, pathname, type, endOfLine, autoGuessEncoding, trimTrailingNewline) => {
-  const isMarkdown = hasMarkdownExtension(pathname)
+  const isDocument = hasDocumentExtension(pathname)
 
   // The project tree only needs to know that the file changed (its headings
   // in the sidebar are then read again), not what it contains now.
   if (type === 'dir') {
-    if (isMarkdown) {
+    if (isDocument) {
       safeSend(win, EVENT_NAME.dir, {
         type: 'change',
         change: { pathname }
@@ -119,7 +119,7 @@ const change = async (win, pathname, type, endOfLine, autoGuessEncoding, trimTra
     return
   }
 
-  if (isMarkdown) {
+  if (isDocument) {
     // HACK: Markdown data should be removed completely in #1034/#1035 and
     // should be only loaded after user interaction.
     try {
@@ -159,7 +159,7 @@ const addDir = (win, pathname, type) => {
     isCollapsed: true,
     isDirectory: true,
     isFile: false,
-    isMarkdown: false,
+    isDocument: false,
     folders: [],
     files: []
   }
@@ -216,7 +216,7 @@ class Watcher {
         if (fileInfo.isDirectory()) {
           return false
         }
-        return !hasMarkdownExtension(pathname)
+        return !hasDocumentExtension(pathname)
       },
       ignoreInitial: type === 'file',
       persistent: true,

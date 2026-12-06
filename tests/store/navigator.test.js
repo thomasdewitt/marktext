@@ -96,7 +96,7 @@ describe('navigator store', () => {
           {
             id: 'file',
             kind: 'file',
-            isMarkdown: true,
+            isDocument: true,
             headingsLoaded: true,
             children: [{ id: 'h', kind: 'heading', children: [] }]
           }

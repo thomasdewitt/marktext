@@ -213,7 +213,7 @@ const projectRows = computed(() => {
 watch(
   () =>
     [...otherRows.value, ...projectRows.value.before, ...projectRows.value.after]
-      .filter((row) => row.node.kind === 'file' && row.node.isMarkdown && !row.node.headingsLoaded)
+      .filter((row) => row.node.kind === 'file' && row.node.isDocument && !row.node.headingsLoaded)
       .map((row) => row.node.pathname)
       .filter(Boolean),
   (pathnames) => {
@@ -301,7 +301,7 @@ const activate = (row) => {
     goToHeading(row)
   } else if (node.isCurrent) {
     if (row.expandable) toggle(row)
-  } else if (node.isMarkdown) {
+  } else if (node.isDocument) {
     openFile(node)
   }
 }

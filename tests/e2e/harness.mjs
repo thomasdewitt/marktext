@@ -169,6 +169,9 @@ export const startApp = async ({
       '--disable-backgrounding-occluded-windows',
       '--disable-renderer-backgrounding',
       '--disable-background-timer-throttling',
+      // MT_E2E_HEADLESS=1: no windows on the screen (Linux; Chromium's headless
+      // display). The page still lays out, paints and takes input.
+      ...(process.env.MT_E2E_HEADLESS === '1' ? ['--ozone-platform=headless'] : []),
       '--user-data-dir',
       userData,
       ...(project ? [workspace] : []),
@@ -216,7 +219,7 @@ export const startApp = async ({
       [width, height]
     )
     if (open.length) {
-      await win.waitForSelector('#ag-editor-id .ag-paragraph', { timeout: 30000 })
+      await win.waitForSelector('#ag-editor-id .ag-paragraph, .text-editor .cm-content', { timeout: 30000 })
     }
     await settle(win, 150)
   } catch (error) {

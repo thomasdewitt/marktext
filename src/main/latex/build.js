@@ -82,6 +82,7 @@ export class LatexBuilder {
    *   root: string,           the document compiled
    *   buildDir: string,
    *   pdf: string|null,       the PDF in the build folder, if the run made one
+   *   pdfChangedAt: number|null,   its modification time: unchanged means nothing to redraw
    *   product: string,        the PDF beside the root document
    *   productUpdated: boolean,
    *   errors: Array, warnings: Array,   see log.js
@@ -163,6 +164,7 @@ export class LatexBuilder {
       root,
       buildDir,
       pdf: builtAt === null ? null : builtPdf,
+      pdfChangedAt: builtAt,
       product,
       productUpdated,
       errors,

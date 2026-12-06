@@ -3,18 +3,25 @@
     <tabs v-show="showTabBar"></tabs>
     <div ref="containerRef" class="container">
       <div class="editor-side">
-        <editor
-          :markdown="markdown"
-          :cursor="cursor"
-          :text-direction="textDirection"
-          :platform="platform"
-        ></editor>
-        <source-code
-          v-if="sourceCode"
-          :markdown="markdown"
-          :muyaIndexCursor="muyaIndexCursor"
-          :text-direction="textDirection"
-        ></source-code>
+        <!-- Markdown is edited in Muya, with CodeMirror 5 over it in source
+             code mode; every other kind of file in the new editor. -->
+        <template v-if="isMarkdown">
+          <editor
+            :markdown="markdown"
+            :cursor="cursor"
+            :text-direction="textDirection"
+            :platform="platform"
+          ></editor>
+          <source-code
+            v-if="sourceCode"
+            :markdown="markdown"
+            :muyaIndexCursor="muyaIndexCursor"
+            :text-direction="textDirection"
+          ></source-code>
+        </template>
+        <!-- Mounted with the first such tab and then kept, so that its tabs
+             keep their undo history while a Markdown tab is in front. -->
+        <text-editor v-if="textEditorMounted" v-show="!isMarkdown"></text-editor>
       </div>
       <!-- Mounted with the first paired tab and then kept, hidden when not
            wanted, so the page (and its scroll position) survives a visit to
@@ -36,6 +43,7 @@ import { storeToRefs } from 'pinia'
 import Tabs from './tabs.vue'
 import Editor from './editor.vue'
 import SourceCode from './sourceCode.vue'
+import TextEditor from './textEditor.vue'
 import TabNotifications from './notifications.vue'
 import BlogPreview from '../blogPreview/BlogPreview.vue'
 import {
@@ -48,6 +56,7 @@ import {
 } from '../blogPreview/paneState'
 import { useEditorStore } from '@/store/editor'
 import { createIpcRegistry } from '@/util/ipcSubscriptions'
+import { kindOfTab } from 'common/filesystem/documentKind'
 
 defineProps({
   markdown: {
@@ -84,6 +93,9 @@ defineProps({
 // --- Blog preview split ------------------------------------------------------
 
 const { currentFile } = storeToRefs(useEditorStore())
+const isMarkdown = computed(() => kindOfTab(currentFile.value) === 'markdown')
+const textEditorMounted = ref(false)
+watch(isMarkdown, (markdown) => { if (!markdown) textEditorMounted.value = true }, { immediate: true })
 const isPaired = computed(() => !!pairedPage(currentFile.value))
 const showPreview = computed(() => isPaired.value && previewVisible.value)
 const previewMounted = ref(false)

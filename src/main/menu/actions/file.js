@@ -3,7 +3,7 @@ import path from 'path'
 import { BrowserWindow, app, dialog, shell, ipcMain } from 'electron'
 import log from 'electron-log'
 import { isDirectory, isFile, exists } from 'common/filesystem'
-import { MARKDOWN_EXTENSIONS, isMarkdownFile } from 'common/filesystem/paths'
+import { DOCUMENT_EXTENSIONS, LATEX_EXTENSIONS, MARKDOWN_EXTENSIONS, isDocumentFile } from 'common/filesystem/paths'
 import { checkUpdates, userSetting } from './marktext'
 import { showTabBar } from './view'
 import { COMMANDS } from '../../commands'
@@ -15,6 +15,7 @@ import { t } from '../../i18n'
 import { applyPostAssets, findSiblingPostAssets } from '../../filesystem/blogPostAssets'
 import { readBlogHtml } from '../../filesystem/blogPostFrontMatter'
 import { createNote, createPage, pairNote, readNote, syncPage } from '../../filesystem/blogPostSync'
+import { buildAfterSave } from '../../latex'
 
 // TODO(refactor): "save" and "save as" should be moved to the editor window (editor.js) and
 // the renderer should communicate only with the editor window for file relevant stuff.
@@ -210,6 +211,7 @@ export const handleResponseForSave = async (e, id, filename, pathname, markdown,
   return writeMarkdownFile(filePath, markdown, options)
     .then(() => {
       notifyBlogPostNoteSaved(win, id, filePath, markdown)
+      buildAfterSave(win, id, filePath)
       if (!alreadyTracked) {
         // This tab wasn't tracking a file before
         ipcMain.emit('window-add-file-path', win.id, filePath)
@@ -468,7 +470,7 @@ ipcMain.on('mt::response-print', handleResponseForPrint)
 ipcMain.on('mt::window::drop', async (e, fileList) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   for (const file of fileList) {
-    if (isMarkdownFile(file)) {
+    if (isDocumentFile(file)) {
       openFileOrFolder(win, file)
     }
   }
@@ -577,7 +579,7 @@ ipcMain.on('mt::format-link-click', (e, { data, dirname }) => {
 
   if (pathname) {
     pathname = path.normalize(pathname)
-    if (isMarkdownFile(pathname)) {
+    if (isDocumentFile(pathname)) {
       const win = BrowserWindow.fromWebContents(e.sender)
       openFileOrFolder(win, pathname)
     } else {
@@ -631,10 +633,9 @@ export const openFile = async (win) => {
   const { filePaths } = await dialog.showOpenDialog(win, {
     properties: ['openFile', 'multiSelections'],
     filters: [
-      {
-        name: 'Markdown document',
-        extensions: MARKDOWN_EXTENSIONS
-      }
+      { name: 'Documents', extensions: DOCUMENT_EXTENSIONS },
+      { name: 'Markdown', extensions: MARKDOWN_EXTENSIONS },
+      { name: 'LaTeX', extensions: LATEX_EXTENSIONS }
     ]
   })
 

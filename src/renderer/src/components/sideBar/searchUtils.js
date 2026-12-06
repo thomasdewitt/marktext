@@ -49,7 +49,7 @@ export const collectProjectFiles = (node, output = []) => {
 
   if (Array.isArray(node.files)) {
     for (const file of node.files) {
-      if (file?.isMarkdown && file.pathname) {
+      if (file?.isDocument && file.pathname) {
         output.push(file.pathname)
       }
     }

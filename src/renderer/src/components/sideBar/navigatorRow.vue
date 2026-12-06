@@ -7,7 +7,7 @@
         current: node.isCurrent,
         open: node.isOpen,
         unsaved: node.kind === 'file' && !node.isSaved,
-        dimmed: node.kind === 'file' && !node.isMarkdown,
+        dimmed: node.kind === 'file' && !node.isDocument,
         'in-view': activeHeading,
         selected,
         'drop-target': dropTarget
@@ -26,7 +26,7 @@
     <svg v-if="node.kind === 'folder'" class="icon folder-icon" aria-hidden="true">
       <use :xlink:href="row.expanded ? '#icon-folder-open' : '#icon-folder-close'"></use>
     </svg>
-    <file-icon v-else-if="node.kind === 'file' && !node.isMarkdown" :name="node.name" />
+    <file-icon v-else-if="node.kind === 'file' && !node.isDocument" :name="node.name" />
 
     <input
       v-if="renaming"

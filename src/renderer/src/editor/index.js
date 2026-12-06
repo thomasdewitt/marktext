@@ -8,7 +8,7 @@
 
 import { Annotation, Compartment, EditorState, StateEffect, StateField } from '@codemirror/state'
 import { Decoration, EditorView, drawSelection, keymap } from '@codemirror/view'
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
+import { defaultKeymap, history, historyKeymap, indentWithTab, redo, selectAll, undo } from '@codemirror/commands'
 import { theme } from './theme'
 import { toOffset, toPosition } from './positions'
 
@@ -50,10 +50,9 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
   const languageSlot = new Compartment()
   let flashTimer = null
 
-  const view = new EditorView({
-    parent,
-    state: EditorState.create({
-      doc: text,
+  const makeState = (doc, languageLayer) =>
+    EditorState.create({
+      doc,
       extensions: [
         history(),
         drawSelection(),
@@ -61,7 +60,7 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         theme,
         flashField,
-        languageSlot.of(language || []),
+        languageSlot.of(languageLayer || []),
         EditorView.updateListener.of((update) => {
           if (onChange && update.docChanged && update.transactions.some((tr) => !tr.annotation(external))) {
             onChange()
@@ -72,7 +71,8 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
         })
       ]
     })
-  })
+
+  const view = new EditorView({ parent, state: makeState(text, language) })
 
   return {
     view,
@@ -92,6 +92,23 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
 
     setLanguage(next) {
       view.dispatch({ effects: languageSlot.reconfigure(next || []) })
+    },
+
+    /**
+     * Show another document in this editor, with a fresh undo history.
+     * To come back to the one showing now, take a `snapshot()` first.
+     */
+    open(nextText, nextLanguage = null) {
+      view.setState(makeState(nextText, nextLanguage))
+    },
+
+    /** The document as it is now: text, selection, undo history and scroll position. */
+    snapshot: () => ({ state: view.state, scroll: view.scrollSnapshot() }),
+
+    /** Show a document again as a `snapshot()` left it. */
+    restore({ state, scroll }) {
+      view.setState(state)
+      view.dispatch({ effects: scroll })
     },
 
     /** Where the caret is: { line, column }. */
@@ -114,6 +131,11 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
         flashTimer = setTimeout(() => view.dispatch({ effects: setFlash.of(null) }), FLASH_MS)
       }
     },
+
+    // What the Edit menu's items do here.
+    undo: () => undo(view),
+    redo: () => redo(view),
+    selectAll: () => selectAll(view),
 
     focus: () => view.focus(),
 

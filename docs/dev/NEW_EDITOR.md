@@ -185,9 +185,11 @@ exposes reveal(box, { flash })       scroll the box into view and mark it
   `lang-markdown`, `@lezer/markdown`) and `pdfjs-dist` are installed at exact
   versions. Use `npm ci`.
 - Every behaviour comes with a unit test (`npm test`, vitest in plain node).
-- **Do not run the end-to-end suite** (`npm run test:e2e`): it opens app
-  windows on the real display and Thomas has asked to be warned first. The
-  lead runs it at integration.
+- The end-to-end suite opens app windows on the real display, and Thomas has
+  asked to be warned first. On Linux, run it as
+  `MT_E2E_HEADLESS=1 npm run test:e2e` (after `npm run build`), which shows
+  no windows. Never run it without that on Linux, or at all on the Mac,
+  without asking.
 - Performance is a requirement, not a later pass. Typing must stay fast in a
   300 KB file: do work for the visible range, parse incrementally, and
   measure before reporting done.

@@ -152,7 +152,7 @@ describe('project store', () => {
     expect(store.createCache).toEqual({})
     expect(addFileMock).toHaveBeenCalledWith(
       store.projectTree,
-      expect.objectContaining({ pathname: '/root/note.md', name: 'note.md', isMarkdown: true })
+      expect.objectContaining({ pathname: '/root/note.md', name: 'note.md', isDocument: true })
     )
     expect(ipcSend).toHaveBeenCalledWith('mt::open-file', '/root/note.md', {})
   })
@@ -319,11 +319,11 @@ describe('project store', () => {
     // when another kind of change arrives.
     ipcHandlers['mt::update-object-tree'](null, {
       type: 'add',
-      change: { pathname: '/root/new.md', isMarkdown: true }
+      change: { pathname: '/root/new.md', isDocument: true }
     })
     ipcHandlers['mt::update-object-tree'](null, {
       type: 'add',
-      change: { pathname: '/root/newer.md', isMarkdown: true }
+      change: { pathname: '/root/newer.md', isDocument: true }
     })
     expect(addFilesMock).not.toHaveBeenCalled()
 

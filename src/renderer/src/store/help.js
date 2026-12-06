@@ -15,6 +15,12 @@ export const defaultFileState = {
   // The blog page this note is paired with: null, or { htmlPath, held, revision }
   // (see the BLOG_POST_* actions in editor.js).
   blogPost: null,
+  // For a LaTeX file, how its last build went:
+  //   { building, pdf, revision, ok, errors, warnings, failure }
+  // `pdf` is the PDF to show (in the build folder), `revision` counts the
+  // builds that changed it, `failure` is set when no build could run.
+  // null until the first build starts (see the LATEX_* actions in editor.js).
+  latex: null,
   filename: 'Untitled-1',
   markdown: '',
   encoding: {

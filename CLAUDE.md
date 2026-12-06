@@ -18,6 +18,7 @@ npm test                    # unit tests (vitest, plain node with hand-stubbed D
 npm run build && npm run test:e2e           # end-to-end: drives the real app
 npm run test:e2e -- navigator               # only specs whose file name contains "navigator"
 MT_E2E_SHOTS=/tmp/shots npm run test:e2e    # also keep the screenshots specs take
+MT_E2E_HEADLESS=1 npm run test:e2e          # Linux: no windows on the screen
 ```
 
 Two suites are random but seeded, so a failure names a seed that replays it:
@@ -25,7 +26,7 @@ Two suites are random but seeded, so a failure names a seed that replays it:
 - `tests/muya/roundTripFuzz.test.js` loads and saves random documents (`tests/fuzz/markdownGen.mjs`): no errors, a second save changes nothing, and the saved file reads as the same document. `MT_FUZZ_SEEDS=50000` runs more than the default 10000 (about a millisecond each; 100000 runs vitest out of memory).
 - `tests/e2e/specs/fuzz-actions.helpers.mjs` does random editing in the real app (typing, keys, clicks, menu formats and paragraph types, undo, redo) and checks after each step and at the end: no renderer error, the tab holds what the editor holds, undo all and redo all, and the saved file reads the same once reopened. `MT_FUZZ_SEED=17` replays one session; `MT_FUZZ_SESSIONS=200` runs more than the default 48. The sessions are shared out among the four `fuzz-actions-N.spec.mjs` files so they run side by side.
 
-The end-to-end suite (`tests/e2e/`) launches the built app through Playwright's Electron driver with a throwaway copy of `sample-notes/` and its own user-data directory, so it can type, click, hover and drag in the real editor and read back the markdown a save would write. It runs the code in `out/`, so rebuild after editing `src/`. The throwaway workspace and user-data directories are deleted when each app closes (`MT_E2E_KEEP=1` keeps them). On Linux without a display it wraps itself in `xvfb-run`. Spec files run side by side, one app window each (4 at once on an 8 GB machine; `MT_E2E_JOBS=1` for one at a time). `tests/e2e/harness.mjs` is short; read it before writing a spec.
+The end-to-end suite (`tests/e2e/`) launches the built app through Playwright's Electron driver with a throwaway copy of `sample-notes/` and its own user-data directory, so it can type, click, hover and drag in the real editor and read back the markdown a save would write. It runs the code in `out/`, so rebuild after editing `src/`. The throwaway workspace and user-data directories are deleted when each app closes (`MT_E2E_KEEP=1` keeps them). On Linux, `MT_E2E_HEADLESS=1` runs it on Chromium's headless display, with no windows on the screen and no Xvfb needed; use it whenever Thomas may be at the machine (he has asked not to have test windows pop up unannounced). Without it, and without a display, the suite wraps itself in `xvfb-run`. Spec files run side by side, one app window each (4 at once on an 8 GB machine; `MT_E2E_JOBS=1` for one at a time). `tests/e2e/harness.mjs` is short; read it before writing a spec.
 
 Things that have cost time in specs:
 

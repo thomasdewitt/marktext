@@ -40,7 +40,7 @@ export const useProjectStore = defineStore('project', {
           name,
           isDirectory: true,
           isFile: false,
-          isMarkdown: false,
+          isDocument: false,
           folders: [],
           files: []
         }
@@ -258,7 +258,7 @@ export const useProjectStore = defineStore('project', {
               name,
               isFile: true,
               isDirectory: false,
-              isMarkdown: true,
+              isDocument: true,
               birthTime: new Date()
             })
             window.electron.ipcRenderer.send('mt::open-file', fullName, {})

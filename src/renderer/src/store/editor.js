@@ -22,6 +22,7 @@ import { useLayoutStore } from './layout'
 import { useMainStore } from '.'
 import { useNavigatorStore } from './navigator'
 import { headingsFromMarkdown } from './markdownHeading'
+import { kindOfTab } from 'common/filesystem/documentKind'
 import { i18n } from '../i18n'
 import { createIpcRegistry } from '../util/ipcSubscriptions'
 import {
@@ -204,7 +205,7 @@ export const useEditorStore = defineStore('editor', {
       // change event, exactly like NEW_TAB_WITH_CONTENT does on file-open —
       // otherwise the reloaded tab is marked dirty and (with autosave) silently
       // rewrites the on-disk file with Muya's normalised formatting.
-      tab._pendingMuyaRoundtrip = true
+      tab._pendingMuyaRoundtrip = kindOfTab(tab) === 'markdown'
 
       if (isMixedLineEndings) {
         this.pushTabNotification({
@@ -340,6 +341,33 @@ export const useEditorStore = defineStore('editor', {
         }
         if (tab) {
           Object.assign(tab, { filename, pathname, isSaved: true })
+        }
+      })
+
+      ipc.subscribe('mt::latex-build-started', (_, { tabId }) => {
+        const tab = this.tabs.find((f) => f.id === tabId)
+        if (tab) tab.latex = { ...EMPTY_LATEX_BUILD, ...tab.latex, building: true }
+      })
+
+      ipc.subscribe('mt::latex-built', (_, { tabId, ...result }) => {
+        const tab = this.tabs.find((f) => f.id === tabId)
+        if (!tab) return
+        const previous = tab.latex || EMPTY_LATEX_BUILD
+        if (result.failure) {
+          tab.latex = { ...previous, building: false, ok: false, failure: result.failure }
+          return
+        }
+        const { ok, pdf, pdfChangedAt, errors, warnings } = result
+        tab.latex = {
+          building: false,
+          ok,
+          pdf,
+          pdfChangedAt,
+          // A new revision is a PDF to draw again.
+          revision: previous.revision + (pdf && pdfChangedAt !== previous.pdfChangedAt ? 1 : 0),
+          errors,
+          warnings,
+          failure: null
         }
       })
 
@@ -1124,10 +1152,10 @@ export const useEditorStore = defineStore('editor', {
 
       const { isMixedLineEndings } = markdownDocument
       const docState = createDocumentState(Object.assign(markdownDocument, options))
-      docState.markdown = adjustTrailingNewlines(docState.markdown, docState.trimTrailingNewline)
+      docState.markdown = savedTextOf(docState, docState.markdown)
       // Muya re-parses the markdown and emits a 'change' event with its own
       // re-exported version. Suppress the false "unsaved" mark on that first event.
-      docState._pendingMuyaRoundtrip = true
+      docState._pendingMuyaRoundtrip = kindOfTab(docState) === 'markdown'
 
       if (selected) {
         this.UPDATE_CURRENT_FILE(docState)
@@ -1138,6 +1166,11 @@ export const useEditorStore = defineStore('editor', {
       // Open) comes through here, so a note that names its blog page is
       // paired however it was opened.
       this.BLOG_POST_ATTACH(this.tabs.find((t) => t.id === docState.id))
+      // A LaTeX file is built when it opens, so that its PDF is there to show.
+      // This costs nothing when the build folder is up to date.
+      if (kindOfTab(docState) === 'latex') {
+        window.electron.ipcRenderer.invoke('mt::latex-build', { tabId: docState.id, pathname })
+      }
 
       if (isMixedLineEndings) {
         const { filename, lineEnding } = markdownDocument
@@ -1185,23 +1218,26 @@ export const useEditorStore = defineStore('editor', {
         id: currentId,
         filename,
         pathname,
-        markdown: oldMarkdown,
-        trimTrailingNewline
+        markdown: oldMarkdown
       } = this.currentFile
 
       if (!id) {
         throw new Error('Listen for document change but id was not set!')
       } else if (!currentId || this.tabs.length === 0) {
         return
+      } else if (id === 'muya' && kindOfTab(this.currentFile) !== 'markdown') {
+        // Muya is not shown for this tab and still holds another tab's
+        // document; whatever it reports is not this file's text.
+        return
       } else if (id !== 'muya' && currentId !== id) {
         for (const tab of this.tabs) {
           if (tab.id && tab.id === id) {
             const oldTabMarkdown = tab.markdown
-            const newTabMarkdown = adjustTrailingNewlines(markdown, tab.trimTrailingNewline)
+            const newTabMarkdown = savedTextOf(tab, markdown)
             tab.markdown = newTabMarkdown
             if (cursor) tab.cursor = cursor
             if (history) tab.history = history
-            tab.tocList = Array.isArray(toc) ? toc : headingsFromMarkdown(newTabMarkdown)
+            tab.tocList = headingsOf(tab, newTabMarkdown, toc)
             // A commit for a non-current tab (e.g. source-code mode flushing its
             // pending edit on tab switch) still changes the buffer relative to
             // disk, so mark it dirty and schedule an autosave just like the
@@ -1225,7 +1261,7 @@ export const useEditorStore = defineStore('editor', {
         return
       }
 
-      markdown = adjustTrailingNewlines(markdown, trimTrailingNewline)
+      markdown = savedTextOf(this.currentFile, markdown)
       this.currentFile.markdown = markdown
 
       this.currentFile.blocks = blocks || []
@@ -1257,7 +1293,7 @@ export const useEditorStore = defineStore('editor', {
       if (history) this.currentFile.history = history
       // The WYSIWYG editor reports its headings; the source-code editor does
       // not, so read them from the text.
-      const headings = Array.isArray(toc) ? toc : headingsFromMarkdown(markdown)
+      const headings = headingsOf(this.currentFile, markdown, toc)
       if (!sameHeadings(headings, this.listToc)) {
         this.listToc = headings
       }
@@ -1583,6 +1619,33 @@ const getRootFolderFromState = (projectStore) => {
   }
 
   return ''
+}
+
+const EMPTY_LATEX_BUILD = Object.freeze({
+  building: false,
+  ok: true,
+  pdf: null,
+  pdfChangedAt: null,
+  revision: 0,
+  errors: [],
+  warnings: [],
+  failure: null
+})
+
+/**
+ * The text of a tab as it is saved. A Markdown file's final newlines follow
+ * the tab's setting; any other file is saved exactly as it is in the editor.
+ */
+const savedTextOf = (tab, text) =>
+  kindOfTab(tab) === 'markdown' ? adjustTrailingNewlines(text, tab.trimTrailingNewline) : text
+
+/**
+ * The headings of a tab's text: the ones the editor reported, or, for
+ * Markdown edited as source, the ones read from the text.
+ */
+const headingsOf = (tab, text, reported) => {
+  if (Array.isArray(reported)) return reported
+  return kindOfTab(tab) === 'markdown' ? headingsFromMarkdown(text) : []
 }
 
 /**

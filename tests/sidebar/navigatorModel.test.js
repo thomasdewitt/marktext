@@ -23,13 +23,13 @@ const projectTree = () => ({
       pathname: '/notes/zeta',
       name: 'zeta',
       folders: [],
-      files: [{ pathname: '/notes/zeta/deep.md', name: 'deep.md', isMarkdown: true }]
+      files: [{ pathname: '/notes/zeta/deep.md', name: 'deep.md', isDocument: true }]
     },
     { pathname: '/notes/alpha', name: 'alpha', folders: [], files: [] }
   ],
   files: [
-    { pathname: '/notes/journal.md', name: 'journal.md', isMarkdown: true },
-    { pathname: '/notes/plot.png', name: 'plot.png', isMarkdown: false }
+    { pathname: '/notes/journal.md', name: 'journal.md', isDocument: true },
+    { pathname: '/notes/plot.png', name: 'plot.png', isDocument: false }
   ]
 })
 

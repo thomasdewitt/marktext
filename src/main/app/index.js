@@ -18,6 +18,7 @@ import EditorWindow from '../windows/editor'
 import SettingWindow from '../windows/setting'
 import { setLanguage } from '../i18n'
 import { guardBlogPreviewGuest, prepareBlogPreviewWebview, setupBlogPreview } from '../blogPreview'
+import { setupLatex } from '../latex'
 
 class App {
   /**
@@ -149,6 +150,7 @@ class App {
     const { _args: args, _openFilesCache } = this
     const { preferences } = this._accessor
     setupBlogPreview()
+    setupLatex()
 
     // Seed i18n with the persisted language.
     const { language } = preferences.getAll()

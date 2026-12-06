@@ -4,7 +4,7 @@ import log from 'electron-log'
 import iconv from 'iconv-lite'
 import { LINE_ENDING_REG, LF_LINE_ENDING_REG, CRLF_LINE_ENDING_REG } from '../config'
 import { isDirectory2 } from 'common/filesystem'
-import { isMarkdownFile } from 'common/filesystem/paths'
+import { isDocumentFile } from 'common/filesystem/paths'
 import { normalizeAndResolvePath, atomicWriteFile } from '../filesystem'
 import { guessEncoding } from './encoding'
 
@@ -25,15 +25,16 @@ const convertLineEndings = (text, lineEnding) => {
 }
 
 /**
- * Special function to normalize directory and markdown file paths.
+ * Special function to normalize the paths of directories and of the files the
+ * editor opens (Markdown, LaTeX).
  *
  * @param {string} pathname The path to the file or directory.
  * @returns {{isDir: boolean, path: string}?} Returns the normalize path and a
- * directory hint or null if it's not a directory or markdown file.
+ * directory hint or null if it's not a directory or a file the editor opens.
  */
 export const normalizeMarkdownPath = (pathname) => {
   const isDir = isDirectory2(pathname)
-  if (isDir || isMarkdownFile(pathname)) {
+  if (isDir || isDocumentFile(pathname)) {
     // Normalize and resolve the path or link target.
     const resolved = normalizeAndResolvePath(pathname)
     if (resolved) {

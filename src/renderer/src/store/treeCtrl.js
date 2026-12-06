@@ -56,7 +56,7 @@ const ensureFolder = (tree, dirname) => {
         name: directoryName,
         isDirectory: true,
         isFile: false,
-        isMarkdown: false,
+        isDocument: false,
         folders: [],
         files: []
       }
@@ -91,7 +91,7 @@ export const addFiles = (tree, files) => {
       birthTime: file.birthTime,
       isDirectory: file.isDirectory,
       isFile: file.isFile,
-      isMarkdown: file.isMarkdown,
+      isDocument: file.isDocument,
       name: file.name,
       pathname: file.pathname
     })

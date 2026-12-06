@@ -100,7 +100,7 @@ export const buildNavigator = ({ projectTree, tabs, headingCache, currentFileId,
   }
   const placedTabs = new Set()
 
-  const fileNode = ({ id, name, pathname, isMarkdown, item, tab }) => {
+  const fileNode = ({ id, name, pathname, isDocument, item, tab }) => {
     // An open tab knows its own headings; a closed file's are read from disk.
     const headings = (tab && tabHeadings(tab)) || (pathname ? headingCache[pathname] : null)
     const isSaved = tab ? !!tab.isSaved : true
@@ -127,9 +127,9 @@ export const buildNavigator = ({ projectTree, tabs, headingCache, currentFileId,
       id,
       kind: 'file',
       name,
-      label: isMarkdown ? displayName(name) : name,
+      label: isDocument ? displayName(name) : name,
       pathname,
-      isMarkdown,
+      isDocument,
       item,
       tab,
       isOpen: !!tab,
@@ -155,7 +155,7 @@ export const buildNavigator = ({ projectTree, tabs, headingCache, currentFileId,
         id: `file:${filePath}`,
         name: file.name,
         pathname: filePath,
-        isMarkdown: !!file.isMarkdown,
+        isDocument: !!file.isDocument,
         item: file,
         tab
       })
@@ -196,7 +196,7 @@ export const buildNavigator = ({ projectTree, tabs, headingCache, currentFileId,
         id: `tab:${tab.id}`,
         name: tab.filename || 'Untitled',
         pathname: tab.pathname ? normalize(tab.pathname) : null,
-        isMarkdown: true,
+        isDocument: true,
         item: null,
         tab
       })
@@ -209,7 +209,7 @@ export const buildNavigator = ({ projectTree, tabs, headingCache, currentFileId,
 export const isExpandable = (node) => {
   if (node.kind === 'folder') return true
   if (node.kind === 'file') {
-    return node.isMarkdown && (node.children.length > 0 || !node.headingsLoaded)
+    return node.isDocument && (node.children.length > 0 || !node.headingsLoaded)
   }
   return node.children.length > 0
 }
