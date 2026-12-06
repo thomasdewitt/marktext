@@ -36,12 +36,11 @@ case "$(uname -s)" in
     if ! codesign --verify --deep "$app" 2>/dev/null; then
       codesign --force --deep --sign - "$app"
     fi
+    # Replaced in place, with no backup copy beside it: the Dock and other
+    # aliases follow a moved app, so a moved-aside old version is what they
+    # would go on launching.
     target="/Applications/MarkText.app"
-    if [[ -d "$target" ]]; then
-      rm -rf "$target.bak"
-      mv "$target" "$target.bak"
-      echo "Previous version kept at $target.bak"
-    fi
+    rm -rf "$target"
     cp -R "$app" "$target"
     echo "Installed to $target"
     ;;
