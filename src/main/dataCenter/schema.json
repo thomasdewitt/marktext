@@ -1,8 +1,4 @@
 {
-  "imageFolderPath": {
-    "description": "The image folder to store local images.",
-    "type": "string"
-  },
   "screenshotFolderPath": {
     "description": "The place to store screen capture images.",
     "type": "string"

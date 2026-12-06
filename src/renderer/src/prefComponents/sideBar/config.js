@@ -2,7 +2,6 @@ import GeneralIcon from '@/assets/icons/pref_general.svg'
 import EditorIcon from '@/assets/icons/pref_editor.svg'
 import MarkdownIcon from '@/assets/icons/pref_markdown.svg'
 import ThemeIcon from '@/assets/icons/pref_theme.svg'
-import ImageIcon from '@/assets/icons/pref_image.svg'
 import KeyBindingIcon from '@/assets/icons/pref_key_binding.svg'
 
 import preferences from '../../../../main/preferences/schema.json'
@@ -32,12 +31,6 @@ export const getCategory = () => [
     label: 'theme',
     icon: ThemeIcon,
     path: '/preference/theme'
-  },
-  {
-    name: t('preferences.categories.image'),
-    label: 'image',
-    icon: ImageIcon,
-    path: '/preference/image'
   },
   {
     name: t('preferences.categories.keybindings'),
@@ -73,7 +66,6 @@ export const getTranslatedSearchContent = () => {
       else if (category === 'Editor') mappedCategory = 'editor'
       else if (category === 'Markdown') mappedCategory = 'markdown'
       else if (category === 'Theme') mappedCategory = 'theme'
-      else if (category === 'Image') mappedCategory = 'image'
       else if (category === 'View') mappedCategory = 'view'
       else if (category === 'Searcher') mappedCategory = 'searcher'
       else if (category === 'Watcher') mappedCategory = 'watcher'
@@ -85,7 +77,7 @@ export const getTranslatedSearchContent = () => {
 
       // 计算用于路由跳转的分类（仅允许已存在的路由，否则回退到 general）
       let routeCategory = mappedCategory
-      const validRoutes = ['general', 'editor', 'markdown', 'theme', 'image', 'keybindings']
+      const validRoutes = ['general', 'editor', 'markdown', 'theme', 'keybindings']
       if (!validRoutes.includes(routeCategory)) routeCategory = 'general'
       
       // 尝试翻译分类和项目

@@ -359,7 +359,6 @@
         "editor": "編輯器",
         "markdown": "Markdown",
         "theme": "主題",
-        "image": "圖片",
         "view": "檢視",
         "searcher": "搜尋器",
         "watcher": "監聽器",
@@ -413,9 +412,6 @@
         "theme": "選擇 MarkText 中使用的主題",
         "autoSwitchTheme": "根據系統自動調整應用程式主題",
         "customCss": "套用到當前主題的自訂 CSS",
-        "imageInsertAction": "從本地資料夾插入圖片後的預設行為",
-        "imagePreferRelativeDirectory": "是否首選相對圖片目錄",
-        "imageRelativeDirectoryName": "相對圖片資料夾名稱",
         "sideBarVisibility": "側邊欄是否可見",
         "tabBarVisibility": "是否顯示標籤頁",
         "sourceCodeModeEnabled": "是否預設啟用原始碼模式",
@@ -432,7 +428,6 @@
       "editor": "編輯器",
       "markdown": "Markdown",
       "theme": "主題",
-      "image": "圖片",
       "keybindings": "按鍵綁定"
     },
     "general": {
@@ -545,22 +540,6 @@
       }
     },
     "image": {
-      "title": "圖片",
-      "defaultAction": "插入圖片時的預設動作",
-      "clipboardTooltip": "貼上或拖曳圖片到 MarkText 後的預設行為",
-      "actions": {
-        "folder": "複製到資料夾",
-        "path": "使用絕對路徑"
-      },
-      "folderSetting": {
-        "title": "資料夾設定",
-        "globalFolder": "全域圖片資料夾",
-        "open": "開啟",
-        "showInFolder": "在資料夾中顯示",
-        "preferRelative": "偏好相對目錄",
-        "relativeFolderName": "相對資料夾名稱",
-        "filenameNote": "檔案名稱將自動產生。"
-      },
       "uploader": {
         "brewInstallCommand": "brew install picgo"
       }

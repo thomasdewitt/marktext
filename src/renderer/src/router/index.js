@@ -4,7 +4,6 @@ import General from '@/prefComponents/general'
 import Editor from '@/prefComponents/editor'
 import Markdown from '@/prefComponents/markdown'
 import Theme from '@/prefComponents/theme'
-import Image from '@/prefComponents/image'
 import Keybindings from '@/prefComponents/keybindings'
 
 const routes = (type) => [
@@ -43,11 +42,6 @@ const routes = (type) => [
         path: 'theme',
         component: Theme,
         name: 'theme'
-      },
-      {
-        path: 'image',
-        component: Image,
-        name: 'image'
       },
       {
         path: 'keybindings',

@@ -359,7 +359,6 @@
         "editor": "Editor",
         "markdown": "Markdown",
         "theme": "Tema",
-        "image": "Imagen",
         "view": "Vista",
         "searcher": "Buscador",
         "watcher": "Observador",
@@ -413,9 +412,6 @@
         "theme": "Seleccionar el tema usado en MarkText",
         "autoSwitchTheme": "Ajustar automáticamente el tema de la aplicación según el sistema",
         "customCss": "CSS personalizado para aplicar al tema actual",
-        "imageInsertAction": "El comportamiento predeterminado después de insertar imagen desde carpeta local",
-        "imagePreferRelativeDirectory": "Si preferir el directorio de imagen relativo",
-        "imageRelativeDirectoryName": "El nombre de la carpeta de imagen relativa",
         "sideBarVisibility": "Si la barra lateral es visible",
         "tabBarVisibility": "Si las pestañas se muestran",
         "sourceCodeModeEnabled": "Si el modo de código fuente está habilitado por defecto",
@@ -432,7 +428,6 @@
       "editor": "Editor",
       "markdown": "Markdown",
       "theme": "Tema",
-      "image": "Imagen",
       "keybindings": "Atajos de Teclado"
     },
     "general": {
@@ -545,22 +540,6 @@
       }
     },
     "image": {
-      "title": "Imagen",
-      "defaultAction": "Acción predeterminada al insertar imagen",
-      "clipboardTooltip": "El comportamiento predeterminado después de pegar o arrastrar la imagen a MarkText",
-      "actions": {
-        "folder": "Copiar a carpeta",
-        "path": "Usar ruta absoluta"
-      },
-      "folderSetting": {
-        "title": "Configuración de Carpeta",
-        "globalFolder": "Carpeta global de imágenes",
-        "open": "Abrir",
-        "showInFolder": "Mostrar en Carpeta",
-        "preferRelative": "Preferir directorio relativo",
-        "relativeFolderName": "Nombre de carpeta relativa",
-        "filenameNote": "El nombre del archivo se generará automáticamente."
-      },
       "uploader": {
         "brewInstallCommand": "brew install picgo"
       }

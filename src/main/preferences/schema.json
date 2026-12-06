@@ -334,24 +334,6 @@
     "type": "string",
     "default": ""
   },
-  "imageInsertAction": {
-    "description": "Image--The default behavior after insert image from local folder",
-    "enum": [
-      "folder",
-      "path"
-    ],
-    "default": "path"
-  },
-  "imagePreferRelativeDirectory": {
-    "description": "Image--Whether to prefer the relative image directory.",
-    "type": "boolean",
-    "default": true
-  },
-  "imageRelativeDirectoryName": {
-    "description": "Image--The relative image folder name.",
-    "type": "string",
-    "default": "Images"
-  },
   "sideBarVisibility": {
     "description": "View--Whether the side bar is visible.",
     "type": "boolean",

@@ -359,7 +359,6 @@
         "editor": "Editor",
         "markdown": "Markdown",
         "theme": "Theme",
-        "image": "Bild",
         "view": "Ansicht",
         "searcher": "Suche",
         "watcher": "Watcher",
@@ -413,9 +412,6 @@
         "theme": "Das in MarkText verwendete Theme auswählen",
         "autoSwitchTheme": "Anwendungs-Theme automatisch an das System anpassen",
         "customCss": "Benutzerdefiniertes CSS für das aktuelle Theme",
-        "imageInsertAction": "Das Standardverhalten nach dem Einfügen von Bildern aus einem lokalen Ordner",
-        "imagePreferRelativeDirectory": "Ob das relative Bildverzeichnis bevorzugt werden soll",
-        "imageRelativeDirectoryName": "Der relative Bildordner-Name",
         "sideBarVisibility": "Ob die Seitenleiste sichtbar ist",
         "tabBarVisibility": "Ob die Tabs angezeigt werden",
         "sourceCodeModeEnabled": "Ob der Quellcode-Modus standardmäßig aktiviert ist",
@@ -432,7 +428,6 @@
       "editor": "Editor",
       "markdown": "Markdown",
       "theme": "Design",
-      "image": "Bild",
       "keybindings": "Tastenkürzel"
     },
     "general": {
@@ -545,22 +540,6 @@
       }
     },
     "image": {
-      "title": "Bild",
-      "defaultAction": "Standardaktion beim Einfügen von Bildern",
-      "clipboardTooltip": "Standardverhalten nach dem Einfügen oder Ziehen eines Bildes in MarkText",
-      "actions": {
-        "folder": "In Ordner kopieren",
-        "path": "Absoluten Pfad verwenden"
-      },
-      "folderSetting": {
-        "title": "Ordnereinstellungen",
-        "globalFolder": "Globaler Bilderordner",
-        "open": "Öffnen",
-        "showInFolder": "Im Ordner anzeigen",
-        "preferRelative": "Relatives Verzeichnis bevorzugen",
-        "relativeFolderName": "Name des relativen Ordners",
-        "filenameNote": "Der Dateiname wird automatisch generiert."
-      },
       "uploader": {
         "brewInstallCommand": "brew install picgo"
       }

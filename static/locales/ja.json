@@ -359,7 +359,6 @@
         "editor": "エディター",
         "markdown": "Markdown",
         "theme": "テーマ",
-        "image": "画像",
         "view": "ビュー",
         "searcher": "検索",
         "watcher": "ウォッチャー",
@@ -413,9 +412,6 @@
         "theme": "MarkTextで使用するテーマを選択",
         "autoSwitchTheme": "システムに応じてアプリケーションテーマを自動調整",
         "customCss": "現在のテーマに適用するカスタムCSS",
-        "imageInsertAction": "ローカルフォルダから画像を挿入した後のデフォルトの動作",
-        "imagePreferRelativeDirectory": "相対画像ディレクトリを優先するかどうか",
-        "imageRelativeDirectoryName": "相対画像フォルダ名",
         "sideBarVisibility": "サイドバーが表示されているかどうか",
         "tabBarVisibility": "タブが表示されているかどうか",
         "sourceCodeModeEnabled": "ソースコードモードがデフォルトで有効かどうか",
@@ -432,7 +428,6 @@
       "editor": "エディター",
       "markdown": "Markdown",
       "theme": "テーマ",
-      "image": "画像",
       "keybindings": "キーバインド"
     },
     "general": {
@@ -545,22 +540,6 @@
       }
     },
     "image": {
-      "title": "画像",
-      "defaultAction": "画像挿入時のデフォルトアクション",
-      "clipboardTooltip": "MarkTextに画像を貼り付けまたはドラッグした後のデフォルト動作",
-      "actions": {
-        "folder": "フォルダにコピー",
-        "path": "絶対パスを使用"
-      },
-      "folderSetting": {
-        "title": "フォルダ設定",
-        "globalFolder": "グローバル画像フォルダ",
-        "open": "開く",
-        "showInFolder": "フォルダで表示",
-        "preferRelative": "相対ディレクトリを優先",
-        "relativeFolderName": "相対フォルダ名",
-        "filenameNote": "ファイル名は自動生成されます。"
-      },
       "uploader": {
         "brewInstallCommand": "brew install picgo"
       }

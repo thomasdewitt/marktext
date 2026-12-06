@@ -417,7 +417,6 @@
         "editor": "Editor",
         "markdown": "Markdown",
         "theme": "Theme",
-        "image": "Image",
         "view": "View",
         "searcher": "Searcher",
         "watcher": "Watcher",
@@ -471,9 +470,6 @@
         "theme": "Select the theme used in MarkText",
         "autoSwitchTheme": "Automatically adjust application theme according system",
         "customCss": "Custom CSS to apply to the current theme",
-        "imageInsertAction": "The default behavior after insert image from local folder",
-        "imagePreferRelativeDirectory": "Whether to prefer the relative image directory",
-        "imageRelativeDirectoryName": "The relative image folder name",
         "sideBarVisibility": "Whether the side bar is visible",
         "tabBarVisibility": "Whether the tabs are shown",
         "sourceCodeModeEnabled": "Whether the source-code mode is enabled by default",
@@ -490,7 +486,6 @@
       "editor": "Editor",
       "markdown": "Markdown",
       "theme": "Theme",
-      "image": "Image",
       "keybindings": "Keybindings"
     },
     "general": {
@@ -600,24 +595,6 @@
         "hideLinkPopup": "Hide link popup",
         "autoCheck": "Auto check",
         "wrapCodeBlocks": "Wrap code blocks"
-      }
-    },
-    "image": {
-      "title": "Image",
-      "defaultAction": "Default action when insert image",
-      "clipboardTooltip": "The default behavior after paste or drag the image to MarkText",
-      "actions": {
-        "folder": "Copy to folder",
-        "path": "Use absolute path"
-      },
-      "folderSetting": {
-        "title": "Folder Setting",
-        "globalFolder": "Global image folder",
-        "open": "Open",
-        "showInFolder": "Show in Folder",
-        "preferRelative": "Prefer relative directory",
-        "relativeFolderName": "Relative folder name",
-        "filenameNote": "The filename will be automatically generated."
       }
     },
     "markdown": {

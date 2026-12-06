@@ -359,7 +359,6 @@
         "editor": "编辑器",
         "markdown": "Markdown",
         "theme": "主题",
-        "image": "图片",
         "view": "视图",
         "searcher": "搜索器",
         "watcher": "监听器",
@@ -413,9 +412,6 @@
         "theme": "选择 MarkText 中使用的主题",
         "autoSwitchTheme": "根据系统自动调整应用程序主题",
         "customCss": "应用到当前主题的自定义 CSS",
-        "imageInsertAction": "从本地文件夹插入图片后的默认行为",
-        "imagePreferRelativeDirectory": "是否首选相对图片目录",
-        "imageRelativeDirectoryName": "相对图片文件夹名称",
         "sideBarVisibility": "侧边栏是否可见",
         "tabBarVisibility": "是否显示标签页",
         "sourceCodeModeEnabled": "是否默认启用源代码模式",
@@ -432,7 +428,6 @@
       "editor": "编辑器",
       "markdown": "Markdown",
       "theme": "主题",
-      "image": "图片",
       "keybindings": "快捷键"
     },
     "general": {
@@ -542,24 +537,6 @@
         "hideLinkPopup": "隐藏链接弹出窗口",
         "autoCheck": "自动检查",
         "wrapCodeBlocks": "换行代码块"
-      }
-    },
-    "image": {
-      "title": "图片",
-      "defaultAction": "插入图片时的默认操作",
-      "clipboardTooltip": "粘贴或拖拽图片到 MarkText 后的默认行为",
-      "actions": {
-        "folder": "复制到文件夹",
-        "path": "使用绝对路径"
-      },
-      "folderSetting": {
-        "title": "文件夹设置",
-        "globalFolder": "全局图片文件夹",
-        "open": "打开",
-        "showInFolder": "在文件夹中显示",
-        "preferRelative": "首选相对目录",
-        "relativeFolderName": "相对文件夹名称",
-        "filenameNote": "文件名将自动生成。"
       }
     },
     "markdown": {

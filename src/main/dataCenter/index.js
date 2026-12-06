@@ -30,7 +30,6 @@ class DataCenter extends EventEmitter {
 
   init() {
     const defaultData = {
-      imageFolderPath: path.join(this.userDataPath, 'images'),
       screenshotFolderPath: path.join(this.userDataPath, 'screenshot'),
       webImages: []
     }
@@ -110,31 +109,11 @@ class DataCenter extends EventEmitter {
   }
 
   _listenForIpcMain() {
-    // local main events
-    ipcMain.on('set-image-folder-path', (newPath) => {
-      this.setItem('imageFolderPath', newPath)
-    })
-
-    // events from renderer process
+    // events from the renderer process
     ipcMain.on('mt::ask-for-user-data', async (e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       const userData = await this.getAll()
       win.webContents.send('mt::user-preference', userData)
-    })
-
-    ipcMain.on('mt::ask-for-modify-image-folder-path', async (e, imagePath) => {
-      if (!imagePath) {
-        const win = BrowserWindow.fromWebContents(e.sender)
-        const { filePaths } = await dialog.showOpenDialog(win, {
-          properties: ['openDirectory', 'createDirectory']
-        })
-        if (filePaths && filePaths[0]) {
-          imagePath = filePaths[0]
-        }
-      }
-      if (imagePath) {
-        this.setItem('imageFolderPath', imagePath)
-      }
     })
 
     ipcMain.on('mt::set-user-data', (e, userData) => {
