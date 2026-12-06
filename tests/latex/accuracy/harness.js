@@ -448,7 +448,10 @@ export const gradeDocument = async ({ pdf, root, samples = 400, seed = 1, reach 
           const segEnd = W.indexOf(' ', k) === -1 ? W.length : W.indexOf(' ', k)
           const before = W.slice(segStart, k)
           const after = W.slice(k, segEnd)
-          const caretOk = at.exact && fold.folded.slice(c - before.length, c) === before && fold.folded.slice(c, c + after.length) === after
+          // Spaces at the caret do not count: "A|.S." and "A.|S." are one boundary.
+          const left = fold.folded.slice(0, c).replace(/ +$/, '')
+          const right = fold.folded.slice(c).replace(/^ +/, '')
+          const caretOk = at.exact && left.endsWith(before) && right.startsWith(after)
           let a = c
           while (a > 0 && fold.folded[a - 1] !== ' ') a--
           const bibWord = fold.folded.slice(a, fold.folded.indexOf(' ', a) === -1 ? undefined : fold.folded.indexOf(' ', a))
@@ -467,12 +470,16 @@ export const gradeDocument = async ({ pdf, root, samples = 400, seed = 1, reach 
         const before = entry.chars.find((c) => c.rawIndex >= offset)
         const lastChar = entry.chars[entry.chars.length - 1]
         const truth = before ? before.start : lastChar.end
+        // Every place between the same two letters is the same boundary: a
+        // click on "f|(r)" may land before the "(" or after it.
+        const prevChar = entry.chars.filter((c) => c.rawIndex < offset).pop()
+        const lo = prevChar && prevChar.end <= truth && !/[\p{L}\p{N}]/u.test(entry.text.slice(prevChar.end, truth).replace(/\\[a-zA-Z]+/g, '')) ? prevChar.end : truth
         const wordStart = entry.chars[0].start
         const wordEnd = lastChar.end
         const sameFile = file === entry.file
         const inWord = sameFile && index >= wordStart && index <= wordEnd
         note(category, 'word', inWord)
-        note(category, 'char', sameFile && index === truth)
+        note(category, 'char', sameFile && index >= lo && index <= truth)
         if (!inWord) miss(`wanted ${path.basename(entry.file)}:${positionOf(entry.text, truth).line}:${positionOf(entry.text, truth).column}`)
         else if (index !== truth) miss(`char off by ${index - truth}`)
       } else if (entry.construct) {

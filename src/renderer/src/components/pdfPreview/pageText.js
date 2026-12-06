@@ -272,7 +272,7 @@ export const pageWords = (glyphs, height) => {
       const lastEnd = last.x + last.advance
       const gap = glyph.x - lastEnd
       const rise = Math.abs(glyph.y - last.y)
-      const newLine = rise > 1.2 * Math.max(glyph.size, last.size) || glyph.x < lastEnd - 0.3 * size
+      const newLine = rise > 0.8 * Math.max(glyph.size, last.size) || glyph.x < lastEnd - 0.3 * size
       if (newLine || gap > SPACE_GAP * size) finish()
     }
     const chars = [...glyph.text]

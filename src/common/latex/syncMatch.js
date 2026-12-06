@@ -33,10 +33,17 @@ export const PLACEHOLDER = '\u0001'
 const LETTER = /[\p{L}\p{N}]/u
 const MARKS = /\p{M}/gu
 const foldCache = new Map()
+// Symbols fonts print for letters: Computer Modern's \Delta and \Omega come
+// out of pdf.js as the increment and ohm signs, which are not letters.
+const LETTER_LIKE = new Map([
+  ['\u2206', 'δ'],
+  ['\u2126', 'ω']
+])
 
 /** A character as folded text has it: lowercase, without accents; '' if not a letter or digit. */
 export const foldChar = (ch) => {
   let folded = foldCache.get(ch)
+  if (folded === undefined) folded = LETTER_LIKE.get(ch)
   if (folded === undefined) {
     folded = LETTER.test(ch) ? ch.normalize('NFKD').replace(MARKS, '').toLowerCase() : ''
     // A letter that decomposes to nothing left (rare) keeps its lowercase self.
@@ -1189,11 +1196,22 @@ export const refineInSource = (text, line, context) => {
     const { q, first, last } = query
     if (!q.trim()) return null
     const needed = CONFIDENT * selfScore(q)
-    // An alignment answers for the click when it reaches the clicked word.
+    // An alignment answers for the click when a character of the clicked
+    // word matched (or a placeholder took it), or when letters on both sides
+    // of it did: the word is then the source between them (a symbol the
+    // source writes as a command).
+    const truly = (r, k) => {
+      const p = r.pairs.get(k)
+      return Boolean(p && (p.how === 'absorbed' || (q[k] !== ' ' && fold.folded[p.j] === q[k])))
+    }
+    const anchored = (r, k, step) => {
+      for (let n = 0; n < 4 && k >= 0 && k < q.length; n++, k += step) if (truly(r, k)) return true
+      return false
+    }
     const covers = (r) => {
       if (!r) return false
-      for (let k = first - 1; k <= last + 1; k++) if (r.pairs.has(k)) return true
-      return false
+      for (let k = first; k <= last; k++) if (truly(r, k)) return true
+      return anchored(r, first - 1, -1) && anchored(r, last + 1, 1)
     }
     let result = align(q, fold.folded, from, to, prefer)
     if (!entry && (!covers(result) || result.score < needed)) {
@@ -1205,6 +1223,13 @@ export const refineInSource = (text, line, context) => {
       if (best && (!covers(result) || best.score > result.score + 6)) result = best
     }
     if (!covers(result) || result.score < Math.min(needed, 10)) return null
+    if (result.score < needed && first <= last) {
+      // A weak alignment is believed only if it holds most of the clicked
+      // word itself, not a few letters of it next to a common word.
+      let held = 0
+      for (let k = first; k <= last; k++) if (truly(result, k)) held++
+      if (held < (last - first + 1) / 2) return null
+    }
     return { ...query, result }
   }
   // The whole context; when its best alignment is elsewhere than the clicked
@@ -1248,7 +1273,8 @@ export const refineInSource = (text, line, context) => {
   }
   // A boundary at the word's end: after its last character.
   const prev = caret > first ? matched(caret - 1) : null
-  if (caret > last && prev) return answer(fold.originEnd[prev.j], kindAt(fold.origin[prev.j]))
+  // (Also where the caret is at a break inside the word: "sizes|.¹".)
+  if ((caret > last || q[caret] === ' ') && prev) return answer(fold.originEnd[prev.j], kindAt(fold.origin[prev.j]))
   // The clicked character, matched or absorbed.
   const at = result.pairs.get(caret)
   if (caret <= last && matched(caret)) return answer(fold.origin[at.j], kindAt(fold.origin[at.j]))
@@ -1396,6 +1422,8 @@ export const locateOnPage = (words, context, nearBoxes = []) => {
   // The part of it near the boxes, with some words either side.
   let from = 0
   let to = page.folded.length
+  // The words in the boxes, which win a tie (a phrase printed twice).
+  let prefer = null
   if (nearBoxes.length) {
     const near = (word) =>
       nearBoxes.some(
@@ -1415,13 +1443,17 @@ export const locateOnPage = (words, context, nearBoxes = []) => {
       while (k > 0 && wordOf[page.origin[k - 1]] > lastWord) k--
       to = k
       if (from === -1) from = 0
+      const inFirst = page.origin.findIndex((o) => wordOf[o] >= inside[0])
+      let inEnd = page.origin.length
+      while (inEnd > 0 && wordOf[page.origin[inEnd - 1]] > inside[inside.length - 1]) inEnd--
+      prefer = [Math.max(0, inFirst), inEnd]
     }
   }
 
   const query = { ...context }
   const { q, caret, first, last } = contextQuery(query)
   if (!q.trim()) return null
-  let result = align(q, page.folded, from, to)
+  let result = align(q, page.folded, from, to, prefer)
   // When the words near the boxes do not hold the clicked word itself (the
   // title block, which SyncTeX credits to the class's \maketitle and not to
   // the \title line), the whole of the pages given, if that does.

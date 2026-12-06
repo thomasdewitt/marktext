@@ -165,6 +165,12 @@ export const readSynctex = async (pdfPath) => {
   return data
 }
 
+// A PDF built without SyncTeX (outside MarkText) has no places to give.
+const noSynctex = (value) => (error) => {
+  if (error.code === 'NO_SYNCTEX') return value
+  throw error
+}
+
 // Distance from a point to a rectangle (0 inside).
 const distanceToRect = (x, y, left, top, right, bottom) => {
   const dx = x < left ? left - x : x > right ? x - right : 0
@@ -250,11 +256,12 @@ export const lookupPoint = (page, x, y) => {
  * @param {string} pdfPath The PDF in the build folder.
  * @param {{page: number, x: number, y: number}} position
  * @returns {Promise<{file: string, line: number} | null>} null when the page
- *   has nothing SyncTeX recorded. A click in the reference list answers with
+ *   has nothing SyncTeX recorded or the PDF has no SyncTeX file. A click in the reference list answers with
  *   its entry in the .bib (see below) rather than the build folder's .bbl.
  */
 export const pdfToSource = async (pdfPath, { page, x, y }) => {
-  const data = await readSynctex(pdfPath)
+  const data = await readSynctex(pdfPath).catch(noSynctex(null))
+  if (!data) return null
   const found = lookupPoint(data.pages[page], x, y)
   if (!found) return null
   const file = data.files.get(found.tag)
@@ -414,10 +421,11 @@ export const lookupLine = (pages, tag, line) => {
  * @param {string} pdfPath The PDF in the build folder.
  * @param {{file: string, line: number}} source
  * @returns {Promise<Array<{page, x, y, width, height}>>} Empty when the file
- *   made nothing in the PDF.
+ *   made nothing in the PDF or the PDF has no SyncTeX file.
  */
 export const sourceToPdf = async (pdfPath, { file, line }) => {
-  const data = await readSynctex(pdfPath)
+  const data = await readSynctex(pdfPath).catch(noSynctex(null))
+  if (!data) return []
   const wanted = path.normalize(file)
   for (const [tag, input] of data.files) {
     if (input === wanted) return lookupLine(data.pages, tag, line)
