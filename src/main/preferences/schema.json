@@ -307,14 +307,6 @@
     "type": "boolean",
     "default": false
   },
-  "sequenceTheme": {
-    "description": "Markdown--Sequence diagram theme",
-    "enum": [
-      "hand",
-      "simple"
-    ],
-    "default": "hand"
-  },
   "theme": {
     "description": "Theme--Select the theme used in MarkText",
     "type": "string",

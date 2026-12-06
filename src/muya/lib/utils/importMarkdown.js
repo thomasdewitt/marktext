@@ -179,49 +179,44 @@ const importRegister = (ContentState) => {
           ) {
             value = value.replace(/\n+$/, '').replace(/^\n+/, '')
           }
-          if (/mermaid|flowchart|vega-lite|sequence|plantuml/.test(lang)) {
-            block = this.createContainerBlock(lang, value)
-            this.appendChild(parentList[0], block)
-          } else {
-            block = this.createBlock('pre', {
-              functionType: codeBlockStyle === 'fenced' ? 'fencecode' : 'indentcode',
-              lang
-            })
-            const codeBlock = this.createBlock('code', {
-              lang
-            })
-            const codeContent = this.createBlock('span', {
-              text: value,
-              lang,
-              functionType: 'codeContent'
-            })
-            const inputBlock = this.createBlock('span', {
-              text: lang,
-              functionType: 'languageInput'
-            })
-            if (lang && !languageLoaded.has(lang)) {
-              languageLoaded.add(lang)
-              loadLanguage(lang)
-                .then((infoList) => {
-                  if (!Array.isArray(infoList)) return
-                  // There are three status `loaded`, `noexist` and `cached`.
-                  // if the status is `loaded`, indicated that it's a new loaded language
-                  const needRender = infoList.some(({ status }) => status === 'loaded')
-                  if (needRender) {
-                    this.render()
-                  }
-                })
-                .catch((err) => {
-                  // if no parameter provided, will cause error.
-                  console.warn(err)
-                })
-            }
-
-            this.appendChild(codeBlock, codeContent)
-            this.appendChild(block, inputBlock)
-            this.appendChild(block, codeBlock)
-            this.appendChild(parentList[0], block)
+          block = this.createBlock('pre', {
+            functionType: codeBlockStyle === 'fenced' ? 'fencecode' : 'indentcode',
+            lang
+          })
+          const codeBlock = this.createBlock('code', {
+            lang
+          })
+          const codeContent = this.createBlock('span', {
+            text: value,
+            lang,
+            functionType: 'codeContent'
+          })
+          const inputBlock = this.createBlock('span', {
+            text: lang,
+            functionType: 'languageInput'
+          })
+          if (lang && !languageLoaded.has(lang)) {
+            languageLoaded.add(lang)
+            loadLanguage(lang)
+              .then((infoList) => {
+                if (!Array.isArray(infoList)) return
+                // There are three status `loaded`, `noexist` and `cached`.
+                // if the status is `loaded`, indicated that it's a new loaded language
+                const needRender = infoList.some(({ status }) => status === 'loaded')
+                if (needRender) {
+                  this.render()
+                }
+              })
+              .catch((err) => {
+                // if no parameter provided, will cause error.
+                console.warn(err)
+              })
           }
+
+          this.appendChild(codeBlock, codeContent)
+          this.appendChild(block, inputBlock)
+          this.appendChild(block, codeBlock)
+          this.appendChild(parentList[0], block)
           break
         }
 

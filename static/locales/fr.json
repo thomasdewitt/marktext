@@ -408,7 +408,6 @@
         "footnote": "Activer l'extension markdown de pandoc pour note de bas de page",
         "isHtmlEnabled": "Activer le rendu HTML",
         "isGitlabCompatibilityEnabled": "Activer le mode de compatibilité GitLab",
-        "sequenceTheme": "Thème du diagramme de séquence",
         "theme": "Sélectionner le thème utilisé dans MarkText",
         "autoSwitchTheme": "Ajuster automatiquement le thème de l'application selon le système",
         "customCss": "CSS personnalisé à appliquer au thème actuel",
@@ -575,32 +574,16 @@
         "footnote": "Note de bas de page",
         "isHtmlEnabled": "HTML activé",
         "isGitlabCompatibilityEnabled": "Compatibilité GitLab",
-        "sequenceTheme": "Thème de séquence",
         "superscript": "Exposant",
         "subscript": "Indice",
         "frontMatter": "Métadonnées",
         "math": "Mathématiques",
-        "diagram": "Diagramme",
         "footnoteNotes": "Notes de bas de page",
         "frontmatterType": {
           "frontmatterType": "Type de métadonnées",
           "jsonBrace": "Accolade JSON",
           "jsonSemicolon": "Point-virgule JSON",
           "title": "Type de métadonnées"
-        }
-      },
-      "diagrams": {
-        "title": "Diagrammes",
-        "plantuml": "PlantUML",
-        "mermaid": "Mermaid",
-        "vega": "Vega",
-        "flowchart": "Organigramme",
-        "sequence": "Séquence",
-        "gantt": "Gantt",
-        "sequenceTheme": {
-          "title": "Thème de séquence",
-          "handDrawn": "Dessiné à la main",
-          "simple": "Simple"
         }
       },
       "math": {
@@ -900,11 +883,6 @@
       "indent": "Indentation",
       "frontMatterDelimiter": "---",
       "mathDelimiter": "$$",
-      "mermaidStart": "``` mermaid",
-      "flowchartStart": "``` flowchart",
-      "sequenceStart": "``` sequence",
-      "plantumlStart": "``` plantuml",
-      "vegaLiteStart": "``` vega-lite",
       "codeFence": "```",
       "clickToAddImage": "Cliquer pour ajouter une image",
       "loadImageFailed": "Échec du chargement de l'image",
@@ -926,7 +904,6 @@
     "header": "En-tête",
     "advancedBlock": "Bloc avancé",
     "listBlock": "Bloc de liste",
-    "diagram": "Diagramme",
     "paragraph": {
       "title": "Paragraphe",
       "subtitle": "Saisir le contenu du texte"
@@ -995,68 +972,8 @@
       "title": "Liste de tâches",
       "subtitle": "- [ ] Élément de tâche"
     },
-    "vegaChart": {
-      "title": "Graphique Vega-Lite",
-      "subtitle": "Graphique de visualisation de données"
-    },
-    "flowChart": {
-      "title": "Organigramme",
-      "subtitle": "Diagramme de flux"
-    },
-    "sequenceChart": {
-      "title": "Graphique de séquence",
-      "subtitle": "Diagramme de séquence"
-    },
-    "plantUMLChart": {
-      "title": "Diagramme PlantUML",
-      "subtitle": "Diagramme UML"
-    },
-    "mermaid": {
-      "title": "Diagramme Mermaid",
-      "subtitle": "Diagramme Mermaid",
-      "gantt": {
-        "title": "Diagramme de Gantt"
-      },
-      "pie": {
-        "title": "Graphique en secteurs"
-      },
-      "flowchart": {
-        "title": "Organigramme"
-      },
-      "sequence": {
-        "title": "Diagramme de séquence"
-      },
-      "class": {
-        "title": "Diagramme de classes"
-      },
-      "state": {
-        "title": "Diagramme d'états",
-        "subtitle": "stateDiagram"
-      },
-      "journey": {
-        "title": "Parcours utilisateur"
-      },
-      "git": {
-        "title": "Diagramme Git"
-      },
-      "er": {
-        "title": "Diagramme ER"
-      },
-      "requirement": {
-        "title": "Diagramme d'exigences"
-      }
-    },
     "taskList": {
       "title": "Liste de tâches"
-    },
-    "vegaliteChart": {
-      "title": "Graphique Vega-Lite"
-    },
-    "plantUMLDiagram": {
-      "title": "Diagramme PlantUML"
-    },
-    "mermaidDiagram": {
-      "title": "Diagramme Mermaid"
     }
   },
   "frontMenu": {
@@ -1159,9 +1076,7 @@
     "copyContent": "Copier le contenu",
     "emptyMathFormula": "< Formule mathématique vide >",
     "invalidMathFormula": "< Formule mathématique invalide >",
-    "emptyMermaidBlock": "< Bloc Mermaid vide >",
     "loading": "Chargement...",
-    "emptyDiagramBlock": "< Bloc de diagramme vide >",
     "emptyHtmlBlock": "< Bloc HTML vide >",
     "onlyTopBlockCanRenderIcon": "Seul le bloc supérieur peut rendre le bouton d'icône avant.",
     "unhandledFunctionType": "Type de fonction non géré : {{functionType}}",

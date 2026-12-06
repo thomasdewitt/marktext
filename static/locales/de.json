@@ -408,7 +408,6 @@
         "footnote": "Pandocs Markdown-Erweiterung für Fußnoten aktivieren",
         "isHtmlEnabled": "HTML-Rendering aktivieren",
         "isGitlabCompatibilityEnabled": "GitLab-Kompatibilitätsmodus aktivieren",
-        "sequenceTheme": "Sequenzdiagramm-Theme",
         "theme": "Das in MarkText verwendete Theme auswählen",
         "autoSwitchTheme": "Anwendungs-Theme automatisch an das System anpassen",
         "customCss": "Benutzerdefiniertes CSS für das aktuelle Theme",
@@ -575,32 +574,16 @@
         "footnote": "Fußnote",
         "isHtmlEnabled": "HTML aktiviert",
         "isGitlabCompatibilityEnabled": "GitLab-Kompatibilität",
-        "sequenceTheme": "Sequenz-Design",
         "superscript": "Hochgestellt",
         "subscript": "Tiefgestellt",
         "frontMatter": "Front Matter",
         "math": "Mathematik",
-        "diagram": "Diagramm",
         "footnoteNotes": "Fußnoten",
         "frontmatterType": {
           "frontmatterType": "Front Matter Typ",
           "jsonBrace": "JSON-Klammer",
           "jsonSemicolon": "JSON-Semikolon",
           "title": "Front Matter Typ"
-        }
-      },
-      "diagrams": {
-        "title": "Diagramme",
-        "plantuml": "PlantUML",
-        "mermaid": "Mermaid",
-        "vega": "Vega",
-        "flowchart": "Flussdiagramm",
-        "sequence": "Sequenz",
-        "gantt": "Gantt",
-        "sequenceTheme": {
-          "title": "Sequenz-Design",
-          "handDrawn": "Handgezeichnet",
-          "simple": "Einfach"
         }
       },
       "math": {
@@ -900,11 +883,6 @@
       "indent": "Einrückung",
       "frontMatterDelimiter": "---",
       "mathDelimiter": "$$",
-      "mermaidStart": "``` mermaid",
-      "flowchartStart": "``` flowchart",
-      "sequenceStart": "``` sequence",
-      "plantumlStart": "``` plantuml",
-      "vegaLiteStart": "``` vega-lite",
       "codeFence": "```",
       "clickToAddImage": "Klicken um Bild hinzuzufügen",
       "loadImageFailed": "Bild konnte nicht geladen werden",
@@ -926,7 +904,6 @@
     "header": "Kopfzeile",
     "advancedBlock": "Erweiterter Block",
     "listBlock": "Listenblock",
-    "diagram": "Diagramm",
     "paragraph": {
       "title": "Absatz",
       "subtitle": "Textinhalt eingeben"
@@ -995,68 +972,8 @@
       "title": "Aufgabenliste",
       "subtitle": "- [ ] Aufgabenelement"
     },
-    "vegaChart": {
-      "title": "Vega-Lite-Diagramm",
-      "subtitle": "Datenvisualisierungsdiagramm"
-    },
-    "flowChart": {
-      "title": "Flussdiagramm",
-      "subtitle": "Flussdiagramm"
-    },
-    "sequenceChart": {
-      "title": "Sequenzdiagramm",
-      "subtitle": "Sequenzdiagramm"
-    },
-    "plantUMLChart": {
-      "title": "PlantUML-Diagramm",
-      "subtitle": "UML-Diagramm"
-    },
-    "mermaid": {
-      "title": "Mermaid-Diagramm",
-      "subtitle": "Mermaid-Diagramm",
-      "gantt": {
-        "title": "Gantt-Diagramm"
-      },
-      "pie": {
-        "title": "Kreisdiagramm"
-      },
-      "flowchart": {
-        "title": "Flussdiagramm"
-      },
-      "sequence": {
-        "title": "Sequenzdiagramm"
-      },
-      "class": {
-        "title": "Klassendiagramm"
-      },
-      "state": {
-        "title": "Zustandsdiagramm",
-        "subtitle": "stateDiagram"
-      },
-      "journey": {
-        "title": "User Journey"
-      },
-      "git": {
-        "title": "Git-Diagramm"
-      },
-      "er": {
-        "title": "ER-Diagramm"
-      },
-      "requirement": {
-        "title": "Anforderungsdiagramm"
-      }
-    },
     "taskList": {
       "title": "Aufgabenliste"
-    },
-    "vegaliteChart": {
-      "title": "Vega-Lite Diagramm"
-    },
-    "plantUMLDiagram": {
-      "title": "PlantUML-Diagramm"
-    },
-    "mermaidDiagram": {
-      "title": "Mermaid-Diagramm"
     }
   },
   "frontMenu": {
@@ -1159,9 +1076,7 @@
     "copyContent": "Inhalt kopieren",
     "emptyMathFormula": "< Leere mathematische Formel >",
     "invalidMathFormula": "< Ungültige mathematische Formel >",
-    "emptyMermaidBlock": "< Leerer Mermaid-Block >",
     "loading": "Lädt...",
-    "emptyDiagramBlock": "< Leerer Diagramm-Block >",
     "emptyHtmlBlock": "< Leerer HTML-Block >",
     "onlyTopBlockCanRenderIcon": "Nur der oberste Block kann das vordere Symbol rendern.",
     "unhandledFunctionType": "Unbehandelter Funktionstyp: {{functionType}}",

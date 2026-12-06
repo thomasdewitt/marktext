@@ -438,11 +438,6 @@ const backspaceCtrl = (ContentState) => {
             referenceBlock = preBlock
             break
           case 'multiplemath':
-          case 'flowchart':
-          case 'mermaid':
-          case 'sequence':
-          case 'plantuml':
-          case 'vega-lite':
           case 'html':
             referenceBlock = this.getParent(preBlock)
             break

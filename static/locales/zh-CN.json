@@ -408,7 +408,6 @@
         "footnote": "启用 Pandoc 的 Markdown 扩展脚注",
         "isHtmlEnabled": "启用 HTML 渲染",
         "isGitlabCompatibilityEnabled": "启用 GitLab 兼容模式",
-        "sequenceTheme": "序列图主题",
         "theme": "选择 MarkText 中使用的主题",
         "autoSwitchTheme": "根据系统自动调整应用程序主题",
         "customCss": "应用到当前主题的自定义 CSS",
@@ -570,32 +569,16 @@
         "footnote": "脚注",
         "isHtmlEnabled": "启用 HTML",
         "isGitlabCompatibilityEnabled": "GitLab 兼容性",
-        "sequenceTheme": "序列主题",
         "superscript": "上标",
         "subscript": "下标",
         "frontMatter": "前置元数据",
         "math": "数学",
-        "diagram": "图表",
         "footnoteNotes": "脚注注释",
         "frontmatterType": {
           "frontmatterType": "前置元数据类型",
           "jsonBrace": "带大括号的 JSON",
           "jsonSemicolon": "带分号的 JSON",
           "title": "前置元数据类型"
-        }
-      },
-      "diagrams": {
-        "title": "图表",
-        "plantuml": "PlantUML",
-        "mermaid": "Mermaid",
-        "vega": "Vega",
-        "flowchart": "流程图",
-        "sequence": "序列图",
-        "gantt": "甘特图",
-        "sequenceTheme": {
-          "title": "序列图主题",
-          "handDrawn": "手绘",
-          "simple": "简单"
         }
       },
       "math": {
@@ -903,11 +886,6 @@
       "indent": "缩进",
       "frontMatterDelimiter": "---",
       "mathDelimiter": "$$",
-      "mermaidStart": "``` mermaid",
-      "flowchartStart": "``` flowchart",
-      "sequenceStart": "``` sequence",
-      "plantumlStart": "``` plantuml",
-      "vegaLiteStart": "``` vega-lite",
       "codeFence": "```",
       "clickToAddImage": "点击添加图片",
       "loadImageFailed": "图片加载失败",
@@ -929,7 +907,6 @@
     "header": "标题",
     "advancedBlock": "高级块",
     "listBlock": "列表块",
-    "diagram": "图表",
     "paragraph": {
       "title": "段落",
       "subtitle": "输入文本内容"
@@ -998,68 +975,8 @@
       "title": "任务列表",
       "subtitle": "- [ ] 任务项"
     },
-    "vegaChart": {
-      "title": "Vega-Lite图表",
-      "subtitle": "数据可视化图表"
-    },
-    "flowChart": {
-      "title": "流程图",
-      "subtitle": "流程图表"
-    },
-    "sequenceChart": {
-      "title": "时序图",
-      "subtitle": "时序图表"
-    },
-    "plantUMLChart": {
-      "title": "PlantUML图表",
-      "subtitle": "UML图表"
-    },
-    "mermaid": {
-      "title": "Mermaid图表",
-      "subtitle": "Mermaid图表",
-      "gantt": {
-        "title": "甘特图"
-      },
-      "pie": {
-        "title": "饼图"
-      },
-      "flowchart": {
-        "title": "流程图"
-      },
-      "sequence": {
-        "title": "时序图"
-      },
-      "class": {
-        "title": "类图"
-      },
-      "state": {
-        "title": "状态图",
-        "subtitle": "stateDiagram"
-      },
-      "journey": {
-        "title": "用户旅程"
-      },
-      "git": {
-        "title": "Git图"
-      },
-      "er": {
-        "title": "ER图"
-      },
-      "requirement": {
-        "title": "需求图"
-      }
-    },
     "taskList": {
       "title": "任务列表"
-    },
-    "vegaliteChart": {
-      "title": "Vega-Lite图表"
-    },
-    "plantUMLDiagram": {
-      "title": "PlantUML图表"
-    },
-    "mermaidDiagram": {
-      "title": "Mermaid图表"
     }
   },
   "frontMenu": {
@@ -1162,9 +1079,7 @@
     "copyContent": "复制内容",
     "emptyMathFormula": "< 空数学公式 >",
     "invalidMathFormula": "< 无效数学公式 >",
-    "emptyMermaidBlock": "< 空 Mermaid 块 >",
     "loading": "加载中…",
-    "emptyDiagramBlock": "< 空图表块 >",
     "emptyHtmlBlock": "< 空 HTML 块 >",
     "onlyTopBlockCanRenderIcon": "只有顶级块可以渲染前置图标按钮。",
     "unhandledFunctionType": "未处理的功能类型: {{functionType}}",

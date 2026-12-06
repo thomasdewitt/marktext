@@ -12,12 +12,7 @@ const PRE_BLOCK_HASH = {
   indentcode: `.${CLASS_OR_ID.AG_INDENT_CODE}`,
   html: `.${CLASS_OR_ID.AG_HTML_BLOCK}`,
   frontmatter: `.${CLASS_OR_ID.AG_FRONT_MATTER}`,
-  multiplemath: `.${CLASS_OR_ID.AG_MULTIPLE_MATH}`,
-  flowchart: `.${CLASS_OR_ID.AG_FLOWCHART}`,
-  sequence: `.${CLASS_OR_ID.AG_SEQUENCE}`,
-  plantuml: `.${CLASS_OR_ID.AG_PLANTUML}`,
-  mermaid: `.${CLASS_OR_ID.AG_MERMAID}`,
-  'vega-lite': `.${CLASS_OR_ID.AG_VEGA_LITE}`
+  multiplemath: `.${CLASS_OR_ID.AG_MULTIPLE_MATH}`
 }
 
 export default function renderContainerBlock (parent, block, activeBlocks, matches, useCache = false, t) {
@@ -158,9 +153,7 @@ export default function renderContainerBlock (parent, block, activeBlocks, match
       }
     }
 
-    if (
-      /html|multiplemath|flowchart|mermaid|sequence|plantuml|vega-lite/.test(functionType)
-    ) {
+    if (/html|multiplemath/.test(functionType)) {
       selector += `.${CLASS_OR_ID.AG_CONTAINER_BLOCK}`
       Object.assign(data.attrs, { spellcheck: 'false' })
     }
@@ -179,7 +172,7 @@ export default function renderContainerBlock (parent, block, activeBlocks, match
     Object.assign(data.dataset, { role: functionType })
     selector += PRE_BLOCK_HASH[block.functionType]
 
-    if (/html|multiplemath|mermaid|flowchart|vega-lite|sequence|plantuml/.test(functionType)) {
+    if (/html|multiplemath/.test(functionType)) {
       const codeBlock = block.children[0]
       const code = codeBlock.children.map(line => line.text).join('\n')
       this.codeCache.set(block.key, code)

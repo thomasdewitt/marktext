@@ -466,7 +466,6 @@
         "footnote": "Enable pandoc's markdown extension footnote",
         "isHtmlEnabled": "Enable HTML rendering",
         "isGitlabCompatibilityEnabled": "Enable GitLab compatibility mode",
-        "sequenceTheme": "Sequence diagram theme",
         "theme": "Select the theme used in MarkText",
         "autoSwitchTheme": "Automatically adjust application theme according system",
         "customCss": "Custom CSS to apply to the current theme",
@@ -628,32 +627,16 @@
         "footnote": "Footnote",
         "isHtmlEnabled": "HTML enabled",
         "isGitlabCompatibilityEnabled": "GitLab compatibility",
-        "sequenceTheme": "Sequence theme",
         "superscript": "Superscript",
         "subscript": "Subscript",
         "frontMatter": "Front matter",
         "math": "Math",
-        "diagram": "Diagram",
         "footnoteNotes": "Footnote notes",
         "frontmatterType": {
           "frontmatterType": "Frontmatter Type",
           "jsonBrace": "JSON with Braces",
           "jsonSemicolon": "JSON with Semicolon",
           "title": "Frontmatter Type"
-        }
-      },
-      "diagrams": {
-        "title": "Diagrams",
-        "plantuml": "PlantUML",
-        "mermaid": "Mermaid",
-        "vega": "Vega-Lite",
-        "flowchart": "Flowchart",
-        "sequence": "Sequence",
-        "gantt": "Gantt",
-        "sequenceTheme": {
-          "title": "Sequence Theme",
-          "handDrawn": "Hand Drawn",
-          "simple": "Simple"
         }
       },
       "math": {
@@ -968,11 +951,6 @@
       "indent": "indent",
       "frontMatterDelimiter": "---",
       "mathDelimiter": "$$",
-      "mermaidStart": "``` mermaid",
-      "flowchartStart": "``` flowchart",
-      "sequenceStart": "``` sequence",
-      "plantumlStart": "``` plantuml",
-      "vegaLiteStart": "``` vega-lite",
       "codeFence": "```",
       "clickToAddImage": "Click to add an image",
       "loadImageFailed": "Load image failed",
@@ -994,7 +972,6 @@
     "header": "Header",
     "advancedBlock": "Advanced Block",
     "listBlock": "List Block",
-    "diagram": "Diagram",
     "paragraph": {
       "title": "Paragraph",
       "subtitle": "Input text content"
@@ -1063,68 +1040,8 @@
       "title": "Task List",
       "subtitle": "- [ ] Task item"
     },
-    "vegaChart": {
-      "title": "Vega-Lite Chart",
-      "subtitle": "Data visualization chart"
-    },
-    "flowChart": {
-      "title": "Flow Chart",
-      "subtitle": "Flow chart diagram"
-    },
-    "sequenceChart": {
-      "title": "Sequence Chart",
-      "subtitle": "Sequence diagram"
-    },
-    "plantUMLChart": {
-      "title": "PlantUML Chart",
-      "subtitle": "UML diagram"
-    },
-    "mermaid": {
-      "title": "Mermaid Chart",
-      "subtitle": "Mermaid diagram",
-      "gantt": {
-        "title": "Gantt Chart"
-      },
-      "pie": {
-        "title": "Pie Chart"
-      },
-      "flowchart": {
-        "title": "Flowchart"
-      },
-      "sequence": {
-        "title": "Sequence Diagram"
-      },
-      "class": {
-        "title": "Class Diagram"
-      },
-      "state": {
-        "title": "State Diagram",
-        "subtitle": "stateDiagram"
-      },
-      "journey": {
-        "title": "User Journey"
-      },
-      "git": {
-        "title": "Git Graph"
-      },
-      "er": {
-        "title": "ER Diagram"
-      },
-      "requirement": {
-        "title": "Requirement Diagram"
-      }
-    },
     "taskList": {
       "title": "Task List"
-    },
-    "vegaliteChart": {
-      "title": "Vega-Lite Chart"
-    },
-    "plantUMLDiagram": {
-      "title": "PlantUML Diagram"
-    },
-    "mermaidDiagram": {
-      "title": "Mermaid Diagram"
     }
   },
   "frontMenu": {
@@ -1153,9 +1070,19 @@
   "editor": {
     "image": {
       "selector": {
-        "tab": { "select": "Select", "embedLink": "Embed link" },
-        "select": { "chooseButton": "Choose Image", "tip": "Choose image from your computer." },
-        "inputs": { "alt": "Alt text", "src": "Image link or local path", "title": "Image title" },
+        "tab": {
+          "select": "Select",
+          "embedLink": "Embed link"
+        },
+        "select": {
+          "chooseButton": "Choose Image",
+          "tip": "Choose image from your computer."
+        },
+        "inputs": {
+          "alt": "Alt text",
+          "src": "Image link or local path",
+          "title": "Image title"
+        },
         "embedButton": "Embed Image",
         "hint": {
           "prefix": "Paste web image or local image path. Use",
@@ -1217,9 +1144,7 @@
     "copyContent": "Copy content",
     "emptyMathFormula": "< Empty Mathematical Formula >",
     "invalidMathFormula": "< Invalid Mathematical Formula >",
-    "emptyMermaidBlock": "< Empty Mermaid Block >",
     "loading": "Loading...",
-    "emptyDiagramBlock": "< Empty Diagram Block >",
     "emptyHtmlBlock": "< Empty HTML Block >",
     "onlyTopBlockCanRenderIcon": "Only top most block can render front icon button.",
     "unhandledFunctionType": "Unhandled functionType: {functionType}",

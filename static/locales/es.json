@@ -408,7 +408,6 @@
         "footnote": "Habilitar extensión markdown de pandoc nota al pie",
         "isHtmlEnabled": "Habilitar renderizado HTML",
         "isGitlabCompatibilityEnabled": "Habilitar modo de compatibilidad GitLab",
-        "sequenceTheme": "Tema del diagrama de secuencia",
         "theme": "Seleccionar el tema usado en MarkText",
         "autoSwitchTheme": "Ajustar automáticamente el tema de la aplicación según el sistema",
         "customCss": "CSS personalizado para aplicar al tema actual",
@@ -575,32 +574,16 @@
         "footnote": "Nota al pie",
         "isHtmlEnabled": "HTML habilitado",
         "isGitlabCompatibilityEnabled": "Compatibilidad con GitLab",
-        "sequenceTheme": "Tema de secuencia",
         "superscript": "Superíndice",
         "subscript": "Subíndice",
         "frontMatter": "Metadatos",
         "math": "Matemáticas",
-        "diagram": "Diagrama",
         "footnoteNotes": "Notas al pie",
         "frontmatterType": {
           "frontmatterType": "Tipo de Metadatos",
           "jsonBrace": "JSON con Llaves",
           "jsonSemicolon": "JSON con Punto y Coma",
           "title": "Tipo de Metadatos"
-        }
-      },
-      "diagrams": {
-        "title": "Diagramas",
-        "plantuml": "PlantUML",
-        "mermaid": "Mermaid",
-        "vega": "Vega",
-        "flowchart": "Diagrama de Flujo",
-        "sequence": "Secuencia",
-        "gantt": "Gantt",
-        "sequenceTheme": {
-          "title": "Tema de Secuencia",
-          "handDrawn": "Dibujado a Mano",
-          "simple": "Simple"
         }
       },
       "math": {
@@ -900,11 +883,6 @@
       "indent": "Sangría",
       "frontMatterDelimiter": "---",
       "mathDelimiter": "$$",
-      "mermaidStart": "``` mermaid",
-      "flowchartStart": "``` flowchart",
-      "sequenceStart": "``` sequence",
-      "plantumlStart": "``` plantuml",
-      "vegaLiteStart": "``` vega-lite",
       "codeFence": "```",
       "clickToAddImage": "Haga clic para agregar imagen",
       "loadImageFailed": "Error al cargar la imagen",
@@ -991,60 +969,9 @@
       "title": "Lista de Tareas",
       "subtitle": "- [x]"
     },
-    "vegaChart": {
-      "title": "Gráfico Vega",
-      "subtitle": "Renderizar gráficos usando vega-lite.js."
-    },
-    "flowChart": {
-      "title": "Diagrama de Flujo",
-      "subtitle": "Diagrama de flujo"
-    },
     "sequenceDiagram": {
       "title": "Diagrama de Secuencia",
       "subtitle": "Renderizar diagramas de secuencia usando js-sequence."
-    },
-    "plantumlDiagram": {
-      "title": "Diagrama PlantUML",
-      "subtitle": "Renderizar diagramas PlantUML"
-    },
-    "mermaid": {
-      "title": "Mermaid",
-      "subtitle": "Renderizar gráficos usando mermaid.",
-      "gantt": {
-        "title": "Diagrama de Gantt"
-      },
-      "pie": {
-        "title": "Gráfico circular"
-      },
-      "flowchart": {
-        "title": "Diagrama de flujo"
-      },
-      "sequence": {
-        "title": "Diagrama de secuencia"
-      },
-      "class": {
-        "title": "Diagrama de clases"
-      },
-      "state": {
-        "title": "Diagrama de estados",
-        "subtitle": "stateDiagram"
-      },
-      "journey": {
-        "title": "Viaje del usuario"
-      },
-      "git": {
-        "title": "Diagrama Git"
-      },
-      "er": {
-        "title": "Diagrama ER"
-      },
-      "requirement": {
-        "title": "Diagrama de requisitos"
-      }
-    },
-    "sequenceChart": {
-      "title": "Gráfico de Secuencia",
-      "subtitle": "Diagrama de secuencia"
     },
     "ganttChart": {
       "title": "Gráfico de Gantt",
@@ -1053,10 +980,6 @@
     "pieChart": {
       "title": "Gráfico Circular",
       "subtitle": "Renderizar gráficos circulares usando mermaid."
-    },
-    "flowchart": {
-      "title": "Diagrama de Flujo",
-      "subtitle": "Renderizar diagramas de flujo usando mermaid."
     },
     "classDiagram": {
       "title": "Diagrama de Clases",
@@ -1085,23 +1008,9 @@
     "taskList": {
       "title": "Lista de tareas"
     },
-    "vegaliteChart": {
-      "title": "Gráfico Vega-Lite"
-    },
-    "plantUMLDiagram": {
-      "title": "Diagrama PlantUML"
-    },
-    "mermaidDiagram": {
-      "title": "Diagrama Mermaid"
-    },
     "basicBlock": "Bloque Básico",
     "advancedBlock": "Bloque Avanzado",
-    "listBlock": "Bloque de Lista",
-    "diagram": "Diagrama",
-    "plantUMLChart": {
-      "title": "Gráfico PlantUML",
-      "subtitle": "Gráfico UML"
-    }
+    "listBlock": "Bloque de Lista"
   },
   "frontMenu": {
     "duplicate": "Duplicar",
@@ -1203,9 +1112,7 @@
     "copyContent": "Copiar contenido",
     "emptyMathFormula": "< Fórmula matemática vacía >",
     "invalidMathFormula": "< Fórmula matemática inválida >",
-    "emptyMermaidBlock": "< Bloque Mermaid vacío >",
     "loading": "Cargando...",
-    "emptyDiagramBlock": "< Bloque de diagrama vacío >",
     "emptyHtmlBlock": "< Bloque HTML vacío >",
     "onlyTopBlockCanRenderIcon": "Solo el bloque superior puede renderizar el botón de icono frontal.",
     "unhandledFunctionType": "Tipo de función no manejado: {{functionType}}",

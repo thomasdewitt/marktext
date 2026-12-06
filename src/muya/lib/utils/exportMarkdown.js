@@ -78,14 +78,6 @@ class ExportMarkdown {
               result.push(this.normalizeMultipleMath(block, indent))
               break
             }
-            case 'mermaid':
-            case 'flowchart':
-            case 'sequence':
-            case 'plantuml':
-            case 'vega-lite': {
-              result.push(this.normalizeContainer(block, indent))
-              break
-            }
           }
           break
         }
@@ -227,18 +219,6 @@ class ExportMarkdown {
       result.push(`${indent}${line.text}\n`)
     }
     result.push(`${indent}${endToken}\n`)
-    return result.join('')
-  }
-
-  // `mermaid` `flowchart` `sequence` `plantuml` `vega-lite`
-  normalizeContainer (block, indent) {
-    const result = []
-    const diagramType = block.children[0].functionType
-    result.push(`${indent}${'```' + diagramType}\n`)
-    for (const line of block.children[0].children[0].children) {
-      result.push(`${indent}${line.text}\n`)
-    }
-    result.push(`${indent}${'```'}\n`)
     return result.join('')
   }
 

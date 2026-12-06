@@ -54,7 +54,6 @@ export const usePreferencesStore = defineStore('preferences', {
     footnote: false,
     isHtmlEnabled: true,
     isGitlabCompatibilityEnabled: false,
-    sequenceTheme: 'hand',
 
     theme: 'light',
     autoSwitchTheme: 2,

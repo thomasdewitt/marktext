@@ -61,10 +61,3 @@ export const getFrontmatterTypeOptions = () => [{
   value: '{'
 }]
 
-export const getSequenceThemeOptions = () => [{
-  label: t('preferences.markdown.diagrams.sequenceTheme.handDrawn'),
-  value: 'hand'
-}, {
-  label: t('preferences.markdown.diagrams.sequenceTheme.simple'),
-  value: 'simple'
-}]

@@ -1,4 +1,4 @@
-// Where the preview of a math or diagram block is while the block is edited:
+// Where the preview of a math block is while the block is edited:
 // in the document flow under its source, covering nothing.
 
 import { test, after, before } from 'node:test'
@@ -14,17 +14,9 @@ Paragraph below the first equation.
 $$\\int_0^1 x^2 dx = \\frac{1}{3}$$
 
 Paragraph below the display equation.
-
-\`\`\`mermaid
-graph LR
-  A --> B
-\`\`\`
-
-Paragraph below the diagram.
 `
 
 const MATH = 'figure[data-role=MULTIPLEMATH]'
-const MERMAID = 'figure[data-role=MERMAID]'
 const DISPLAY = '.ag-display-math'
 
 let t
@@ -32,7 +24,6 @@ let win
 before(async () => {
   t = await startWith(DOCUMENT)
   win = t.win
-  await win.waitForSelector(`${MERMAID} .ag-container-preview svg`)
 })
 after(() => t?.close())
 
@@ -58,8 +49,7 @@ test('a document that starts with an equation opens with the equation rendered',
 })
 
 for (const [name, figure, source, following] of [
-  ['math block', MATH, 'pre.ag-multiple-math', 'Paragraph below the first equation.'],
-  ['diagram', MERMAID, 'pre[data-role=mermaid]', 'Paragraph below the diagram.']
+  ['math block', MATH, 'pre.ag-multiple-math', 'Paragraph below the first equation.']
 ]) {
   test(`the preview of a ${name} being edited is under its source and above the next paragraph`, async () => {
     await leaveBlocks()

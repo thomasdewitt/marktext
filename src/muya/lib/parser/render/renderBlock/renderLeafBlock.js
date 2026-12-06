@@ -6,7 +6,6 @@ import { tokenizer } from '../../'
 import { snakeToCamel, sanitize, escapeHTML, getLongUniqueId, getImageInfo } from '../../../utils'
 import { resolveEquation } from '../../../utils/eqLabels'
 import { h, htmlToVNode } from '../snabbdom'
-import DiagramPreviews from '../diagramPreviews'
 
 // todo@jocs any better solutions?
 const MARKER_HASK = {
@@ -178,32 +177,6 @@ export default function renderLeafBlock (parent, block, activeBlocks, matches, u
             selector += `.${CLASS_OR_ID.AG_MATH_ERROR}`
           }
         }
-        break
-      }
-      case 'mermaid':
-      case 'flowchart':
-      case 'sequence':
-      case 'plantuml':
-      case 'vega-lite': {
-        selector += `.${CLASS_OR_ID.AG_CONTAINER_PREVIEW}`
-        Object.assign(data.attrs, { spellcheck: 'false' })
-        const { isEmpty, isDrawn, isError } = this.diagramPreviews.request(`#${block.key}`, functionType, code, {
-          emptyText: t(functionType === 'mermaid' ? 'editor.emptyMermaidBlock' : 'editor.emptyDiagramBlock'),
-          loadingText: t('editor.loading')
-        })
-        if (isEmpty) {
-          selector += `.${CLASS_OR_ID.AG_EMPTY}`
-        }
-        if (isError) {
-          selector += `.${CLASS_OR_ID.AG_MATH_ERROR}`
-        }
-        if (isDrawn && functionType === 'vega-lite') {
-          // vega-embed's stylesheet lays the chart out by this class.
-          selector += '.vega-embed'
-        }
-        // The content is filled in by `diagramPreviews` after the patch.
-        data.hook = DiagramPreviews.hook
-        children = undefined
         break
       }
     }

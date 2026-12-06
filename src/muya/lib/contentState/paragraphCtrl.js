@@ -529,13 +529,6 @@ const paragraphCtrl = (ContentState) => {
         this.insertHtmlBlock(block)
         break
       }
-      case 'flowchart':
-      case 'sequence':
-      case 'plantuml':
-      case 'mermaid':
-      case 'vega-lite':
-        this.insertContainerBlock(paraType, block)
-        break
       case 'heading 1':
       case 'heading 2':
       case 'heading 3':
@@ -705,7 +698,7 @@ const paragraphCtrl = (ContentState) => {
       // if the cursor is not in one paragraph, just return
       return
     }
-    // if copied block has pre block: html, multiplemath, vega-light, mermaid, flowchart, sequence, plantuml...
+    // if copied block has pre block: html, multiplemath...
     const copiedBlock = this.copyBlock(startOutmostBlock)
     this.insertAfter(copiedBlock, startOutmostBlock)
 
@@ -851,7 +844,7 @@ const paragraphCtrl = (ContentState) => {
       }
     }
     // Handler selectAll in code block. only select all the code block conent.
-    // `code block` here is Math, HTML, BLOCK CODE, Mermaid, vega-lite, flowchart, front-matter etc...
+    // `code block` here is Math, HTML, BLOCK CODE, front-matter etc...
     if (startBlock.type === 'span' && startBlock.functionType === 'codeContent') {
       const { key } = startBlock
       this.cursor = {
@@ -948,10 +941,8 @@ const paragraphCtrl = (ContentState) => {
             internalType = 'mathblock'
           }
 
-          // We cannot easy distinguish between diagram and code blocks.
           const rootBlock = this.getAnchor(block)
           if (rootBlock && rootBlock.functionType !== 'fencecode') {
-            // Block seems to be a diagram block.
             internalType = rootBlock.functionType
           } else {
             internalType = 'pre'
@@ -988,7 +979,7 @@ const paragraphCtrl = (ContentState) => {
         break
       }
       case 'div': {
-        // Preview for math formulas or diagramms.
+        // Preview for math formulas.
         return ''
       }
       case 'figure': {

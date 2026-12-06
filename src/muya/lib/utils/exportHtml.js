@@ -2,14 +2,13 @@ import marked from '../parser/marked'
 import Prism from 'prismjs'
 import katex from 'katex'
 import 'katex/dist/contrib/mhchem.min.js'
-import loadRenderer from '../renderers'
 import githubMarkdownCss from 'github-markdown-css/github-markdown.css?inline'
 import exportStyle from '../assets/styles/exportStyle.css?inline'
 import highlightCss from 'prismjs/themes/prism.css?inline'
 import katexCss from 'katex/dist/katex.css?inline'
 import footerHeaderCss from '../assets/styles/headerFooterStyle.css?inline'
 import { EXPORT_DOMPURIFY_CONFIG } from '../config'
-import { sanitize, unescapeHTML } from '../utils'
+import { sanitize } from '../utils'
 import { collectEqLabelsFromTex, resolveEquation } from './eqLabels'
 import { validEmoji } from '../ui/emojis'
 import {
@@ -24,13 +23,10 @@ export const getSanitizeHtml = (markdown, options) => {
   return sanitize(html, EXPORT_DOMPURIFY_CONFIG, false)
 }
 
-const DIAGRAM_TYPE = ['mermaid', 'flowchart', 'sequence', 'plantuml', 'vega-lite']
-
 class ExportHtml {
   constructor(markdown, muya) {
     this.markdown = markdown
     this.muya = muya
-    this.exportContainer = null
     this.mathRendererCalled = false
     this.eqLabels = new Map()
   }
@@ -53,93 +49,6 @@ class ExportHtml {
       }
     })
     return eqLabels
-  }
-
-  async renderMermaid() {
-    const codes = this.exportContainer.querySelectorAll('code.language-mermaid')
-    for (const code of codes) {
-      const preEle = code.parentNode
-      const mermaidContainer = document.createElement('div')
-      mermaidContainer.innerHTML = sanitize(
-        unescapeHTML(code.innerHTML),
-        EXPORT_DOMPURIFY_CONFIG,
-        true
-      )
-      mermaidContainer.classList.add('mermaid')
-      preEle.replaceWith(mermaidContainer)
-    }
-    const mermaid = await loadRenderer('mermaid')
-    // We only export light theme, so set mermaid theme to `default`, in the future, we can choose whick theme to export.
-    mermaid.initialize({
-      securityLevel: 'strict',
-      theme: 'default'
-    })
-    mermaid.init(undefined, this.exportContainer.querySelectorAll('div.mermaid'))
-    if (this.muya) {
-      mermaid.initialize({
-        securityLevel: 'strict',
-        theme: this.muya.options.mermaidTheme
-      })
-    }
-  }
-
-  async renderDiagram() {
-    const selector =
-      'code.language-vega-lite, code.language-flowchart, code.language-sequence, code.language-plantuml'
-    const RENDER_MAP = {
-      flowchart: await loadRenderer('flowchart'),
-      sequence: await loadRenderer('sequence'),
-      plantuml: await loadRenderer('plantuml'),
-      'vega-lite': await loadRenderer('vega-lite')
-    }
-    const codes = this.exportContainer.querySelectorAll(selector)
-    for (const code of codes) {
-      const rawCode = unescapeHTML(code.innerHTML)
-      const functionType = (() => {
-        if (/sequence/.test(code.className)) {
-          return 'sequence'
-        } else if (/plantuml/.test(code.className)) {
-          return 'plantuml'
-        } else if (/flowchart/.test(code.className)) {
-          return 'flowchart'
-        } else {
-          return 'vega-lite'
-        }
-      })()
-      const render = RENDER_MAP[functionType]
-      const preParent = code.parentNode
-      const diagramContainer = document.createElement('div')
-      diagramContainer.classList.add(functionType)
-      preParent.replaceWith(diagramContainer)
-      const options = {}
-      if (functionType === 'sequence') {
-        Object.assign(options, { theme: this.muya.options.sequenceTheme })
-      } else if (functionType === 'vega-lite') {
-        Object.assign(options, {
-          actions: false,
-          tooltip: false,
-          renderer: 'svg',
-          theme: 'latimes' // only render light theme
-        })
-      }
-      try {
-        if (functionType === 'flowchart' || functionType === 'sequence') {
-          const diagram = render.parse(rawCode)
-          diagramContainer.innerHTML = ''
-          diagram.drawSVG(diagramContainer, options)
-        }
-        if (functionType === 'plantuml') {
-          const diagram = render.parse(rawCode)
-          diagramContainer.innerHTML = ''
-          diagram.insertImgElement(diagramContainer)
-        }
-        if (functionType === 'vega-lite') {
-          await render(diagramContainer, JSON.parse(rawCode), options)
-        }
-      } catch (err) {
-        diagramContainer.innerHTML = '< Invalid Diagram >'
-      }
-    }
   }
 
   mathRenderer = (math, displayMode) => {
@@ -175,10 +84,6 @@ class ExportHtml {
           return code
         }
 
-        if (DIAGRAM_TYPE.includes(lang)) {
-          return code
-        }
-
         const grammar = Prism.languages[lang]
         if (!grammar) {
           console.warn(`Unable to find grammar for "${lang}".`)
@@ -205,30 +110,10 @@ class ExportHtml {
 
     html = sanitize(html, EXPORT_DOMPURIFY_CONFIG, false)
 
-    const exportContainer = (this.exportContainer = document.createElement('div'))
-    exportContainer.classList.add('ag-render-container')
+    // Parsed and serialized by the DOM, as pages written before keep it.
+    const exportContainer = document.createElement('div')
     exportContainer.innerHTML = html
-    document.body.appendChild(exportContainer)
-
-    // render only render the light theme of mermaid and diragram...
-    await this.renderMermaid()
-    await this.renderDiagram()
-    let result = exportContainer.innerHTML
-    exportContainer.remove()
-
-    // hack to add arrow marker to output html
-    const pathes = document.querySelectorAll('path[id^=raphael-marker-]')
-    const def = '<defs style="-webkit-tap-highlight-color: rgba(0, 0, 0, 0);">'
-    result = result.replace(def, () => {
-      let str = ''
-      for (const path of pathes) {
-        str += path.outerHTML
-      }
-      return `${def}${str}`
-    })
-
-    this.exportContainer = null
-    return result
+    return exportContainer.innerHTML
   }
 
   /**

@@ -408,7 +408,6 @@
         "footnote": "Pandoc의 마크다운 확장 각주 활성화",
         "isHtmlEnabled": "HTML 렌더링 활성화",
         "isGitlabCompatibilityEnabled": "GitLab 호환 모드 활성화",
-        "sequenceTheme": "시퀀스 다이어그램 테마",
         "theme": "MarkText에서 사용할 테마 선택",
         "autoSwitchTheme": "시스템에 따라 애플리케이션 테마 자동 조정",
         "customCss": "현재 테마에 적용할 사용자 정의 CSS",
@@ -575,32 +574,16 @@
         "footnote": "각주",
         "isHtmlEnabled": "HTML 활성화",
         "isGitlabCompatibilityEnabled": "GitLab 호환성",
-        "sequenceTheme": "시퀀스 테마",
         "superscript": "위 첨자",
         "subscript": "아래 첨자",
         "frontMatter": "프론트 매터",
         "math": "수학",
-        "diagram": "다이어그램",
         "footnoteNotes": "각주 노트",
         "frontmatterType": {
           "frontmatterType": "프론트매터 유형",
           "jsonBrace": "중괄호가 있는 JSON",
           "jsonSemicolon": "세미콜론이 있는 JSON",
           "title": "프론트매터 유형"
-        }
-      },
-      "diagrams": {
-        "title": "다이어그램",
-        "plantuml": "PlantUML",
-        "mermaid": "Mermaid",
-        "vega": "Vega",
-        "flowchart": "플로우차트",
-        "sequence": "시퀀스",
-        "gantt": "간트",
-        "sequenceTheme": {
-          "title": "시퀀스 테마",
-          "handDrawn": "손으로 그린",
-          "simple": "간단"
         }
       },
       "math": {
@@ -900,11 +883,6 @@
       "indent": "들여쓰기",
       "frontMatterDelimiter": "---",
       "mathDelimiter": "$$",
-      "mermaidStart": "``` mermaid",
-      "flowchartStart": "``` flowchart",
-      "sequenceStart": "``` sequence",
-      "plantumlStart": "``` plantuml",
-      "vegaLiteStart": "``` vega-lite",
       "codeFence": "```",
       "clickToAddImage": "이미지 추가하려면 클릭",
       "loadImageFailed": "이미지 로드 실패",
@@ -990,22 +968,6 @@
     "taskList": {
       "title": "작업 목록"
     },
-    "vegaChart": {
-      "title": "Vega 차트",
-      "subtitle": "```vega-lite"
-    },
-    "flowChart": {
-      "title": "플로우차트",
-      "subtitle": "순서도"
-    },
-    "sequenceChart": {
-      "title": "시퀀스 차트",
-      "subtitle": "시퀀스 다이어그램"
-    },
-    "plantUMLChart": {
-      "title": "PlantUML 차트",
-      "subtitle": "```plantuml"
-    },
     "mermaidChart": {
       "title": "Mermaid 차트",
       "subtitle": "```mermaid"
@@ -1018,54 +980,9 @@
       "title": "순서 목록",
       "subtitle": "1. 목록 항목"
     },
-    "mermaid": {
-      "gantt": {
-        "title": "간트 차트"
-      },
-      "pie": {
-        "title": "원형 차트"
-      },
-      "flowchart": {
-        "title": "순서도"
-      },
-      "sequence": {
-        "title": "시퀀스 다이어그램"
-      },
-      "class": {
-        "title": "클래스 다이어그램"
-      },
-      "state": {
-        "title": "상태 다이어그램",
-        "subtitle": "stateDiagram"
-      },
-      "journey": {
-        "title": "사용자 여정"
-      },
-      "git": {
-        "title": "Git 다이어그램"
-      },
-      "er": {
-        "title": "ER 다이어그램"
-      },
-      "requirement": {
-        "title": "요구사항 다이어그램"
-      },
-      "title": "Mermaid 차트",
-      "subtitle": "Mermaid 차트"
-    },
-    "vegaliteChart": {
-      "title": "Vega-Lite 차트"
-    },
-    "plantUMLDiagram": {
-      "title": "PlantUML 다이어그램"
-    },
-    "mermaidDiagram": {
-      "title": "Mermaid 다이어그램"
-    },
     "basicBlock": "기본 블록",
     "advancedBlock": "고급 블록",
     "listBlock": "목록 블록",
-    "diagram": "다이어그램",
     "todoList": {
       "title": "작업 목록",
       "subtitle": "- [ ] 작업 항목"
@@ -1171,9 +1088,7 @@
     "copyContent": "내용 복사",
     "emptyMathFormula": "< 빈 수학 공식 >",
     "invalidMathFormula": "< 잘못된 수학 공식 >",
-    "emptyMermaidBlock": "< 빈 Mermaid 블록 >",
     "loading": "로딩 중...",
-    "emptyDiagramBlock": "< 빈 다이어그램 블록 >",
     "emptyHtmlBlock": "< 빈 HTML 블록 >",
     "onlyTopBlockCanRenderIcon": "최상위 블록만 앞의 아이콘 버튼을 렌더링할 수 있습니다.",
     "unhandledFunctionType": "처리되지 않은 함수 유형: {{functionType}}",

@@ -5,7 +5,6 @@ import { patch, toVNode, toHTML, h } from './snabbdom'
 import { beginRules } from '../rules'
 import renderInlines from './renderInlines'
 import renderBlock from './renderBlock'
-import DiagramPreviews from './diagramPreviews'
 
 class StateRender {
   constructor(muya) {
@@ -14,7 +13,6 @@ class StateRender {
     this.codeCache = new Map()
     this.loadImageMap = new Map()
     this.loadMathMap = new Map()
-    this.diagramPreviews = new DiagramPreviews(muya)
     this.tokenCache = new Map()
     this.labels = new Map()
     this.eqLabels = new Map()
@@ -137,7 +135,6 @@ class StateRender {
     const oldVdom = toVNode(rootDom)
 
     patch(oldVdom, newVdom)
-    this.diagramPreviews.flush()
     this.codeCache.clear()
   }
 
@@ -191,7 +188,6 @@ class StateRender {
       }
     }
 
-    this.diagramPreviews.flush()
     this.codeCache.clear()
   }
 
@@ -209,7 +205,6 @@ class StateRender {
     const rootDom = document.querySelector(selector)
     const oldVdom = toVNode(rootDom)
     patch(oldVdom, newVdom)
-    this.diagramPreviews.flush()
     this.codeCache.clear()
   }
 

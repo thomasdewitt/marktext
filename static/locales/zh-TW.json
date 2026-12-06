@@ -408,7 +408,6 @@
         "footnote": "啟用 Pandoc 的 Markdown 擴充功能腳註",
         "isHtmlEnabled": "啟用 HTML 轉譯",
         "isGitlabCompatibilityEnabled": "啟用 GitLab 相容模式",
-        "sequenceTheme": "序列圖主題",
         "theme": "選擇 MarkText 中使用的主題",
         "autoSwitchTheme": "根據系統自動調整應用程式主題",
         "customCss": "套用到當前主題的自訂 CSS",
@@ -575,32 +574,16 @@
         "footnote": "腳註",
         "isHtmlEnabled": "HTML 已啟用",
         "isGitlabCompatibilityEnabled": "GitLab 相容性",
-        "sequenceTheme": "序列主題",
         "superscript": "上標",
         "subscript": "下標",
         "frontMatter": "前置資料",
         "math": "數學",
-        "diagram": "圖表",
         "footnoteNotes": "腳註備註",
         "frontmatterType": {
           "frontmatterType": "前置資料類型",
           "jsonBrace": "JSON 大括號",
           "jsonSemicolon": "JSON 分號",
           "title": "前置資料類型"
-        }
-      },
-      "diagrams": {
-        "title": "圖表",
-        "plantuml": "PlantUML",
-        "mermaid": "Mermaid",
-        "vega": "Vega",
-        "flowchart": "流程圖",
-        "sequence": "序列",
-        "gantt": "甘特圖",
-        "sequenceTheme": {
-          "title": "序列主題",
-          "handDrawn": "手繪",
-          "simple": "簡單"
         }
       },
       "math": {
@@ -900,11 +883,6 @@
       "indent": "縮排",
       "frontMatterDelimiter": "前置分隔符",
       "mathDelimiter": "數學分隔符",
-      "mermaidStart": "Mermaid 開始標記",
-      "flowchartStart": "流程圖開始標記",
-      "sequenceStart": "時序圖開始標記",
-      "plantumlStart": "PlantUML 開始標記",
-      "vegaLiteStart": "Vega-Lite 開始標記",
       "codeFence": "程式碼柵欄",
       "clickToAddImage": "點擊新增圖片",
       "loadImageFailed": "圖片載入失敗",
@@ -991,81 +969,16 @@
       "title": "待辦清單",
       "subtitle": "- [x]"
     },
-    "vegaChart": {
-      "title": "Vega 圖表",
-      "subtitle": "使用 vega-lite.js 渲染圖表。"
-    },
-    "flowChart": {
-      "title": "流程圖",
-      "subtitle": "流程圖表"
-    },
     "sequenceDiagram": {
       "title": "序列圖",
       "subtitle": "使用 js-sequence 渲染序列圖。"
     },
-    "plantumlDiagram": {
-      "title": "PlantUML 圖表",
-      "subtitle": "渲染 PlantUML 圖表"
-    },
-    "mermaid": {
-      "title": "Mermaid",
-      "subtitle": "使用 mermaid 渲染圖表。",
-      "gantt": {
-        "title": "甘特圖"
-      },
-      "pie": {
-        "title": "圓餅圖"
-      },
-      "flowchart": {
-        "title": "流程圖"
-      },
-      "sequence": {
-        "title": "序列圖"
-      },
-      "class": {
-        "title": "類別圖"
-      },
-      "state": {
-        "title": "狀態圖",
-        "subtitle": "stateDiagram"
-      },
-      "journey": {
-        "title": "使用者旅程"
-      },
-      "git": {
-        "title": "Git 圖表"
-      },
-      "er": {
-        "title": "ER 圖"
-      },
-      "requirement": {
-        "title": "需求圖"
-      }
-    },
-    "sequenceChart": {
-      "title": "序列圖表",
-      "subtitle": "時序圖表"
-    },
-    "plantUMLChart": {
-      "title": "PlantUML 圖表",
-      "subtitle": "渲染 PlantUML 圖表"
-    },
     "taskList": {
       "title": "任務清單"
     },
-    "vegaliteChart": {
-      "title": "Vega-Lite 圖表"
-    },
-    "plantUMLDiagram": {
-      "title": "PlantUML 圖表"
-    },
-    "mermaidDiagram": {
-      "title": "Mermaid 圖表"
-    },
     "basicBlock": "基礎塊",
     "advancedBlock": "高級塊",
-    "listBlock": "列表塊",
-    "diagram": "圖表"
+    "listBlock": "列表塊"
   },
   "frontMenu": {
     "duplicate": "複製",
@@ -1167,9 +1080,7 @@
     "copyContent": "複製內容",
     "emptyMathFormula": "< 空數學公式 >",
     "invalidMathFormula": "< 無效數學公式 >",
-    "emptyMermaidBlock": "< 空 Mermaid 區塊 >",
     "loading": "載入中…",
-    "emptyDiagramBlock": "< 空圖表區塊 >",
     "emptyHtmlBlock": "< 空 HTML 區塊 >",
     "onlyTopBlockCanRenderIcon": "只有最上層區塊可以渲染前置圖示按鈕。",
     "unhandledFunctionType": "未處理的功能類型: {{functionType}}",

@@ -408,7 +408,6 @@
         "footnote": "Pandocのmarkdown拡張脚注を有効にする",
         "isHtmlEnabled": "HTMLレンダリングを有効にする",
         "isGitlabCompatibilityEnabled": "GitLab互換モードを有効にする",
-        "sequenceTheme": "シーケンス図のテーマ",
         "theme": "MarkTextで使用するテーマを選択",
         "autoSwitchTheme": "システムに応じてアプリケーションテーマを自動調整",
         "customCss": "現在のテーマに適用するカスタムCSS",
@@ -575,32 +574,16 @@
         "footnote": "脚注",
         "isHtmlEnabled": "HTML有効",
         "isGitlabCompatibilityEnabled": "GitLab互換性",
-        "sequenceTheme": "シーケンステーマ",
         "superscript": "上付き文字",
         "subscript": "下付き文字",
         "frontMatter": "フロントマター",
         "math": "数式",
-        "diagram": "図表",
         "footnoteNotes": "脚注",
         "frontmatterType": {
           "frontmatterType": "フロントマタータイプ",
           "jsonBrace": "JSON括弧",
           "jsonSemicolon": "JSONセミコロン",
           "title": "フロントマタータイプ"
-        }
-      },
-      "diagrams": {
-        "title": "図表",
-        "plantuml": "PlantUML",
-        "mermaid": "Mermaid",
-        "vega": "Vega",
-        "flowchart": "フローチャート",
-        "sequence": "シーケンス",
-        "gantt": "ガント",
-        "sequenceTheme": {
-          "title": "シーケンステーマ",
-          "handDrawn": "手描き",
-          "simple": "シンプル"
         }
       },
       "math": {
@@ -900,11 +883,6 @@
       "indent": "インデント",
       "frontMatterDelimiter": "---",
       "mathDelimiter": "$$",
-      "mermaidStart": "``` mermaid",
-      "flowchartStart": "``` flowchart",
-      "sequenceStart": "``` sequence",
-      "plantumlStart": "``` plantuml",
-      "vegaLiteStart": "``` vega-lite",
       "codeFence": "```",
       "clickToAddImage": "画像を追加するにはクリック",
       "loadImageFailed": "画像の読み込みに失敗しました",
@@ -926,7 +904,6 @@
     "header": "ヘッダー",
     "advancedBlock": "高度なブロック",
     "listBlock": "リストブロック",
-    "diagram": "図表",
     "paragraph": {
       "title": "段落",
       "subtitle": "テキスト内容を入力"
@@ -995,68 +972,8 @@
       "title": "タスクリスト",
       "subtitle": "- [ ] タスク項目"
     },
-    "vegaChart": {
-      "title": "Vega-Liteチャート",
-      "subtitle": "データ可視化チャート"
-    },
-    "flowChart": {
-      "title": "フローチャート",
-      "subtitle": "フローチャート"
-    },
-    "sequenceChart": {
-      "title": "シーケンス図",
-      "subtitle": "シーケンス図"
-    },
-    "plantUMLChart": {
-      "title": "PlantUML図",
-      "subtitle": "UML図"
-    },
-    "mermaid": {
-      "title": "Mermaid図",
-      "subtitle": "Mermaid図",
-      "gantt": {
-        "title": "ガントチャート"
-      },
-      "pie": {
-        "title": "円グラフ"
-      },
-      "flowchart": {
-        "title": "フローチャート"
-      },
-      "sequence": {
-        "title": "シーケンス図"
-      },
-      "class": {
-        "title": "クラス図"
-      },
-      "state": {
-        "title": "状態図",
-        "subtitle": "stateDiagram"
-      },
-      "journey": {
-        "title": "ユーザージャーニー"
-      },
-      "git": {
-        "title": "Gitグラフ"
-      },
-      "er": {
-        "title": "ER図"
-      },
-      "requirement": {
-        "title": "要件図"
-      }
-    },
     "taskList": {
       "title": "タスクリスト"
-    },
-    "vegaliteChart": {
-      "title": "Vega-Liteチャート"
-    },
-    "plantUMLDiagram": {
-      "title": "PlantUML図表"
-    },
-    "mermaidDiagram": {
-      "title": "Mermaid図表"
     }
   },
   "frontMenu": {
@@ -1159,9 +1076,7 @@
     "copyContent": "内容をコピー",
     "emptyMathFormula": "< 空の数式 >",
     "invalidMathFormula": "< 無効な数式 >",
-    "emptyMermaidBlock": "< 空のMermaidブロック >",
     "loading": "読み込み中...",
-    "emptyDiagramBlock": "< 空の図表ブロック >",
     "emptyHtmlBlock": "< 空のHTMLブロック >",
     "onlyTopBlockCanRenderIcon": "最上位ブロックのみが前のアイコンボタンをレンダリングできます。",
     "unhandledFunctionType": "未処理の関数タイプ: {{functionType}}",

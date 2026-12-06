@@ -540,21 +540,11 @@ figure.active .ag-container-icon {
   display: none;
 }
 
-figure[data-role='SEQUENCE']:not(.ag-active):hover,
-figure[data-role='PLANTUML']:not(.ag-active):hover,
-figure[data-role='FLOWCHART']:not(.ag-active):hover,
-figure[data-role='VEGA-LITE']:not(.ag-active):hover,
-figure[data-role='MERMAID']:not(.ag-active):hover,
 figure[data-role='MULTIPLEMATH']:not(.ag-active):hover,
 figure[data-role='HTML']:not(.ag-active):hover {
   background: linear-gradient(17deg, var(--editorBgColor) 36.65%, var(--editorColor04));
 }
 
-figure[data-role='SEQUENCE']:not(.ag-active):hover .ag-container-icon,
-figure[data-role='PLANTUML']:not(.ag-active):hover .ag-container-icon,
-figure[data-role='FLOWCHART']:not(.ag-active):hover .ag-container-icon,
-figure[data-role='VEGA-LITE']:not(.ag-active):hover .ag-container-icon,
-figure[data-role='MERMAID']:not(.ag-active):hover .ag-container-icon,
 figure[data-role='MULTIPLEMATH']:not(.ag-active):hover .ag-container-icon,
 figure[data-role='HTML']:not(.ag-active):hover .ag-container-icon {
   opacity: 1;
@@ -740,48 +730,13 @@ pre.ag-active.ag-multiple-math::after {
   content: '$$';
 }
 
-pre.ag-active[data-role='mermaid']::before {
-  content: '``` mermaid';
-}
-
-pre.ag-active[data-role='flowchart']::before {
-  content: '``` flowchart';
-}
-
-pre.ag-active[data-role='sequence']::before {
-  content: '``` sequence';
-}
-
-pre.ag-active[data-role='plantuml']::before {
-  content: '``` plantuml';
-}
-
-pre.ag-active[data-role='vega-lite']::before {
-  content: '``` vega-lite';
-}
-
 pre.ag-active.ag-fence-code::before,
-pre.ag-active.ag-fence-code::after,
-pre.ag-active[data-role='mermaid']::after,
-pre.ag-active[data-role='flowchart']::after,
-pre.ag-active[data-role='sequence']::after,
-pre.ag-active[data-role='plantuml']::after,
-pre.ag-active[data-role='vega-lite']::after {
+pre.ag-active.ag-fence-code::after {
   content: '```';
 }
 
 pre.ag-active.ag-front-matter::before,
 pre.ag-active.ag-front-matter::after,
-pre.ag-active[data-role='mermaid']::before,
-pre.ag-active[data-role='mermaid']::after,
-pre.ag-active[data-role='flowchart']::before,
-pre.ag-active[data-role='flowchart']::after,
-pre.ag-active[data-role='sequence']::before,
-pre.ag-active[data-role='sequence']::after,
-pre.ag-active[data-role='plantuml']::before,
-pre.ag-active[data-role='plantuml']::after,
-pre.ag-active[data-role='vega-lite']::before,
-pre.ag-active[data-role='vega-lite']::after,
 pre.ag-active.ag-fence-code::before,
 pre.ag-active.ag-fence-code::after,
 pre.ag-active.ag-multiple-math::before,
@@ -793,22 +748,12 @@ pre.ag-active.ag-multiple-math::after {
 }
 
 pre.ag-active.ag-front-matter::before,
-pre.ag-active[data-role='mermaid']::before,
-pre.ag-active[data-role='flowchart']::before,
-pre.ag-active[data-role='sequence']::before,
-pre.ag-active[data-role='plantuml']::before,
-pre.ag-active[data-role='vega-lite']::before,
 pre.ag-active.ag-multiple-math::before,
 pre.ag-active.ag-fence-code::before {
   top: -20px;
 }
 
 pre.ag-active.ag-front-matter::after,
-pre.ag-active[data-role='mermaid']::after,
-pre.ag-active[data-role='flowchart']::after,
-pre.ag-active[data-role='sequence']::after,
-pre.ag-active[data-role='plantuml']::after,
-pre.ag-active[data-role='vega-lite']::after,
 pre.ag-active.ag-multiple-math::after,
 pre.ag-active.ag-fence-code::after {
   bottom: -23px;
@@ -1253,10 +1198,6 @@ span.ag-reference-link {
 .ag-ruby-render {
   -webkit-user-select: none;
   user-select: none;
-}
-
-.vega-embed {
-  padding-right: 0;
 }
 
 .ag-code-copy {

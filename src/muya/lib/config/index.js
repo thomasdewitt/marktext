@@ -221,7 +221,6 @@ export const CLASS_OR_ID = Object.freeze(
     'AG_EMOJI_MARKER',
     'AG_EMPTY',
     'AG_FENCE_CODE',
-    'AG_FLOWCHART',
     'AG_FOCUS_MODE',
     'AG_FRONT_MATTER',
     'AG_FRONT_ICON',
@@ -271,7 +270,6 @@ export const CLASS_OR_ID = Object.freeze(
     'AG_MATH_MARKER',
     'AG_MATH_RENDER',
     'AG_MATH_TEXT',
-    'AG_MERMAID',
     'AG_MULTIPLE_MATH',
     'AG_NOTEXT_LINK',
     'AG_ORDER_LIST',
@@ -288,8 +286,6 @@ export const CLASS_OR_ID = Object.freeze(
     'AG_RUBY_RENDER',
     'AG_RUBY_TEXT',
     'AG_SELECTION',
-    'AG_SEQUENCE',
-    'AG_PLANTUML',
     'AG_SHOW_PREVIEW',
     'AG_SOFT_LINE_BREAK',
     'AG_TASK_LIST',
@@ -297,7 +293,6 @@ export const CLASS_OR_ID = Object.freeze(
     'AG_TASK_LIST_ITEM_CHECKBOX',
     'AG_TIGHT_LIST_ITEM',
     'AG_TOOL_BAR',
-    'AG_VEGA_LITE',
     'AG_WARN'
   ])
 )
@@ -446,9 +441,6 @@ export const MUYA_DEFAULT_OPTION = Object.freeze({
   // bullet/list marker width + listIndentation, tab or Daring Fireball Markdown (4 spaces) --> list indentation
   listIndentation: 1,
   frontmatterType: '-',
-  sequenceTheme: 'hand', // hand or simple
-  mermaidTheme: 'default', // dark / forest / default
-  vegaTheme: 'latimes', // excel / ggplot2 / quartz / vox / fivethirtyeight / dark / latimes
   hideQuickInsertHint: false,
   hideLinkPopup: false,
   autoCheck: false,
@@ -472,10 +464,6 @@ export const MUYA_DEFAULT_OPTION = Object.freeze({
   // Whether HTML rendering is disabled or not.
   disableHtml: true
 })
-
-// export const DIAGRAM_TEMPLATE = Object.freeze({
-//   'mermaid': `graph LR;\nYou-->|MarkText|Me;`
-// })
 
 export const isOsx = window && window.navigator && /Mac/.test(window.navigator.platform)
 export const isWin =

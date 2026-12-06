@@ -684,10 +684,10 @@ describe('edge case documents', () => {
   })
 })
 
-// ─── Diagram container indentation regression ─────────────────────────────────
+// ─── Indentation of a mermaid fence (once a diagram container, now a code block) ─
 
-describe('diagram containers preserve enclosing indentation', () => {
-  it('keeps a mermaid diagram inside a blockquote', () => {
+describe('a mermaid fence keeps its enclosing indentation', () => {
+  it('keeps a mermaid fence inside a blockquote', () => {
     const cs = createContentState()
     const md = '> ```mermaid\n> graph LR\n> ```\n'
     const result = roundTrip(cs, md)
@@ -698,18 +698,18 @@ describe('diagram containers preserve enclosing indentation', () => {
     expect(result).not.toMatch(/^```mermaid/m)
   })
 
-  it('keeps a mermaid diagram inside a list item', () => {
+  it('keeps a mermaid fence inside a list item', () => {
     const cs = createContentState()
     const md = '- item\n\n  ```mermaid\n  graph LR\n  ```\n'
     const result = roundTrip(cs, md)
-    // The diagram fence stays indented under the list item.
+    // The fence stays indented under the list item.
     expect(result).toContain('  ```mermaid')
     expect(result).toContain('  graph LR')
     // It must not be dedented to column 0 (which would break the list).
     expect(result).not.toMatch(/^```mermaid/m)
   })
 
-  it('leaves a top-level diagram unindented', () => {
+  it('leaves a top-level mermaid fence unindented', () => {
     const cs = createContentState()
     const md = '```mermaid\ngraph LR\n```\n'
     const result = roundTrip(cs, md)

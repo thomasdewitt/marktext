@@ -36,9 +36,7 @@ const exporter = (markdown, preferences) =>
     options: {
       superSubScript: preferences.superSubScript,
       footnote: preferences.footnote,
-      isGitlabCompatibilityEnabled: preferences.isGitlabCompatibilityEnabled,
-      sequenceTheme: preferences.sequenceTheme,
-      mermaidTheme: 'default' // pages are light; editor previews set their own theme
+      isGitlabCompatibilityEnabled: preferences.isGitlabCompatibilityEnabled
     }
   })
 

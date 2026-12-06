@@ -151,8 +151,6 @@ const {
   autoCheck,
   editorLineWidth,
   wrapCodeBlocks,
-  theme,
-  sequenceTheme,
   hideScrollbar,
 
   // Edit modes
@@ -228,35 +226,6 @@ watch(preferLooseListItem, (value, oldValue) => {
 watch(tabSize, (value, oldValue) => {
   if (value !== oldValue && editor.value) {
     editor.value.setTabSize(value)
-  }
-})
-
-watch(theme, (value, oldValue) => {
-  if (value !== oldValue && editor.value) {
-    // Agreement：Any black series theme needs to contain dark `word`.
-    if (/dark/i.test(value)) {
-      editor.value.setOptions(
-        {
-          mermaidTheme: 'dark',
-          vegaTheme: 'dark'
-        },
-        true
-      )
-    } else {
-      editor.value.setOptions(
-        {
-          mermaidTheme: 'default',
-          vegaTheme: 'latimes'
-        },
-        true
-      )
-    }
-  }
-})
-
-watch(sequenceTheme, (value, oldValue) => {
-  if (value !== oldValue && editor.value) {
-    editor.value.setOptions({ sequenceTheme: value }, true)
   }
 })
 
@@ -996,25 +965,12 @@ onMounted(() => {
     hideQuickInsertHint: hideQuickInsertHint.value,
     hideLinkPopup: hideLinkPopup.value,
     autoCheck: autoCheck.value,
-    sequenceTheme: sequenceTheme.value,
     imageAction,
     imagePathPicker,
     clipboardFilePath: guessClipboardFilePath,
     currentFilePath: () => currentFile.value && currentFile.value.pathname,
     imagePathAutoComplete,
     t // 添加翻译函数
-  }
-
-  if (/dark/i.test(theme.value)) {
-    Object.assign(options, {
-      mermaidTheme: 'dark',
-      vegaTheme: 'dark'
-    })
-  } else {
-    Object.assign(options, {
-      mermaidTheme: 'default',
-      vegaTheme: 'latimes'
-    })
   }
 
   editor.value = new Muya(ele, options)

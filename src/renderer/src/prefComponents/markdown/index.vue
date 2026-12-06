@@ -82,21 +82,6 @@
 
     <compound>
       <template #head>
-        <h6 class="title">{{ t('preferences.markdown.diagrams.title') }}</h6>
-      </template>
-      <template #children>
-        <cur-select
-          :description="t('preferences.markdown.diagrams.sequenceTheme.title')"
-          :value="sequenceTheme"
-          :options="getSequenceThemeOptions()"
-          :on-change="(value) => onSelectChange('sequenceTheme', value)"
-          more="https://bramp.github.io/js-sequence-diagrams/"
-        ></cur-select>
-      </template>
-    </compound>
-
-    <compound>
-      <template #head>
         <h6 class="title">{{ t('preferences.markdown.misc.title') }}</h6>
       </template>
       <template #children>
@@ -123,8 +108,7 @@ import {
   orderListDelimiterOptions,
   getPreferHeadingStyleOptions,
   getListIndentationOptions,
-  getFrontmatterTypeOptions,
-  getSequenceThemeOptions
+  getFrontmatterTypeOptions
 } from './config'
 import { storeToRefs } from 'pinia'
 
@@ -142,8 +126,7 @@ const {
   superSubScript,
   footnote,
   isHtmlEnabled,
-  isGitlabCompatibilityEnabled,
-  sequenceTheme
+  isGitlabCompatibilityEnabled
 } = storeToRefs(preferenceStore)
 
 const onSelectChange = (type, value) => {
