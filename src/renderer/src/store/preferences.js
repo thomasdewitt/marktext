@@ -63,10 +63,6 @@ export const usePreferencesStore = defineStore('preferences', {
     autoSwitchTheme: 2,
     customCss: '',
 
-    spellcheckerEnabled: false,
-    spellcheckerNoUnderline: false,
-    spellcheckerLanguage: 'en-US',
-
     // Default values that are overwritten with the entries below.
     sideBarVisibility: false,
     tabBarVisibility: false,

@@ -188,10 +188,6 @@
     "pasteAsPlainText": "Colar como Texto Simples",
     "insertParagraphBefore": "Inserir Parágrafo Antes",
     "insertParagraphAfter": "Inserir Parágrafo Depois",
-    "spelling": "Ortografia...",
-    "changeLanguage": "Alterar Idioma...",
-    "addToDictionary": "Adicionar ao Dicionário",
-    "editDictionary": "Editar Dicionário...",
     "sideBar": {
       "newFile": "Novo Arquivo",
       "newDirectory": "Nova Pasta",
@@ -257,8 +253,7 @@
     "placeholder": "Digite um comando para executar",
     "placeholders": {
       "selectOption": "Selecionar opção",
-      "searchFileToOpen": "Pesquisar arquivo para abrir",
-      "selectLanguage": "Selecionar idioma"
+      "searchFileToOpen": "Pesquisar arquivo para abrir"
     }
   },
   "exportSettings": {
@@ -376,7 +371,6 @@
         "view": "Visualização",
         "searcher": "Pesquisador",
         "watcher": "Observador",
-        "spelling": "Ortografia",
         "custom css": "CSS personalizado"
       },
       "items": {
@@ -427,9 +421,6 @@
         "theme": "Selecionar o tema usado no MarkText",
         "autoSwitchTheme": "Ajustar automaticamente o tema da aplicação de acordo com o sistema",
         "customCss": "CSS personalizado para aplicar ao tema atual",
-        "spellcheckerEnabled": "Se a verificação ortográfica está habilitada",
-        "spellcheckerNoUnderline": "Não sublinhar erros ortográficos",
-        "spellcheckerLanguage": "O idioma do verificador ortográfico",
         "imageInsertAction": "O comportamento padrão após inserir imagem da pasta local",
         "imagePreferRelativeDirectory": "Se preferir o diretório de imagem relativo",
         "imageRelativeDirectoryName": "O nome da pasta de imagem relativa",
@@ -448,7 +439,6 @@
       "general": "Geral",
       "editor": "Editor",
       "markdown": "Markdown",
-      "spelling": "Ortografia",
       "theme": "Tema",
       "image": "Imagem",
       "keybindings": "Atalhos de Teclado"
@@ -578,6 +568,9 @@
         "preferRelative": "Preferir diretório relativo",
         "relativeFolderName": "Nome da pasta relativa",
         "filenameNote": "O nome do arquivo será gerado automaticamente."
+      },
+      "uploader": {
+        "brewInstallCommand": "brew install picgo"
       }
     },
     "markdown": {
@@ -673,16 +666,6 @@
         "title": "Listas"
       }
     },
-    "spelling": {
-      "title": "Ortografia",
-      "enabled": "Habilitar corretor ortográfico",
-      "autoDetectLanguage": "Detectar idioma automaticamente",
-      "language": "Idioma",
-      "noSuggestions": "Nenhuma sugestão",
-      "spellcheckerEnabled": "Habilitar corretor ortográfico",
-      "spellcheckerNoUnderline": "Sem sublinhado para palavras com erro ortográfico",
-      "spellcheckerLanguage": "Idioma do corretor ortográfico"
-    },
     "theme": {
       "title": "Tema",
       "theme": "Tema",
@@ -745,23 +728,7 @@
         "unbind": "Desvincular"
       }
     },
-    "selectFont": "Selecionar Fonte",
-    "spellchecker": {
-      "autoDetectDescription": "Detectar automaticamente o idioma do documento",
-      "autoDetectLanguage": "Detectar idioma automaticamente",
-      "customDictionary": {
-        "delete": "Excluir",
-        "description": "Adicionar palavras personalizadas ao seu dicionário pessoal",
-        "noWordsAvailable": "Nenhuma palavra disponível",
-        "options": "Opções",
-        "title": "Dicionário Personalizado",
-        "word": "Palavra"
-      },
-      "defaultLanguage": "Idioma padrão",
-      "enableSpellChecking": "Habilitar verificação ortográfica",
-      "hideMarksForErrors": "Ocultar marcas para erros ortográficos",
-      "title": "Corretor Ortográfico"
-    }
+    "selectFont": "Selecionar Fonte"
   },
   "about": {
     "copyright": "Copyright",
@@ -911,9 +878,6 @@
     "utils": {
       "noUpdateResourceFile": "Nenhum arquivo de recurso de atualização",
       "todoUpdateCheck": "Verificar atualizações"
-    },
-    "spellchecker": {
-      "switchLanguage": "Alterar Idioma"
     }
   },
   "common": {
@@ -988,11 +952,6 @@
     "help": {
       "lineEndingAssertionError": "Erro de asserção de terminação de linha"
     }
-  },
-  "spellchecker": {
-    "failedToRemoveWord": "Falha ao remover palavra do dicionário",
-    "failedToSwitchLanguage": "Falha ao alterar idioma do corretor ortográfico",
-    "unexpectedError": "Erro inesperado do corretor ortográfico"
   },
   "quickInsert": {
     "header": "Cabeçalho",
@@ -1220,16 +1179,6 @@
     "sourceCode": {
       "cursorNullComment": "Comentário de cursor nulo",
       "imageStructureDeletedComment": "Comentário de estrutura de imagem excluída"
-    },
-    "spellcheck": {
-      "enabled": "Verificação ortográfica ativada",
-      "disabled": "Verificação ortográfica desativada",
-      "enabledError": "Erro ao ativar verificação ortográfica",
-      "disabledError": "Erro ao desativar verificação ortográfica",
-      "errorSwitchingLanguage": "Erro ao trocar idioma da verificação ortográfica",
-      "languageMissing": "Idioma da verificação ortográfica não encontrado",
-      "switchError": "Erro ao trocar verificação ortográfica",
-      "title": "Verificação Ortográfica"
     },
     "table": "tabela",
     "resizeTable": "Redimensionar tabela",

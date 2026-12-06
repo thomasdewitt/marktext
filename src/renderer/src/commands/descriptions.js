@@ -219,12 +219,7 @@ const getCommandDescriptions = () => {
         // # 文档和帮助命令 (Documentation & Help)
         // ============================================
         'docs.user-guide': t('commands.docs.userGuide'),
-        'docs.markdown-syntax': t('commands.docs.markdownSyntax'),
-
-        // ============================================
-        // # 拼写检查命令 (Spell Checker)
-        // ============================================
-        'spellchecker.switch-language': t('commands.spellchecker.switchLanguage')
+        'docs.markdown-syntax': t('commands.docs.markdownSyntax')
     };
 }
 

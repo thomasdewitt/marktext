@@ -188,10 +188,6 @@
     "pasteAsPlainText": "일반 텍스트로 붙여넣기",
     "insertParagraphBefore": "앞에 단락 삽입",
     "insertParagraphAfter": "뒤에 단락 삽입",
-    "spelling": "맞춤법...",
-    "changeLanguage": "언어 변경...",
-    "addToDictionary": "사전에 추가",
-    "editDictionary": "사전 편집...",
     "sideBar": {
       "newFile": "새 파일",
       "newDirectory": "새 디렉터리",
@@ -257,8 +253,7 @@
     "placeholder": "실행할 명령을 입력하세요",
     "placeholders": {
       "selectOption": "옵션 선택",
-      "searchFileToOpen": "열 파일 검색",
-      "selectLanguage": "언어 선택"
+      "searchFileToOpen": "열 파일 검색"
     }
   },
   "exportSettings": {
@@ -376,7 +371,6 @@
         "view": "보기",
         "searcher": "검색기",
         "watcher": "감시자",
-        "spelling": "맞춤법",
         "custom css": "사용자 정의 CSS"
       },
       "items": {
@@ -427,9 +421,6 @@
         "theme": "MarkText에서 사용할 테마 선택",
         "autoSwitchTheme": "시스템에 따라 애플리케이션 테마 자동 조정",
         "customCss": "현재 테마에 적용할 사용자 정의 CSS",
-        "spellcheckerEnabled": "맞춤법 검사가 활성화되어 있는지 여부",
-        "spellcheckerNoUnderline": "맞춤법 오류에 밑줄을 그지 않음",
-        "spellcheckerLanguage": "맞춤법 검사기 언어",
         "imageInsertAction": "로컬 폴더에서 이미지를 삽입한 후의 기본 동작",
         "imagePreferRelativeDirectory": "상대 이미지 디렉터리를 선호할지 여부",
         "imageRelativeDirectoryName": "상대 이미지 폴더 이름",
@@ -448,7 +439,6 @@
       "general": "일반",
       "editor": "편집기",
       "markdown": "마크다운",
-      "spelling": "맞춤법",
       "theme": "테마",
       "image": "이미지",
       "keybindings": "키 바인딩"
@@ -578,6 +568,9 @@
         "preferRelative": "상대 디렉터리 선호",
         "relativeFolderName": "상대 폴더 이름",
         "filenameNote": "파일 이름은 자동으로 생성됩니다."
+      },
+      "uploader": {
+        "brewInstallCommand": "brew install picgo"
       }
     },
     "markdown": {
@@ -673,16 +666,6 @@
         "title": "목록"
       }
     },
-    "spelling": {
-      "title": "맞춤법",
-      "enabled": "맞춤법 검사 활성화",
-      "autoDetectLanguage": "언어 자동 감지",
-      "language": "언어",
-      "noSuggestions": "제안 없음",
-      "spellcheckerEnabled": "맞춤법 검사 활성화",
-      "spellcheckerNoUnderline": "맞춤법 오류에 밑줄 없음",
-      "spellcheckerLanguage": "맞춤법 검사 언어"
-    },
     "theme": {
       "title": "테마",
       "theme": "테마",
@@ -745,23 +728,7 @@
         "unbind": "바인딩 해제"
       }
     },
-    "selectFont": "글꼴 선택",
-    "spellchecker": {
-      "autoDetectDescription": "문서 언어 자동 감지",
-      "autoDetectLanguage": "언어 자동 감지",
-      "customDictionary": {
-        "delete": "삭제",
-        "description": "개인 사전에 사용자 정의 단어 추가",
-        "noWordsAvailable": "사용 가능한 단어 없음",
-        "options": "옵션",
-        "title": "사용자 정의 사전",
-        "word": "단어"
-      },
-      "defaultLanguage": "기본 언어",
-      "enableSpellChecking": "맞춤법 검사 활성화",
-      "hideMarksForErrors": "맞춤법 오류 표시 숨기기",
-      "title": "맞춤법 검사기"
-    }
+    "selectFont": "글꼴 선택"
   },
   "about": {
     "copyright": "저작권",
@@ -911,9 +878,6 @@
     "utils": {
       "noUpdateResourceFile": "업데이트 리소스 파일 없음",
       "todoUpdateCheck": "업데이트 확인"
-    },
-    "spellchecker": {
-      "switchLanguage": "언어 전환"
     }
   },
   "common": {
@@ -988,11 +952,6 @@
     "help": {
       "lineEndingAssertionError": "줄 끝 어설션 오류"
     }
-  },
-  "spellchecker": {
-    "failedToRemoveWord": "사전에서 단어 제거 실패",
-    "failedToSwitchLanguage": "맞춤법 검사 언어 전환 실패",
-    "unexpectedError": "예상치 못한 맞춤법 검사 오류"
   },
   "quickInsert": {
     "header": "헤더",
@@ -1224,16 +1183,6 @@
     "sourceCode": {
       "cursorNullComment": "커서 null 주석",
       "imageStructureDeletedComment": "이미지 구조 삭제 주석"
-    },
-    "spellcheck": {
-      "enabled": "맞춤법 검사가 활성화되었습니다",
-      "disabled": "맞춤법 검사가 비활성화되었습니다",
-      "enabledError": "맞춤법 검사 활성화 오류",
-      "disabledError": "맞춤법 검사 비활성화 오류",
-      "errorSwitchingLanguage": "맞춤법 검사 언어 전환 오류",
-      "languageMissing": "맞춤법 검사 언어가 없습니다",
-      "switchError": "맞춤법 검사 전환 오류",
-      "title": "맞춤법 검사"
     },
     "table": "표",
     "resizeTable": "표 크기 조정",

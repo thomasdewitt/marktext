@@ -3,7 +3,6 @@ import EditorIcon from '@/assets/icons/pref_editor.svg'
 import MarkdownIcon from '@/assets/icons/pref_markdown.svg'
 import ThemeIcon from '@/assets/icons/pref_theme.svg'
 import ImageIcon from '@/assets/icons/pref_image.svg'
-import SpellIcon from '@/assets/icons/pref_spellcheck.svg'
 import KeyBindingIcon from '@/assets/icons/pref_key_binding.svg'
 
 import preferences from '../../../../main/preferences/schema.json'
@@ -27,12 +26,6 @@ export const getCategory = () => [
     label: 'markdown',
     icon: MarkdownIcon,
     path: '/preference/markdown'
-  },
-  {
-    name: t('preferences.categories.spelling'),
-    label: 'spelling',
-    icon: SpellIcon,
-    path: '/preference/spelling'
   },
   {
     name: t('preferences.categories.theme'),
@@ -84,7 +77,6 @@ export const getTranslatedSearchContent = () => {
       else if (category === 'View') mappedCategory = 'view'
       else if (category === 'Searcher') mappedCategory = 'searcher'
       else if (category === 'Watcher') mappedCategory = 'watcher'
-      else if (category === 'Spelling') mappedCategory = 'spelling'
       else if (category === 'Custom CSS') mappedCategory = 'custom css'
       else {
         // 处理特殊分类名称
@@ -93,7 +85,7 @@ export const getTranslatedSearchContent = () => {
 
       // 计算用于路由跳转的分类（仅允许已存在的路由，否则回退到 general）
       let routeCategory = mappedCategory
-      const validRoutes = ['general', 'editor', 'markdown', 'spelling', 'theme', 'image', 'keybindings']
+      const validRoutes = ['general', 'editor', 'markdown', 'theme', 'image', 'keybindings']
       if (!validRoutes.includes(routeCategory)) routeCategory = 'general'
       
       // 尝试翻译分类和项目

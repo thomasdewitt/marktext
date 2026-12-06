@@ -188,10 +188,6 @@
     "pasteAsPlainText": "粘贴为纯文本",
     "insertParagraphBefore": "在前面插入段落",
     "insertParagraphAfter": "在后面插入段落",
-    "spelling": "拼写…",
-    "changeLanguage": "更改语言…",
-    "addToDictionary": "添加到词典",
-    "editDictionary": "编辑词典…",
     "sideBar": {
       "newFile": "新建文件",
       "newDirectory": "新建目录",
@@ -257,8 +253,7 @@
     "placeholder": "输入要执行的命令",
     "placeholders": {
       "selectOption": "选择一个选项",
-      "searchFileToOpen": "搜索要打开的文件",
-      "selectLanguage": "选择要切换的语言"
+      "searchFileToOpen": "搜索要打开的文件"
     }
   },
   "exportSettings": {
@@ -376,7 +371,6 @@
         "view": "视图",
         "searcher": "搜索器",
         "watcher": "监听器",
-        "spelling": "拼写",
         "custom css": "自定义 CSS"
       },
       "items": {
@@ -427,9 +421,6 @@
         "theme": "选择 MarkText 中使用的主题",
         "autoSwitchTheme": "根据系统自动调整应用程序主题",
         "customCss": "应用到当前主题的自定义 CSS",
-        "spellcheckerEnabled": "是否启用拼写检查",
-        "spellcheckerNoUnderline": "不要为拼写错误添加下划线",
-        "spellcheckerLanguage": "拼写检查器语言",
         "imageInsertAction": "从本地文件夹插入图片后的默认行为",
         "imagePreferRelativeDirectory": "是否首选相对图片目录",
         "imageRelativeDirectoryName": "相对图片文件夹名称",
@@ -448,7 +439,6 @@
       "general": "通用",
       "editor": "编辑器",
       "markdown": "Markdown",
-      "spelling": "拼写",
       "theme": "主题",
       "image": "图片",
       "keybindings": "快捷键"
@@ -673,16 +663,6 @@
         "title": "列表"
       }
     },
-    "spelling": {
-      "title": "拼写",
-      "enabled": "启用拼写检查器",
-      "autoDetectLanguage": "自动检测语言",
-      "language": "语言",
-      "noSuggestions": "无建议",
-      "spellcheckerEnabled": "启用拼写检查器",
-      "spellcheckerNoUnderline": "拼写错误不显示下划线",
-      "spellcheckerLanguage": "拼写检查器语言"
-    },
     "theme": {
       "title": "主题",
       "theme": "主题",
@@ -745,23 +725,7 @@
         "unbind": "解绑"
       }
     },
-    "selectFont": "选择字体",
-    "spellchecker": {
-      "autoDetectDescription": "自动检测文档语言",
-      "autoDetectLanguage": "自动检测语言",
-      "customDictionary": {
-        "delete": "删除",
-        "description": "将自定义单词添加到您的个人词典",
-        "noWordsAvailable": "无可用单词",
-        "options": "选项",
-        "title": "自定义词典",
-        "word": "单词"
-      },
-      "defaultLanguage": "默认语言",
-      "enableSpellChecking": "启用拼写检查",
-      "hideMarksForErrors": "隐藏拼写错误标记",
-      "title": "拼写检查器"
-    }
+    "selectFont": "选择字体"
   },
   "edit": {
     "undo": "撤销",
@@ -919,9 +883,6 @@
     "utils": {
       "noUpdateResourceFile": "没有更新资源文件",
       "todoUpdateCheck": "检查更新"
-    },
-    "spellchecker": {
-      "switchLanguage": "切换拼写检查语言"
     }
   },
   "common": {
@@ -996,11 +957,6 @@
     "help": {
       "lineEndingAssertionError": "行结束符断言错误"
     }
-  },
-  "spellchecker": {
-    "failedToRemoveWord": "从词典中删除单词失败",
-    "failedToSwitchLanguage": "切换拼写检查器语言失败",
-    "unexpectedError": "意外的拼写检查器错误"
   },
   "quickInsert": {
     "basicBlock": "基础块",
@@ -1220,16 +1176,6 @@
     "print": {
       "error": "打印错误",
       "failed": "打印失败"
-    },
-    "spellcheck": {
-      "title": "拼写检查",
-      "disabledError": "拼写检查已禁用错误",
-      "errorSwitchingLanguage": "切换拼写检查语言时出错",
-      "languageMissing": "拼写检查语言缺失",
-      "switchError": "拼写检查切换错误",
-      "disabled": "拼写检查已禁用",
-      "enabled": "拼写检查已启用",
-      "enabledError": "启用拼写检查时出错"
     },
     "table": "表格",
     "resizeTable": "调整表格大小",

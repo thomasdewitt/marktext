@@ -65,7 +65,6 @@ describe('Preference IPC and setItem', () => {
       path.join(staticDir, 'preference.json'),
       JSON.stringify({
         autoSave: false,
-        spellcheckerLanguage: 'en-US',
         language: 'en'
       })
     )
@@ -77,12 +76,6 @@ describe('Preference IPC and setItem', () => {
     fs.rmSync(staticDir, { recursive: true, force: true })
     fs.rmSync(prefsDir, { recursive: true, force: true })
     delete global.__static
-  })
-
-  it('persists a user-chosen spellcheckerLanguage instead of forcing en-US', () => {
-    const prefs = new Preference({ preferencesPath: prefsDir })
-    prefs.setItem('spellcheckerLanguage', 'de-DE')
-    expect(prefs.getItem('spellcheckerLanguage')).toBe('de-DE')
   })
 
   it('cmd-toggle-autosave actually flips the autoSave value', () => {

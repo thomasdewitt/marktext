@@ -87,8 +87,6 @@ import bus from '@/bus'
 import { DEFAULT_EDITOR_FONT_FAMILY } from '@/config'
 import notice from '@/services/notification'
 import Printer from '@/services/printService'
-import { SpellcheckerLanguageCommand } from '@/commands'
-import { SpellChecker } from '@/spellchecker'
 import { isOsx, animatedScrollTo } from '@/util'
 import { guessClipboardFilePath } from '@/util/clipboard'
 import { getCssForOptions, getHtmlToc } from '@/util/pdf'
@@ -160,9 +158,6 @@ const {
   theme,
   sequenceTheme,
   hideScrollbar,
-  spellcheckerEnabled,
-  spellcheckerNoUnderline,
-  spellcheckerLanguage,
 
   // Edit modes
   typewriter,
@@ -199,8 +194,6 @@ const rowInput = ref(null)
 
 // Non-reactive variables
 let printer = null
-let spellchecker = null
-let switchLanguageCommand = null
 let imageViewer = null
 
 // Watchers
@@ -409,33 +402,6 @@ watch(hideScrollbar, (value, oldValue) => {
   }
 })
 
-watch(spellcheckerEnabled, (value, oldValue) => {
-  if (value !== oldValue) {
-    // Set Muya's spellcheck container attribute.
-    editor.value.setOptions({ spellcheckEnabled: value })
-
-    // Disable native spell checker
-    if (value) {
-      spellchecker.activateSpellchecker(spellcheckerLanguage.value)
-    } else {
-      spellchecker.deactivateSpellchecker()
-    }
-  }
-})
-
-watch(spellcheckerNoUnderline, (value, oldValue) => {
-  if (value !== oldValue) {
-    // Set Muya's spellcheck container attribute.
-    editor.value.setOptions({ spellcheckEnabled: !value })
-  }
-})
-
-watch(spellcheckerLanguage, (value, oldValue) => {
-  if (value !== oldValue) {
-    spellchecker.lang = value
-  }
-})
-
 watch(currentFile, (value, oldValue) => {
   if (value && value !== oldValue) {
     scrollToCursor(0)
@@ -536,38 +502,6 @@ const setImageViewerVisible = (status) => {
   imageViewerVisible.value = status
 }
 
-const switchSpellcheckLanguage = (languageCode) => {
-  const { isEnabled } = spellchecker
-
-  // This method is also called from bus, so validate state before continuing.
-  if (!isEnabled) {
-    throw new Error(t('editor.spellcheck.disabledError'))
-  }
-
-  spellchecker
-    .switchLanguage(languageCode)
-    .then((langCode) => {
-      if (!langCode) {
-        // Unable to switch language due to missing dictionary. The spell checker is now in an invalid state.
-        notice.notify({
-          title: t('editor.spellcheck.title'),
-          type: 'warning',
-          message: t('editor.spellcheck.languageMissing', { languageCode })
-        })
-      }
-    })
-    .catch((error) => {
-      log.error(t('editor.spellcheck.errorSwitchingLanguage', { languageCode }))
-      log.error(error)
-
-      notice.notify({
-        title: t('editor.spellcheck.title'),
-        type: 'error',
-        message: t('editor.spellcheck.switchError', { languageCode, error: error.message })
-      })
-    })
-}
-
 const handleLanguageChanged = () => {
   if (editor.value) {
     editor.value.setOptions({ t })
@@ -577,18 +511,6 @@ const handleLanguageChanged = () => {
 const handleInvalidateImageCache = () => {
   if (editor.value) {
     editor.value.invalidateImageCache()
-  }
-}
-
-const openSpellcheckerLanguageCommand = () => {
-  if (!isOsx) {
-    bus.emit('show-command-palette', switchLanguageCommand)
-  }
-}
-
-const replaceMisspelling = ({ word, replacement }) => {
-  if (editor.value) {
-    editor.value._replaceCurrentWordInlineUnsafe(word, replacement)
   }
 }
 
@@ -1079,7 +1001,6 @@ onMounted(() => {
     hideLinkPopup: hideLinkPopup.value,
     autoCheck: autoCheck.value,
     sequenceTheme: sequenceTheme.value,
-    spellcheckEnabled: spellcheckerEnabled.value,
     imageAction,
     imagePathPicker,
     clipboardFilePath: guessClipboardFilePath,
@@ -1112,13 +1033,6 @@ onMounted(() => {
 
   // Listen for language changes and update Muya's translation function
   bus.on('language-changed', handleLanguageChanged)
-
-  // Create spell check wrapper and enable spell checking if preferred.
-  spellchecker = new SpellChecker(spellcheckerEnabled.value, spellcheckerLanguage.value)
-
-  // Register command palette entry for switching spellchecker language.
-  switchLanguageCommand = new SpellcheckerLanguageCommand(spellchecker)
-  setTimeout(() => bus.emit('cmd::register-command', switchLanguageCommand), 100)
 
   if (typewriter.value) {
     scrollToCursor()
@@ -1153,9 +1067,6 @@ onMounted(() => {
   // after the file-changed event that would otherwise carry out the jump.
   takePendingHeadingJump()
   bus.on('screenshot-captured', handleScreenShot)
-  bus.on('switch-spellchecker-language', switchSpellcheckLanguage)
-  bus.on('open-command-spellchecker-switch-language', openSpellcheckerLanguageCommand)
-  bus.on('replace-misspelling', replaceMisspelling)
 
   editor.value.on('change', (changes) => {
     // WORKAROUND: "id: 'muya',
@@ -1250,9 +1161,6 @@ onBeforeUnmount(() => {
   bus.off('scroll-to-header', scrollToHeader)
   bus.off('navigator:go-to-heading', handleGoToHeading)
   bus.off('screenshot-captured', handleScreenShot)
-  bus.off('switch-spellchecker-language', switchSpellcheckLanguage)
-  bus.off('open-command-spellchecker-switch-language', openSpellcheckerLanguageCommand)
-  bus.off('replace-misspelling', replaceMisspelling)
   bus.off('language-changed', handleLanguageChanged)
 
   document.removeEventListener('keyup', keyup)

@@ -8,10 +8,7 @@ export const editorWinOptions = Object.freeze({
   minHeight: 350,
   webPreferences: {
     contextIsolation: false,
-    // WORKAROUND: We cannot enable spellcheck if it was disabled during
-    // renderer startup due to a bug in Electron (Electron#32755). We'll
-    // enable it always and set the HTML spelling attribute to false.
-    spellcheck: true,
+    spellcheck: false,
     nodeIntegration: true,
     webSecurity: false,
     // For the blog preview only; src/main/app refuses every other webview and
@@ -33,8 +30,7 @@ export const preferencesWinOptions = Object.freeze({
   height: 650,
   webPreferences: {
     contextIsolation: false,
-    // Always true to access native spellchecker.
-    spellcheck: true,
+    spellcheck: false,
     nodeIntegration: true,
     webSecurity: false,
     preload: path.join(__dirname, '../preload/index.js')

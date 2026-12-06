@@ -188,10 +188,6 @@
     "pasteAsPlainText": "Coller en texte brut",
     "insertParagraphBefore": "Insérer un paragraphe avant",
     "insertParagraphAfter": "Insérer un paragraphe après",
-    "spelling": "Orthographe...",
-    "changeLanguage": "Changer de langue...",
-    "addToDictionary": "Ajouter au dictionnaire",
-    "editDictionary": "Modifier le dictionnaire...",
     "sideBar": {
       "newFile": "Nouveau fichier",
       "newDirectory": "Nouveau dossier",
@@ -257,8 +253,7 @@
     "placeholder": "Tapez une commande à exécuter",
     "placeholders": {
       "selectOption": "Sélectionner une option",
-      "searchFileToOpen": "Rechercher un fichier à ouvrir",
-      "selectLanguage": "Sélectionner la langue"
+      "searchFileToOpen": "Rechercher un fichier à ouvrir"
     }
   },
   "exportSettings": {
@@ -376,7 +371,6 @@
         "view": "Affichage",
         "searcher": "Recherche",
         "watcher": "Surveillant",
-        "spelling": "Orthographe",
         "custom css": "CSS personnalisé"
       },
       "items": {
@@ -427,9 +421,6 @@
         "theme": "Sélectionner le thème utilisé dans MarkText",
         "autoSwitchTheme": "Ajuster automatiquement le thème de l'application selon le système",
         "customCss": "CSS personnalisé à appliquer au thème actuel",
-        "spellcheckerEnabled": "La vérification orthographique est-elle activée",
-        "spellcheckerNoUnderline": "Ne pas souligner les erreurs d'orthographe",
-        "spellcheckerLanguage": "La langue du vérificateur orthographique",
         "imageInsertAction": "Le comportement par défaut après insertion d'image depuis un dossier local",
         "imagePreferRelativeDirectory": "Préférer le répertoire d'image relatif",
         "imageRelativeDirectoryName": "Le nom du dossier d'image relatif",
@@ -448,7 +439,6 @@
       "general": "Général",
       "editor": "Éditeur",
       "markdown": "Markdown",
-      "spelling": "Orthographe",
       "theme": "Thème",
       "image": "Image",
       "keybindings": "Raccourcis clavier"
@@ -578,6 +568,9 @@
         "preferRelative": "Préférer le répertoire relatif",
         "relativeFolderName": "Nom du dossier relatif",
         "filenameNote": "Le nom de fichier sera généré automatiquement."
+      },
+      "uploader": {
+        "brewInstallCommand": "brew install picgo"
       }
     },
     "markdown": {
@@ -673,16 +666,6 @@
         "title": "Listes"
       }
     },
-    "spelling": {
-      "title": "Orthographe",
-      "enabled": "Activer la vérification orthographique",
-      "autoDetectLanguage": "Détection automatique de la langue",
-      "language": "Langue",
-      "noSuggestions": "Aucune suggestion",
-      "spellcheckerEnabled": "Vérificateur orthographique activé",
-      "spellcheckerNoUnderline": "Pas de soulignement pour les mots mal orthographiés",
-      "spellcheckerLanguage": "Langue du vérificateur orthographique"
-    },
     "theme": {
       "title": "Thème",
       "theme": "Thème",
@@ -745,23 +728,7 @@
         "unbind": "Délier"
       }
     },
-    "selectFont": "Sélectionner une police",
-    "spellchecker": {
-      "autoDetectDescription": "Détecter automatiquement la langue du document",
-      "autoDetectLanguage": "Détection automatique de la langue",
-      "customDictionary": {
-        "delete": "Supprimer",
-        "description": "Ajouter des mots personnalisés à votre dictionnaire personnel",
-        "noWordsAvailable": "Aucun mot disponible",
-        "options": "Options",
-        "title": "Dictionnaire personnalisé",
-        "word": "Mot"
-      },
-      "defaultLanguage": "Langue par défaut",
-      "enableSpellChecking": "Activer la vérification orthographique",
-      "hideMarksForErrors": "Masquer les marques d'erreurs orthographiques",
-      "title": "Vérification orthographique"
-    }
+    "selectFont": "Sélectionner une police"
   },
   "about": {
     "copyright": "Droits d'auteur",
@@ -911,9 +878,6 @@
     "utils": {
       "noUpdateResourceFile": "Aucun fichier de ressource de mise à jour",
       "todoUpdateCheck": "Vérification de mise à jour"
-    },
-    "spellchecker": {
-      "switchLanguage": "Changer de langue"
     }
   },
   "common": {
@@ -988,11 +952,6 @@
     "help": {
       "lineEndingAssertionError": "Erreur d'assertion de fin de ligne"
     }
-  },
-  "spellchecker": {
-    "failedToRemoveWord": "Échec de la suppression du mot du dictionnaire",
-    "failedToSwitchLanguage": "Échec du changement de langue du correcteur orthographique",
-    "unexpectedError": "Erreur inattendue du correcteur orthographique"
   },
   "quickInsert": {
     "basicBlock": "Bloc de base",
@@ -1212,16 +1171,6 @@
     "sourceCode": {
       "cursorNullComment": "Commentaire de curseur nul",
       "imageStructureDeletedComment": "Commentaire de structure d'image supprimée"
-    },
-    "spellcheck": {
-      "enabled": "Vérification orthographique activée",
-      "disabled": "Vérification orthographique désactivée",
-      "enabledError": "Erreur d'activation de la vérification orthographique",
-      "disabledError": "Erreur de désactivation de la vérification orthographique",
-      "errorSwitchingLanguage": "Erreur lors du changement de langue de vérification orthographique",
-      "languageMissing": "Langue de vérification orthographique manquante",
-      "switchError": "Erreur de changement de vérification orthographique",
-      "title": "Vérification orthographique"
     },
     "table": "tableau",
     "resizeTable": "Redimensionner le tableau",

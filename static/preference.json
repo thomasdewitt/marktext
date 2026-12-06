@@ -55,9 +55,6 @@
   "autoSwitchTheme": 2,
   "customCss": "",
 
-  "spellcheckerEnabled": false,
-  "spellcheckerNoUnderline": false,
-  "spellcheckerLanguage": "en-US",
 
   "sideBarVisibility": false,
   "tabBarVisibility": false,

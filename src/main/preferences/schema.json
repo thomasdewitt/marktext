@@ -334,22 +334,6 @@
     "type": "string",
     "default": ""
   },
-  "spellcheckerEnabled": {
-    "description": "Spelling--Whether spell checking is enabled.",
-    "type": "boolean",
-    "default": false
-  },
-  "spellcheckerNoUnderline": {
-    "description": "Spelling--Don't underline spelling mistakes.",
-    "type": "boolean",
-    "default": false
-  },
-  "spellcheckerLanguage": {
-    "description": "Spelling--The spell checker language",
-    "type": "string",
-    "pattern": "^[a-z]{2,3}(?:[-](?:[0-9]|[a-zA-Z]){2,}){0,2}$",
-    "default": "en-US"
-  },
   "imageInsertAction": {
     "description": "Image--The default behavior after insert image from local folder",
     "enum": [

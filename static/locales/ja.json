@@ -188,10 +188,6 @@
     "pasteAsPlainText": "プレーンテキストとして貼り付け",
     "insertParagraphBefore": "前に段落を挿入",
     "insertParagraphAfter": "後に段落を挿入",
-    "spelling": "スペルチェック...",
-    "changeLanguage": "言語を変更...",
-    "addToDictionary": "辞書に追加",
-    "editDictionary": "辞書を編集...",
     "sideBar": {
       "newFile": "新しいファイル",
       "newDirectory": "新しいフォルダ",
@@ -257,8 +253,7 @@
     "placeholder": "実行するコマンドを入力",
     "placeholders": {
       "selectOption": "オプションを選択",
-      "searchFileToOpen": "開くファイルを検索",
-      "selectLanguage": "言語を選択"
+      "searchFileToOpen": "開くファイルを検索"
     }
   },
   "exportSettings": {
@@ -376,7 +371,6 @@
         "view": "ビュー",
         "searcher": "検索",
         "watcher": "ウォッチャー",
-        "spelling": "スペリング",
         "custom css": "カスタムCSS"
       },
       "items": {
@@ -427,9 +421,6 @@
         "theme": "MarkTextで使用するテーマを選択",
         "autoSwitchTheme": "システムに応じてアプリケーションテーマを自動調整",
         "customCss": "現在のテーマに適用するカスタムCSS",
-        "spellcheckerEnabled": "スペルチェックが有効かどうか",
-        "spellcheckerNoUnderline": "スペルミスに下線を引かない",
-        "spellcheckerLanguage": "スペルチェッカーの言語",
         "imageInsertAction": "ローカルフォルダから画像を挿入した後のデフォルトの動作",
         "imagePreferRelativeDirectory": "相対画像ディレクトリを優先するかどうか",
         "imageRelativeDirectoryName": "相対画像フォルダ名",
@@ -448,7 +439,6 @@
       "general": "一般",
       "editor": "エディター",
       "markdown": "Markdown",
-      "spelling": "スペルチェック",
       "theme": "テーマ",
       "image": "画像",
       "keybindings": "キーバインド"
@@ -578,6 +568,9 @@
         "preferRelative": "相対ディレクトリを優先",
         "relativeFolderName": "相対フォルダ名",
         "filenameNote": "ファイル名は自動生成されます。"
+      },
+      "uploader": {
+        "brewInstallCommand": "brew install picgo"
       }
     },
     "markdown": {
@@ -673,16 +666,6 @@
         "title": "リスト"
       }
     },
-    "spelling": {
-      "title": "スペルチェック",
-      "enabled": "スペルチェックを有効",
-      "autoDetectLanguage": "言語を自動検出",
-      "language": "言語",
-      "noSuggestions": "提案なし",
-      "spellcheckerEnabled": "スペルチェック有効",
-      "spellcheckerNoUnderline": "スペルミスの単語に下線なし",
-      "spellcheckerLanguage": "スペルチェック言語"
-    },
     "theme": {
       "title": "テーマ",
       "theme": "テーマ",
@@ -745,23 +728,7 @@
         "unbind": "バインド解除"
       }
     },
-    "selectFont": "フォントを選択",
-    "spellchecker": {
-      "autoDetectDescription": "文書の言語を自動検出",
-      "autoDetectLanguage": "言語を自動検出",
-      "customDictionary": {
-        "delete": "削除",
-        "description": "個人辞書にカスタム単語を追加",
-        "noWordsAvailable": "利用可能な単語がありません",
-        "options": "オプション",
-        "title": "カスタム辞書",
-        "word": "単語"
-      },
-      "defaultLanguage": "デフォルト言語",
-      "enableSpellChecking": "スペルチェックを有効",
-      "hideMarksForErrors": "スペルエラーのマークを隠す",
-      "title": "スペルチェック"
-    }
+    "selectFont": "フォントを選択"
   },
   "about": {
     "copyright": "著作権",
@@ -911,9 +878,6 @@
     "utils": {
       "noUpdateResourceFile": "アップデートリソースファイルなし",
       "todoUpdateCheck": "アップデートチェック"
-    },
-    "spellchecker": {
-      "switchLanguage": "言語を切り替え"
     }
   },
   "common": {
@@ -988,11 +952,6 @@
     "help": {
       "lineEndingAssertionError": "改行コードアサーションエラー"
     }
-  },
-  "spellchecker": {
-    "failedToRemoveWord": "辞書から単語を削除できませんでした",
-    "failedToSwitchLanguage": "スペルチェック言語を切り替えできませんでした",
-    "unexpectedError": "予期しないスペルチェックエラー"
   },
   "quickInsert": {
     "basicBlock": "基本ブロック",
@@ -1212,16 +1171,6 @@
     "sourceCode": {
       "cursorNullComment": "カーソルnullコメント",
       "imageStructureDeletedComment": "画像構造削除コメント"
-    },
-    "spellcheck": {
-      "enabled": "スペルチェックが有効になりました",
-      "disabled": "スペルチェックが無効になりました",
-      "enabledError": "スペルチェックの有効化エラー",
-      "disabledError": "スペルチェックの無効化エラー",
-      "errorSwitchingLanguage": "スペルチェック言語の切り替えエラー",
-      "languageMissing": "スペルチェック言語が見つかりません",
-      "switchError": "スペルチェックの切り替えエラー",
-      "title": "スペルチェック"
     },
     "table": "表",
     "resizeTable": "表のサイズ変更",

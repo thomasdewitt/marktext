@@ -188,10 +188,6 @@
     "pasteAsPlainText": "Als reinen Text einfügen",
     "insertParagraphBefore": "Absatz davor einfügen",
     "insertParagraphAfter": "Absatz danach einfügen",
-    "spelling": "Rechtschreibung...",
-    "changeLanguage": "Sprache ändern...",
-    "addToDictionary": "Zum Wörterbuch hinzufügen",
-    "editDictionary": "Wörterbuch bearbeiten...",
     "sideBar": {
       "newFile": "Neue Datei",
       "newDirectory": "Neuer Ordner",
@@ -257,8 +253,7 @@
     "placeholder": "Befehl zum Ausführen eingeben",
     "placeholders": {
       "selectOption": "Option auswählen",
-      "searchFileToOpen": "Datei zum Öffnen suchen",
-      "selectLanguage": "Sprache auswählen"
+      "searchFileToOpen": "Datei zum Öffnen suchen"
     }
   },
   "exportSettings": {
@@ -376,7 +371,6 @@
         "view": "Ansicht",
         "searcher": "Suche",
         "watcher": "Watcher",
-        "spelling": "Rechtschreibung",
         "custom css": "Benutzerdefiniertes CSS"
       },
       "items": {
@@ -427,9 +421,6 @@
         "theme": "Das in MarkText verwendete Theme auswählen",
         "autoSwitchTheme": "Anwendungs-Theme automatisch an das System anpassen",
         "customCss": "Benutzerdefiniertes CSS für das aktuelle Theme",
-        "spellcheckerEnabled": "Ob Rechtschreibprüfung aktiviert ist",
-        "spellcheckerNoUnderline": "Rechtschreibfehler nicht unterstreichen",
-        "spellcheckerLanguage": "Die Rechtschreibprüfungs-Sprache",
         "imageInsertAction": "Das Standardverhalten nach dem Einfügen von Bildern aus einem lokalen Ordner",
         "imagePreferRelativeDirectory": "Ob das relative Bildverzeichnis bevorzugt werden soll",
         "imageRelativeDirectoryName": "Der relative Bildordner-Name",
@@ -448,7 +439,6 @@
       "general": "Allgemein",
       "editor": "Editor",
       "markdown": "Markdown",
-      "spelling": "Rechtschreibung",
       "theme": "Design",
       "image": "Bild",
       "keybindings": "Tastenkürzel"
@@ -578,6 +568,9 @@
         "preferRelative": "Relatives Verzeichnis bevorzugen",
         "relativeFolderName": "Name des relativen Ordners",
         "filenameNote": "Der Dateiname wird automatisch generiert."
+      },
+      "uploader": {
+        "brewInstallCommand": "brew install picgo"
       }
     },
     "markdown": {
@@ -673,16 +666,6 @@
         "title": "Listen"
       }
     },
-    "spelling": {
-      "title": "Rechtschreibung",
-      "enabled": "Rechtschreibprüfung aktivieren",
-      "autoDetectLanguage": "Sprache automatisch erkennen",
-      "language": "Sprache",
-      "noSuggestions": "Keine Vorschläge",
-      "spellcheckerEnabled": "Rechtschreibprüfung aktiviert",
-      "spellcheckerNoUnderline": "Keine Unterstreichung für falsch geschriebene Wörter",
-      "spellcheckerLanguage": "Rechtschreibprüfungssprache"
-    },
     "theme": {
       "title": "Design",
       "theme": "Design",
@@ -745,23 +728,7 @@
         "unbind": "Aufheben"
       }
     },
-    "selectFont": "Schrift auswählen",
-    "spellchecker": {
-      "autoDetectDescription": "Sprache des Dokuments automatisch erkennen",
-      "autoDetectLanguage": "Sprache automatisch erkennen",
-      "customDictionary": {
-        "delete": "Löschen",
-        "description": "Benutzerdefinierte Wörter zu Ihrem persönlichen Wörterbuch hinzufügen",
-        "noWordsAvailable": "Keine Wörter verfügbar",
-        "options": "Optionen",
-        "title": "Benutzerdefiniertes Wörterbuch",
-        "word": "Wort"
-      },
-      "defaultLanguage": "Standardsprache",
-      "enableSpellChecking": "Rechtschreibprüfung aktivieren",
-      "hideMarksForErrors": "Markierungen für Rechtschreibfehler ausblenden",
-      "title": "Rechtschreibprüfung"
-    }
+    "selectFont": "Schrift auswählen"
   },
   "about": {
     "copyright": "Urheberrecht",
@@ -911,9 +878,6 @@
     "utils": {
       "noUpdateResourceFile": "Keine Update-Ressourcendatei",
       "todoUpdateCheck": "Update-Überprüfung"
-    },
-    "spellchecker": {
-      "switchLanguage": "Sprache wechseln"
     }
   },
   "common": {
@@ -988,11 +952,6 @@
     "help": {
       "lineEndingAssertionError": "Zeilenendezeichen-Assertion-Fehler"
     }
-  },
-  "spellchecker": {
-    "failedToRemoveWord": "Wort konnte nicht aus dem Wörterbuch entfernt werden",
-    "failedToSwitchLanguage": "Rechtschreibprüfungssprache konnte nicht gewechselt werden",
-    "unexpectedError": "Unerwarteter Rechtschreibprüfungsfehler"
   },
   "quickInsert": {
     "basicBlock": "Grundblock",
@@ -1212,16 +1171,6 @@
     "sourceCode": {
       "cursorNullComment": "Cursor-Null-Kommentar",
       "imageStructureDeletedComment": "Bildstruktur-gelöscht-Kommentar"
-    },
-    "spellcheck": {
-      "enabled": "Rechtschreibprüfung aktiviert",
-      "disabled": "Rechtschreibprüfung deaktiviert",
-      "enabledError": "Fehler beim Aktivieren der Rechtschreibprüfung",
-      "disabledError": "Fehler beim Deaktivieren der Rechtschreibprüfung",
-      "errorSwitchingLanguage": "Fehler beim Wechseln der Rechtschreibprüfungssprache",
-      "languageMissing": "Rechtschreibprüfungssprache fehlt",
-      "switchError": "Rechtschreibprüfung Wechselfehler",
-      "title": "Rechtschreibprüfung"
     },
     "table": "Tabelle",
     "resizeTable": "Tabellengröße ändern",

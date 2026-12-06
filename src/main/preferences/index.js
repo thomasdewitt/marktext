@@ -52,9 +52,6 @@ class Preference extends EventEmitter {
         if (systemLanguage) {
           defaultSettings.language = systemLanguage
         }
-        // Default the spellchecker to en-US on first launch regardless of
-        // the UI language; users can change it from Settings afterwards.
-        defaultSettings.spellcheckerLanguage = 'en-US'
       }
     } catch (err) {
       log.error(err)

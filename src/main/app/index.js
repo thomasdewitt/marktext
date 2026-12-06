@@ -12,7 +12,6 @@ import { normalizeMarkdownPath } from '../filesystem/markdown'
 import { registerKeyboardListeners } from '../keyboard'
 import { selectTheme } from '../menu/actions/theme'
 import { dockMenu } from '../menu/templates'
-import registerSpellcheckerListeners from '../spellchecker'
 import { watchers } from '../utils/imagePathAutoComplement'
 import { WindowType } from '../windows/base'
 import EditorWindow from '../windows/editor'
@@ -445,7 +444,6 @@ class App {
 
   _listenForIpcMain() {
     registerKeyboardListeners()
-    registerSpellcheckerListeners()
 
     // Renderer asks main for the active language code.
     ipcMain.on('mt::get-current-language', (event) => {

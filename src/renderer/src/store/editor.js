@@ -1649,14 +1649,6 @@ export const useEditorStore = defineStore('editor', {
       ipc.subscribe('mt::cm-insert-paragraph', (_, location) => {
         bus.emit('insertParagraph', location)
       })
-
-      // Spelling
-      ipc.subscribe('mt::spelling-replace-misspelling', (_, info) => {
-        bus.emit('replace-misspelling', info)
-      })
-      ipc.subscribe('mt::spelling-show-switch-language', () => {
-        bus.emit('open-command-spellchecker-switch-language')
-      })
     },
 
     TEAR_DOWN_IPC() {

@@ -10,7 +10,6 @@ import { TITLE_BAR_HEIGHT, editorWinOptions, isLinux, isOsx } from '../config'
 import { showEditorContextMenu } from '../contextMenu/editor'
 import { t } from '../i18n'
 import { loadMarkdownFile } from '../filesystem/markdown'
-import { switchLanguage } from '../spellchecker'
 
 class EditorWindow extends BaseWindow {
   /**
@@ -59,9 +58,7 @@ class EditorWindow extends BaseWindow {
       theme,
       sideBarVisibility,
       tabBarVisibility,
-      sourceCodeModeEnabled,
-      spellcheckerEnabled,
-      spellcheckerLanguage
+      sourceCodeModeEnabled
     } = preferences.getAll()
 
     // Enable native or custom/frameless window and titlebar
@@ -73,28 +70,17 @@ class EditorWindow extends BaseWindow {
     }
 
     winOptions.backgroundColor = this._getPreferredBackgroundColor(theme)
-    if (env.disableSpellcheck) {
-      winOptions.webPreferences.spellcheck = false
-    }
 
     let win = (this.browserWindow = new BrowserWindow(winOptions))
 
     remoteEnable(win.webContents)
     this.id = win.id
 
-    if (spellcheckerEnabled && !isOsx) {
-      try {
-        switchLanguage(win, spellcheckerLanguage)
-      } catch (error) {
-        log.error('Unable to set spell checker language on startup:', error)
-      }
-    }
-
     // Create a menu for the current window
     appMenu.addEditorMenu(win, { sourceCodeModeEnabled })
 
     win.webContents.on('context-menu', (event, params) => {
-      showEditorContextMenu(win, event, params, preferences.getItem('spellcheckerEnabled'))
+      showEditorContextMenu(win, event, params)
     })
 
     win.webContents.once('did-finish-load', () => {

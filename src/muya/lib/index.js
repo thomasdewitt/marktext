@@ -499,12 +499,6 @@ class Muya {
       }
     }
 
-    // Set spellcheck container attribute
-    const spellcheckEnabled = options.spellcheckEnabled
-    if (typeof spellcheckEnabled !== 'undefined') {
-      this.container.setAttribute('spellcheck', !!spellcheckEnabled)
-    }
-
     if (options.bulletListMarker) {
       this.contentState.turndownConfig.bulletListMarker = options.bulletListMarker
     }
@@ -517,37 +511,6 @@ class Muya {
 
   hideAllFloatTools() {
     return this.keyboard.hideAllFloatTools()
-  }
-
-  /**
-   * Replace the word range with the given replacement.
-   *
-   * @param {*} line A line block reference of the line that contains the word to
-   *                 replace - must be a valid reference!
-   * @param {*} wordCursor The range of the word to replace (line: "abc >foo< abc"
-   *                       whereas `>`/`<` is start and end of `wordCursor`). This
-   *                       range is replaced by `replacement`.
-   * @param {string} replacement The replacement.
-   * @param {boolean} setCursor Shoud we update the editor cursor?
-   */
-  replaceWordInline(line, wordCursor, replacement, setCursor = false) {
-    this.contentState.replaceWordInline(line, wordCursor, replacement, setCursor)
-  }
-
-  /**
-   * Replace the current selected word with the given replacement.
-   *
-   * NOTE: Unsafe method because exacly one word have to be selected. This
-   * is currently used to replace a misspelled word in MarkText that was selected
-   * by Chromium.
-   *
-   * @param {string} word The old word that should be replaced. The whole word must be selected.
-   * @param {string} replacement The word to replace the selecte one.
-   * @returns {boolean} True on success.
-   */
-  _replaceCurrentWordInlineUnsafe(word, replacement) {
-    // __MARKTEXT_PATCH__
-    return this.contentState._replaceCurrentWordInlineUnsafe(word, replacement)
   }
 
   destroy() {
@@ -575,7 +538,7 @@ class Muya {
  * [ensureContainerDiv ensure container element is div]
  */
 function getContainer(originContainer, options) {
-  const { hideQuickInsertHint, spellcheckEnabled } = options
+  const { hideQuickInsertHint } = options
   const container = document.createElement('div')
   const rootDom = document.createElement('div')
   const attrs = originContainer.attributes
@@ -591,9 +554,7 @@ function getContainer(originContainer, options) {
   container.setAttribute('contenteditable', true)
   container.setAttribute('autocorrect', false)
   container.setAttribute('autocomplete', 'off')
-  // NOTE: The browser is not able to correct misspelled words words without
-  // a custom implementation like in MarkText.
-  container.setAttribute('spellcheck', !!spellcheckEnabled)
+  container.setAttribute('spellcheck', false)
   container.appendChild(rootDom)
   originContainer.replaceWith(container)
   return container

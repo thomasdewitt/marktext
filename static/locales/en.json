@@ -190,10 +190,6 @@
     "pasteAsPlainText": "Paste as Plain Text",
     "insertParagraphBefore": "Insert Paragraph Before",
     "insertParagraphAfter": "Insert Paragraph After",
-    "spelling": "Spelling...",
-    "changeLanguage": "Change Language...",
-    "addToDictionary": "Add to Dictionary",
-    "editDictionary": "Edit Dictionary...",
     "sideBar": {
       "newFile": "New File",
       "newDirectory": "New Directory",
@@ -273,8 +269,7 @@
     "placeholder": "Type a command to execute",
     "placeholders": {
       "selectOption": "Select an option",
-      "searchFileToOpen": "Search file to open",
-      "selectLanguage": "Select a language to switch to"
+      "searchFileToOpen": "Search file to open"
     }
   },
   "exportSettings": {
@@ -434,7 +429,6 @@
         "view": "View",
         "searcher": "Searcher",
         "watcher": "Watcher",
-        "spelling": "Spelling",
         "custom css": "Custom CSS"
       },
       "items": {
@@ -485,9 +479,6 @@
         "theme": "Select the theme used in MarkText",
         "autoSwitchTheme": "Automatically adjust application theme according system",
         "customCss": "Custom CSS to apply to the current theme",
-        "spellcheckerEnabled": "Whether spell checking is enabled",
-        "spellcheckerNoUnderline": "Don't underline spelling mistakes",
-        "spellcheckerLanguage": "The spell checker language",
         "imageInsertAction": "The default behavior after insert image from local folder",
         "imagePreferRelativeDirectory": "Whether to prefer the relative image directory",
         "imageRelativeDirectoryName": "The relative image folder name",
@@ -506,7 +497,6 @@
       "general": "General",
       "editor": "Editor",
       "markdown": "Markdown",
-      "spelling": "Spelling",
       "theme": "Theme",
       "image": "Image",
       "keybindings": "Keybindings"
@@ -731,16 +721,6 @@
         "title": "Lists"
       }
     },
-    "spelling": {
-      "title": "Spelling",
-      "enabled": "Enable spell checker",
-      "autoDetectLanguage": "Auto detect language",
-      "language": "Language",
-      "noSuggestions": "No suggestions",
-      "spellcheckerEnabled": "Enable spell checker",
-      "spellcheckerNoUnderline": "No underline for misspelled words",
-      "spellcheckerLanguage": "Spell checker language"
-    },
     "theme": {
       "title": "Theme",
       "theme": "Theme",
@@ -803,23 +783,7 @@
         "unbind": "Unbind"
       }
     },
-    "selectFont": "Select Font",
-    "spellchecker": {
-      "autoDetectDescription": "Automatically detect document language",
-      "autoDetectLanguage": "Auto-detect language",
-      "customDictionary": {
-        "delete": "Delete",
-        "description": "Add custom words to your personal dictionary",
-        "noWordsAvailable": "No words available",
-        "options": "Options",
-        "title": "Custom Dictionary",
-        "word": "Word"
-      },
-      "defaultLanguage": "Default language",
-      "enableSpellChecking": "Enable spell checking",
-      "hideMarksForErrors": "Hide marks for spelling errors",
-      "title": "Spell Checker"
-    }
+    "selectFont": "Select Font"
   },
   "edit": {
     "undo": "Undo",
@@ -977,9 +941,6 @@
     "utils": {
       "noUpdateResourceFile": "No update resource file",
       "todoUpdateCheck": "Check for updates"
-    },
-    "spellchecker": {
-      "switchLanguage": "Switch Language"
     }
   },
   "common": {
@@ -1061,11 +1022,6 @@
     "help": {
       "lineEndingAssertionError": "Line ending assertion error"
     }
-  },
-  "spellchecker": {
-    "failedToRemoveWord": "Failed to remove word from dictionary",
-    "failedToSwitchLanguage": "Failed to switch spellchecker language",
-    "unexpectedError": "Unexpected spellchecker error"
   },
   "quickInsert": {
     "basicBlock": "Basic Block",
@@ -1275,16 +1231,6 @@
     "sourceCode": {
       "cursorNullComment": "Cursor null comment",
       "imageStructureDeletedComment": "Image structure deleted comment"
-    },
-    "spellcheck": {
-      "disabledError": "Spellcheck disabled error",
-      "errorSwitchingLanguage": "Error switching spellcheck language",
-      "languageMissing": "Spellcheck language missing",
-      "switchError": "Spellcheck switch error",
-      "title": "Spellcheck",
-      "disabled": "Spellcheck disabled",
-      "enabled": "Spellcheck enabled",
-      "enabledError": "Error enabling spellcheck"
     },
     "table": "table",
     "resizeTable": "Resize Table",

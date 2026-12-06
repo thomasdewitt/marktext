@@ -188,10 +188,6 @@
     "pasteAsPlainText": "貼上為純文字",
     "insertParagraphBefore": "在前面插入段落",
     "insertParagraphAfter": "在後面插入段落",
-    "spelling": "拼字檢查…",
-    "changeLanguage": "變更語言…",
-    "addToDictionary": "加入字典",
-    "editDictionary": "編輯字典…",
     "sideBar": {
       "newFile": "新建檔案",
       "newDirectory": "新建資料夾",
@@ -257,8 +253,7 @@
     "placeholder": "輸入要執行的命令",
     "placeholders": {
       "selectOption": "選擇選項",
-      "searchFileToOpen": "搜尋要開啟的檔案",
-      "selectLanguage": "選擇語言"
+      "searchFileToOpen": "搜尋要開啟的檔案"
     }
   },
   "exportSettings": {
@@ -376,7 +371,6 @@
         "view": "檢視",
         "searcher": "搜尋器",
         "watcher": "監聽器",
-        "spelling": "拼字",
         "custom css": "自訂 CSS"
       },
       "items": {
@@ -427,9 +421,6 @@
         "theme": "選擇 MarkText 中使用的主題",
         "autoSwitchTheme": "根據系統自動調整應用程式主題",
         "customCss": "套用到當前主題的自訂 CSS",
-        "spellcheckerEnabled": "是否啟用拼字檢查",
-        "spellcheckerNoUnderline": "不要為拼字錯誤加上底線",
-        "spellcheckerLanguage": "拼字檢查器語言",
         "imageInsertAction": "從本地資料夾插入圖片後的預設行為",
         "imagePreferRelativeDirectory": "是否首選相對圖片目錄",
         "imageRelativeDirectoryName": "相對圖片資料夾名稱",
@@ -448,7 +439,6 @@
       "general": "一般",
       "editor": "編輯器",
       "markdown": "Markdown",
-      "spelling": "拼字",
       "theme": "主題",
       "image": "圖片",
       "keybindings": "按鍵綁定"
@@ -578,6 +568,9 @@
         "preferRelative": "偏好相對目錄",
         "relativeFolderName": "相對資料夾名稱",
         "filenameNote": "檔案名稱將自動產生。"
+      },
+      "uploader": {
+        "brewInstallCommand": "brew install picgo"
       }
     },
     "markdown": {
@@ -673,16 +666,6 @@
         "title": "清單"
       }
     },
-    "spelling": {
-      "title": "拼字",
-      "enabled": "啟用拼字檢查",
-      "autoDetectLanguage": "自動偵測語言",
-      "language": "語言",
-      "noSuggestions": "無建議",
-      "spellcheckerEnabled": "啟用拼字檢查",
-      "spellcheckerNoUnderline": "拼錯單字不加底線",
-      "spellcheckerLanguage": "拼字檢查語言"
-    },
     "theme": {
       "title": "主題",
       "theme": "主題",
@@ -745,23 +728,7 @@
         "unbind": "解除綁定"
       }
     },
-    "selectFont": "選擇字型",
-    "spellchecker": {
-      "autoDetectDescription": "自動偵測文件語言",
-      "autoDetectLanguage": "自動偵測語言",
-      "customDictionary": {
-        "delete": "刪除",
-        "description": "將自訂單字加入您的個人字典",
-        "noWordsAvailable": "沒有可用的單字",
-        "options": "選項",
-        "title": "自訂字典",
-        "word": "單字"
-      },
-      "defaultLanguage": "預設語言",
-      "enableSpellChecking": "啟用拼字檢查",
-      "hideMarksForErrors": "隱藏拼字錯誤標記",
-      "title": "拼字檢查"
-    }
+    "selectFont": "選擇字型"
   },
   "about": {
     "copyright": "版權",
@@ -911,9 +878,6 @@
     "utils": {
       "noUpdateResourceFile": "沒有更新資源檔案",
       "todoUpdateCheck": "檢查更新"
-    },
-    "spellchecker": {
-      "switchLanguage": "切換語言"
     }
   },
   "common": {
@@ -988,11 +952,6 @@
     "help": {
       "lineEndingAssertionError": "行結束符斷言錯誤"
     }
-  },
-  "spellchecker": {
-    "failedToRemoveWord": "從字典中移除單字失敗",
-    "failedToSwitchLanguage": "切換拼字檢查語言失敗",
-    "unexpectedError": "意外的拼字檢查錯誤"
   },
   "quickInsert": {
     "header": "標題",
@@ -1220,16 +1179,6 @@
     "sourceCode": {
       "cursorNullComment": "游標空值註解",
       "imageStructureDeletedComment": "圖片結構已刪除註解"
-    },
-    "spellcheck": {
-      "enabled": "拼字檢查已啟用",
-      "disabled": "拼字檢查已停用",
-      "enabledError": "拼字檢查啟用錯誤",
-      "disabledError": "拼字檢查停用錯誤",
-      "errorSwitchingLanguage": "切換拼字檢查語言時發生錯誤",
-      "languageMissing": "拼字檢查語言遺失",
-      "switchError": "拼字檢查切換錯誤",
-      "title": "拼字檢查"
     },
     "table": "表格",
     "resizeTable": "調整表格大小",
