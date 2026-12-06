@@ -567,36 +567,6 @@ export const useEditorStore = defineStore('editor', {
       })
     },
 
-    ASK_FOR_SAVE_ALL(closeTabs) {
-      const { tabs } = this
-      const projectStore = useProjectStore()
-      const unsavedFiles = tabs
-        .filter((file) => !(file.isSaved && /[^\n]/.test(file.markdown)))
-        .map((file) => {
-          const { id, filename, pathname, markdown } = file
-          const options = getOptionsFromState(file)
-          return {
-            id,
-            filename,
-            pathname,
-            markdown,
-            options,
-            defaultPath: getRootFolderFromState(projectStore)
-          }
-        })
-
-      if (closeTabs) {
-        if (unsavedFiles.length) {
-          this.CLOSE_TABS(tabs.filter((f) => f.isSaved).map((f) => f.id))
-          window.electron.ipcRenderer.send('mt::save-and-close-tabs', deepClone(unsavedFiles))
-        } else {
-          this.CLOSE_TABS(tabs.map((f) => f.id))
-        }
-      } else {
-        window.electron.ipcRenderer.send('mt::save-tabs', deepClone(unsavedFiles))
-      }
-    },
-
     LISTEN_FOR_MOVE_TO() {
       const projectStore = useProjectStore()
       ipc.subscribe('mt::editor-move-file', () => {

@@ -265,26 +265,6 @@ const removePrintServiceFromWindow = (win) => {
 
 // --- events -----------------------------------
 
-ipcMain.on('mt::save-tabs', async (e, unsavedFiles) => {
-  try {
-    await Promise.all(
-      unsavedFiles.map((file) =>
-        handleResponseForSave(
-          e,
-          file.id,
-          file.filename,
-          file.pathname,
-          file.markdown,
-          file.options,
-          file.defaultPath
-        )
-      )
-    )
-  } catch (err) {
-    log.error(err)
-  }
-})
-
 ipcMain.on('mt::save-and-close-tabs', async (e, unsavedFiles) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   const userResult = await showUnsavedFilesMessage(win, unsavedFiles)
