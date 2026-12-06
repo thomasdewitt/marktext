@@ -4,7 +4,7 @@
 // them) and asks `inlineMath` how to show it. The answer is either one widget
 // that replaces the whole formula, or, when the selection touches the formula
 // or KaTeX cannot render it, marks over the source: the delimiters as
-// `mt-syntax`, the TeX as `mt-math`. The source is never changed and no error
+// `mt-syntax`, the TeX as `mt-tex`. The source is never changed and no error
 // is shown; a formula that does not render simply stays source.
 //
 // Used by the LaTeX layer for `$…$` and `\(…\)`, and written so the Markdown
@@ -114,7 +114,7 @@ export const inlineMath = (state, { from, to, contentFrom, contentTo }, macros =
 export const mathSource = (from, to, contentFrom, contentTo) => {
   const specs = []
   if (contentFrom > from) specs.push({ from, to: contentFrom, class: 'mt-syntax' })
-  if (contentTo > contentFrom) specs.push({ from: contentFrom, to: contentTo, class: 'mt-math' })
+  if (contentTo > contentFrom) specs.push({ from: contentFrom, to: contentTo, class: 'mt-tex' })
   if (to > contentTo) specs.push({ from: contentTo, to, class: 'mt-syntax' })
   return specs
 }

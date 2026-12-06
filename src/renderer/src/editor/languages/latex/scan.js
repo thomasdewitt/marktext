@@ -54,7 +54,15 @@ export const HEADING_DEPTH = { part: 0, chapter: 1, section: 2, subsection: 3, s
 // copernicus.cls's numbered sections that take no title argument.
 const NAMED_HEADINGS = { introduction: 'Introduction', conclusions: 'Conclusions' }
 
-const TEXT_STYLE = { emph: 'mt-em', textit: 'mt-em', textsl: 'mt-em', textbf: 'mt-strong', texttt: 'mt-mono' }
+const TEXT_STYLE = {
+  emph: 'mt-em',
+  textit: 'mt-em',
+  textsl: 'mt-em',
+  textbf: 'mt-strong',
+  texttt: 'mt-mono',
+  underline: 'mt-underline',
+  uline: 'mt-underline'
+}
 // Old-style declarations that style the rest of their group: {\em ...}, {\bf ...}
 const DECLARATION_STYLE = {
   em: 'mt-em',
@@ -335,7 +343,7 @@ export const scanLine = (text, start, out = null) => {
       if (out) out.push({ from: mathFrom, to: end, math: { contentFrom: mathContent, contentTo: at } })
     } else {
       // Opened on a line above: shown as source, never rendered.
-      mark(0, at, 'mt-math')
+      mark(0, at, 'mt-tex')
       mark(at, end, 'mt-syntax')
     }
     mathFrom = -1
@@ -346,7 +354,7 @@ export const scanLine = (text, start, out = null) => {
   const closeDisplay = (at, end) => {
     if (displayFrom >= 0 && !sourceLine) {
       mark(displayFrom, displayFrom + 2, 'mt-syntax')
-      mark(displayFrom + 2, at, 'mt-math')
+      mark(displayFrom + 2, at, 'mt-tex')
       mark(at, end, 'mt-syntax')
     }
     displayFrom = -1
@@ -472,11 +480,11 @@ export const scanLine = (text, start, out = null) => {
     }
     if (state.math) {
       if (mathFrom >= 0) mark(mathFrom, mathContent, 'mt-syntax')
-      mark(mathFrom >= 0 ? mathContent : 0, commentFrom, 'mt-math')
+      mark(mathFrom >= 0 ? mathContent : 0, commentFrom, 'mt-tex')
     }
     if (state.mode === 'display' && displayFrom >= 0 && !sourceLine) {
       mark(displayFrom, displayFrom + 2, 'mt-syntax')
-      mark(displayFrom + 2, commentFrom, 'mt-math')
+      mark(displayFrom + 2, commentFrom, 'mt-tex')
     }
     if (sourceLine) out.push({ line: 'mt-source' })
   }

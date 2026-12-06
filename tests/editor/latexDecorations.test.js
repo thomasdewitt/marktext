@@ -54,10 +54,10 @@ describe('LaTeX layer: prose and inline markup', () => {
     ])
   })
 
-  it('dims \\underline, which has no style of its own, and leaves its text as prose', () => {
+  it('underlines the text of \\underline', () => {
     expect(decorated(latexState('\\underline{this}'))).toEqual([
-      ['\\underline', 'mt-syntax'],
-      ['{', 'mt-syntax'],
+      ['\\underline{', 'mt-syntax'],
+      ['this', 'mt-underline'],
       ['}', 'mt-syntax']
     ])
   })
@@ -140,7 +140,7 @@ describe('LaTeX layer: inline math', () => {
     for (const caret of [open, open + 3, close]) {
       expect(decorated(latexState(sentence, caret))).toEqual([
         ['$', 'mt-syntax'],
-        ['\\varepsilon', 'mt-math'],
+        ['\\varepsilon', 'mt-tex'],
         ['$', 'mt-syntax']
       ])
     }
@@ -149,7 +149,7 @@ describe('LaTeX layer: inline math', () => {
 
   it('shows the source when a selection range overlaps the formula', () => {
     const state = latexState(sentence).update({ selection: { anchor: 2, head: 12 } }).state
-    expect(decorated(state).map(([, what]) => what)).toEqual(['mt-syntax', 'mt-math', 'mt-syntax'])
+    expect(decorated(state).map(([, what]) => what)).toEqual(['mt-syntax', 'mt-tex', 'mt-syntax'])
   })
 
   it('renders \\(…\\) the same way', () => {
@@ -186,10 +186,10 @@ describe('LaTeX layer: inline math', () => {
   it('leaves a formula KaTeX cannot render as source styled as math, with no error shown', () => {
     expect(decorated(latexState('so $\\undefinedmacro{x}$ and $a^$ hold', 0))).toEqual([
       ['$', 'mt-syntax'],
-      ['\\undefinedmacro{x}', 'mt-math'],
+      ['\\undefinedmacro{x}', 'mt-tex'],
       ['$', 'mt-syntax'],
       ['$', 'mt-syntax'],
-      ['a^', 'mt-math'],
+      ['a^', 'mt-tex'],
       ['$', 'mt-syntax']
     ])
   })
@@ -197,7 +197,7 @@ describe('LaTeX layer: inline math', () => {
   it('does not render an empty formula, which would leave nothing to see', () => {
     expect(decorated(latexState('a $ $ b', 0))).toEqual([
       ['$', 'mt-syntax'],
-      [' ', 'mt-math'],
+      [' ', 'mt-tex'],
       ['$', 'mt-syntax']
     ])
   })
@@ -209,7 +209,7 @@ describe('LaTeX layer: inline math', () => {
   it('shows a formula being typed, still open, as math to the end of the line', () => {
     expect(decorated(latexState('the flux $\\varepsilon is'))).toEqual([
       ['$', 'mt-syntax'],
-      ['\\varepsilon is', 'mt-math']
+      ['\\varepsilon is', 'mt-tex']
     ])
   })
 
@@ -218,8 +218,8 @@ describe('LaTeX layer: inline math', () => {
     const result = decorated(state)
     expect(result.slice(0, 4)).toEqual([
       ['$', 'mt-syntax'],
-      ['x +', 'mt-math'],
-      ['y', 'mt-math'],
+      ['x +', 'mt-tex'],
+      ['y', 'mt-tex'],
       ['$', 'mt-syntax']
     ])
     expect(result.at(-1)).toEqual(['$f$', 'widget f'])
@@ -264,7 +264,7 @@ describe('LaTeX layer: source blocks', () => {
     const state = latexState('so that \\[ x = 1 \\] holds', 0)
     expect(decorated(state)).toEqual([
       ['\\[', 'mt-syntax'],
-      [' x = 1 ', 'mt-math'],
+      [' x = 1 ', 'mt-tex'],
       ['\\]', 'mt-syntax']
     ])
   })

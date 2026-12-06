@@ -103,10 +103,11 @@ LaTeX look like one editor:
 | `mt-source` (line) | a line shown as code: monospace, tinted background. Environments, display math, tables, raw HTML |
 | `mt-syntax` | markup that is not content: command names, braces, `**`, `$`. Dimmed |
 | `mt-h1` … `mt-h4` | heading text |
-| `mt-em`, `mt-strong`, `mt-mono` | emphasis, bold, verbatim |
+| `mt-em`, `mt-strong`, `mt-mono`, `mt-underline` | emphasis, bold, verbatim, underline |
 | `mt-chip` | a citation or cross-reference key |
 | `mt-comment` | a comment |
 | `mt-math` | an inline math widget |
+| `mt-tex` | the TeX of a formula shown as source (being edited, not renderable, or display math inside a paragraph) |
 
 Everything not marked is prose, in the reading font.
 

@@ -8,10 +8,13 @@
 //                        Environments, display math, tables, raw HTML.
 //   mt-syntax            markup that is not content (\emph, braces, **, $)
 //   mt-h1 … mt-h4        heading text
-//   mt-em mt-strong mt-mono
+//   mt-em mt-strong mt-mono mt-underline
 //   mt-chip              a citation or cross-reference key
 //   mt-comment
 //   mt-math              a rendered inline formula (a widget)
+//   mt-tex               the TeX of a formula shown as source: one being
+//                        edited, one that cannot be rendered, display math
+//                        inside a paragraph
 //   mt-flash (a line)    the line a jump landed on, for a moment
 //
 // Colours come from the app theme's CSS variables. Fonts and sizes come from
@@ -52,7 +55,9 @@ export const theme = EditorView.theme({
     fontFamily: CODE_FONT,
     fontSize: '0.875em',
     backgroundColor: 'var(--codeBlockBgColor)',
-    padding: '0 10px'
+    // The band is wider than the text column, so that the code itself starts
+    // where the prose does.
+    boxShadow: '-10px 0 0 var(--codeBlockBgColor), 10px 0 0 var(--codeBlockBgColor)'
   },
   '.mt-syntax': { color: 'var(--editorColor40)' },
   '.mt-comment': { color: 'var(--editorColor40)', fontStyle: 'italic' },
@@ -71,7 +76,9 @@ export const theme = EditorView.theme({
     borderRadius: '3px',
     padding: '1px 3px'
   },
+  '.mt-underline': { textDecoration: 'underline', textDecorationColor: 'var(--editorColor40)' },
   '.mt-math': { cursor: 'text' },
+  '.mt-tex': { fontFamily: CODE_FONT, fontSize: '0.875em', color: 'var(--editorColor80)' },
   '.mt-flash': { animation: 'mt-flash 1.4s ease-out' },
   '@keyframes mt-flash': {
     from: { backgroundColor: 'rgba(255, 196, 0, 0.3)' },

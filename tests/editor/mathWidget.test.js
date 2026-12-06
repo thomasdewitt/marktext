@@ -49,7 +49,7 @@ describe('inline math widget', () => {
   it('marks source math as delimiters and TeX', () => {
     expect(mathSource(3, 6, 4, 5)).toEqual([
       { from: 3, to: 4, class: 'mt-syntax' },
-      { from: 4, to: 5, class: 'mt-math' },
+      { from: 4, to: 5, class: 'mt-tex' },
       { from: 5, to: 6, class: 'mt-syntax' }
     ])
   })
