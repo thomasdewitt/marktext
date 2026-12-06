@@ -2,6 +2,9 @@ import { normal, gfm, pedantic } from './blockRules'
 import options from './options'
 import { splitCells, rtrim, getUniqueId } from './utils'
 
+// A fenced code block, from its opening fence to a closing fence of the same kind.
+const FENCED_CODE = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[`~]*[ \t]*$/gm
+
 /**
  * Block Lexer
  */
@@ -341,6 +344,9 @@ Lexer.prototype.token = function (src, top) {
       let prevNext = true
       let listItemIndices = []
       let isTaskList = false
+      // The index of the first item of the list being read: a change of marker starts
+      // a new list partway through `cap`, which is tight or loose on its own.
+      let listStart = 0
 
       // Get each top-level item.
       cap = cap[0].match(this.rules.item)
@@ -348,6 +354,8 @@ Lexer.prototype.token = function (src, top) {
       i = 0
 
       for (; i < l; i++) {
+        // `i` jumps to the end when the rest of `cap` is handed back to be read again.
+        const index = i
         const itemWithBullet = cap[i]
         item = itemWithBullet
         let newIsTaskListItem = false
@@ -403,6 +411,10 @@ Lexer.prototype.token = function (src, top) {
           bull = newBull
           isOrdered = newIsOrdered
           isTaskList = newIsTaskListItem
+          listStart = i
+          next = false
+          prevNext = true
+          listItemIndices = []
           this.tokens.push({
             type: 'list_start',
             ordered: isOrdered,
@@ -432,28 +444,23 @@ Lexer.prototype.token = function (src, top) {
           }
         }
 
-        let prevItem = ''
-        if (i === 0) {
-          prevItem = item
-        } else {
-          prevItem = cap[i - 1]
-        }
-
         // Determine whether item is loose or not. If previous item is loose
         // this item is also loose.
         // A list is loose if any of its constituent list items are separated by blank lines,
         // or if any of its constituent list items directly contain two block-level elements with a blank line between them.
-        // loose = next = next || /^ *([*+-]|\d{1,9}(?:\.|\)))( +\S+\n\n(?!\s*$)|\n\n(?!\s*$))/.test(itemWithBullet)
-        loose = next = next || /\n\n(?!\s*$)/.test(item)
-        // Check if previous line ends with a new line.
-        if (!loose && (i !== 0 || l > 1) && prevItem.length !== 0 && prevItem.charAt(prevItem.length - 1) === '\n') {
+        // Blank lines inside a fenced code block are the code's, and do not count; the
+        // block itself still does (a blank line before it separates two blocks).
+        loose = next = next || /\n\n(?!\s*$)/.test(item.replace(FENCED_CODE, '```'))
+        // A blank line after the previous item of this list (its text then ends with a
+        // newline) makes the list loose; the items before are updated below.
+        if (!loose && index > listStart && cap[index - 1].endsWith('\n')) {
           loose = next = true
         }
 
         // A list is either loose or tight, so update previous list items but not nested list items.
         if (next && prevNext !== next) {
-          for (const index of listItemIndices) {
-            this.tokens[index].type = 'loose_item_start'
+          for (const tokenIndex of listItemIndices) {
+            this.tokens[tokenIndex].type = 'loose_item_start'
           }
           listItemIndices = []
         }

@@ -33,7 +33,11 @@ class ExportMarkdown {
     return this.translateBlocks2Markdown(this.blocks)
   }
 
-  translateBlocks2Markdown (blocks, indent = '', listIndent = '') {
+  /**
+   * `tightItem`: the blocks are the content of a tight list item. A fenced code block
+   * there follows the item's text with no blank line, which would make the list loose.
+   */
+  translateBlocks2Markdown (blocks, indent = '', listIndent = '', tightItem = false) {
     const result = []
 
     for (const block of blocks) {
@@ -118,7 +122,9 @@ class ExportMarkdown {
           break
         }
         case 'pre': {
-          this.insertLineBreak(result, indent)
+          if (!tightItem || block.functionType !== 'fencecode') {
+            this.insertLineBreak(result, indent)
+          }
           if (block.functionType === 'frontmatter') {
             result.push(this.normalizeFrontMatter(block, indent))
           } else {
@@ -365,7 +371,8 @@ class ExportMarkdown {
     }
 
     result.push(`${indent}${itemMarker}`)
-    result.push(this.translateBlocks2Markdown(children, newIndent, listIndent).substring(newIndent.length))
+    const tight = !block.isLooseListItem
+    result.push(this.translateBlocks2Markdown(children, newIndent, listIndent, tight).substring(newIndent.length))
     return result.join('')
   }
 
