@@ -32,7 +32,7 @@ Things that have cost time in specs:
 
 `./build-and-install.sh` builds for the machine it runs on and installs the result (`/opt/MarkText` on Linux, `/Applications/MarkText.app` on macOS).
 
-- Fedora: rpm packaging does not work (electron-builder's bundled fpm is too old for rpm 6), so the script installs the unpacked build. It needs the X11 and libsecret development headers for the native modules (`libX11-devel libxkbfile-devel libsecret-devel`).
+- Fedora: rpm packaging does not work (electron-builder's bundled fpm is too old for rpm 6), so the script installs the unpacked build. It needs the X11 development headers for `native-keymap`, the one native module (`libX11-devel libxkbfile-devel`).
 - macOS: `native-keymap` needs C++20; if it fails to compile, add `'cflags_cc': ['-std=c++20']` and the matching `xcode_settings` to `node_modules/native-keymap/binding.gyp` and run `npm run rebuild-native`. The Developer ID certificate has expired, so the script signs ad hoc; without a signature Apple Silicon reports the app as damaged.
 - `npm start` runs the built app without packaging it; `npm run dev` runs it with hot reload.
 
