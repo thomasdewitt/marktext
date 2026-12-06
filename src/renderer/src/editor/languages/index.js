@@ -2,7 +2,11 @@
 // A layer is what makes source read as formatted text; a kind without one is
 // shown as it is.
 
-const layers = {}
+import { latex, outline as latexOutline } from './latex'
+
+const layers = {
+  latex: { extension: latex, outline: latexOutline }
+}
 
 /**
  * @param {'markdown'|'latex'|'text'} kind
