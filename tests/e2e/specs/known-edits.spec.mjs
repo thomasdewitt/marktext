@@ -117,6 +117,29 @@ test('turning a list item into a quote is a step undo and redo know', async () =
   assert.equal(await t.markdown(), quoted)
 })
 
+test('Select All twice in a table whose rows an edit made shorter selects every cell', async () => {
+  await t.openDocument('| h | k |\n| - | - |\n| a1 | a2 |\n| b1 | b2 |\n| c1 | c2 |\n')
+  // Deleting a selection from one row into the next leaves both rows a cell short.
+  await t.clickOn('a1', { at: 1 })
+  const b1 = await t.boxOf('b1')
+  await t.win.keyboard.down('Shift')
+  await t.win.mouse.click(b1.x + b1.width, b1.y + b1.height / 2)
+  await t.win.keyboard.up('Shift')
+  await t.settle()
+  await t.press('Backspace')
+  assert.equal(await t.markdown(), '| h   | k   |\n| --- | --- |\n| a1  |\n| b2  |\n| c1  | c2  |\n')
+  await t.clickOn('c1', { at: 1 })
+  const send = (channel, value) =>
+    t.app.evaluate(({ BrowserWindow }, [channel, value]) => BrowserWindow.getAllWindows()[0].webContents.send(channel, value), [channel, value])
+  await send('mt::editor-edit-action', 'selectAll')
+  await t.settle()
+  await send('mt::editor-edit-action', 'selectAll')
+  await t.settle()
+  await t.press('Backspace')
+  assert.equal(await t.markdown(), '|     |     |\n| --- | --- |\n|     |\n|     |\n|     |     |\n')
+  assert.deepEqual(t.errors(), [])
+})
+
 // Last: on a build with the bug it leaves the app stuck.
 test('a paste over a selection the page does not show ends', async () => {
   await t.openDocument('one\n\ntwo\n')
