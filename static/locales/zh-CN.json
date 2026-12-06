@@ -349,13 +349,6 @@
     "title": "导入或打开",
     "description": "拖放到这里将您的内容导入 MarkText"
   },
-  "tweet": {
-    "title": "通过推文向我们发送反馈",
-    "feelingsQuestion": "您的体验感受如何？",
-    "feedbackQuestion": "告诉我们您的反馈？",
-    "reportViaGithub": "通过 GitHub 报告错误或功能请求",
-    "tweet": "推文"
-  },
   "preferences": {
     "title": "偏好设置",
     "search": {

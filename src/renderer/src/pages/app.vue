@@ -30,7 +30,6 @@
       <export-setting-dialog></export-setting-dialog>
       <blog-post-dialogs></blog-post-dialogs>
       <rename></rename>
-      <tweet></tweet>
       <import-modal></import-modal>
     </div>
   </div>
@@ -51,11 +50,9 @@ import CommandPalette from '@/components/commandPalette'
 import ExportSettingDialog from '@/components/exportSettings'
 import BlogPostDialogs from '@/components/blogPost'
 import Rename from '@/components/rename'
-import Tweet from '@/components/tweet'
 import ImportModal from '@/components/import'
 import bus from '@/bus'
 import { DEFAULT_STYLE } from '@/config'
-import { useTweetStore } from '@/store/tweet'
 import { useLayoutStore } from '@/store/layout'
 import { useListenForMainStore } from '@/store/listenForMain'
 import { usePreferencesStore } from '@/store/preferences'
@@ -70,7 +67,6 @@ const editorStore = useEditorStore()
 const preferencesStore = usePreferencesStore()
 const layoutStore = useLayoutStore()
 const projectStore = useProjectStore()
-const tweetStore = useTweetStore()
 const listenForMainStore = useListenForMainStore()
 const autoUpdateStore = useAutoUpdatesStore()
 const commandCenterStore = useCommandCenterStore()
@@ -152,7 +148,6 @@ onMounted(async () => {
 
   mainStore.LISTEN_WIN_STATUS()
   await commandCenterStore.LISTEN_COMMAND_CENTER_BUS()
-  tweetStore.LISTEN_FOR_TWEET()
   layoutStore.LISTEN_FOR_LAYOUT()
   listenForMainStore.LISTEN_FOR_EDIT()
   preferencesStore.LISTEN_FOR_VIEW()
@@ -209,7 +204,6 @@ onBeforeUnmount(() => {
   // Tear down IPC subscriptions registered during bootstrap so they don't
   // accumulate across HMR reloads or test re-runs.
   mainStore.TEAR_DOWN_IPC()
-  tweetStore.TEAR_DOWN_IPC()
   layoutStore.TEAR_DOWN_IPC()
   listenForMainStore.TEAR_DOWN_IPC()
   preferencesStore.TEAR_DOWN_IPC()

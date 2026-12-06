@@ -349,13 +349,6 @@
     "title": "Importer ou ouvrir",
     "description": "Glissez-déposez ici pour importer votre contenu dans MarkText"
   },
-  "tweet": {
-    "title": "Envoyez-nous vos commentaires via tweet",
-    "feelingsQuestion": "Comment vous sentez-vous ?",
-    "feedbackQuestion": "Dites-nous vos commentaires ?",
-    "reportViaGithub": "Signaler un bug ou une demande de fonctionnalité via GitHub",
-    "tweet": "Tweet"
-  },
   "preferences": {
     "title": "Préférences",
     "search": {

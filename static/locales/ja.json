@@ -349,13 +349,6 @@
     "title": "インポートまたは開く",
     "description": "ここにドラッグしてMarkTextにコンテンツをインポート"
   },
-  "tweet": {
-    "title": "ツイートでフィードバックを送信",
-    "feelingsQuestion": "いかがですか？",
-    "feedbackQuestion": "フィードバックを共有しませんか？",
-    "reportViaGithub": "GitHubでバグや機能リクエストを報告",
-    "tweet": "ツイート"
-  },
   "preferences": {
     "title": "環境設定",
     "search": {

@@ -349,13 +349,6 @@
     "title": "가져오기 또는 열기",
     "description": "여기에 드롭하여 MarkText로 가져오세요"
   },
-  "tweet": {
-    "title": "트윗으로 피드백 보내기",
-    "feelingsQuestion": "경험은 어떠셨나요?",
-    "feedbackQuestion": "피드백을 알려주세요?",
-    "reportViaGithub": "GitHub를 통해 버그 또는 기능 요청 신고",
-    "tweet": "트윗"
-  },
   "preferences": {
     "title": "환경설정",
     "search": {

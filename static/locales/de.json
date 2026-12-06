@@ -349,13 +349,6 @@
     "title": "Importieren oder öffnen",
     "description": "Hier hineinziehen, um Ihren Inhalt in MarkText zu importieren"
   },
-  "tweet": {
-    "title": "Senden Sie uns Ihr Feedback per Tweet",
-    "feelingsQuestion": "Wie fühlen Sie sich?",
-    "feedbackQuestion": "Teilen Sie uns Ihr Feedback mit?",
-    "reportViaGithub": "Fehler oder Feature-Anfrage über GitHub melden",
-    "tweet": "Tweet"
-  },
   "preferences": {
     "title": "Einstellungen",
     "search": {

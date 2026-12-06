@@ -349,13 +349,6 @@
     "title": "Importar ou Abrir",
     "description": "Solte aqui para colocar suas coisas no MarkText"
   },
-  "tweet": {
-    "title": "Envie-nos feedback via tweet",
-    "feelingsQuestion": "Qual é a sua experiência?",
-    "feedbackQuestion": "Conte-nos seu feedback?",
-    "reportViaGithub": "Reportar bug ou solicitação de recurso via github",
-    "tweet": "Tweet"
-  },
   "preferences": {
     "title": "Preferências",
     "search": {
