@@ -28,6 +28,10 @@ export const remove = (menuItem, browserWindow) => {
   bus.emit('SIDEBAR::remove')
 }
 
+export const copyPath = (menuItem, browserWindow) => {
+  bus.emit('SIDEBAR::copy-path')
+}
+
 export const showInFolder = (menuItem, browserWindow) => {
   bus.emit('SIDEBAR::show-in-folder')
 }

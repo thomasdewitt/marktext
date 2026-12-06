@@ -200,7 +200,8 @@
       "paste": "Colar",
       "rename": "Renomear",
       "moveToTrash": "Mover para Lixeira",
-      "showInFolder": "Mostrar na Pasta"
+      "showInFolder": "Mostrar na Pasta",
+      "copyPath": "Copiar Caminho"
     },
     "tabs": {
       "close": "Fechar",

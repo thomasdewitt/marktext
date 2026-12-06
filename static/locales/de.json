@@ -200,7 +200,8 @@
       "paste": "Einfügen",
       "rename": "Umbenennen",
       "moveToTrash": "In Papierkorb verschieben",
-      "showInFolder": "Im Ordner anzeigen"
+      "showInFolder": "Im Ordner anzeigen",
+      "copyPath": "Pfad kopieren"
     },
     "tabs": {
       "close": "Schließen",

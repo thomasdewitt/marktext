@@ -200,7 +200,8 @@
       "paste": "Coller",
       "rename": "Renommer",
       "moveToTrash": "Déplacer vers la corbeille",
-      "showInFolder": "Afficher dans le dossier"
+      "showInFolder": "Afficher dans le dossier",
+      "copyPath": "Copier le chemin"
     },
     "tabs": {
       "close": "Fermer",

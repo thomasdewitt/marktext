@@ -200,7 +200,8 @@
       "paste": "貼り付け",
       "rename": "名前を変更",
       "moveToTrash": "ゴミ箱に移動",
-      "showInFolder": "フォルダで表示"
+      "showInFolder": "フォルダで表示",
+      "copyPath": "パスをコピー"
     },
     "tabs": {
       "close": "閉じる",

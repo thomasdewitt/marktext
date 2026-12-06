@@ -120,6 +120,9 @@ export const useProjectStore = defineStore('project', {
     },
 
     LISTEN_FOR_SIDEBAR_CONTEXT_MENU() {
+      bus.on('SIDEBAR::copy-path', () => {
+        window.electron.clipboard.writeText(this.activeItem.pathname)
+      })
       bus.on('SIDEBAR::show-in-folder', () => {
         const { pathname } = this.activeItem
         window.electron.shell.showItemInFolder(pathname)

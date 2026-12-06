@@ -64,6 +64,14 @@ export const getDELETE = () => ({
   }
 })
 
+export const getCOPY_PATH = () => ({
+  label: t('contextMenu.sideBar.copyPath'),
+  id: 'copyPathMenuItem',
+  click (menuItem, browserWindow) {
+    contextMenu.copyPath()
+  }
+})
+
 export const getSHOW_IN_FOLDER = () => ({
   label: t('contextMenu.sideBar.showInFolder'),
   id: 'showInFolderMenuItem',

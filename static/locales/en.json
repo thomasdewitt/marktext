@@ -202,7 +202,8 @@
       "paste": "Paste",
       "rename": "Rename",
       "moveToTrash": "Move To Trash",
-      "showInFolder": "Show In Folder"
+      "showInFolder": "Show In Folder",
+      "copyPath": "Copy Path"
     },
     "tabs": {
       "close": "Close",

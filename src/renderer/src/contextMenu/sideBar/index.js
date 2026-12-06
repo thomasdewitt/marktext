@@ -8,6 +8,7 @@ import {
   getPASTE,
   getRENAME,
   getDELETE,
+  getCOPY_PATH,
   getSHOW_IN_FOLDER
 } from './menuItems'
 
@@ -25,7 +26,7 @@ export const showContextMenu = (event, { canPaste, isRoot = false }) => {
   const win = getCurrentWindow()
   const paste = { ...getPASTE(), enabled: canPaste }
   const items = isRoot
-    ? [getNEW_FILE(), getNEW_DIRECTORY(), SEPARATOR, paste, SEPARATOR, getSHOW_IN_FOLDER()]
+    ? [getNEW_FILE(), getNEW_DIRECTORY(), SEPARATOR, paste, SEPARATOR, getCOPY_PATH(), getSHOW_IN_FOLDER()]
     : [
         getNEW_FILE(),
         getNEW_DIRECTORY(),
@@ -37,6 +38,7 @@ export const showContextMenu = (event, { canPaste, isRoot = false }) => {
         getRENAME(),
         getDELETE(),
         SEPARATOR,
+        getCOPY_PATH(),
         getSHOW_IN_FOLDER()
       ]
 

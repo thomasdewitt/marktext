@@ -200,7 +200,8 @@
       "paste": "Pegar",
       "rename": "Renombrar",
       "moveToTrash": "Mover a la Papelera",
-      "showInFolder": "Mostrar en Carpeta"
+      "showInFolder": "Mostrar en Carpeta",
+      "copyPath": "Copiar Ruta"
     },
     "tabs": {
       "close": "Cerrar",

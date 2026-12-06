@@ -252,3 +252,40 @@ test('the sidebar keeps the width it was dragged to', async () => {
 test('no renderer errors', () => {
   assert.deepEqual(t.errors(), [])
 })
+
+// Right-click `rowLocator` and choose the menu item `id` from the native context menu,
+// which the main process shows: the test catches the menu there and clicks the item.
+const chooseFromContextMenu = async (rowLocator, id) => {
+  await t.app.evaluate(({ Menu }) => {
+    globalThis.__mtLastMenu = null
+    if (!Menu.prototype.__mtPopup) Menu.prototype.__mtPopup = Menu.prototype.popup
+    Menu.prototype.popup = function () {
+      globalThis.__mtLastMenu = this
+    }
+  })
+  try {
+    await rowLocator.click({ button: 'right' })
+    await until(() => t.app.evaluate(() => Boolean(globalThis.__mtLastMenu)), 'the context menu')
+    const clicked = await t.app.evaluate(({ BrowserWindow }, itemId) => {
+      const item = globalThis.__mtLastMenu.items.find((each) => each.id === itemId)
+      if (!item) return false
+      item.click(undefined, BrowserWindow.getAllWindows()[0])
+      return true
+    }, id)
+    assert.ok(clicked, `the context menu has no item ${id}`)
+  } finally {
+    await t.app.evaluate(({ Menu }) => {
+      Menu.prototype.popup = Menu.prototype.__mtPopup
+    })
+  }
+}
+
+test('Copy Path in a sidebar entry\'s context menu puts its full path on the clipboard', async () => {
+  await t.app.evaluate(({ clipboard }) => clipboard.writeText('nothing copied'))
+  await chooseFromContextMenu(row('file', '10-9-25'), 'copyPathMenuItem')
+  const copied = await until(async () => {
+    const text = await t.app.evaluate(({ clipboard }) => clipboard.readText())
+    return text !== 'nothing copied' && text
+  }, 'the clipboard to change')
+  assert.equal(fs.realpathSync(copied), fs.realpathSync(path.join(t.workspace, '10-9-25.md')))
+})
