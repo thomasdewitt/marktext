@@ -560,8 +560,8 @@ const updateCtrl = ContentState => {
     const key = preBlock.children[1].children[0].key
     const { start, end } = this.cursor
     this.cursor = {
-      start: { key, offset: start.offset - 4 },
-      end: { key, offset: end.offset - 4 }
+      start: { key, offset: Math.max(0, start.offset - 4) },
+      end: { key, offset: Math.max(0, end.offset - 4) }
     }
     return preBlock
   }

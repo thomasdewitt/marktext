@@ -175,6 +175,17 @@ test('typing over a selection from code into a task item keeps its checkbox', as
   assert.deepEqual(t.errors(), [])
 })
 
+test('Enter before four spaces makes indented code with the caret at its start', async () => {
+  // As after Delete joined a paragraph's second line, indented four spaces, to its first.
+  await t.openDocument('one    two\n')
+  await t.clickOn('one', { at: 1 })
+  await t.press('Enter')
+  await t.settle()
+  await t.type('X')
+  assert.equal(await t.markdown(), 'one\n\n    Xtwo\n')
+  assert.deepEqual(t.errors(), [])
+})
+
 // Last: on a build with the bug it leaves the app stuck.
 test('a paste over a selection the page does not show ends', async () => {
   await t.openDocument('one\n\ntwo\n')
