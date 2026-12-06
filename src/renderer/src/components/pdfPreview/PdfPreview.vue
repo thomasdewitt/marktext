@@ -66,6 +66,8 @@ let loadToken = 0
 // A reveal asked for before anything was shown.
 let pendingReveal = null
 let marker = null
+// What the marker marks, to place it again after a relayout: { gen, index, target, caret }.
+let markerPlace = null
 let markerTimer = null
 
 // ---------------------------------------------------------------------------
@@ -314,7 +316,7 @@ const relayout = (anchorY = 0) => {
   shown.layout.pages.forEach((box, index) => placePage(shown.pages[index].el, box))
   scroller.scrollTop = scrollForPlace(shown.layout, before) - anchorY
   drawInView(shown, scroller.scrollTop).catch(() => {})
-  if (marker) removeMarker()
+  if (marker) placeMarker()
 }
 
 const setZoom = (value, anchorY) => {
@@ -391,6 +393,25 @@ const removeMarker = () => {
   clearTimeout(markerTimer)
   if (marker) marker.remove()
   marker = null
+  markerPlace = null
+}
+
+// Size and place the marker on its page at the page's current scale.
+const placeMarker = () => {
+  if (!marker || !markerPlace || markerPlace.gen !== shown) return
+  const { gen, index, target, caret } = markerPlace
+  const pdfPage = gen.opened.pages[index]
+  const viewport = pdfPage.getViewport({ scale: gen.layout.pages[index].scale })
+  const rect = toPageRect(pdfPage, viewport, target)
+  marker.style.left = `${rect.left}px`
+  marker.style.top = `${rect.top}px`
+  marker.style.width = `${rect.width}px`
+  marker.style.height = `${rect.height}px`
+  const bar = marker.firstChild
+  if (bar && caret !== null) {
+    const at = toPageRect(pdfPage, viewport, { x: caret, y: target.y, width: 0, height: target.height })
+    bar.style.left = `${at.left - rect.left}px`
+  }
 }
 
 /**
@@ -439,17 +460,13 @@ const reveal = async (request, options = {}) => {
   removeMarker()
   marker = document.createElement('div')
   marker.className = located ? 'mt-pdf-mark' : 'mt-pdf-mark mt-pdf-mark-line'
-  marker.style.left = `${rect.left}px`
-  marker.style.top = `${rect.top}px`
-  marker.style.width = `${rect.width}px`
-  marker.style.height = `${rect.height}px`
   if (located) {
-    const caret = toPageRect(pdfPage, viewport, { x: located.caret, y: target.y, width: 0, height: target.height })
     const bar = document.createElement('div')
     bar.className = 'mt-pdf-caret'
-    bar.style.left = `${caret.left - rect.left}px`
     marker.appendChild(bar)
   }
+  markerPlace = { gen, index, target, caret: located ? located.caret : null }
+  placeMarker()
   gen.pages[index].el.appendChild(marker)
   if (options.flash) {
     marker.classList.add('mt-pdf-flash')
