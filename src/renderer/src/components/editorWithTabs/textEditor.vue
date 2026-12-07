@@ -29,6 +29,10 @@ import bus from '@/bus'
 import { createEditor } from '@/editor'
 import { goToPlace, takeJump } from '@/editor/jump'
 import { languageLayer } from '@/editor/languages'
+import { clearPrintout, copyAsHtml, exportDocument } from '@/editor/exportDocument'
+import { imageInput, insertImage } from '@/editor/languages/markdown/imageInput'
+import { appImageHost } from '@/editor/imageHost'
+import { copyAsMarkdown, pasteAsPlainText, selectedText } from '@/editor/selectionClipboard'
 import notice from '@/services/notification'
 import { useEditorStore } from '@/store/editor'
 import { useNavigatorStore } from '@/store/navigator'
@@ -66,8 +70,14 @@ const layerOptions = computed(() => ({
   superSubScript: superSubScript.value,
   footnote: footnote.value
 }))
-// The layer as the editor takes it, or null for plain source.
-const layerExtension = () => (layer.value ? layer.value.extension(layerOptions.value) : null)
+// The layer as the editor takes it, or null for plain source. A Markdown
+// tab also takes dropped and pasted images (with what the app knows about
+// files and the clipboard).
+const layerExtension = () => {
+  if (!layer.value) return null
+  const extension = layer.value.extension(layerOptions.value)
+  return kindOfTab(currentFile.value) === 'markdown' ? [extension, imageInput(appImageHost)] : extension
+}
 
 // The headings of the text, in the shape the sidebar lists them (in source
 // code mode too: the sidebar is the same document's).
@@ -284,6 +294,35 @@ watch(
   }
 )
 
+// --- Export, images and the clipboard (the Markdown layer's) ----------------------
+
+const preferences = usePreferencesStore()
+// A Markdown tab in front, read through its layer (not in source code mode).
+const isMarkdownInFront = () => isInFront() && kindOfTab(currentFile.value) === 'markdown'
+const isMarkdownShown = () => isMarkdownInFront() && !!layer.value
+
+const onExport = (options) => {
+  if (!isMarkdownInFront()) brief('Export and print work on Markdown files.')
+  else exportDocument({ markdown: editor.text(), options, preferences })
+}
+
+const clipboardActions = {
+  export: onExport,
+  'print-service-clearup': clearPrintout,
+  // A path to an image file. (Nothing sends this at present: Format > Image runs the layer's image command.)
+  'insert-image': (src) => isMarkdownShown() && insertImage(editor.view, src),
+  copyAsMarkdown: () => isInFront() && copyAsMarkdown(editor.view),
+  copyAsHtml: () => isMarkdownInFront() && copyAsHtml(selectedText(editor.view.state), preferences),
+  pasteAsPlainText: () => isInFront() && pasteAsPlainText(editor.view),
+  // macOS: the screenshot is on the clipboard as pixels; pasting it does what
+  // pasting any image does (languages/markdown/imageInput.js).
+  'screenshot-captured': () => {
+    if (!isMarkdownShown()) return
+    editor.focus()
+    document.execCommand('paste')
+  }
+}
+
 const busHandlers = {
   'file-changed': onFileChanged,
   'text-editor:take-jump': takeWaitingJumps,
@@ -295,7 +334,8 @@ const busHandlers = {
   'find-action': onFindAction,
   format: runMenuCommand('format'),
   paragraph: runMenuCommand('paragraph'),
-  ...menuActions
+  ...menuActions,
+  ...clipboardActions
 }
 
 onMounted(() => {

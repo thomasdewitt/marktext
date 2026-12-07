@@ -28,16 +28,12 @@ export const renderPost = async (markdown, preferences) => {
   return { title, body }
 }
 
-// ExportHtml reads its markdown options from a Muya instance. The editor's
-// instance may be showing another tab (or be hidden in source-code mode), so
-// hand it the options the editor gets from the same preferences.
+// The markdown options come from the preferences of the same names.
 const exporter = (markdown, preferences) =>
   new ExportHtml(markdown, {
-    options: {
-      superSubScript: preferences.superSubScript,
-      footnote: preferences.footnote,
-      isGitlabCompatibilityEnabled: preferences.isGitlabCompatibilityEnabled
-    }
+    superSubScript: preferences.superSubScript,
+    footnote: preferences.footnote,
+    isGitlabCompatibilityEnabled: preferences.isGitlabCompatibilityEnabled
   })
 
 // Per tab: the note text as last written to disk (what "overwrite" renders
