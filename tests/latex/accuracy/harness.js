@@ -24,6 +24,7 @@ import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { contextOf, mediaHeight, pageGlyphs, pageWords, wordAt } from '../../../src/renderer/src/components/pdfPreview/pageText'
 import { contextAtSource, foldedSource, foldLatex, foldPlain, indexOf, locateOnPage, PLACEHOLDER, positionOf, refineInSource } from '../../../src/common/latex/syncMatch'
 import { bblKeyAt, bibEntryLine, lookupLine, lookupPoint, pdfToSource, readSynctex } from '../../../src/main/latex/synctex'
+import { SHOWN_DIR } from '../../../src/main/latex/shown'
 
 // A small seeded generator, so a run can be repeated.
 export const random = (seed) => {
@@ -261,7 +262,8 @@ export const gradeDocument = async ({ pdf, root, samples = 400, seed = 1, reach 
 
   // The sources: every input SyncTeX names that lives in the document's folder or the build folder.
   const files = new Map()
-  const buildDir = path.dirname(pdf)
+  // The PDF on show is in the build folder's `shown` folder (shown.js).
+  const buildDir = path.basename(path.dirname(pdf)) === SHOWN_DIR ? path.dirname(path.dirname(pdf)) : path.dirname(pdf)
   for (const file of synctex.files.values()) {
     if (files.has(file) || !/\.(tex|bbl)$/.test(file)) continue
     if (!file.startsWith(root + path.sep) && !file.startsWith(buildDir + path.sep)) continue
@@ -474,12 +476,14 @@ export const gradeDocument = async ({ pdf, root, samples = 400, seed = 1, reach 
         // click on "f|(r)" may land before the "(" or after it.
         const prevChar = entry.chars.filter((c) => c.rawIndex < offset).pop()
         const lo = prevChar && prevChar.end <= truth && !/[\p{L}\p{N}]/u.test(entry.text.slice(prevChar.end, truth).replace(/\\[a-zA-Z]+/g, '')) ? prevChar.end : truth
+        // And up to the next letter: "1005|.7" or "1005.|7".
+        const hi = truth + /^[^\p{L}\p{N}\\]*/u.exec(entry.text.slice(truth, truth + 40))[0].length
         const wordStart = entry.chars[0].start
-        const wordEnd = lastChar.end
+        const wordEnd = Math.max(lastChar.end, hi)
         const sameFile = file === entry.file
         const inWord = sameFile && index >= wordStart && index <= wordEnd
         note(category, 'word', inWord)
-        note(category, 'char', sameFile && index >= lo && index <= truth)
+        note(category, 'char', sameFile && index >= lo && index <= hi)
         if (!inWord) miss(`wanted ${path.basename(entry.file)}:${positionOf(entry.text, truth).line}:${positionOf(entry.text, truth).column}`)
         else if (index !== truth) miss(`char off by ${index - truth}`)
       } else if (entry.construct) {

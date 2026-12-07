@@ -813,6 +813,9 @@ const ABSORB_OPEN = -0.3
 const ABSORB_EXTEND = -0.05
 
 const substitution = (a, b) => {
+  // Generated text on both sides (a blog page's footnote number and the
+  // note's reference) is the same thing.
+  if (a === PLACEHOLDER && b === PLACEHOLDER) return MATCH
   if (a === PLACEHOLDER || b === PLACEHOLDER) return PLACEHOLDER_SUB
   if (a === b) return a === ' ' ? MATCH_SPACE : MATCH
   return MISMATCH
@@ -1048,6 +1051,10 @@ export const contextQuery = (context) => {
       break
     }
   }
+  // A break inside the word (punctuation: "i.e.", "snake_case") is a space
+  // standing where its next letter is. A boundary right before that letter
+  // is before the letter, not after the one before the break.
+  if (folded[caret] === ' ' && origin[caret] === boundary && caret < last) caret++
   return { q: folded, caret, first, last }
 }
 
@@ -1147,6 +1154,137 @@ const CONFIDENT = 0.4
 const NARROW = 3
 
 /**
+ * The best alignment of a click context with folded text: within
+ * `[from, to)` first and, when `elsewhere` and the words are not (well)
+ * there, the best of the places elsewhere that hold them, when clearly
+ * better. When the whole context is not found (it runs from the text into a
+ * footnote below it), the few words right around the click.
+ *
+ * @param {{folded: string}} fold
+ * @param {{word: string, offset: number, before: string[], after: string[]}} context
+ * @param {{from?: number, to?: number, prefer?: number[] | null, elsewhere?: boolean}} [where]
+ * @returns {{q: string, caret: number, first: number, last: number, result: object} | null}
+ *   The folded query (see `contextQuery`) and its alignment (see `align`).
+ */
+export const findContext = (fold, context, { from = 0, to = fold.folded.length, prefer = null, elsewhere = true } = {}) => {
+  const search = (ctx) => {
+    const query = contextQuery(ctx)
+    const { q, first, last } = query
+    if (!q.trim()) return null
+    const needed = CONFIDENT * selfScore(q)
+    // An alignment answers for the click when a character of the clicked
+    // word matched (or a placeholder took it), or when letters on both sides
+    // of it did: the word is then the source between them (a symbol the
+    // source writes as a command).
+    const truly = (r, k) => {
+      const p = r.pairs.get(k)
+      return Boolean(p && (p.how === 'absorbed' || (q[k] !== ' ' && fold.folded[p.j] === q[k])))
+    }
+    const anchored = (r, k, step) => {
+      for (let n = 0; n < 4 && k >= 0 && k < q.length; n++, k += step) if (truly(r, k)) return true
+      return false
+    }
+    const covers = (r) => {
+      if (!r) return false
+      for (let k = first; k <= last; k++) if (truly(r, k)) return true
+      return anchored(r, first - 1, -1) && anchored(r, last + 1, 1)
+    }
+    let result = align(q, fold.folded, from, to, prefer)
+    if (elsewhere && (!covers(result) || result.score < needed)) {
+      let best = null
+      for (const [a, b] of candidateWindows(fold, q, first, last)) {
+        const r = align(q, fold.folded, a, b, prefer)
+        if (covers(r) && (!best || r.score > best.score)) best = r
+      }
+      if (best && (!covers(result) || best.score > result.score + 6)) result = best
+    }
+    if (!covers(result) || result.score < Math.min(needed, 10)) return null
+    if (result.score < needed && first <= last) {
+      // A weak alignment is believed only if it holds most of the clicked
+      // word itself, not a few letters of it next to a common word.
+      let held = 0
+      for (let k = first; k <= last; k++) if (truly(result, k)) held++
+      if (held < (last - first + 1) / 2) return null
+    }
+    return { ...query, result }
+  }
+  return search(context) || search({ ...context, before: (context.before || []).slice(-NARROW), after: (context.after || []).slice(0, NARROW) })
+}
+
+/**
+ * The index in `text` of the caret of a context `findContext` found.
+ *
+ * @param {string} text
+ * @param {{folded: string, origin: number[], originEnd: number[], placeholders: Map, spans: object[]}} fold
+ * @param {object} found From `findContext`.
+ * @param {{between?: RegExp, placeholderAt?: (info: object) => {index: number, kind: string}}} [how]
+ *   `between`: the source characters skipped to reach a clicked word that
+ *   did not match, from its left neighbour (markup, spaces); `placeholderAt`:
+ *   where a click on generated text lands (default: the placeholder's
+ *   `target`).
+ * @returns {{index: number, kind: string} | null} `kind` is 'text', 'math'
+ *   or a placeholder's kind.
+ */
+export const caretIndex = (text, fold, found, { between = /[\s{}$~^_]/, placeholderAt = (info) => ({ index: info.target, kind: info.kind }) } = {}) => {
+  const { q, caret, first, last, result } = found
+  const kindAt = (index) => {
+    for (const span of fold.spans) {
+      if ((span.kind === 'math' || span.kind === 'display') && span.start <= index && index < span.end) return 'math'
+    }
+    return 'text'
+  }
+  const at = (index) => ({ index, kind: kindAt(index) })
+  const matched = (k) => {
+    const p = result.pairs.get(k)
+    return p && p.how === 'match' && fold.folded[p.j] === q[k] ? p : null
+  }
+  // A boundary at the word's end: after its last character.
+  const prev = caret > first ? matched(caret - 1) : null
+  // (Also where the caret is at a break inside the word: "sizes|.¹".)
+  if ((caret > last || q[caret] === ' ') && prev) return at(fold.originEnd[prev.j])
+  // The clicked character, matched or absorbed.
+  const here = result.pairs.get(caret)
+  if (caret <= last && matched(caret)) return at(fold.origin[here.j])
+  if (here && here.how === 'absorbed') {
+    const info = fold.placeholders.get(here.j)
+    if (info) return placeholderAt(info)
+  }
+  if (prev) return at(fold.originEnd[prev.j])
+  // Some of the clicked word matched: its nearest matched character.
+  const width = last - first + 1
+  for (let d = 1; d <= width; d++) {
+    for (const k of [caret - d, caret + d]) {
+      if (k < first || k > last) continue
+      const p = result.pairs.get(k)
+      if (p && p.how === 'match' && fold.folded[p.j] === q[k]) return at(k < caret ? fold.originEnd[p.j] : fold.origin[p.j])
+      if (p && p.how === 'absorbed') {
+        const info = fold.placeholders.get(p.j)
+        if (info) return placeholderAt(info)
+      }
+    }
+  }
+  // The clicked word did not match (a symbol the source writes as a command):
+  // the source between its matched neighbours, at its first command or letter.
+  let left = null
+  let right = null
+  for (let k = first - 1; k >= 0 && !left; k--) {
+    const p = result.pairs.get(k)
+    if (p && p.how === 'match') left = p
+  }
+  for (let k = last + 1; k < q.length && !right; k++) {
+    const p = result.pairs.get(k)
+    if (p && p.how === 'match') right = p
+  }
+  if (left || right) {
+    let index = left ? fold.originEnd[left.j] : fold.origin[right.j]
+    const stop = right ? fold.origin[right.j] : text.length
+    while (index < stop && between.test(text[index])) index++
+    return at(index)
+  }
+  return null
+}
+
+/**
  * Where in the source a click in the PDF was.
  *
  * @param {string} text The source file's text (the live buffer).
@@ -1183,60 +1321,15 @@ export const refineInSource = (text, line, context) => {
     return lineStart()
   }
 
-  // First the lines SyncTeX names. If the words are not (well) there, the
-  // best of the places elsewhere that hold them, when clearly better.
-  // A click in the reference list is answered from its .bib entry alone: the
-  // printed neighbours of the clicked word are partly the previous
+  // First the lines SyncTeX names, then the places elsewhere that hold the
+  // words. A click in the reference list is answered from its .bib entry
+  // alone: the printed neighbours of the clicked word are partly the previous
   // reference's, and the entry's fields are in another order than the print.
   const entry = bibEntryRange(text, fold, line)
   const [from, to] = entry || windowAround(text, fold, line)
   const prefer = entry || [foldedAt(fold.origin, indexOf(text, { line, column: 0 })), foldedAt(fold.origin, indexOf(text, { line: line + 1, column: 0 }))]
-  const search = (ctx) => {
-    const query = contextQuery(ctx)
-    const { q, first, last } = query
-    if (!q.trim()) return null
-    const needed = CONFIDENT * selfScore(q)
-    // An alignment answers for the click when a character of the clicked
-    // word matched (or a placeholder took it), or when letters on both sides
-    // of it did: the word is then the source between them (a symbol the
-    // source writes as a command).
-    const truly = (r, k) => {
-      const p = r.pairs.get(k)
-      return Boolean(p && (p.how === 'absorbed' || (q[k] !== ' ' && fold.folded[p.j] === q[k])))
-    }
-    const anchored = (r, k, step) => {
-      for (let n = 0; n < 4 && k >= 0 && k < q.length; n++, k += step) if (truly(r, k)) return true
-      return false
-    }
-    const covers = (r) => {
-      if (!r) return false
-      for (let k = first; k <= last; k++) if (truly(r, k)) return true
-      return anchored(r, first - 1, -1) && anchored(r, last + 1, 1)
-    }
-    let result = align(q, fold.folded, from, to, prefer)
-    if (!entry && (!covers(result) || result.score < needed)) {
-      let best = null
-      for (const [a, b] of candidateWindows(fold, q, first, last)) {
-        const r = align(q, fold.folded, a, b, prefer)
-        if (covers(r) && (!best || r.score > best.score)) best = r
-      }
-      if (best && (!covers(result) || best.score > result.score + 6)) result = best
-    }
-    if (!covers(result) || result.score < Math.min(needed, 10)) return null
-    if (result.score < needed && first <= last) {
-      // A weak alignment is believed only if it holds most of the clicked
-      // word itself, not a few letters of it next to a common word.
-      let held = 0
-      for (let k = first; k <= last; k++) if (truly(result, k)) held++
-      if (held < (last - first + 1) / 2) return null
-    }
-    return { ...query, result }
-  }
-  // The whole context; when its best alignment is elsewhere than the clicked
-  // word (the context runs from the text into a footnote below it), the
-  // words right around the click.
-  const found = search(context) || search({ ...context, before: context.before.slice(-NARROW), after: context.after.slice(0, NARROW) })
-  const answer = (index, kind) => ({ ...positionOf(text, index), exact: true, kind })
+  const found = findContext(fold, context, { from, to, prefer, elsewhere: !entry })
+  const answer = ({ index, kind }) => ({ ...positionOf(text, index), exact: true, kind })
   // In a .bib entry, the clicked word alone when the entry holds it once: a
   // year, which the print puts after the authors and the .bib in a field of
   // its own.
@@ -1249,75 +1342,23 @@ export const refineInSource = (text, line, context) => {
     if (places.length !== 1) return null
     const k = query.caret - query.first
     const j = places[0]
-    return answer(k >= word.length ? fold.originEnd[j + word.length - 1] : fold.origin[j + k], 'text')
+    return answer({ index: k >= word.length ? fold.originEnd[j + word.length - 1] : fold.origin[j + k], kind: 'text' })
   }
   if (!found) return alone() || lineStart()
-  const { q, caret, first, last, result } = found
-
-  const kindAt = (index) => {
-    for (const span of fold.spans) {
-      if ((span.kind === 'math' || span.kind === 'display') && span.start <= index && index < span.end) return 'math'
-    }
-    return 'text'
-  }
-
-  const matched = (k) => {
-    const p = result.pairs.get(k)
-    return p && p.how === 'match' && fold.folded[p.j] === q[k] ? p : null
-  }
   if (entry) {
+    const { q, first, last, result } = found
     let any = false
-    for (let k = first; k <= last && !any; k++) any = Boolean(matched(k))
+    for (let k = first; k <= last && !any; k++) {
+      const p = result.pairs.get(k)
+      any = Boolean(p && p.how === 'match' && fold.folded[p.j] === q[k])
+    }
     const lone = any ? null : alone()
     if (lone) return lone
   }
-  // A boundary at the word's end: after its last character.
-  const prev = caret > first ? matched(caret - 1) : null
-  // (Also where the caret is at a break inside the word: "sizes|.¹".)
-  if ((caret > last || q[caret] === ' ') && prev) return answer(fold.originEnd[prev.j], kindAt(fold.origin[prev.j]))
-  // The clicked character, matched or absorbed.
-  const at = result.pairs.get(caret)
-  if (caret <= last && matched(caret)) return answer(fold.origin[at.j], kindAt(fold.origin[at.j]))
-  if (at && at.how === 'absorbed') {
-    const info = fold.placeholders.get(at.j)
-    if (info) return answer(info.kind === 'cite' ? citedKey(info, context.word) : info.target, info.kind)
-  }
-  if (prev) return answer(fold.originEnd[prev.j], kindAt(fold.origin[prev.j]))
-  // Some of the clicked word matched: its nearest matched character.
-  const width = last - first + 1
-  for (let d = 1; d <= width; d++) {
-    for (const k of [caret - d, caret + d]) {
-      if (k < first || k > last) continue
-      const p = result.pairs.get(k)
-      if (p && p.how === 'match' && fold.folded[p.j] === q[k]) {
-        const index = k < caret ? fold.originEnd[p.j] : fold.origin[p.j]
-        return answer(index, kindAt(fold.origin[p.j]))
-      }
-      if (p && p.how === 'absorbed') {
-        const info = fold.placeholders.get(p.j)
-        if (info) return answer(info.kind === 'cite' ? citedKey(info, context.word) : info.target, info.kind)
-      }
-    }
-  }
-  // The clicked word did not match (a symbol the source writes as a command):
-  // the source between its matched neighbours, at its first command or letter.
-  let left = null
-  let right = null
-  for (let k = first - 1; k >= 0 && !left; k--) {
-    const p = result.pairs.get(k)
-    if (p && p.how === 'match') left = p
-  }
-  for (let k = last + 1; k < q.length && !right; k++) {
-    const p = result.pairs.get(k)
-    if (p && p.how === 'match') right = p
-  }
-  if (left || right) {
-    let index = left ? fold.originEnd[left.j] : fold.origin[right.j]
-    const stop = right ? fold.origin[right.j] : text.length
-    while (index < stop && /[\s{}$~^_]/.test(text[index])) index++
-    return answer(index, kindAt(index))
-  }
-  return lineStart()
+  const hit = caretIndex(text, fold, found, {
+    placeholderAt: (info) => ({ index: info.kind === 'cite' ? citedKey(info, context.word) : info.target, kind: info.kind })
+  })
+  return hit ? answer(hit) : lineStart()
 }
 
 // ---------------------------------------------------------------------------
@@ -1333,24 +1374,62 @@ export const refineInSource = (text, line, context) => {
  *
  * @returns {{word: string, offset: number, before: string[], after: string[]} | null}
  */
-export const contextAtSource = (text, { line, column }, reach = 15) => {
-  const fold = foldedSource(text)
-  const index = indexOf(text, { line, column })
+export const contextAtSource = (text, { line, column }, reach = 15) =>
+  contextAt(text, foldedSource(text), indexOf(text, { line, column }), reach, ['cite', 'ref', 'item', 'generated'])
+
+// Where the folded characters near `index` are in another order than their
+// origins (math folded in the order KaTeX writes it, see
+// src/common/blogSync/foldMarkdown.js), a search by origin does not work:
+// the character starting at the index, or else the one ending there, found
+// one by one. -1 where the origins are in order or neither is near; the end
+// of character j is returned as -2 - j.
+const outOfOrder = (fold, index, isWordChar) => {
+  const { origin, originEnd } = fold
+  const k = foldedAt(origin, index)
+  const from = Math.max(0, k - 64)
+  const to = Math.min(origin.length, k + 64)
+  let ordered = true
+  for (let n = from + 1; n < to && ordered; n++) ordered = origin[n] >= origin[n - 1]
+  if (ordered) return -1
+  let ending = -1
+  for (let n = from; n < to; n++) {
+    if (!isWordChar(n)) continue
+    if (origin[n] === index) return n
+    if (originEnd[n] === index && ending === -1) ending = n
+  }
+  return ending === -1 ? -1 : -2 - ending
+}
+
+/**
+ * The click context for index `index` of `text`, from its fold.
+ *
+ * @param {string[]} wordKinds Kinds of placeholder that are the word when
+ *   the index is inside the source they stand for.
+ * @returns {{word: string, offset: number, before: string[], after: string[]} | null}
+ */
+export const contextAt = (text, fold, index, reach, wordKinds) => {
   const { folded, origin, originEnd } = fold
   if (!folded.length) return null
 
   // Inside a command with generated text: the placeholder is the word.
   let k = -1
   for (const [at, info] of fold.placeholders) {
-    if (info.start <= index && index < info.end && (info.kind === 'cite' || info.kind === 'ref' || info.kind === 'item' || info.kind === 'generated')) {
+    if (info.start <= index && index < info.end && wordKinds.includes(info.kind)) {
       k = at
       break
     }
   }
   let atEnd = false
-  if (k === -1) {
+  const isWordChar = (n) => n >= 0 && n < folded.length && folded[n] !== ' ' && folded[n] !== PLACEHOLDER
+  if (k === -1) k = outOfOrder(fold, index, isWordChar)
+  if (k !== -1 && k < 0) {
+    // (Encoded as -2 - j: at the end of character j.)
+    k = -2 - k
+    atEnd = true
+  } else if (k === -1) {
     k = foldedAt(origin, index)
-    const isWordChar = (n) => n >= 0 && n < folded.length && folded[n] !== ' ' && folded[n] !== PLACEHOLDER
+    // A space stands where the letter after it is: at that letter, the letter.
+    if (folded[k] === ' ' && isWordChar(k + 1) && origin[k + 1] === index) k++
     if (isWordChar(k - 1) && origin[k - 1] < index && index < originEnd[k - 1]) {
       // Inside the source of one folded character (`\'e`, `\alpha`): before it.
       k--
@@ -1450,70 +1529,78 @@ export const locateOnPage = (words, context, nearBoxes = []) => {
     }
   }
 
-  const query = { ...context }
-  const { q, caret, first, last } = contextQuery(query)
-  if (!q.trim()) return null
-  let result = align(q, page.folded, from, to, prefer)
-  // When the words near the boxes do not hold the clicked word itself (the
-  // title block, which SyncTeX credits to the class's \maketitle and not to
-  // the \title line), the whole of the pages given, if that does.
-  const holdsWord = (r) => {
-    for (let k = first; k <= last; k++) {
-      const p = r && r.pairs.get(k)
-      if (p && p.how === 'match' && page.folded[p.j] === q[k]) return true
-    }
-    return false
-  }
-  const narrowed = from > 0 || to < page.folded.length
-  if (narrowed && first !== -1 && q[first] !== PLACEHOLDER && (!holdsWord(result) || result.score < CONFIDENT * selfScore(q))) {
-    const wide = align(q, page.folded, 0, page.folded.length)
-    if (holdsWord(wide) && (!result || wide.score > result.score)) result = wide
-  }
-  if (!result || result.score < Math.min(CONFIDENT * selfScore(q), 12)) return null
-
+  const found = findOnPage(page.folded, context, { from, to, prefer })
+  if (!found) return null
   const boxOf = (w, c) => {
     const word = words[w]
     const caretX = word.edges ? word.edges[Math.min(c, word.edges.length - 1)] : word.x
     return { ...(word.page !== undefined ? { page: word.page } : {}), x: word.x, y: word.y, width: word.width, height: word.height, caret: caretX, index: w }
   }
+  const o = page.origin[found.j]
+  // Generated text: the start of the word it begins in.
+  return boxOf(wordOf[o], found.generated ? 0 : charOf[o] + (found.after ? 1 : 0))
+}
 
-  if (context.word === PLACEHOLDER || (first !== -1 && q[first] === PLACEHOLDER)) {
-    // The generated text: the page characters the placeholder absorbed.
-    const absorbed = []
-    for (let j = 0; j < page.folded.length; j++) {
-      // Characters skipped while the query stood at the placeholder.
-      if (j >= result.sStart && j < result.sEnd) absorbed.push(j)
+/**
+ * Where in folded page text the caret of a context is.
+ *
+ * The context is aligned within `[from, to)` (preferring `prefer` on a
+ * tie); when that does not hold the clicked word itself (the title block,
+ * which SyncTeX credits to the class's \maketitle and not to the \title
+ * line), with the whole text, if that does.
+ *
+ * @returns {{j: number, after: boolean, generated?: boolean} | null} The
+ *   folded character the caret is at: before it, or after it when `after`.
+ *   For a context whose word is generated text (PLACEHOLDER), the first page
+ *   character it took, and `generated`.
+ */
+export const findOnPage = (folded, context, { from = 0, to = folded.length, prefer = null } = {}) => {
+  if (!context) return null
+  const { q, caret, first, last } = contextQuery(context)
+  if (!q.trim()) return null
+  let result = align(q, folded, from, to, prefer)
+  const holdsWord = (r) => {
+    for (let k = first; k <= last; k++) {
+      const p = r && r.pairs.get(k)
+      if (p && p.how === 'match' && folded[p.j] === q[k]) return true
     }
+    return false
+  }
+  const narrowed = from > 0 || to < folded.length
+  if (narrowed && first !== -1 && q[first] !== PLACEHOLDER && (!holdsWord(result) || result.score < CONFIDENT * selfScore(q))) {
+    const wide = align(q, folded, 0, folded.length)
+    if (holdsWord(wide) && (!result || wide.score > result.score)) result = wide
+  }
+  if (!result || result.score < Math.min(CONFIDENT * selfScore(q), 12)) return null
+  return caretOnPage(folded, context, { q, caret, first, last, result })
+}
+
+/**
+ * Where in folded page text the caret of a context found there is (see
+ * `findOnPage`).
+ *
+ * @param {object} found The context's query and alignment (see `findContext`).
+ */
+export const caretOnPage = (folded, context, { q, caret, first, last, result }) => {
+  if (context.word === PLACEHOLDER || (first !== -1 && q[first] === PLACEHOLDER)) {
+    // The generated text: the page character the placeholder took first.
     const at = result.pairs.get(first)
-    if (at) return boxOf(wordOf[page.origin[at.j]], 0)
-    return null
+    return at ? { j: at.j, after: false, generated: true } : null
   }
 
   const matched = (k) => {
     const p = result.pairs.get(k)
-    return p && p.how === 'match' && q[k] !== ' ' && page.folded[p.j] === q[k] ? p : null
+    return p && p.how === 'match' && q[k] !== ' ' && folded[p.j] === q[k] ? p : null
   }
   const prev = caret > first ? matched(caret - 1) : null
-  if (caret > last && prev) {
-    const o = page.origin[prev.j]
-    return boxOf(wordOf[o], charOf[o] + 1)
-  }
+  if (caret > last && prev) return { j: prev.j, after: true }
   const at = matched(caret)
-  if (at) {
-    const o = page.origin[at.j]
-    return boxOf(wordOf[o], charOf[o])
-  }
-  if (prev) {
-    const o = page.origin[prev.j]
-    return boxOf(wordOf[o], charOf[o] + 1)
-  }
+  if (at) return { j: at.j, after: false }
+  if (prev) return { j: prev.j, after: true }
   for (let d = 1; d < q.length; d++) {
     for (const k of [caret - d, caret + d]) {
       const p = matched(k)
-      if (p) {
-        const o = page.origin[p.j]
-        return boxOf(wordOf[o], k < caret ? charOf[o] + 1 : charOf[o])
-      }
+      if (p) return { j: p.j, after: k < caret }
     }
   }
   return null
