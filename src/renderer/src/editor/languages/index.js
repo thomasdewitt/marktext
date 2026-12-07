@@ -51,10 +51,14 @@ const MARKDOWN_PARAGRAPHS = {
   table: 'table',
   pre: 'codeFence',
   mathblock: 'mathBlock',
+  html: 'htmlBlock',
   blockquote: 'quote',
+  // The menu sends ol-order; the command palette (renderer/src/commands) ol-bullet.
+  'ol-order': 'orderedList',
   'ol-bullet': 'orderedList',
   'ul-bullet': 'bulletList',
   'ul-task': 'taskList',
+  'loose-list-item': 'looseListItem',
   hr: 'horizontalRule',
   'front-matter': 'frontMatter'
 }

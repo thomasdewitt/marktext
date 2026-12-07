@@ -175,6 +175,28 @@ describe('Markdown layer: paragraph commands', () => {
     expect(after(commands.horizontalRule, '|')).toBe('---|')
   })
 
+  it('makes a list loose, a blank line between its items, and tight again', () => {
+    expect(after(commands.looseListItem, '- one\n- tw|o\n- three')).toBe('- one\n\n- tw|o\n\n- three')
+    expect(after(commands.looseListItem, '- one\n\n- tw|o\n\n\n- three')).toBe('- one\n- tw|o\n- three')
+    // Only the list at the caret, whatever its items hold; in a quote, the blank lines keep the >.
+    expect(after(commands.looseListItem, '- a\n  - x|\n  - y\n- b')).toBe('- a\n  - x|\n\n  - y\n- b')
+    expect(after(commands.looseListItem, '> 1. on|e\n> 2. two')).toBe('> 1. on|e\n>\n> 2. two')
+    expect(after(commands.looseListItem, '- on|ly')).toBeNull()
+    expect(after(commands.looseListItem, 'not a lis|t')).toBeNull()
+  })
+
+  it('makes an HTML block of the paragraph, as Muya did', () => {
+    expect(after(commands.htmlBlock, 'some te|xt\nmore')).toBe('<div>\nsome text|\nmore\n</div>')
+    expect(after(commands.htmlBlock, '<span class="x">Sum|mary text')).toBe('<span class="x">\nSummary text|\n</span>')
+    // A line that starts an HTML block already is one.
+    expect(after(commands.htmlBlock, '<details>Sum|mary text')).toBeNull()
+    expect(after(commands.htmlBlock, 'a\n\n|')).toBe('a\n\n<div>\n|\n</div>')
+    expect(after(commands.htmlBlock, '> quo|te')).toBe('> <div>\n> quote|\n> </div>')
+    // Already a whole element, or code: left alone.
+    expect(after(commands.htmlBlock, '<span>a|</span> b')).toBeNull()
+    expect(after(commands.htmlBlock, '```\nco|de\n```')).toBeNull()
+  })
+
   it('adds front matter at the top, once', () => {
     expect(after(commands.frontMatter, '# Ti|tle')).toBe('---\n|\n---\n# Title')
     expect(after(commands.frontMatter, '---\na: 1\n---\n# Ti|tle')).toBeNull()

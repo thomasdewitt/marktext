@@ -501,6 +501,25 @@ const toggleList = (kind) => ({ state, dispatch }) => {
   return apply(state, dispatch, wrapInList(state, blocks, kind), 'input.list')
 }
 
+/**
+ * Paragraph > Loose List Item: the list at the caret with a blank line
+ * between its items when it has none, and without them when it has.
+ */
+const toggleLooseList = ({ state, dispatch }) => {
+  const tree = treeOf(state)
+  const list = enclosing(state, tree, state.selection.main.head, ['BulletList', 'OrderedList'])
+  const items = list ? list.getChildren('ListItem') : []
+  if (items.length < 2) return false
+  // Between each item and the next: from the end of the one to the line before the next.
+  const gaps = items.slice(1).map((next, k) => ({ from: items[k].to, to: state.doc.lineAt(markerAt(next)).from - 1, next }))
+  const loose = gaps.some(({ from, to }) => to > from)
+  const changes = gaps.map(({ from, to, next }) =>
+    loose ? { from, to } : { from, insert: '\n' + continuation(state, markerAt(next)).trimEnd() }
+  )
+  // A caret at the end of an item stays there, before the new blank line.
+  return apply(state, dispatch, changes, loose ? 'delete.list' : 'input.list', (set) => state.selection.map(set, -1))
+}
+
 // --- Quotes
 
 /**
@@ -600,6 +619,55 @@ const toggleFence = (name, fence) => ({ state, dispatch }) => {
   ], 'input.fence')
 }
 
+// --- HTML
+
+const OPENING_TAG = /^<([A-Za-z][A-Za-z0-9-]*)(?:\s[^>]*)?>[ \t]*/
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'])
+
+/**
+ * Paragraph > HTML Block, as Muya made one: the paragraph at the caret between
+ * `<div>` and `</div>` lines; one that starts with an opening tag it does not
+ * close, between that tag and its closing tag; on a blank line, an empty
+ * `<div>` with the caret inside. The caret goes to the end of the first line
+ * inside. A paragraph that is already a whole element is left alone.
+ */
+const insertHtmlBlock = ({ state, dispatch }) => {
+  const tree = treeOf(state)
+  const head = state.selection.main.head
+  const block = leafAt(state, tree, head)
+  if (!block) {
+    const line = state.doc.lineAt(head)
+    const prefix = continuation(state, line.to)
+    return apply(state, dispatch, { from: line.to, insert: `<div>\n${prefix}\n${prefix}</div>` }, 'input.html', () =>
+      EditorSelection.cursor(line.to + '<div>\n'.length + prefix.length))
+  }
+  if (block.name !== 'Paragraph') return false
+  const prefix = continuation(state, block.from)
+  const text = state.sliceDoc(block.from, block.to)
+  const tag = OPENING_TAG.exec(text)
+  let changes
+  if (tag) {
+    const name = tag[1].toLowerCase()
+    if (VOID_TAGS.has(name) || new RegExp(`</${name}\\s*>`, 'i').test(text)) return false
+    const tagEnd = block.from + tag[0].trimEnd().length
+    changes = [
+      { from: tagEnd, to: block.from + tag[0].length, insert: `\n${prefix}` },
+      { from: block.to, insert: `\n${prefix}</${tag[1]}>` }
+    ]
+  } else {
+    changes = [
+      { from: block.from, insert: `<div>\n${prefix}` },
+      { from: block.to, insert: `\n${prefix}</div>` }
+    ]
+  }
+  return apply(state, dispatch, changes, 'input.html', (set) => {
+    // The end of the line after the opening tag's.
+    const opening = set.mapPos(block.from, -1)
+    const doc = set.apply(state.doc)
+    return EditorSelection.cursor(doc.line(doc.lineAt(opening).number + 1).to)
+  })
+}
+
 // --- Inserted blocks: table, rule, front matter
 
 /**
@@ -672,9 +740,11 @@ export const commands = {
   bulletList: toggleList('bullet'),
   orderedList: toggleList('ordered'),
   taskList: toggleList('task'),
+  looseListItem: toggleLooseList,
   quote: toggleQuote,
   codeFence: toggleFence('FencedCode', '```'),
   mathBlock: toggleFence('DisplayMath', '$$'),
+  htmlBlock: insertHtmlBlock,
   table: insertTable,
   horizontalRule: insertRule,
   frontMatter: insertFrontMatter
