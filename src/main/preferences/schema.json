@@ -163,11 +163,6 @@
       "latin6"
     ]
   },
-  "autoGuessEncoding": {
-    "description": "Editor--Try to automatically guess the file encoding when opening files.",
-    "type": "boolean",
-    "default": true
-  },
   "tabSize": {
     "description": "Markdown--Replace the tab with x spaces",
     "type": "number",

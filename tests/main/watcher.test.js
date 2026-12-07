@@ -54,7 +54,7 @@ describe('Watcher ignore logic', () => {
         if (key === 'treePathExcludePatterns') return []
         return null
       }),
-      getAll: () => ({ autoGuessEncoding: true }),
+      getAll: () => ({}),
       getPreferredEol: () => 'lf'
     }
     ;({ default: Watcher } = await import('../../src/main/filesystem/watcher'))

@@ -341,7 +341,6 @@
         "autoPairMarkdownSyntax": "Markdown-Syntax automatisch vervollständigen",
         "endOfLine": "Das Zeilenendezeichen am Ende jeder Zeile. Der Standardwert ist default, der das Standard-Zeilenendezeichen Ihres Betriebssystems auswählt",
         "defaultEncoding": "Die Standard-Dateikodierung",
-        "autoGuessEncoding": "Versuchen, die Dateikodierung beim Öffnen von Dateien automatisch zu erraten",
         "tabSize": "Tab durch x Leerzeichen ersetzen",
         "superSubScript": "Pandocs Markdown-Erweiterung für hoch- und tiefgestellte Zeichen aktivieren",
         "footnote": "Pandocs Markdown-Erweiterung für Fußnoten aktivieren",
@@ -439,7 +438,6 @@
         "tabWidth": "Tab-Breite",
         "lineSeparator": "Zeilentrenner",
         "defaultEncoding": "Standard-Kodierung",
-        "autoDetectEncoding": "Kodierung automatisch erkennen",
         "endOfLine": {
           "default": "Standard",
           "crlf": "CRLF (Windows)",

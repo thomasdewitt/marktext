@@ -31,7 +31,6 @@ export const usePreferencesStore = defineStore('preferences', {
     autoPairMarkdownSyntax: true,
     endOfLine: 'default',
     defaultEncoding: 'utf8',
-    autoGuessEncoding: true,
 
     tabSize: 4,
     superSubScript: false,

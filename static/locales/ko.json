@@ -341,7 +341,6 @@
         "autoPairMarkdownSyntax": "마크다운 구문 자동 완성",
         "endOfLine": "각 줄 끝에서 사용되는 줄바꿈 문자. 기본값은 default로, 운영 체제의 기본 줄바꿈 문자를 선택합니다",
         "defaultEncoding": "기본 파일 인코딩",
-        "autoGuessEncoding": "파일을 열 때 파일 인코딩을 자동으로 추측하려고 시도",
         "tabSize": "탭을 x개의 공백으로 바꾸기",
         "superSubScript": "Pandoc의 마크다운 확장 위첨자와 아래첨자 활성화",
         "footnote": "Pandoc의 마크다운 확장 각주 활성화",
@@ -439,7 +438,6 @@
         "tabWidth": "탭 너비",
         "lineSeparator": "줄 구분자",
         "defaultEncoding": "기본 인코딩",
-        "autoDetectEncoding": "인코딩 자동 감지",
         "endOfLine": {
           "default": "기본값",
           "crlf": "CRLF",

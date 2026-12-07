@@ -180,7 +180,7 @@ export const scanLine = (text, start, out = null) => {
     const group = groups.pop()
     if (group && out) {
       if (group.class) mark(group.contentFrom, at, group.class)
-      else if (group.heading !== undefined) out.push({ from: group.contentFrom, to: at, heading: group.heading })
+      else if (group.heading !== undefined && at > group.contentFrom) out.push({ from: group.contentFrom, to: at, heading: group.heading })
       if (group.link !== undefined) {
         // \href{address}{text}: the braces of the text hide with the link, the address with itself.
         hide(group.link, group.openFrom, group.link, group.openFrom)
