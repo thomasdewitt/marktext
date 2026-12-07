@@ -8,6 +8,7 @@ import fs from 'fs/promises'
 import os from 'os'
 import path from 'path'
 import { LatexBuilder } from '../../src/main/latex/build'
+import { isSamePathSync } from '../../src/common/filesystem/paths'
 
 const has = (program, ...args) => spawnSync(program, args).status === 0
 const hasTex = has('latexmk', '-v') && has('pdflatex', '-version')
@@ -174,6 +175,21 @@ describe.skipIf(!hasTex)('the LaTeX build, cases from a review', () => {
       { pathname: path.join(dir, 'main.tex'), text: '\\documentclass{article}\n\\begin{document}\nHello!\n\n\\oops\n\\end{document}\n', options: { encoding: { encoding: 'utf8', isBom: false }, lineEnding: 'lf', adjustLineEndingOnSave: false } }
     ])
     expect(result.errors.map(({ file, line }) => ({ file, line }))).toEqual([{ file: path.join(dir, 'main.tex'), line: 5 }])
+  }, 60000)
+
+  // macOS disks ignore case and Unicode form: Finder writes an accented name
+  // decomposed, the writer types it composed, and \input{Chapter} finds chapter.tex.
+  it.runIf(process.platform === 'darwin')('an error is placed in the open file however its name was typed (macOS)', async () => {
+    const dir = await folder('names', {
+      'main.tex': '\\documentclass{article}\n\\begin{document}\n\\input{Chapter}\n\\input{' + 'première'.normalize('NFC') + '}\n\\end{document}\n',
+      'chapter.tex': 'Hi.\n\n\\oops\n'
+    })
+    const finder = path.join(dir, 'première.tex'.normalize('NFD'))
+    await fs.writeFile(finder, 'Bonjour.\n\n\\oops\n')
+    const result = await builder.build(path.join(dir, 'main.tex'))
+    expect(result.errors.map(({ line }) => line)).toEqual([3, 3])
+    expect(isSamePathSync(result.errors[0].file, path.join(dir, 'chapter.tex'))).toBe(true)
+    expect(isSamePathSync(result.errors[1].file, finder)).toBe(true)
   }, 60000)
 
   it('with latexmk installed but not pdflatex, the error names what is missing', async () => {
