@@ -68,6 +68,7 @@ LaTeX (papers). In his words, 2026-12-06:
 | Preview: pane, window, sync glue | `components/preview/`, `components/pdfPreview/`, `src/main/preview/` |
 | Build service | `src/main/latex/{build,buildDir,sourceCopy,shown,project,log,synctex,index}.js` |
 | Sync, pure | `src/common/latex/syncMatch.js`, `src/common/blogSync/` |
+| Blog posts: pairing, page served with unsaved text, click and reveal | `components/blogPost/pairing.js`, `src/main/blogPreview/`, `src/preload/blogPreview.js`, `components/preview/blogSync.js` |
 
 ## Contract
 
