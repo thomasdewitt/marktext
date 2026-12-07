@@ -7,6 +7,8 @@
 // environment except the prose ones (itemize, abstract, theorem, ... see
 // scan.js), \[…\] and $$…$$ are shown as source lines and never rendered.
 //
+// Cmd/Ctrl+click on \url or \href follows the link (links.js).
+//
 // Nothing here changes the document. `decorations` works out what a range
 // looks like from the editor state alone; the view plugin asks it for the
 // lines on screen after each edit, scroll or caret move.
@@ -16,6 +18,7 @@ import { scanLine } from './scan'
 import { latexStructure } from './structure'
 import { inlineMath } from '../../widgets/math'
 import { visibleDecorations } from '../decorationSet'
+import { latexLinks } from './links'
 
 export { outline } from './outline'
 
@@ -99,4 +102,4 @@ const latexView = ViewPlugin.fromClass(
 )
 
 /** Everything the editor needs for a .tex file. */
-export const latex = () => [latexStructure, latexView]
+export const latex = () => [latexStructure, latexView, latexLinks]

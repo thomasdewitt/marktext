@@ -14,7 +14,7 @@
 // (the text stays in the item above); Tab and Shift-Tab indent and outdent
 // list items (lists.js). A triple click selects a line without its line
 // break (tripleClick.js). The formatting and paragraph commands for the menus
-// are in commands.js.
+// are in commands.js. Cmd/Ctrl+click follows a link (links.js).
 
 import { Prec } from '@codemirror/state'
 import { ViewPlugin, keymap } from '@codemirror/view'
@@ -26,6 +26,7 @@ import { documentPath, images } from './images'
 import { indentListItem, outdentListItem } from './lists'
 import { insertNewline, insertSoftBreak } from './enter'
 import { tripleClick } from './tripleClick'
+import { markdownLinks } from './links'
 import { visibleDecorations } from '../decorationSet'
 
 export { decorations } from './decorations'
@@ -79,5 +80,6 @@ export const markdown = ({ pathname = null, superSubScript = true, footnote = tr
   markdownView,
   images,
   markdownKeys,
-  tripleClick
+  tripleClick,
+  markdownLinks
 ]

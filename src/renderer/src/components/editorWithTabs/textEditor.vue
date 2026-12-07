@@ -35,6 +35,7 @@ import { autoPair } from '@/editor/autoPair'
 import { clearPrintout, copyAsHtml, exportDocument } from '@/editor/exportDocument'
 import { imageInput, insertImage } from '@/editor/languages/markdown/imageInput'
 import { appImageHost } from '@/editor/imageHost'
+import { linkHost } from '@/editor/languages/links'
 import { copyAsMarkdown, pasteAsPlainText, selectedText } from '@/editor/selectionClipboard'
 import notice from '@/services/notification'
 import { useEditorStore } from '@/store/editor'
@@ -94,9 +95,6 @@ const layerOptions = computed(() => ({
   superSubScript: superSubScript.value,
   footnote: footnote.value
 }))
-// The layer as the editor takes it, or null for plain source. A Markdown
-// tab also takes dropped and pasted images (with what the app knows about
-// files and the clipboard).
 // Pairs while typing follow the kind of file in both modes; only the mixed
 // mode knows where code and math are.
 const pairing = () => {
@@ -104,11 +102,28 @@ const pairing = () => {
   const markers = autoPairMarkdownSyntax.value && reader && reader.pairs ? reader.pairs.markers : ''
   return autoPair({ brackets: autoPairBracket.value, markers, isLiteral: reader && reader.pairs ? reader.pairs.isLiteral : undefined })
 }
+// A link followed with Cmd/Ctrl+click (languages/links.js): a web address or
+// a file goes to the main process, which opens it in the browser, in a tab or
+// with the system; a heading of this document is gone to as from the sidebar.
+const followLinks = linkHost.of({
+  open: (href) => {
+    const { pathname } = currentFile.value
+    window.electron.ipcRenderer.send('mt::format-link-click', {
+      data: { href },
+      dirname: pathname ? window.path.dirname(pathname) : null
+    })
+  },
+  goToLine: (line) => editor.goTo({ line, column: Infinity }, { top: HEADING_TOP_GAP })
+})
+// The layer as the editor takes it, with pairs and tab width; for plain
+// source just those. A Markdown tab also takes dropped and pasted images
+// (with what the app knows about files and the clipboard).
 const layerExtension = () => {
   const typing = [pairing(), tabWidth(tabSize.value)]
   if (!layer.value) return typing
   const extension = layer.value.extension(layerOptions.value)
-  return kindOfTab(currentFile.value) === 'markdown' ? [extension, typing, imageInput(appImageHost)] : [extension, typing]
+  const images = kindOfTab(currentFile.value) === 'markdown' ? [imageInput(appImageHost)] : []
+  return [extension, typing, followLinks, ...images]
 }
 
 // The headings of the text, in the shape the sidebar lists them (in source
