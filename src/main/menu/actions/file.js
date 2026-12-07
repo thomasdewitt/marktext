@@ -1,3 +1,4 @@
+import { linkTarget } from '../../filesystem/linkTarget'
 import { rename as fsRename } from 'fs-extra'
 import path from 'path'
 import { BrowserWindow, app, dialog, shell, ipcMain } from 'electron'
@@ -7,7 +8,7 @@ import { DOCUMENT_EXTENSIONS, LATEX_EXTENSIONS, MARKDOWN_EXTENSIONS, isDocumentF
 import { checkUpdates, userSetting } from './marktext'
 import { showTabBar } from './view'
 import { COMMANDS } from '../../commands'
-import { EXTENSION_HASN, URL_REG } from '../../config'
+import { EXTENSION_HASN } from '../../config'
 import { normalizeAndResolvePath, writeFile } from '../../filesystem'
 import { writeMarkdownFile } from '../../filesystem/markdown'
 import { getPath, getRecommendTitleFromMarkdownString } from '../../utils'
@@ -549,40 +550,16 @@ ipcMain.on('mt::ask-for-open-project-in-sidebar', async (e) => {
   }
 })
 
+// A link followed in the editor. `data.href` is the target as written in the document.
 ipcMain.on('mt::format-link-click', (e, { data, dirname }) => {
-  if (!data || (!data.href && !data.text)) {
-    return
-  }
-
-  const urlCandidate = data.href || data.text
-  if (URL_REG.test(urlCandidate)) {
-    shell.openExternal(urlCandidate)
-    return
-  } else if (/^[a-z0-9]+:\/\//i.test(urlCandidate)) {
-    // Prevent other URLs.
-    return
-  }
-
-  const href = data.href
-  if (!href) {
-    return
-  }
-
-  let pathname = null
-  if (path.isAbsolute(href)) {
-    pathname = href
-  } else if (dirname && !path.isAbsolute(href)) {
-    pathname = path.join(dirname, href)
-  }
-
-  if (pathname) {
-    pathname = path.normalize(pathname)
-    if (isDocumentFile(pathname)) {
-      const win = BrowserWindow.fromWebContents(e.sender)
-      openFileOrFolder(win, pathname)
-    } else {
-      shell.openPath(pathname)
-    }
+  const target = linkTarget(data && data.href, dirname)
+  if (!target) return
+  if (target.external) {
+    shell.openExternal(target.external)
+  } else if (isDocumentFile(target.pathname)) {
+    openFileOrFolder(BrowserWindow.fromWebContents(e.sender), target.pathname)
+  } else {
+    shell.openPath(target.pathname)
   }
 })
 
