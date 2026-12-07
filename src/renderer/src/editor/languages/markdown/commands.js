@@ -144,6 +144,70 @@ const answer = (state, changes, anchor, head) => {
   }
 }
 
+/** Where the inline text of a block starts and ends: after a heading's #s or a task's box. */
+const inlineText = (state, block) => {
+  if (headingLevel(block)) return textRange(state, block)
+  const box = block.name === 'Task' ? block.getChild('TaskMarker') : null
+  return { from: box ? box.to : block.from, to: block.to }
+}
+
+/**
+ * The blocks of inline text that [from, to] crosses, each with the part of its
+ * text inside the range, spaces at the ends left out: [{ block, from, to }].
+ * Code and math are passed over.
+ */
+const partsAcross = (state, tree, from, to) => {
+  const parts = []
+  tree.iterate({
+    from,
+    to,
+    enter: (cursor) => {
+      if (RAW_BLOCKS.has(cursor.name)) return false
+      if (!INLINE_CONTAINERS.has(cursor.name)) return undefined
+      // The walk's cursor moves on; its node stays put.
+      const block = cursor.node
+      const text = inlineText(state, block)
+      let partFrom = Math.max(from, text.from)
+      let partTo = Math.min(to, text.to)
+      const slice = state.sliceDoc(partFrom, partTo)
+      partFrom += slice.length - slice.trimStart().length
+      partTo -= slice.length - slice.trimEnd().length
+      if (partTo > partFrom) parts.push({ block, from: partFrom, to: partTo })
+      return false
+    }
+  })
+  return parts
+}
+
+/**
+ * Toggle a format over a selection across blocks, as Muya did: off when every
+ * block's part has it, otherwise on around each part. Null when the selection
+ * holds no inline text, and for links and images, which belong to one block.
+ */
+const toggleAcross = (state, tree, range, format) => {
+  if (format.caretInURL) return null
+  const parts = partsAcross(state, tree, range.from, range.to)
+  if (parts.length === 0) return null
+  const spans = parts.map((part) => formatSpans(state, part.block, format))
+  const covering = parts.map((part, k) => spans[k].find((span) => covers(span, part.from, part.to)))
+  const changes = []
+  if (covering.every(Boolean)) {
+    changes.push(...unwrapChanges(covering))
+  } else {
+    parts.forEach((part, k) => {
+      const inside = spans[k].filter((span) => span.from < part.to && span.to > part.from)
+      const wrapFrom = Math.min(part.from, ...inside.map((span) => span.from))
+      const wrapTo = Math.max(part.to, ...inside.map((span) => span.to))
+      changes.push({ from: wrapFrom, insert: format.open }, ...unwrapChanges(inside), { from: wrapTo, insert: format.close })
+    })
+  }
+  const set = state.changes(changes)
+  // The selection keeps its direction, inside the first and last markers.
+  const from = set.mapPos(parts[0].from, 1)
+  const to = set.mapPos(parts[parts.length - 1].to, -1)
+  return { changes: set, range: range.anchor <= range.head ? EditorSelection.range(from, to) : EditorSelection.range(to, from) }
+}
+
 /** Toggle a format over one selection range; null when it does not apply there. */
 const toggleRange = (state, tree, range, format) => {
   let { from, to } = range
@@ -155,7 +219,8 @@ const toggleRange = (state, tree, range, format) => {
     if (to <= from) from = to = range.head
   }
   const block = inlineContainer(tree, from, to)
-  if (block === BLOCKED || (block === null && from !== to)) return null
+  if (block === BLOCKED) return null
+  if (block === null && from !== to) return toggleAcross(state, tree, range, format)
   const spans = block ? formatSpans(state, block, format) : []
 
   const around = spans.find((span) => covers(span, from, to))
@@ -211,9 +276,11 @@ const clearFormat = ({ state, dispatch }) => {
   let applied = false
   const result = state.changeByRange((range) => {
     const block = inlineContainer(tree, range.from, range.to)
-    if (!block || block === BLOCKED) return { range }
+    if (block === BLOCKED) return { range }
+    // Across blocks, each block the selection reaches into.
+    const blocks = block ? [block] : range.empty ? [] : partsAcross(state, tree, range.from, range.to).map((part) => part.block)
     const touched = (span) => (range.empty ? covers(span, range.from, range.to) : span.from < range.to && span.to > range.from)
-    const spans = CLEARED.flatMap((name) => formatSpans(state, block, FORMATS[name])).filter(touched)
+    const spans = blocks.flatMap((inner) => CLEARED.flatMap((name) => formatSpans(state, inner, FORMATS[name]))).filter(touched)
     if (spans.length === 0) return { range }
     applied = true
     return answer(state, unwrapChanges(spans), range.anchor, range.head)
