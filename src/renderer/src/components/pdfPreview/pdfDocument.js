@@ -10,11 +10,22 @@ import fs from 'fs'
 // The legacy build: pdf.js 6.5 calls JavaScript built-ins newer than Electron
 // 38's Chromium has (Map.prototype.getOrInsertComputed, Promise.try, ...),
 // which the legacy build brings along.
-import { getDocument, GlobalWorkerOptions, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import { getDocument, GlobalWorkerOptions, OPS, PDFWorker } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import { mediaHeight, pageGlyphs, pageWords } from './pageText'
 
 GlobalWorkerOptions.workerSrc = workerUrl
+
+// One pdf.js worker for every document opened. A live build puts a new PDF
+// on show every couple of seconds while typing; with a worker of its own,
+// each would start a worker and parse pdf.js's worker script again. A worker
+// handed to getDocument is not the document's, so closing it leaves the
+// worker running.
+let worker = null
+const sharedWorker = () => {
+  if (!worker || worker.destroyed) worker = new PDFWorker()
+  return worker
+}
 
 /**
  * Open a PDF.
@@ -24,7 +35,7 @@ GlobalWorkerOptions.workerSrc = workerUrl
  */
 export const openPdf = async (pdfPath) => {
   const data = new Uint8Array(await fs.promises.readFile(pdfPath))
-  const task = getDocument({ data, isEvalSupported: false, verbosity: 0 })
+  const task = getDocument({ data, isEvalSupported: false, verbosity: 0, worker: sharedWorker() })
   const doc = await task.promise
   const pages = await Promise.all(Array.from({ length: doc.numPages }, (_, i) => doc.getPage(i + 1)))
   const sizes = pages.map((page) => {
