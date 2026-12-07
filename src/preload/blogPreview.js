@@ -204,23 +204,32 @@ ipcRenderer.on('reveal', (_event, target) => {
   ipcRenderer.sendToHost('revealed', { found: Boolean(found) })
 })
 
-// --- Keeping the scroll position across reloads ------------------------------
+// --- Keeping the place across reloads -----------------------------------------
 
-// The preview reloads whenever the page is written again. Chromium's own
+// The preview loads the page again whenever there is something new to show,
+// in a second webview behind this one (see BlogPreview.vue). Chromium's own
 // restoring of the scroll offset is turned off; this keeps the same
 // character at the same height instead, which differs when the edit added,
 // removed or resized something above it. The place is the words around the
 // first character in view (found again the way a reveal is) and its distance
-// from the window's top, kept per page in sessionStorage (which lives as long
-// as the webview), so returning to a page after another one also lands where
-// it was. Above the article (the site's header) the offset itself is kept.
+// from the window's top. It is reported to the host as the reader scrolls
+// (`place`), and handed to the page loading behind (`restore`); it is also
+// kept per page in sessionStorage (which lives as long as the webview), for a
+// return to a page after another one. Above the article (the site's header)
+// the offset itself is kept.
+//
+// The page loading behind reports `loaded` once it has loaded and painted,
+// is then sent the place to `restore`, and reports `ready` when it shows it
+// and its own transitions have finished.
 history.scrollRestoration = 'manual'
 const scrollKey = () => `mt-blog-preview-scroll:${location.pathname}`
 
-// For a moment after a load the page's layout is still settling (images,
-// fonts, plots), and a kept place is put right again whenever it changes.
+// For a moment after a load, or after a place is handed over, the layout may
+// still be settling (images, fonts, plots), and the place is put right again
+// whenever it changes.
 const RESTORE_TIME = 600
 let restoring = sessionStorage.getItem(scrollKey()) !== null
+let restoreEnd = null
 let userScrolled = false
 
 // The first character in view, read along the article's left edge.
@@ -240,7 +249,9 @@ const placeInView = () => {
 
 const saveScroll = () => {
   if (restoring && !userScrolled) return
-  sessionStorage.setItem(scrollKey(), JSON.stringify(placeInView()))
+  const place = placeInView()
+  sessionStorage.setItem(scrollKey(), JSON.stringify(place))
+  ipcRenderer.sendToHost('place', place)
 }
 
 const restoreScroll = () => {
@@ -262,6 +273,45 @@ const restoreScroll = () => {
   if (Math.abs(window.scrollY - y) > 1) window.scrollTo(window.scrollX, y)
 }
 
+const settling = new ResizeObserver(() => {
+  if (restoring) restoreScroll()
+})
+// Keep the place for RESTORE_TIME from now.
+const keepPlace = () => {
+  restoring = true
+  settling.observe(document.documentElement)
+  clearTimeout(restoreEnd)
+  restoreEnd = setTimeout(() => {
+    restoring = false
+    settling.disconnect()
+  }, RESTORE_TIME)
+}
+
+const frames = (n) =>
+  new Promise((resolve) => {
+    const step = () => (n-- > 0 ? requestAnimationFrame(step) : resolve())
+    step()
+  })
+
+// Transitions the page's own scripts start on a load or a scroll (a header
+// that hides as the page scrolls down, say) run their course, for at most
+// `limit` ms, so that the page is shown as it will stay.
+const animationsDone = async (limit) => {
+  const end = performance.now() + limit
+  for (;;) {
+    const running = document
+      .getAnimations()
+      .filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations !== Infinity)
+    const left = end - performance.now()
+    if (!running.length || left <= 0) return
+    await Promise.race([
+      Promise.all(running.map((a) => a.finished.catch(() => {}))),
+      new Promise((resolve) => setTimeout(resolve, left))
+    ])
+    await frames(1)
+  }
+}
+
 // Stop restoring once the reader scrolls by hand (or asks for a place to be shown).
 for (const type of ['wheel', 'keydown', 'mousedown', 'touchstart']) {
   window.addEventListener(type, () => { userScrolled = true }, { capture: true, passive: true })
@@ -271,21 +321,28 @@ window.addEventListener('scroll', () => {
   if (restoring && !userScrolled) return
   // Debounced, so a page that is closed rather than reloaded keeps its place too.
   clearTimeout(saveScroll.timer)
-  saveScroll.timer = setTimeout(saveScroll, 200)
+  saveScroll.timer = setTimeout(saveScroll, 100)
 }, { passive: true })
 
-const settling = new ResizeObserver(() => {
-  if (restoring) restoreScroll()
-})
 document.addEventListener('DOMContentLoaded', () => {
   restoreScroll()
-  settling.observe(document.documentElement)
+  if (restoring) settling.observe(document.documentElement)
 })
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
   restoreScroll()
-  setTimeout(() => {
-    restoreScroll()
-    restoring = false
-    settling.disconnect()
-  }, RESTORE_TIME)
+  if (restoring) keepPlace()
+  await document.fonts.ready
+  await frames(2)
+  ipcRenderer.sendToHost('loaded')
+})
+
+ipcRenderer.on('restore', async (_event, place) => {
+  if (place) sessionStorage.setItem(scrollKey(), JSON.stringify(place))
+  keepPlace()
+  restoreScroll()
+  await frames(2)
+  await animationsDone(800)
+  restoreScroll()
+  await frames(1)
+  ipcRenderer.sendToHost('ready')
 })

@@ -10,9 +10,10 @@
 //
 // Both sides are folded alike (foldMarkdown.js for the note, `foldPlain` for
 // the page) and the context aligned with the fold character by character,
-// as LaTeX sync does with a PDF (src/common/latex/syncMatch.js). The page is
-// the note as last saved, so the live buffer may differ from it; matching
-// text rather than positions absorbs that.
+// as LaTeX sync does with a PDF (src/common/latex/syncMatch.js). The page
+// follows the editor's text a moment behind it (and not at all while saves to
+// it are held), so the two may differ; matching text rather than positions
+// absorbs that.
 //
 // Imported by the editor and by the blog preview's preload, so it imports
 // nothing outside src/common.

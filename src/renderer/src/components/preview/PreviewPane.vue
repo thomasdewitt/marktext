@@ -80,10 +80,16 @@
 // (editorWithTabs/index.vue) and alone in the preview's own window
 // (pages/preview.vue).
 
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BlogPreview from '../blogPreview/BlogPreview.vue'
-import PdfPreview from '../pdfPreview/PdfPreview.vue'
+
+// The PDF view brings pdf.js, a megabyte of script that only a LaTeX
+// document needs. It is loaded when a PDF preview first comes to the front
+// (while the first build is still running), so a session of Markdown alone
+// never loads it.
+const loadPdfView = () => import('../pdfPreview/PdfPreview.vue')
+const PdfPreview = defineAsyncComponent(loadPdfView)
 
 const props = defineProps({
   // What to show, or null when the document in front has no preview.
@@ -107,6 +113,13 @@ const emit = defineEmits([
 const { t } = useI18n()
 
 const kind = computed(() => (props.preview ? props.preview.kind : null))
+watch(
+  kind,
+  (current) => {
+    if (current === 'pdf') loadPdfView()
+  },
+  { immediate: true }
+)
 
 // The last preview of each kind, which its view keeps showing while hidden.
 const last = reactive({ page: null, pdf: null })
@@ -130,6 +143,15 @@ const pageRef = ref(null)
 const pdfRef = ref(null)
 const viewOf = () => ({ page: pageRef.value, pdf: pdfRef.value })[kind.value] || null
 
+// A reveal asked of the PDF view while its script was still loading.
+let pendingPdfReveal = null
+watch(pdfRef, (view) => {
+  if (view && pendingPdfReveal) {
+    view.reveal(pendingPdfReveal, { flash: true })
+    pendingPdfReveal = null
+  }
+})
+
 /**
  * Scroll the view to a place in the document and mark it. What `target` is
  * depends on the kind of view: for a page `{ context }` (preview/blogSync.js),
@@ -138,6 +160,7 @@ const viewOf = () => ({ page: pageRef.value, pdf: pdfRef.value })[kind.value] ||
 const reveal = (target) => {
   const view = viewOf()
   if (view) view.reveal(target, { flash: true })
+  else if (kind.value === 'pdf' && last.pdf) pendingPdfReveal = target
 }
 
 /** Read the shown file, and what it loads, from disk again. */

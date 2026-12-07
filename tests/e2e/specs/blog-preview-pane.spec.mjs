@@ -64,12 +64,31 @@ let htmlPath
 const fromMenu = (channel) =>
   t.app.evaluate(({ BrowserWindow }, channel) => BrowserWindow.getAllWindows()[0].webContents.send(channel), channel)
 
+// The id of the blog page's webview on show, wherever it is (while a reload
+// loads behind it, there are two; see BlogPreview.vue), or null. A page
+// removed while it is asked something never answers, hence the time limits.
+const frontGuest = () =>
+  t.app.evaluate(async ({ webContents }) => {
+    const ask = (contents, source) =>
+      Promise.race([contents.executeJavaScript(source).catch(() => null), new Promise((resolve) => setTimeout(() => resolve(null), 2000))])
+    for (const host of webContents.getAllWebContents()) {
+      if (host.getType() === 'webview' || host.isDestroyed()) continue
+      const id = await ask(host, '(() => { const el = document.querySelector(".blog-preview-page webview:not(.behind)"); return el ? el.getWebContentsId() : null })()')
+      if (id !== null && webContents.fromId(id)) return id
+    }
+    return null
+  })
+
 // Run `source` (an expression) in the preview page.
-const inPage = (source) =>
-  t.app.evaluate(({ webContents }, source) => {
-    const guest = webContents.getAllWebContents().find((w) => w.getType() === 'webview')
-    return guest ? guest.executeJavaScript(source) : null
-  }, source)
+const inPage = async (source) => {
+  const id = await frontGuest()
+  if (id === null) return null
+  return t.app.evaluate(({ webContents }, { id, source }) => {
+    const guest = webContents.fromId(id)
+    if (!guest || guest.isDestroyed()) return null
+    return Promise.race([guest.executeJavaScript(source), new Promise((resolve) => setTimeout(() => resolve(null), 2000))])
+  }, { id, source })
+}
 
 const pageLoaded = () => inPage('document.readyState === "complete" && !!document.querySelector(".body.markup")')
 
@@ -117,7 +136,7 @@ test('the pane shows for a paired tab and not for others', async () => {
   assert.equal(await win.locator('.blog-preview').count(), 0, 'no pane before pairing')
 
   await setBlogPost({ htmlPath, held: false, revision: 0 })
-  await win.locator('.blog-preview webview').waitFor({ state: 'visible' })
+  await win.locator('.blog-preview webview:not(.behind)').waitFor({ state: 'visible' })
   await until(pageLoaded, 'the page loaded')
   assert.equal(await inPage('document.title'), 'A test post - Thought Cloud')
   assert.equal(await inPage('getComputedStyle(document.body).fontFamily'), 'serif', 'the site stylesheet applies')
@@ -195,6 +214,9 @@ test('a held page shows that it is not being updated', async () => {
   await win.locator('.blog-preview-hint').waitFor({ state: 'visible' })
   await setBlogPost({ htmlPath, held: false, revision: 1 })
   await until(async () => (await win.locator('.blog-preview-hint').count()) === 0, 'hint gone')
+  // Held and resumed, the page was loaded again (without and with the
+  // note's unsaved text); the next test clicks in it.
+  await until(async () => (await win.locator('.blog-preview webview').count()) === 1 && pageLoaded(), 'the page shown again')
 })
 
 test('a modified click on a sentence far down the page puts the caret there', async () => {
@@ -212,12 +234,13 @@ test('a modified click on a sentence far down the page puts the caret there', as
     return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }
   })()`)
   await win.waitForTimeout(200)
-  await t.app.evaluate(({ webContents }, { point, modifiers }) => {
-    const guest = webContents.getAllWebContents().find((w) => w.getType() === 'webview')
+  const id = await frontGuest()
+  await t.app.evaluate(({ webContents }, { id, point, modifiers }) => {
+    const guest = webContents.fromId(id)
     const event = { x: point.x, y: point.y, button: 'left', clickCount: 1, modifiers }
     guest.sendInputEvent({ type: 'mouseDown', ...event })
     guest.sendInputEvent({ type: 'mouseUp', ...event })
-  }, { point, modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] })
+  }, { id, point, modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] })
 
   // The click was on the third letter; the caret lands on either side of it.
   const at = (await t.markdown()).indexOf(word(n))

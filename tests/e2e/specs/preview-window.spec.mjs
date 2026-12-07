@@ -49,12 +49,31 @@ const fromMenu = (channel) =>
     editor.webContents.send(channel)
   }, channel)
 
+// The id of the blog page's webview on show, wherever it is (while a reload
+// loads behind it, there are two; see BlogPreview.vue), or null. A page
+// removed while it is asked something never answers, hence the time limits.
+const frontGuest = () =>
+  t.app.evaluate(async ({ webContents }) => {
+    const ask = (contents, source) =>
+      Promise.race([contents.executeJavaScript(source).catch(() => null), new Promise((resolve) => setTimeout(() => resolve(null), 2000))])
+    for (const host of webContents.getAllWebContents()) {
+      if (host.getType() === 'webview' || host.isDestroyed()) continue
+      const id = await ask(host, '(() => { const el = document.querySelector(".blog-preview-page webview:not(.behind)"); return el ? el.getWebContentsId() : null })()')
+      if (id !== null && webContents.fromId(id)) return id
+    }
+    return null
+  })
+
 // Run `source` (an expression) in the blog page, wherever its webview is.
-const inPage = (source) =>
-  t.app.evaluate(({ webContents }, source) => {
-    const guest = webContents.getAllWebContents().find((w) => w.getType() === 'webview')
-    return guest ? guest.executeJavaScript(source) : null
-  }, source)
+const inPage = async (source) => {
+  const id = await frontGuest()
+  if (id === null) return null
+  return t.app.evaluate(({ webContents }, { id, source }) => {
+    const guest = webContents.fromId(id)
+    if (!guest || guest.isDestroyed()) return null
+    return Promise.race([guest.executeJavaScript(source), new Promise((resolve) => setTimeout(() => resolve(null), 2000))])
+  }, { id, source })
+}
 const webviewCount = () =>
   t.app.evaluate(({ webContents }) => webContents.getAllWebContents().filter((w) => w.getType() === 'webview').length)
 const pageLoaded = () => inPage('document.readyState === "complete" && !!document.querySelector(".body.markup")')
@@ -74,7 +93,7 @@ before(async () => {
   await t.store('editor', (s, htmlPath) => {
     s.tabs.find((tab) => tab.pathname.endsWith('post.md')).blogPost = { htmlPath, held: false, revision: 0 }
   }, htmlPath)
-  await win.locator('.blog-preview webview').waitFor({ state: 'visible' })
+  await win.locator('.blog-preview webview:not(.behind)').waitFor({ state: 'visible' })
   await until(pageLoaded, 'the page loaded beside the editor')
 })
 after(() => t?.close())
@@ -114,12 +133,13 @@ test('a modified click in the window puts the caret in the editor', async () => 
     return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }
   })()`)
   await win.waitForTimeout(200)
-  await t.app.evaluate(({ webContents }, { point, modifiers }) => {
-    const guest = webContents.getAllWebContents().find((w) => w.getType() === 'webview')
+  const id = await frontGuest()
+  await t.app.evaluate(({ webContents }, { id, point, modifiers }) => {
+    const guest = webContents.fromId(id)
     const event = { x: point.x, y: point.y, button: 'left', clickCount: 1, modifiers }
     guest.sendInputEvent({ type: 'mouseDown', ...event })
     guest.sendInputEvent({ type: 'mouseUp', ...event })
-  }, { point, modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] })
+  }, { id, point, modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] })
 
   // The click was on the third letter; the caret lands on either side of it.
   const at = markdown.indexOf(word(n))
@@ -144,7 +164,7 @@ test('the reveal command scrolls the page in the window to the caret', async () 
 test('the window button brings the preview back beside the editor', async () => {
   await previewPage().locator('[data-testid="preview-dock"]').click()
   await until(async () => (await previewWindowCount()) === 0, 'the window closed')
-  await win.locator('.blog-preview webview').waitFor({ state: 'visible' })
+  await win.locator('.blog-preview webview:not(.behind)').waitFor({ state: 'visible' })
   await until(pageLoaded, 'the page loaded beside the editor again')
 })
 
