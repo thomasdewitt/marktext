@@ -594,25 +594,6 @@ const commands = [
     }
   },
 
-  {
-    id: 'view.text-direction',
-    subcommands: [
-      {
-        id: 'view.text-direction-ltr',
-        description: 'Left to Right',
-        value: 'ltr'
-      },
-      {
-        id: 'view.text-direction-rtl',
-        description: 'Right to Left',
-        value: 'rtl'
-      }
-    ],
-    executeSubcommand: async (_, value) => {
-      window.electron.ipcRenderer.send('mt::set-user-preference', { textDirection: value })
-    }
-  },
-
   // --------------------------------------------------------------------------
   // MarkText
 

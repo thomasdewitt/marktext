@@ -431,38 +431,23 @@
         "zoom": "The zoom level. Between 0.5 and 2.0 inclusive",
         "hideScrollbar": "Whether to hide scrollbars",
         "wordWrapInToc": "Whether to enable word wrap in TOC",
-        "fileSortBy": "Sort files in opened folder by created time, modified time and title",
         "startUpAction": "The action after MarkText startup, open the last edited content, open the specified folder or blank page",
         "defaultDirectoryToOpen": "The default directory that should be opened on startup when startUp=folder",
         "language": "The language MarkText use",
         "editorFontFamily": "Editor font family",
         "fontSize": "Font size in pixels",
         "lineHeight": "Line Height",
-        "wrapCodeBlocks": "Wrap text inside code blocks",
         "editorLineWidth": "Defines the maximum editor area width. An empty string or suffixes of ch (characters), px (pixels) or % (percentage) are allowed",
         "codeFontSize": "Font size in code Block, the range is 12 ~ 18",
         "codeFontFamily": "Font family used in code block",
-        "codeBlockLineNumbers": "Whether to show the line numbers",
-        "trimUnnecessaryCodeBlockEmptyLines": "Trim the beginning and ending empty lines in code block",
         "autoPairBracket": "Automatically brackets when editing",
         "autoPairMarkdownSyntax": "Autocomplete markdown syntax",
         "endOfLine": "The newline character used at the end of each line. The default value is default, which selects your operating system's default newline character",
         "defaultEncoding": "The default file encoding",
         "autoGuessEncoding": "Try to automatically guess the file encoding when opening files",
-        "textDirection": "The writing text direction",
-        "hideQuickInsertHint": "Hide hint for quickly creating paragraphs",
-        "hideLinkPopup": "Hide link popup when the cursor is hover on the link",
-        "autoCheck": "Whether to automatically check related task",
-        "preferLooseListItem": "The preferred list type",
-        "bulletListMarker": "The marker used in bullet list",
-        "orderListDelimiter": "The dilimiter used in order list",
-        "preferHeadingStyle": "The preferred heading style in MarkText",
         "tabSize": "Replace the tab with x spaces",
-        "listIndentation": "Select the indent of list",
-        "frontmatterType": "The frontmatter type",
         "superSubScript": "Enable pandoc's markdown extension superscript and subscript",
         "footnote": "Enable pandoc's markdown extension footnote",
-        "isHtmlEnabled": "Enable HTML rendering",
         "isGitlabCompatibilityEnabled": "Enable GitLab compatibility mode",
         "theme": "Select the theme used in MarkText",
         "autoSwitchTheme": "Automatically adjust application theme according system",
@@ -515,12 +500,7 @@
         "title": "Sidebar",
         "wrapTextInToc": "Wrap text in table of contents",
         "excludePatterns": "Exclude patterns",
-        "excludePatternsNotes": "Exclude patterns (Notes)",
-        "fileSortBy": {
-          "title": "File Sort By",
-          "creationTime": "Creation Time",
-          "modificationTime": "Modification Time"
-        }
+        "excludePatternsNotes": "Exclude patterns (Notes)"
       },
       "misc": {
         "title": "Miscellaneous",
@@ -551,9 +531,7 @@
       "codeBlock": {
         "title": "Code Block",
         "fontSize": "Font size",
-        "fontFamily": "Font family",
-        "showLineNumbers": "Show line numbers",
-        "removeEmptyLines": "Remove empty lines"
+        "fontFamily": "Font family"
       },
       "writingBehavior": {
         "title": "Writing Behavior",
@@ -571,18 +549,6 @@
           "crlf": "CRLF(Windows)",
           "lf": "LF(Linux/Mac)"
         }
-      },
-      "misc": {
-        "title": "Miscellaneous",
-        "textDirection": {
-          "title": "Text Direction",
-          "ltr": "Left to Right",
-          "rtl": "Right to Left"
-        },
-        "hideQuickInsertHint": "Hide quick insert hint",
-        "hideLinkPopup": "Hide link popup",
-        "autoCheck": "Auto check",
-        "wrapCodeBlocks": "Wrap code blocks"
       }
     },
     "markdown": {
@@ -620,46 +586,16 @@
         "subscript": "Subscript",
         "frontMatter": "Front matter",
         "math": "Math",
-        "footnoteNotes": "Footnote notes",
-        "frontmatterType": {
-          "frontmatterType": "Frontmatter Type",
-          "jsonBrace": "JSON with Braces",
-          "jsonSemicolon": "JSON with Semicolon",
-          "title": "Frontmatter Type"
-        }
+        "footnoteNotes": "Footnote notes"
       },
       "math": {
         "title": "Math",
         "katex": "KaTeX",
         "mathJax": "MathJax"
       },
-      "misc": {
-        "preferHeadingStyle": {
-          "title": "Prefer Heading Style",
-          "atx": "ATX Style",
-          "setext": "Setext Style"
-        },
-        "title": "Miscellaneous"
-      },
       "compatibility": {
         "enableGitlab": "Enable GitLab compatibility",
-        "enableHtml": "Enable HTML support",
         "title": "Compatibility"
-      },
-      "lists": {
-        "bulletListMarker": "Bullet list marker",
-        "listIndentation": {
-          "title": "List Indentation",
-          "dfm": "DFM Style",
-          "fourSpaces": "Four Spaces",
-          "oneSpace": "One Space",
-          "tab": "Tab",
-          "threeSpaces": "Three Spaces",
-          "twoSpaces": "Two Spaces"
-        },
-        "orderListDelimiter": "Ordered list delimiter",
-        "preferLooseListItem": "Prefer loose list items",
-        "title": "Lists"
       }
     },
     "theme": {
@@ -851,7 +787,6 @@
       "toggleDevTools": "Toggle Developer Tools",
       "devReload": "Developer Reload",
       "reloadImages": "Reload Images and Blog Preview",
-      "textDirection": "Text Direction",
       "actualSize": "Actual Size",
       "zoomIn": "Zoom In",
       "zoomOut": "Zoom Out",

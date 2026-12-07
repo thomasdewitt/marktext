@@ -26,14 +26,6 @@ export const getEndOfLineOptions = () => [{
   value: 'lf'
 }]
 
-export const getTextDirectionOptions = () => [{
-  label: t('preferences.editor.misc.textDirection.ltr'),
-  value: 'ltr'
-}, {
-  label: t('preferences.editor.misc.textDirection.rtl'),
-  value: 'rtl'
-}]
-
 let defaultEncodingOptions = null
 export const getDefaultEncodingOptions = () => {
   if (defaultEncodingOptions) {
