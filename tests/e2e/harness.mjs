@@ -184,7 +184,10 @@ export const startApp = async ({
     env: {
       ...process.env,
       ELECTRON_DISABLE_SECURITY_WARNINGS: '1',
-      MARKTEXT_ERROR_INTERACTION: '1'
+      MARKTEXT_ERROR_INTERACTION: '1',
+      // LaTeX builds go to a throwaway cache, never the real one of whoever
+      // runs the tests. A spec that needs to see the cache sets its own.
+      MARKTEXT_LATEX_CACHE: process.env.MARKTEXT_LATEX_CACHE || path.join(userData, 'latex-cache')
     }
   })
 
