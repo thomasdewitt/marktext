@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import Slugger from '../../src/muya/lib/parser/marked/slugger'
+import Slugger from '../../src/common/marked/slugger'
 
 describe('marked Slugger', () => {
   it('normalizes heading text and punctuation', () => {

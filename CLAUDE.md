@@ -1,13 +1,16 @@
 # MarkText (Thomas's fork): notes for whoever works on it
 
-Thomas's daily-driver markdown editor: research journal, math-heavy blog posts. Upstream is dormant, so this fork is the only line of development. He runs it on macOS (Apple Silicon) and Fedora.
+Thomas's one writing tool: Markdown (research journal, math-heavy blog posts) and LaTeX (papers, with the PDF beside the source). Upstream is dormant, so this fork is the only line of development. He runs it on macOS (Apple Silicon) and Fedora.
 
 ## Layout
 
-- `src/muya/lib/`: the editing engine. A block tree (`contentState/`), rendered with snabbdom (`parser/render/`), exported to markdown (`utils/exportMarkdown.js`). Keyboard and mouse entry points are in `eventHandler/`; floating tools in `ui/`.
-- `src/renderer/src/`: the app around the editor (Vue 3, Pinia stores in `store/`). The sidebar is `components/sideBar/`: `navigator.vue` draws one tree of folders, files and headings from the pure model in `navigatorModel.js`.
-- `src/main/`: Electron main process (windows, menus, file watcher, saving).
+- `src/renderer/src/editor/`: the editor, one CodeMirror 6 view for every kind of file. The buffer is the file, byte for byte: nothing is parsed into a tree and written back, so a save writes what was typed. The formatted look is decorations over the source, made by a language layer in `languages/` (`markdown/`, `latex/`; `languages/index.js` lists what a layer provides). `theme.js` holds the classes both layers use.
+- `src/renderer/src/`: the app around the editor (Vue 3, Pinia stores in `store/`). `components/editorWithTabs/textEditor.vue` mounts the editor and connects it to tabs, menus, search and the preview. The sidebar is `components/sideBar/`: `navigator.vue` draws one tree of folders, files and headings from the pure model in `navigatorModel.js`. `components/preview/` is the output view of a document (the PDF of a `.tex`, the page of a blog post): hidden, docked, or in its own window.
+- `src/main/`: Electron main process (windows, menus, file watcher, saving). `latex/` builds a `.tex` with latexmk into a cache folder (`~/.cache/marktext/latex`, macOS `~/Library/Caches/marktext/latex`) and answers SyncTeX questions; `preview/` is the preview window.
+- `src/common/`: code with no Electron in it, used by main, renderer and tests: `latex/syncMatch.js` and `blogSync/` (which character of the source a click in the output means, and the reverse), `marked/` (the Markdown-to-HTML parser the export uses).
+- `src/renderer/src/export/`: HTML and PDF export, and the blog page written beside a paired note.
 - `static/locales/*.json`: translations, shared by main and renderer. The `.min.json` files are generated (`npm run minify-locales`) and not tracked.
+- `docs/dev/NEW_EDITOR.md`: the design of the editor, the builds and the sync, with the reasons.
 
 ## Testing
 
@@ -21,15 +24,15 @@ MT_E2E_SHOTS=/tmp/shots npm run test:e2e    # also keep the screenshots specs ta
 MT_E2E_HEADLESS=1 npm run test:e2e          # Linux: no windows on the screen
 ```
 
-Two suites are random but seeded, so a failure names a seed that replays it:
+`tests/e2e/specs/fuzz-actions.helpers.mjs` does random but seeded editing in the real app (typing, keys, clicks, cut and paste, menu formats and paragraph types, undo, redo) and checks after each step and at the end: no renderer error, the tab holds what the editor holds, undo all and redo all, and the saved file reads the same once reopened. A failure names a seed that replays it: `MT_FUZZ_SEED=17` replays one session; `MT_FUZZ_SESSIONS=200` runs more than the default 48. The sessions are shared out among the four `fuzz-actions-N.spec.mjs` files so they run side by side.
 
-- `tests/muya/roundTripFuzz.test.js` loads and saves random documents (`tests/fuzz/markdownGen.mjs`): no errors, a second save changes nothing, and the saved file reads as the same document. `MT_FUZZ_SEEDS=50000` runs more than the default 10000 (about a millisecond each; 100000 runs vitest out of memory).
-- `tests/e2e/specs/fuzz-actions.helpers.mjs` does random editing in the real app (typing, keys, clicks, menu formats and paragraph types, undo, redo) and checks after each step and at the end: no renderer error, the tab holds what the editor holds, undo all and redo all, and the saved file reads the same once reopened. `MT_FUZZ_SEED=17` replays one session; `MT_FUZZ_SESSIONS=200` runs more than the default 48. The sessions are shared out among the four `fuzz-actions-N.spec.mjs` files so they run side by side.
+`npm run test:sync-accuracy` grades PDF-to-source and source-to-PDF sync on real documents. It builds copies in a scratch folder: never build in Thomas's own folders.
 
 The end-to-end suite (`tests/e2e/`) launches the built app through Playwright's Electron driver with a throwaway copy of `sample-notes/` and its own user-data directory, so it can type, click, hover and drag in the real editor and read back the markdown a save would write. It runs the code in `out/`, so rebuild after editing `src/`. The throwaway workspace and user-data directories are deleted when each app closes (`MT_E2E_KEEP=1` keeps them). On Linux, `MT_E2E_HEADLESS=1` runs it on Chromium's headless display, with no windows on the screen and no Xvfb needed; use it whenever Thomas may be at the machine (he has asked not to have test windows pop up unannounced). Without it, and without a display, the suite wraps itself in `xvfb-run`. Spec files run side by side, one app window each (4 at once on an 8 GB machine; `MT_E2E_JOBS=1` for one at a time). `tests/e2e/harness.mjs` is short; read it before writing a spec.
 
 Things that have cost time in specs:
 
+- `t.editor()` is a Playwright locator, not the text; `t.markdown()` is the text. Never hand a locator or a page to `assert`: node's diff of one allocates without end (it took 123 GB and the machine with it on 2026-12-06). On Linux, run the suite under a memory cap: `systemd-run --user --scope -p MemoryMax=16G -p MemorySwapMax=0 npm run test:e2e`.
 - Wait with `t.settle()` (the page has stopped changing: no DOM mutation, scroll or markdown change) or `until(check)`, not a fixed sleep. `settle` cannot see a timer that has not fired yet, such as a float shown after a hover delay: wait for that by its selector.
 
 - Playwright's `keyboard.press('Control+z')` and other accelerators do not reach the app's menu shortcuts. Send them with `webContents.sendInputEvent`, or send what the menu item sends (`webContents.send('mt::editor-edit-action', 'undo')`); see `tests/e2e/specs/inline.helpers.mjs` and `shell.spec.mjs`.
@@ -48,11 +51,15 @@ Use `npm ci`, not `npm install`, so the lockfile's exact versions are what gets 
 
 ## Decisions that look like bugs but are not
 
-- Paste is forced to plain text.
-- The paragraph menu in the left gutter only offers "turn into" items; duplicate, new paragraph, delete and the heading entries were removed on purpose.
+- The editor never rewrites text it was not asked to change: no table padding, no list renumbering, no joining of lists, no repair of a half-deleted pair of marks, no trailing-newline fixing.
+- Multi-line things are shown as their source and never rendered in the editor: display math, tables, code fences, HTML, LaTeX environments and the preamble. Inline things are rendered where they sit, and show their source while the caret is in them.
+- Enter in a Markdown paragraph starts a new paragraph (a blank line); Shift+Enter is a single line break. Inside a format, Enter closes it and opens it again on the next paragraph.
+- Paste is plain text.
 - Dragging an image file in inserts a reference to its existing path; nothing is copied or embedded.
-- The editor has no HTML blocks: HTML that markdown reads as a block loads as ordinary paragraphs of its source, written back unchanged, and typing `<div>` + Enter or pasting HTML leaves it as text. The blog preview pane shows the HTML. (Paragraph > HTML Block and Quick Insert can still make one on request.) `<iframe>` survives sanitization, for interactive plots in blog posts.
+- `{`, `[`, `(` and `$` pair while typing, `_` only in Markdown, quotes never.
+- LaTeX builds leave nothing in the writing folder except the `.pdf`, and that only from an error-free build of the saved text. The PDF pane follows unsaved typing; a half-typed error keeps the last good page on show.
+- Cmd/Ctrl+click in the text shows that place in the preview, and in the preview puts the caret at that character.
+- A window opened for a file starts with the sidebar closed; opened for nothing or for a folder, open.
 - A saved tab whose file changes on disk reloads without asking.
 - New untitled notes get `M-D-YY` filenames; dated notes sort newest first.
-- Equation numbers from `\label` can be stale in untouched paragraphs until the next full render.
-- Opening a file does not mark it unsaved even though the editor's re-export may differ from the text on disk (table padding, list spacing); the first real edit does.
+- `<iframe>` survives sanitization in exports, for interactive plots in blog posts.

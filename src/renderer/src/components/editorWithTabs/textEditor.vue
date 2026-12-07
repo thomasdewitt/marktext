@@ -7,6 +7,8 @@
       '--mtProseFont': editorFontFamily ? `'${editorFontFamily}', sans-serif` : undefined,
       '--mtCodeFont': codeFontFamily ? `'${codeFontFamily}', monospace` : undefined,
       '--mtFontSize': `${fontSize}px`,
+      '--mtCodeFontSize': `${codeFontSize}px`,
+      '--mtColumnWidth': columnWidth,
       '--mtLineHeight': lineHeight
     }"
   ></div>
@@ -26,7 +28,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import bus from '@/bus'
-import { createEditor } from '@/editor'
+import { createEditor, tabWidth } from '@/editor'
 import { goToPlace, takeJump } from '@/editor/jump'
 import { languageLayer } from '@/editor/languages'
 import { autoPair } from '@/editor/autoPair'
@@ -57,7 +59,10 @@ const {
   editorFontFamily,
   codeFontFamily,
   fontSize,
+  codeFontSize,
   lineHeight,
+  editorLineWidth,
+  tabSize,
   sourceCode,
   superSubScript,
   footnote,
@@ -68,6 +73,11 @@ const {
 )
 
 const hostRef = ref(null)
+// The text column as wide as the preference asks ("80ch", "700px", "90%"), plus
+// the padding beside it; the theme's own width when the preference is empty.
+const columnWidth = computed(() =>
+  /^[0-9]+(?:ch|px|%)$/.test(editorLineWidth.value) ? `calc(48px + ${editorLineWidth.value})` : undefined
+)
 let editor = null
 // The tab whose document the editor shows.
 let shownId = null
@@ -95,11 +105,10 @@ const pairing = () => {
   return autoPair({ brackets: autoPairBracket.value, markers, isLiteral: reader && reader.pairs ? reader.pairs.isLiteral : undefined })
 }
 const layerExtension = () => {
-  if (!layer.value) return pairing()
+  const typing = [pairing(), tabWidth(tabSize.value)]
+  if (!layer.value) return typing
   const extension = layer.value.extension(layerOptions.value)
-  return kindOfTab(currentFile.value) === 'markdown'
-    ? [extension, pairing(), imageInput(appImageHost)]
-    : [extension, pairing()]
+  return kindOfTab(currentFile.value) === 'markdown' ? [extension, typing, imageInput(appImageHost)] : [extension, typing]
 }
 
 // The headings of the text, in the shape the sidebar lists them (in source
@@ -349,7 +358,7 @@ const onCaret = (position, state) => {
 // The layer changes with the kind of document and source code mode, and is
 // told again when the document gets another path (Save As) or a preference
 // it reads changes.
-watch([layer, layerOptions, autoPairBracket, autoPairMarkdownSyntax], () => {
+watch([layer, layerOptions, autoPairBracket, autoPairMarkdownSyntax, tabSize], () => {
   if (editor) editor.setLanguage(layerExtension())
 })
 
@@ -432,9 +441,16 @@ onBeforeUnmount(() => {
 .text-editor {
   height: 100%;
 }
+/* A thin scrollbar with no track: the page's edge stays the editor's colour. */
+.text-editor :deep(.cm-scroller)::-webkit-scrollbar {
+  background: transparent;
+}
+.text-editor :deep(.cm-scroller)::-webkit-scrollbar:vertical {
+  width: 8px;
+}
 /* Plain source: everything in the code font, as source code mode shows Markdown. */
 .text-editor.plain :deep(.cm-scroller) {
   font-family: var(--mtCodeFont, 'DejaVu Sans Mono', monospace);
-  font-size: 0.9em;
+  font-size: var(--mtCodeFontSize, 0.9em);
 }
 </style>

@@ -23,12 +23,14 @@
 //
 // Colours come from the app theme's CSS variables. Fonts and sizes come from
 // variables the component holding the editor sets from the preferences:
-// --mtProseFont, --mtCodeFont, --mtFontSize, --mtLineHeight; the text column's
-// width is the app's --editorAreaWidth.
+// --mtProseFont, --mtCodeFont, --mtFontSize, --mtCodeFontSize, --mtLineHeight,
+// and --mtColumnWidth for the text column when the theme's --editorAreaWidth is
+// not wanted.
 
 import { EditorView } from '@codemirror/view'
 
 const CODE_FONT = 'var(--mtCodeFont, "DejaVu Sans Mono", Menlo, Consolas, monospace)'
+const CODE_SIZE = 'var(--mtCodeFontSize, 0.875em)'
 
 export const theme = EditorView.theme({
   '&': {
@@ -44,7 +46,7 @@ export const theme = EditorView.theme({
     overflow: 'auto'
   },
   '.cm-content': {
-    maxWidth: 'var(--editorAreaWidth, 750px)',
+    maxWidth: 'var(--mtColumnWidth, var(--editorAreaWidth, 750px))',
     margin: '0 auto',
     // Room below the last line, so it is not typed at the window's bottom edge.
     padding: '40px 24px 40vh',
@@ -57,7 +59,7 @@ export const theme = EditorView.theme({
 
   '.mt-source': {
     fontFamily: CODE_FONT,
-    fontSize: '0.875em',
+    fontSize: CODE_SIZE,
     backgroundColor: 'var(--codeBlockBgColor)',
     // The band is wider than the text column, so that the code itself starts
     // where the prose does.
@@ -101,7 +103,7 @@ export const theme = EditorView.theme({
   '.mt-image': { padding: '6px 0' },
   '.mt-image img': { display: 'block', maxWidth: '100%', borderRadius: '2px' },
   '.mt-math': { cursor: 'text' },
-  '.mt-tex': { fontFamily: CODE_FONT, fontSize: '0.875em', color: 'var(--editorColor80)' },
+  '.mt-tex': { fontFamily: CODE_FONT, fontSize: CODE_SIZE, color: 'var(--editorColor80)' },
   '.mt-flash': { animation: 'mt-flash 1.4s ease-out', borderRadius: '2px' },
   // Matches of the find bar's search, and the one selected.
   '.cm-searchMatch': { backgroundColor: 'rgba(255, 196, 0, 0.3)' },

@@ -5,7 +5,7 @@
 // (main/filesystem/blogPostSync.js).
 
 import log from 'electron-log'
-import ExportHtml from 'muya/lib/utils/exportHtml'
+import ExportHtml from '@/export/exportHtml'
 import { readBlogHtml } from 'main_renderer/filesystem/blogPostFrontMatter'
 
 const invoke = (channel, ...args) => window.electron.ipcRenderer.invoke(channel, ...args)

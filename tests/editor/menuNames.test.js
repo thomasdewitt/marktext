@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { languageLayer } from '@/editor/languages'
+import { mdState } from './markdownHelpers'
 
 const namesSent = (file, pattern) => [...new Set([...fs.readFileSync(file, 'utf8').matchAll(pattern)].map((m) => m[1]))]
 
@@ -25,6 +26,15 @@ describe('Markdown layer: the names the menus send', () => {
 
   it('has a command for every Format name', () => {
     for (const name of [...FORMAT_MENU, ...PALETTE_FORMATS]) expect(typeof layer.format[name], name).toBe('function')
+  })
+
+  it('reports what the caret is in by the names the Paragraph menu ticks (MENU_ID_PARAGRAPH_MAP)', () => {
+    const ticked = namesSent('src/main/menu/actions/paragraph.js', /MenuItem: '([^']+)'/g)
+    const state = mdState('> 1. one\n>\n> 2. tw|o')
+    expect(layer.activeParagraphs(state)).toEqual(['paragraph', 'ol-order', 'loose-list-item', 'blockquote'])
+    for (const text of ['## a|', '```\na|\n```', '$$\na|\n$$', '<div>|</div>', '| a| |\n| - |', '---|', '- [ ] a|', '---\na: b|\n---\n']) {
+      for (const name of layer.activeParagraphs(mdState(text))) expect(ticked, `${name} for ${text}`).toContain(name)
+    }
   })
 
   it('has a command for every Paragraph name', () => {

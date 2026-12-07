@@ -157,7 +157,15 @@ const buildWidgets = (state, starts) => {
     const url = imageURL(image.src, pathname)
     if (url === null) continue
     const widget = new ImageWidget(url, image.alt)
-    ranges.push(Decoration.widget({ widget, block: true, side: 1 }).range(state.doc.lineAt(image.to).to))
+    // Below the line the image ends on: at the start of the next line, before
+    // it. (At the end of the image's own line, after it, typing at the end of
+    // that line took the line break after it away.)
+    const line = state.doc.lineAt(image.to)
+    ranges.push(
+      line.number < state.doc.lines
+        ? Decoration.widget({ widget, block: true, side: -1 }).range(line.to + 1)
+        : Decoration.widget({ widget, block: true, side: 1 }).range(line.to)
+    )
   }
   return Decoration.set(ranges, true)
 }
@@ -208,8 +216,10 @@ export const shownImages = (state) => {
   const found = []
   const cursor = state.field(images).decorations.iter()
   for (; cursor.value; cursor.next()) {
-    const { url, alt } = cursor.value.spec.widget
-    found.push({ line: state.doc.lineAt(cursor.from).number, url, alt })
+    const { spec } = cursor.value
+    // A widget before a line is below the one above it.
+    const line = state.doc.lineAt(cursor.from).number - (spec.side < 0 ? 1 : 0)
+    found.push({ line, url: spec.widget.url, alt: spec.widget.alt })
   }
   return found
 }

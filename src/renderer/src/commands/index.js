@@ -533,6 +533,11 @@ const commands = [
         value: 'material-dark'
       },
       {
+        id: 'window.change-theme-sienna-dark',
+        description: 'Sienna Dark',
+        value: 'sienna-dark'
+      },
+      {
         id: 'window.change-theme-one-dark',
         description: 'One Dark',
         value: 'one-dark'
@@ -591,25 +596,6 @@ const commands = [
     id: 'view.reveal-in-preview',
     execute: async () => {
       dispatchIpcLocally('mt::preview-reveal-caret')
-    }
-  },
-
-  {
-    id: 'view.text-direction',
-    subcommands: [
-      {
-        id: 'view.text-direction-ltr',
-        description: 'Left to Right',
-        value: 'ltr'
-      },
-      {
-        id: 'view.text-direction-rtl',
-        description: 'Right to Left',
-        value: 'rtl'
-      }
-    ],
-    executeSubcommand: async (_, value) => {
-      window.electron.ipcRenderer.send('mt::set-user-preference', { textDirection: value })
     }
   },
 
@@ -689,6 +675,7 @@ const THEME_DESCRIPTION_KEYS = {
   graphite: 'theme.graphiteLight',
   'material-dark': 'theme.materialDark',
   'one-dark': 'theme.oneDark',
+  'sienna-dark': 'theme.siennaDark',
   ulysses: 'theme.ulyssesLight'
 }
 

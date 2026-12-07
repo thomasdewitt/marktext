@@ -49,17 +49,6 @@ export const zoomOptions = [{
   value: 2.0
 }]
 
-export const getFileSortByOptions = () => [{
-  label: t('preferences.general.sidebar.fileSortBy.creationTime'),
-  value: 'created'
-}, {
-  label: t('preferences.general.sidebar.fileSortBy.modificationTime'),
-  value: 'modified'
-}, {
-  label: t('preferences.general.sidebar.fileSortBy.title'),
-  value: 'title'
-}]
-
 export const getLanguageOptions = () => [{
   label: t('preferences.general.misc.language.english'),
   value: 'en'

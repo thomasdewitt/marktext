@@ -7,7 +7,7 @@ import {
   resolveBlogPost,
   slugify,
   buildBlogPostHtml
-} from '../../src/muya/lib/utils/blogPostTemplate'
+} from '../../src/common/blogPostTemplate'
 
 describe('blogPostTemplate.extractFrontmatter', () => {
   it('returns empty meta and original body when no frontmatter is present', () => {

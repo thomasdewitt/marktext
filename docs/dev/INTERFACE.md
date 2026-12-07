@@ -18,4 +18,4 @@ The sidebar is an optional feature of MarkText that contains three panels and ha
 
 ### Editor
 
-The editor is the core element that hosts the realtime preview editor called Muya and consists of three parts. Tabs are located at the top and at the bottom the per-tab notification bar is located for events like file changed or deleted. The main part is the editor that is either provided by Muya or CodeMirror for the source-code editor. There are multiple overlays available like inline toolbar, emoji picker, quick insert or image tools.
+The editor is the core element and consists of three parts. Tabs are located at the top and at the bottom the per-tab notification bar is located for events like file changed or deleted. The main part is the text editor (one CodeMirror 6 view, see [NEW_EDITOR.md](NEW_EDITOR.md)), with the document's preview beside it when one is shown.

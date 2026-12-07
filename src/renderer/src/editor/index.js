@@ -7,6 +7,7 @@
 // changes it.
 
 import { Annotation, Compartment, EditorState, StateEffect, StateField } from '@codemirror/state'
+import { indentUnit } from '@codemirror/language'
 import { Decoration, EditorView, drawSelection, keymap } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, selectAll, undo } from '@codemirror/commands'
 import { find, findExtension, findState, findStep, replace } from './find'
@@ -42,6 +43,9 @@ const flashField = StateField.define({
   },
   provide: (field) => EditorView.decorations.from(field)
 })
+
+/** How wide a tab character is drawn, and how many spaces the Tab key indents by. */
+export const tabWidth = (size) => [EditorState.tabSize.of(size), indentUnit.of(' '.repeat(size))]
 
 /**
  * Make an editor inside `parent`.

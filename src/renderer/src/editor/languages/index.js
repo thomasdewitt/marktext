@@ -11,6 +11,7 @@
 //   format, paragraph    by the name a menu item sends, the command it runs
 //                        (a CodeMirror command: ({ state, dispatch }) => boolean)
 //   activeFormats(state) the Format menu names in force at the selection
+//   activeParagraphs(state) the Paragraph menu names of what the caret is in
 // and, for pairs while typing (editor/autoPair.js):
 //   pairs                { markers, isLiteral(state, pos) }: the markers the
 //                        kind pairs, and where they are ordinary characters
@@ -21,7 +22,8 @@ import {
   markdown,
   outline as markdownOutline,
   commands as markdownCommands,
-  activeFormats as markdownActiveFormats
+  activeFormats as markdownActiveFormats,
+  activeParagraphs as markdownActiveParagraphs
 } from './markdown'
 
 // The Format menu's names (src/main/menu/actions/format.js) and the layer's.
@@ -70,7 +72,14 @@ const MARKDOWN_PARAGRAPHS = {
 const commandsByMenuName = (names, commands) =>
   Object.fromEntries(Object.entries(names).map(([menuName, name]) => [menuName, commands[name]]))
 
-const menuNameOfFormat = Object.fromEntries(Object.entries(MARKDOWN_FORMATS).map(([menuName, name]) => [name, menuName]))
+/** The menu's name of each of the layer's, the first where several menu names share one. */
+const menuNames = (names) => {
+  const byName = {}
+  for (const [menuName, name] of Object.entries(names)) byName[name] ??= menuName
+  return byName
+}
+const menuNameOfFormat = menuNames(MARKDOWN_FORMATS)
+const menuNameOfParagraph = menuNames(MARKDOWN_PARAGRAPHS)
 
 // Code and math in Markdown, where `_` and `$` are not markers.
 const MARKDOWN_LITERAL = new Set(['InlineCode', 'FencedCode', 'CodeBlock', 'InlineMath', 'InlineDisplayMath', 'DisplayMath'])
@@ -89,6 +98,7 @@ const layers = {
     format: commandsByMenuName(MARKDOWN_FORMATS, markdownCommands),
     paragraph: commandsByMenuName(MARKDOWN_PARAGRAPHS, markdownCommands),
     activeFormats: (state) => markdownActiveFormats(state).map((name) => menuNameOfFormat[name]),
+    activeParagraphs: (state) => markdownActiveParagraphs(state).map((name) => menuNameOfParagraph[name]),
     pairs: { markers: '_$', isLiteral: isMarkdownLiteral }
   }
 }

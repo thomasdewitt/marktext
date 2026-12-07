@@ -2,7 +2,7 @@
 // writing what Muya's export writes.
 
 import { describe, expect, it } from 'vitest'
-import { activeFormats, commands } from '@/editor/languages/markdown'
+import { activeFormats, activeParagraphs, commands } from '@/editor/languages/markdown'
 import { mdState, run, withCaret } from './markdownHelpers'
 
 /**
@@ -77,16 +77,35 @@ describe('Markdown layer: inline formats', () => {
     expect(after(commands.link, 'see [the pa|per](https://x.org) now')).toBe('see the pa|per now')
   })
 
-  it('does not format inside code or math blocks, nor across blocks', () => {
+  it('does not format inside code or math blocks', () => {
     expect(after(commands.strong, '```\nco|de\n```')).toBeNull()
     expect(after(commands.strong, '$$\nx|\n$$')).toBeNull()
-    expect(after(commands.strong, '«one\n\ntwo|')).toBeNull()
+  })
+
+  it('formats the part of each block a selection crosses, and takes the format off again, as Muya did', () => {
+    const text = 'The quick «brown fox.\n\nSecond **bold** para.\n\nThird|.'
+    const on = after(commands.emphasis, text)
+    expect(on).toBe('The quick *«brown fox.*\n\n*Second **bold** para.*\n\n*Third|*.')
+    expect(after(commands.emphasis, on)).toBe('The quick «brown fox.\n\nSecond **bold** para.\n\nThird|.')
+  })
+
+  it('across blocks, formats what is not yet formatted, passing over code, and keeps list items and headings whole', () => {
+    expect(after(commands.strong, '«a\n\n**b**\n\nc|')).toBe('**«a**\n\n**b**\n\n**c|**')
+    expect(after(commands.strong, '«a\n\n```\ncode\n```\n\nc|')).toBe('**«a**\n\n```\ncode\n```\n\n**c|**')
+    expect(after(commands.emphasis, '- «one\n- [ ] two\n## three|')).toBe('- *«one*\n- [ ] *two*\n## *three|*')
+    expect(after(commands.emphasis, '# «One ##\n\nTwo\n===\n\n> three\n>\n> four|')).toBe(
+      '# *«One* ##\n\n*Two*\n===\n\n> *three*\n>\n> *four|*'
+    )
+    expect(after(commands.link, '«a\n\nb|')).toBeNull()
+    // A rule is no text to format.
+    expect(after(commands.strong, '«\n\n---\n\n|')).toBeNull()
   })
 
   it('clears every format but images from the selection, or from around the caret', () => {
     expect(after(commands.clearFormat, '«**a** *b* <u>c</u> [d](x) ![e](y.png)|')).toBe('«a b c d ![e](y.png)|')
     expect(after(commands.clearFormat, '***a|b*** c')).toBe('a|b c')
     expect(after(commands.clearFormat, 'plain| text')).toBeNull()
+    expect(after(commands.clearFormat, '«*a*\n\n**b** c|')).toBe('«a\n\nb c|')
   })
 
   it('reports the formats on at the selection', () => {
@@ -181,6 +200,7 @@ describe('Markdown layer: paragraph commands', () => {
     // Only the list at the caret, whatever its items hold; in a quote, the blank lines keep the >.
     expect(after(commands.looseListItem, '- a\n  - x|\n  - y\n- b')).toBe('- a\n  - x|\n\n  - y\n- b')
     expect(after(commands.looseListItem, '> 1. on|e\n> 2. two')).toBe('> 1. on|e\n>\n> 2. two')
+    expect(after(commands.looseListItem, '> 1. on|e\n>\n> 2. two')).toBe('> 1. on|e\n> 2. two')
     expect(after(commands.looseListItem, '- on|ly')).toBeNull()
     expect(after(commands.looseListItem, 'not a lis|t')).toBeNull()
   })
@@ -200,5 +220,32 @@ describe('Markdown layer: paragraph commands', () => {
   it('adds front matter at the top, once', () => {
     expect(after(commands.frontMatter, '# Ti|tle')).toBe('---\n|\n---\n# Title')
     expect(after(commands.frontMatter, '---\na: 1\n---\n# Ti|tle')).toBeNull()
+  })
+})
+
+describe('Markdown layer: what the caret is in, for the Paragraph menu', () => {
+  const at = (text) => activeParagraphs(mdState(text))
+
+  it('names the block: a heading of its level, a paragraph, or a block of source', () => {
+    expect(at('## Ti|tle')).toEqual(['heading2'])
+    expect(at('Title|\n===')).toEqual(['heading1'])
+    expect(at('some |text')).toEqual(['paragraph'])
+    expect(at('```\nco|de\n```')).toEqual(['codeFence'])
+    expect(at('$$\nx|\n$$')).toEqual(['mathBlock'])
+    expect(at('<div>|</div>')).toEqual(['htmlBlock'])
+    expect(at('| a | b |\n| --- | --- |\n| c| | d |')).toEqual(['table'])
+    expect(at('a\n\n--|-')).toEqual(['horizontalRule'])
+    expect(at('---\ntitle: x|\n---\n\ntext')).toEqual(['frontMatter'])
+    expect(at('a\n\n|\n\nb')).toEqual([])
+  })
+
+  it('adds the innermost list, loose when it is, and a quote around it all', () => {
+    expect(at('- o|ne\n- two')).toEqual(['paragraph', 'bulletList'])
+    expect(at('1. one\n\n2. tw|o')).toEqual(['paragraph', 'orderedList', 'looseListItem'])
+    expect(at('- [ ] ta|sk\n- [x] done')).toEqual(['paragraph', 'taskList'])
+    expect(at('1. one\n   - su|b')).toEqual(['paragraph', 'bulletList'])
+    expect(at('> - quo|ted')).toEqual(['paragraph', 'bulletList', 'quote'])
+    expect(at('> - one\n>\n> - tw|o')).toEqual(['paragraph', 'bulletList', 'looseListItem', 'quote'])
+    expect(at('> ## he|ad')).toEqual(['heading2', 'quote'])
   })
 })

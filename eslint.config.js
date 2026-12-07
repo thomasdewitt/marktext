@@ -17,10 +17,7 @@ export default [
       'out/**',
       'dist/**',
       'build/**',
-      'static/**',
-      'src/muya/dist/**',
-      'src/muya/webpack.config.js',
-      'src/muya/lib/assets/libs/**'
+      'static/**'
     ]
   },
 

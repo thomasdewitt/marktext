@@ -175,7 +175,8 @@
       "graphiteLight": "石墨淺色",
       "materialDark": "Material 深色",
       "oneDark": "One Dark",
-      "ulyssesLight": "Ulysses 淺色"
+      "ulyssesLight": "Ulysses 淺色",
+      "siennaDark": "Sienna Dark"
     }
   },
   "contextMenu": {
@@ -373,38 +374,23 @@
         "zoom": "縮放層級。介於 0.5 和 2.0 之間",
         "hideScrollbar": "是否隱藏捲軸",
         "wordWrapInToc": "是否在目錄中啟用自動換行",
-        "fileSortBy": "按建立時間、修改時間和標題對開啟資料夾中的檔案進行排序",
         "startUpAction": "MarkText 啟動後的操作，開啟最後編輯的內容、開啟指定資料夾或空白頁面",
         "defaultDirectoryToOpen": "當 startUp=folder 時啟動時應開啟的預設目錄",
         "language": "MarkText 使用的語言",
         "editorFontFamily": "編輯器字型系列",
         "fontSize": "字型大小（像素）",
         "lineHeight": "行高",
-        "wrapCodeBlocks": "在程式碼區塊內自動換行",
         "editorLineWidth": "定義編輯器區域的最大寬度。允許空字串或 ch（字元）、px（像素）或 %（百分比）後綴",
         "codeFontSize": "程式碼區塊中的字型大小，範圍是 12 ~ 18",
         "codeFontFamily": "程式碼區塊中使用的字型系列",
-        "codeBlockLineNumbers": "是否顯示行號",
-        "trimUnnecessaryCodeBlockEmptyLines": "修剪程式碼區塊開頭和結尾的空行",
         "autoPairBracket": "編輯時自動配對括號",
         "autoPairMarkdownSyntax": "自動完成 Markdown 語法",
         "endOfLine": "每行結尾使用的換行字元。預設值為 default，會選擇您作業系統的預設換行字元",
         "defaultEncoding": "預設檔案編碼",
         "autoGuessEncoding": "開啟檔案時嘗試自動猜測檔案編碼",
-        "textDirection": "文本書寫方向",
-        "hideQuickInsertHint": "隱藏快速建立段落的提示",
-        "hideLinkPopup": "當游標懸停在連結上時隱藏連結彈出視窗",
-        "autoCheck": "是否自動檢查相關任務",
-        "preferLooseListItem": "首選清單類型",
-        "bulletListMarker": "項目符號清單中使用的標記",
-        "orderListDelimiter": "有序清單中使用的分隔符",
-        "preferHeadingStyle": "MarkText 中的首選標題樣式",
         "tabSize": "用 x 個空格替換製表符",
-        "listIndentation": "選擇清單的縮排",
-        "frontmatterType": "前言類型",
         "superSubScript": "啟用 Pandoc 的 Markdown 擴充功能上標和下標",
         "footnote": "啟用 Pandoc 的 Markdown 擴充功能腳註",
-        "isHtmlEnabled": "啟用 HTML 轉譯",
         "isGitlabCompatibilityEnabled": "啟用 GitLab 相容模式",
         "theme": "選擇 MarkText 中使用的主題",
         "autoSwitchTheme": "根據系統自動調整應用程式主題",
@@ -457,12 +443,7 @@
         "title": "側邊欄",
         "wrapTextInToc": "在目錄中換行文字",
         "excludePatterns": "排除模式",
-        "excludePatternsNotes": "排除模式（備註）",
-        "fileSortBy": {
-          "title": "檔案排序方式",
-          "creationTime": "建立時間",
-          "modificationTime": "修改時間"
-        }
+        "excludePatternsNotes": "排除模式（備註）"
       },
       "misc": {
         "title": "其他",
@@ -493,9 +474,7 @@
       "codeBlock": {
         "title": "程式碼區塊",
         "fontSize": "字型大小",
-        "fontFamily": "字型系列",
-        "showLineNumbers": "顯示行號",
-        "removeEmptyLines": "移除空行"
+        "fontFamily": "字型系列"
       },
       "writingBehavior": {
         "title": "寫作行為",
@@ -513,18 +492,6 @@
           "crlf": "CRLF（Windows）",
           "lf": "LF（Linux/Mac）"
         }
-      },
-      "misc": {
-        "title": "其他",
-        "textDirection": {
-          "title": "文字方向",
-          "ltr": "從左到右",
-          "rtl": "從右到左"
-        },
-        "hideQuickInsertHint": "隱藏快速插入提示",
-        "hideLinkPopup": "隱藏連結彈出視窗",
-        "autoCheck": "自動檢查",
-        "wrapCodeBlocks": "換行程式碼區塊"
       }
     },
     "image": {
@@ -567,46 +534,16 @@
         "subscript": "下標",
         "frontMatter": "前置資料",
         "math": "數學",
-        "footnoteNotes": "腳註備註",
-        "frontmatterType": {
-          "frontmatterType": "前置資料類型",
-          "jsonBrace": "JSON 大括號",
-          "jsonSemicolon": "JSON 分號",
-          "title": "前置資料類型"
-        }
+        "footnoteNotes": "腳註備註"
       },
       "math": {
         "title": "數學",
         "katex": "KaTeX",
         "mathJax": "MathJax"
       },
-      "misc": {
-        "preferHeadingStyle": {
-          "title": "偏好標題樣式",
-          "atx": "ATX 樣式",
-          "setext": "Setext 樣式"
-        },
-        "title": "其他"
-      },
       "compatibility": {
         "enableGitlab": "啟用 GitLab 相容性",
-        "enableHtml": "啟用 HTML 支援",
         "title": "相容性"
-      },
-      "lists": {
-        "bulletListMarker": "項目符號清單標記",
-        "listIndentation": {
-          "title": "清單縮排",
-          "dfm": "DFM 樣式",
-          "fourSpaces": "四個空格",
-          "oneSpace": "一個空格",
-          "tab": "Tab",
-          "threeSpaces": "三個空格",
-          "twoSpaces": "兩個空格"
-        },
-        "orderListDelimiter": "有序清單分隔符",
-        "preferLooseListItem": "偏好鬆散清單項目",
-        "title": "清單"
       }
     },
     "theme": {
@@ -790,7 +727,6 @@
       "toggleDevTools": "切換開發者工具",
       "devReload": "開發者重新載入",
       "reloadImages": "重新載入圖片",
-      "textDirection": "文字方向",
       "actualSize": "實際大小",
       "zoomIn": "放大",
       "zoomOut": "縮小",

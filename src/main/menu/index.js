@@ -391,9 +391,6 @@ class AppMenu {
   }
 
   _listenForIpcMain() {
-    ipcMain.on('mt::add-recently-used-document', (e, pathname) => {
-      this.addRecentlyUsedDocument(pathname)
-    })
     ipcMain.on('mt::update-line-ending-menu', (e, windowId, lineEnding) => {
       this.updateLineEndingMenu(windowId, lineEnding)
     })

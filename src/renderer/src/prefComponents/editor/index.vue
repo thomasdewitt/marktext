@@ -58,18 +58,6 @@
           :value="codeFontFamily"
           :on-change="(value) => onSelectChange('codeFontFamily', value)"
         ></font-text-box>
-        <!-- FIXME: Disabled due to #1648. -->
-        <bool
-          v-show="false"
-          :description="t('preferences.editor.codeBlock.showLineNumbers')"
-          :bool="codeBlockLineNumbers"
-          :on-change="(value) => onSelectChange('codeBlockLineNumbers', value)"
-        ></bool>
-        <bool
-          :description="t('preferences.editor.codeBlock.removeEmptyLines')"
-          :bool="trimUnnecessaryCodeBlockEmptyLines"
-          :on-change="(value) => onSelectChange('trimUnnecessaryCodeBlockEmptyLines', value)"
-        ></bool>
       </template>
     </compound>
 
@@ -121,40 +109,6 @@
         ></bool>
       </template>
     </compound>
-
-    <compound>
-      <template #head>
-        <h6 class="title">{{ t('preferences.editor.misc.title') }}</h6>
-      </template>
-      <template #children>
-        <cur-select
-          :description="t('preferences.editor.misc.textDirection.title')"
-          :value="textDirection"
-          :options="getTextDirectionOptions()"
-          :on-change="(value) => onSelectChange('textDirection', value)"
-        ></cur-select>
-        <bool
-          :description="t('preferences.editor.misc.hideQuickInsertHint')"
-          :bool="hideQuickInsertHint"
-          :on-change="(value) => onSelectChange('hideQuickInsertHint', value)"
-        ></bool>
-        <bool
-          :description="t('preferences.editor.misc.hideLinkPopup')"
-          :bool="hideLinkPopup"
-          :on-change="(value) => onSelectChange('hideLinkPopup', value)"
-        ></bool>
-        <bool
-          :description="t('preferences.editor.misc.autoCheck')"
-          :bool="autoCheck"
-          :on-change="(value) => onSelectChange('autoCheck', value)"
-        ></bool>
-        <bool
-          :description="t('preferences.editor.misc.wrapCodeBlocks')"
-          :bool="wrapCodeBlocks"
-          :on-change="(value) => onSelectChange('wrapCodeBlocks', value)"
-        ></bool>
-      </template>
-    </compound>
   </div>
 </template>
 
@@ -171,7 +125,6 @@ import TextBox from '../common/textBox/index.vue'
 import {
   tabSizeOptions,
   getEndOfLineOptions,
-  getTextDirectionOptions,
   getDefaultEncodingOptions
 } from './config'
 
@@ -188,15 +141,8 @@ const {
   autoPairMarkdownSyntax,
   tabSize,
   endOfLine,
-  textDirection,
   codeFontSize,
   codeFontFamily,
-  codeBlockLineNumbers,
-  trimUnnecessaryCodeBlockEmptyLines,
-  hideQuickInsertHint,
-  hideLinkPopup,
-  autoCheck,
-  wrapCodeBlocks,
   editorLineWidth,
   defaultEncoding,
   autoGuessEncoding

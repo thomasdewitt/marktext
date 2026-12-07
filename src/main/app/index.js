@@ -12,7 +12,6 @@ import { normalizeMarkdownPath } from '../filesystem/markdown'
 import { registerKeyboardListeners } from '../keyboard'
 import { selectTheme } from '../menu/actions/theme'
 import { dockMenu } from '../menu/templates'
-import { watchers } from '../utils/imagePathAutoComplement'
 import { WindowType } from '../windows/base'
 import EditorWindow from '../windows/editor'
 import SettingWindow from '../windows/setting'
@@ -85,10 +84,6 @@ class App {
     app.on('ready', this.ready)
 
     app.on('window-all-closed', () => {
-      // Close all the image path watcher
-      for (const watcher of watchers.values()) {
-        watcher.close()
-      }
       this._windowManager.closeWatcher()
       if (!isOsx) {
         app.quit()
@@ -586,11 +581,6 @@ class App {
       const { keybindings } = this._accessor
       // Convert map to object
       win.webContents.send('mt::keybindings-response', Object.fromEntries(keybindings.keys))
-    })
-
-    ipcMain.on('mt::open-keybindings-config', () => {
-      const { keybindings } = this._accessor
-      keybindings.openConfigInFileManager()
     })
 
     ipcMain.handle('mt::keybinding-get-pref-keybindings', () => {

@@ -111,6 +111,8 @@ class BaseWindow extends EventEmitter {
         return '#282828'
       case 'material-dark':
         return '#34393f'
+      case 'sienna-dark':
+        return '#1d1814'
       case 'ulysses':
         return '#f3f3f3'
       case 'graphite':

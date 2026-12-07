@@ -73,11 +73,6 @@
   --editorAreaWidth: 750px;
 }
 
-.ag-front-menu .submenu,
-.ag-float-wrapper {
-  box-shadow: 0 4px 8px 0 var(--floatShadow) !important;
-}
-
 .title-bar .frameless-titlebar-button > div > svg {
   fill: #ffffff;
 }
@@ -107,8 +102,7 @@
 
 :not(pre) > code[class*="language-"],
 pre:not(.CodeMirror-line),
-pre[class*="language-"],
-pre.ag-paragraph {
+pre[class*="language-"] {
   background: var(--codeBlockBgColor) !important;
   border: none !important;
 }

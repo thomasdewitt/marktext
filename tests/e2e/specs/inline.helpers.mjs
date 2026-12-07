@@ -1,5 +1,5 @@
-// Helpers shared by the inline-editing specs (`inline-*.spec.mjs`): opening a document,
-// reading the caret, pointing at text, and pressing application shortcuts.
+// Helpers shared by the editing specs: opening a document, reading the caret,
+// pointing at text, and reaching the app's shortcuts and menu items.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -29,58 +29,27 @@ export const startWith = async (markdown) => {
   }
 
   /**
-   * The selection as the editor's markdown text sees it: the text of the block holding
-   * each end, with `|` at the end's position. `{ caret }` when collapsed, otherwise
-   * `{ anchor, focus, selected }`.
+   * The selection, as the lines of the document holding its ends, with `|` at
+   * each end: `{ caret }` when collapsed, otherwise `{ anchor, focus, selected }`.
    */
   t.caret = () =>
-    win.evaluate(() => {
-      const PREVIEWS = ['ag-math-render', 'ag-ruby-render']
-      const textOf = (node) => {
-        if (node.nodeType === 3) return node.textContent
-        if (node.nodeType !== 1 || PREVIEWS.some((name) => node.classList.contains(name))) return ''
-        if (node.classList.contains('ag-inline-image')) return node.getAttribute('data-raw') || ''
-        return [...node.childNodes].map(textOf).join('')
+    t.view((view) => {
+      const { doc, selection } = view.state
+      const describe = (pos) => {
+        const line = doc.lineAt(pos)
+        return line.text.slice(0, pos - line.from) + '|' + line.text.slice(pos - line.from)
       }
-      const blockOf = (node) => {
-        while (node && !(node.classList && node.classList.contains('ag-paragraph'))) node = node.parentNode
-        return node
-      }
-      const offsetIn = (block, node) => {
-        if (node === block) return 0
-        let offset = 0
-        for (let sibling = node.previousSibling; sibling; sibling = sibling.previousSibling) {
-          offset += textOf(sibling).length
-        }
-        return offset + offsetIn(block, node.parentNode)
-      }
-      const describe = (node, nodeOffset) => {
-        const block = blockOf(node)
-        if (!block) return null
-        const text = textOf(block)
-        const offset =
-          offsetIn(block, node) +
-          (node.nodeType === 3
-            ? nodeOffset
-            : [...node.childNodes].slice(0, nodeOffset).reduce((sum, child) => sum + textOf(child).length, 0))
-        return text.slice(0, offset) + '|' + text.slice(offset)
-      }
-      const selection = document.getSelection()
-      if (!selection.rangeCount) return {}
-      const anchor = describe(selection.anchorNode, selection.anchorOffset)
-      if (selection.isCollapsed) return { caret: anchor }
-      return {
-        anchor,
-        focus: describe(selection.focusNode, selection.focusOffset),
-        selected: selection.toString()
-      }
+      const { anchor, head, empty, from, to } = selection.main
+      if (empty) return { caret: describe(head) }
+      return { anchor: describe(anchor), focus: describe(head), selected: doc.sliceString(from, to) }
     })
 
   /** The on-screen box of the first (or `nth`) visible occurrence of `text` in the editor. */
   t.boxOf = async (text, nth = 0) => {
     const box = await win.evaluate(
       ([needle, index]) => {
-        const walker = document.createTreeWalker(document.querySelector('#ag-editor-id'), NodeFilter.SHOW_TEXT)
+        const content = document.querySelector('.text-editor .cm-content')
+        const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT)
         let seen = 0
         while (walker.nextNode()) {
           const node = walker.currentNode
@@ -112,29 +81,6 @@ export const startWith = async (markdown) => {
     await t.clickOn(text, { clickCount: 2 })
   }
 
-  /** Rest the mouse pointer on `text` without clicking. */
-  t.hoverOn = async (text) => {
-    const box = await t.boxOf(text)
-    await win.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 })
-  }
-
-  /**
-   * Rest the pointer on `text` until `selector` (a float the hover shows) is there. On a
-   * busy machine another app window opening under the real pointer can end the hover
-   * before the float's delay is up; the pointer is then moved off and back.
-   */
-  t.hoverUntil = async (text, selector) => {
-    for (let attempt = 0; ; attempt++) {
-      await t.hoverOn(text)
-      try {
-        return await win.waitForSelector(selector, { timeout: 3000 })
-      } catch (error) {
-        if (attempt === 2) throw error
-        await win.mouse.move(5, 5)
-      }
-    }
-  }
-
   /**
    * Press an application shortcut such as `Control+B`. The app's shortcuts are handled in
    * the main process before the page sees the key, which Playwright's own keyboard does
@@ -155,13 +101,30 @@ export const startWith = async (markdown) => {
     await t.settle()
   }
 
-  /** The names of the floating tools (format toolbar, link tools, ...) that are showing. */
-  t.shownFloats = () =>
-    win.evaluate(() =>
-      [...document.querySelectorAll('.ag-float-wrapper[data-popper-placement] > .ag-float-container')].map(
-        (container) => container.classList[0]
-      )
-    )
+  /**
+   * Click an item of the application menu, found by its id (`strongMenuItem`) or,
+   * for an item that has none, its label (`Clear Format`), as the user's click
+   * on it would.
+   */
+  t.menu = async (name) => {
+    const found = await t.app.evaluate(({ BrowserWindow, Menu }, wanted) => {
+      const find = (items) => {
+        for (const item of items) {
+          if (item.id === wanted || item.label === wanted) return item
+          const inner = item.submenu && find(item.submenu.items)
+          if (inner) return inner
+        }
+        return null
+      }
+      const item = find(Menu.getApplicationMenu().items)
+      if (!item) return false
+      const window = BrowserWindow.getAllWindows()[0]
+      item.click({}, window, window.webContents)
+      return true
+    }, name)
+    if (!found) throw new Error(`The menu has no item "${name}"`)
+    await t.settle()
+  }
 
   t.isSaved = () => t.store('editor', (s) => s.currentFile.isSaved)
 

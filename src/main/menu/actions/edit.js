@@ -1,36 +1,5 @@
-import path from 'path'
-import { BrowserWindow, ipcMain } from 'electron'
-import log from 'electron-log'
+import { ipcMain } from 'electron'
 import { COMMANDS } from '../../commands'
-import { searchFilesAndDir, clearImagePathCache } from '../../utils/imagePathAutoComplement'
-
-ipcMain.on('mt::image-path-cache-clear', () => {
-  clearImagePathCache()
-})
-
-// TODO(Refactor): Move to filesystem and provide generic API to search files in directories.
-ipcMain.on('mt::ask-for-image-auto-path', (e, { pathname, src, id }) => {
-  const win = BrowserWindow.fromWebContents(e.sender)
-  if (!src || typeof src !== 'string') {
-    win.webContents.send(`mt::response-of-image-path-${id}`, [])
-    return
-  }
-
-  if (src.endsWith('/') || src.endsWith('\\') || src.endsWith('.')) {
-    return win.webContents.send(`mt::response-of-image-path-${id}`, [])
-  }
-  const fullPath = path.isAbsolute(src) ? src : path.join(path.dirname(pathname), src)
-  const dir = path.dirname(fullPath)
-  const searchKey = path.basename(fullPath)
-  searchFilesAndDir(dir, searchKey)
-    .then((files) => {
-      return win.webContents.send(`mt::response-of-image-path-${id}`, files)
-    })
-    .catch((err) => {
-      log.error(err)
-      return win.webContents.send(`mt::response-of-image-path-${id}`, [])
-    })
-})
 
 // --- Menu actions -------------------------------------------------------------
 

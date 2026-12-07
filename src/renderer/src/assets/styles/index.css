@@ -241,7 +241,6 @@ div.el-tab-pane {
 }
 
 .button,
-.muya-button,
 .el-button {
   cursor: pointer;
   text-decoration: none;
@@ -253,28 +252,24 @@ div.el-tab-pane {
   padding: 7px 14px;
 }
 .button:hover,
-.muya-button:hover,
 .el-button:hover {
   color: var(--buttonFontColorHover);
   background: var(--buttonBgColorHover);
   border: var(--buttonBorderHover);
 }
 .button:active,
-.muya-button:active,
 .el-button:active {
   color: var(--buttonFontColorActive);
   background: var(--buttonBgColorActive);
   border: var(--buttonBorderActive);
 }
 .button:focus,
-.muya-button:focus,
 .el-button:focus {
   outline: none;
   border: var(--buttonFocusBorder);
 }
 
 .button-primary,
-.muya-button-primary,
 .el-button--primary {
   cursor: pointer;
   text-decoration: none;
@@ -286,14 +281,12 @@ div.el-tab-pane {
   padding: 7px 14px;
 }
 .button-primary:hover,
-.muya-button-primary:hover,
 .el-button--primary:hover {
   color: var(--buttonPrimaryFontColorHover);
   background: var(--buttonPrimaryBgColorHover);
   border: var(--buttonPrimaryBorderHover);
 }
 .button-primary:active,
-.muya-button-primary:active,
 .el-button--primary:active {
   color: var(--buttonPrimaryFontColorActive);
   background: var(--buttonPrimaryBgColorActive);
@@ -301,7 +294,6 @@ div.el-tab-pane {
 }
 button.button-primary:not(.custom):focus,
 .button-primary:focus,
-.muya-button-primary:focus,
 .el-button--primary:focus {
   outline: none;
   border: var(--buttonPrimaryFocusBorder);
@@ -310,8 +302,6 @@ button.button-primary:not(.custom):focus,
 
 .button.disabled,
 .button[disabled],
-.muya-button.disabled,
-.muya-button[disabled],
 .el-button.disabled,
 .el-button[disabled],
 .button-primary.disabled,
@@ -324,18 +314,14 @@ button.button-primary:not(.custom):focus,
 }
 
 .button.small,
-.muya-button.small,
 .el-button.small,
 .button-primary.small,
-.muya-button-primary.small,
 .el-button--primary.small {
   padding: 5px 8px;
 }
 .button.tiny,
-.muya-button.tiny,
 .el-button.tiny,
 .button-primary.tiny,
-.muya-button-primary.tiny,
 .el-button--primary.tiny {
   font-size: 13px;
   padding: 4px 7px;

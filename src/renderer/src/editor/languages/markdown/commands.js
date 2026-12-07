@@ -135,6 +135,20 @@ const unwrapChanges = (spans) => {
   return changes
 }
 
+/**
+ * The formats a caret is in, innermost first: [{ from, to, contentFrom, contentTo, whole }],
+ * the caret in each one's text or its marks, or at one of its ends. `whole`
+ * marks an image, whose text is its description and is not split.
+ */
+export const formatsAround = (state, pos) => {
+  const block = inlineContainer(treeOf(state), pos, pos)
+  if (!block || block === BLOCKED) return []
+  return [...CLEARED, 'image']
+    .flatMap((name) => formatSpans(state, block, FORMATS[name]).map((span) => ({ ...span, whole: name === 'image' })))
+    .filter((span) => span.from <= pos && pos <= span.to)
+    .sort((a, b) => b.from - a.from || a.to - b.to)
+}
+
 /** A changeByRange answer: the changes, and the range mapped through them. */
 const answer = (state, changes, anchor, head) => {
   const set = state.changes(changes)
@@ -142,6 +156,70 @@ const answer = (state, changes, anchor, head) => {
     changes: set,
     range: anchor === head ? EditorSelection.cursor(set.mapPos(head, 1)) : EditorSelection.range(set.mapPos(anchor, 1), set.mapPos(head, -1))
   }
+}
+
+/** Where the inline text of a block starts and ends: after a heading's #s or a task's box. */
+const inlineText = (state, block) => {
+  if (headingLevel(block)) return textRange(state, block)
+  const box = block.name === 'Task' ? block.getChild('TaskMarker') : null
+  return { from: box ? box.to : block.from, to: block.to }
+}
+
+/**
+ * The blocks of inline text that [from, to] crosses, each with the part of its
+ * text inside the range, spaces at the ends left out: [{ block, from, to }].
+ * Code and math are passed over.
+ */
+const partsAcross = (state, tree, from, to) => {
+  const parts = []
+  tree.iterate({
+    from,
+    to,
+    enter: (cursor) => {
+      if (RAW_BLOCKS.has(cursor.name)) return false
+      if (!INLINE_CONTAINERS.has(cursor.name)) return undefined
+      // The walk's cursor moves on; its node stays put.
+      const block = cursor.node
+      const text = inlineText(state, block)
+      let partFrom = Math.max(from, text.from)
+      let partTo = Math.min(to, text.to)
+      const slice = state.sliceDoc(partFrom, partTo)
+      partFrom += slice.length - slice.trimStart().length
+      partTo -= slice.length - slice.trimEnd().length
+      if (partTo > partFrom) parts.push({ block, from: partFrom, to: partTo })
+      return false
+    }
+  })
+  return parts
+}
+
+/**
+ * Toggle a format over a selection across blocks, as Muya did: off when every
+ * block's part has it, otherwise on around each part. Null when the selection
+ * holds no inline text, and for links and images, which belong to one block.
+ */
+const toggleAcross = (state, tree, range, format) => {
+  if (format.caretInURL) return null
+  const parts = partsAcross(state, tree, range.from, range.to)
+  if (parts.length === 0) return null
+  const spans = parts.map((part) => formatSpans(state, part.block, format))
+  const covering = parts.map((part, k) => spans[k].find((span) => covers(span, part.from, part.to)))
+  const changes = []
+  if (covering.every(Boolean)) {
+    changes.push(...unwrapChanges(covering))
+  } else {
+    parts.forEach((part, k) => {
+      const inside = spans[k].filter((span) => span.from < part.to && span.to > part.from)
+      const wrapFrom = Math.min(part.from, ...inside.map((span) => span.from))
+      const wrapTo = Math.max(part.to, ...inside.map((span) => span.to))
+      changes.push({ from: wrapFrom, insert: format.open }, ...unwrapChanges(inside), { from: wrapTo, insert: format.close })
+    })
+  }
+  const set = state.changes(changes)
+  // The selection keeps its direction, inside the first and last markers.
+  const from = set.mapPos(parts[0].from, 1)
+  const to = set.mapPos(parts[parts.length - 1].to, -1)
+  return { changes: set, range: range.anchor <= range.head ? EditorSelection.range(from, to) : EditorSelection.range(to, from) }
 }
 
 /** Toggle a format over one selection range; null when it does not apply there. */
@@ -155,7 +233,8 @@ const toggleRange = (state, tree, range, format) => {
     if (to <= from) from = to = range.head
   }
   const block = inlineContainer(tree, from, to)
-  if (block === BLOCKED || (block === null && from !== to)) return null
+  if (block === BLOCKED) return null
+  if (block === null && from !== to) return toggleAcross(state, tree, range, format)
   const spans = block ? formatSpans(state, block, format) : []
 
   const around = spans.find((span) => covers(span, from, to))
@@ -211,9 +290,11 @@ const clearFormat = ({ state, dispatch }) => {
   let applied = false
   const result = state.changeByRange((range) => {
     const block = inlineContainer(tree, range.from, range.to)
-    if (!block || block === BLOCKED) return { range }
+    if (block === BLOCKED) return { range }
+    // Across blocks, each block the selection reaches into.
+    const blocks = block ? [block] : range.empty ? [] : partsAcross(state, tree, range.from, range.to).map((part) => part.block)
     const touched = (span) => (range.empty ? covers(span, range.from, range.to) : span.from < range.to && span.to > range.from)
-    const spans = CLEARED.flatMap((name) => formatSpans(state, block, FORMATS[name])).filter(touched)
+    const spans = blocks.flatMap((inner) => CLEARED.flatMap((name) => formatSpans(state, inner, FORMATS[name]))).filter(touched)
     if (spans.length === 0) return { range }
     applied = true
     return answer(state, unwrapChanges(spans), range.anchor, range.head)
@@ -510,14 +591,74 @@ const toggleLooseList = ({ state, dispatch }) => {
   const list = enclosing(state, tree, state.selection.main.head, ['BulletList', 'OrderedList'])
   const items = list ? list.getChildren('ListItem') : []
   if (items.length < 2) return false
-  // Between each item and the next: from the end of the one to the line before the next.
-  const gaps = items.slice(1).map((next, k) => ({ from: items[k].to, to: state.doc.lineAt(markerAt(next)).from - 1, next }))
-  const loose = gaps.some(({ from, to }) => to > from)
-  const changes = gaps.map(({ from, to, next }) =>
-    loose ? { from, to } : { from, insert: '\n' + continuation(state, markerAt(next)).trimEnd() }
-  )
+  const loose = isLoose(state, list)
+  const changes = items.slice(1).map((next) => {
+    const { from, to } = gapBefore(state, next)
+    return loose ? { from, to } : { from, insert: '\n' + continuation(state, markerAt(next)).trimEnd() }
+  })
   // A caret at the end of an item stays there, before the new blank line.
   return apply(state, dispatch, changes, loose ? 'delete.list' : 'input.list', (set) => state.selection.map(set, -1))
+}
+
+/**
+ * The blank lines before an item, `>` lines in a quote counting as blank:
+ * [from, to) from the end of the last line of text above to the end of the
+ * line before the item's marker; empty when there are none.
+ */
+const gapBefore = (state, item) => {
+  const marker = state.doc.lineAt(markerAt(item))
+  let first = marker
+  while (first.number > 1 && isBlankLine(state.doc.line(first.number - 1).text)) first = state.doc.line(first.number - 1)
+  return { from: first.from - 1, to: marker.from - 1 }
+}
+
+/** Whether a list has a blank line between two of its items. */
+const isLoose = (state, list) =>
+  list
+    .getChildren('ListItem')
+    .slice(1)
+    .some((item) => {
+      const { from, to } = gapBefore(state, item)
+      return to > from
+    })
+
+// What each leaf block is, by the Paragraph menu's commands.
+const LEAF_KINDS = {
+  Paragraph: 'paragraph',
+  Task: 'paragraph',
+  FencedCode: 'codeFence',
+  CodeBlock: 'codeFence',
+  DisplayMath: 'mathBlock',
+  HTMLBlock: 'htmlBlock',
+  CommentBlock: 'htmlBlock',
+  Table: 'table',
+  HorizontalRule: 'horizontalRule',
+  FrontMatter: 'frontMatter'
+}
+
+/**
+ * What the caret is in, by the Paragraph menu's commands (for the menu's
+ * ticks): its block (heading1…6, paragraph, codeFence, …), the innermost list
+ * around it (bulletList, orderedList or taskList, and looseListItem when the
+ * list is loose), and quote when a quote holds it.
+ */
+export const activeParagraphs = (state) => {
+  const tree = treeOf(state)
+  const { head } = state.selection.main
+  const names = []
+  const leaf = leafAt(state, tree, head)
+  if (leaf) {
+    const level = headingLevel(leaf)
+    const kind = level ? `heading${level}` : LEAF_KINDS[leaf.name]
+    if (kind) names.push(kind)
+  }
+  const list = enclosing(state, tree, head, ['BulletList', 'OrderedList'])
+  if (list) {
+    names.push(`${listKind(list)}List`)
+    if (isLoose(state, list)) names.push('looseListItem')
+  }
+  if (enclosing(state, tree, head, ['Blockquote'])) names.push('quote')
+  return names
 }
 
 // --- Quotes
