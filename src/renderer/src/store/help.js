@@ -30,11 +30,6 @@ export const defaultFileState = {
   lineEnding: 'lf', // lf or crlf
   trimTrailingNewline: 3,
   adjustLineEndingOnSave: false, // convert editor buffer (LF) to CRLF when saving
-  history: {
-    stack: [],
-    index: -1
-  },
-  cursor: null,
   wordCount: {
     paragraph: 0,
     word: 0,
@@ -56,13 +51,7 @@ export const defaultFileState = {
   notifications: [],
   // The headings the editor reported for this document, or null until the
   // editor has shown it once.
-  tocList: null,
-  muyaIndexCursor: null,
-  // True between the moment we hand markdown to Muya for an initial parse and
-  // the first 'change' event it dispatches. Muya's import + ExportMarkdown
-  // round-trip can normalise the text (whitespace, list indentation, etc.),
-  // and that normalised output must not be treated as a user edit.
-  _pendingMuyaRoundtrip: false
+  tocList: null
 }
 
 export const getOptionsFromState = (file) => {
@@ -79,8 +68,7 @@ export const getFileStateFromData = (data) => {
     encoding,
     lineEnding,
     adjustLineEndingOnSave,
-    trimTrailingNewline,
-    muyaIndexCursor
+    trimTrailingNewline
   } = data
   const id = getUniqueId()
 
@@ -95,7 +83,6 @@ export const getFileStateFromData = (data) => {
     lineEnding,
     adjustLineEndingOnSave,
     trimTrailingNewline,
-    muyaIndexCursor: muyaIndexCursor || null,
     tocList: Array.isArray(data.tocList) ? data.tocList : null
   })
 }
@@ -183,9 +170,7 @@ export const createDocumentState = (markdownDocument, id = getUniqueId()) => {
     encoding,
     lineEnding,
     adjustLineEndingOnSave,
-    trimTrailingNewline,
-    cursor = null,
-    muyaIndexCursor = null
+    trimTrailingNewline
   } = markdownDocument
 
   assertLineEnding(adjustLineEndingOnSave, lineEnding)
@@ -197,10 +182,8 @@ export const createDocumentState = (markdownDocument, id = getUniqueId()) => {
     pathname,
     encoding,
     lineEnding,
-    cursor,
     adjustLineEndingOnSave,
     trimTrailingNewline,
-    muyaIndexCursor,
     tocList: Array.isArray(markdownDocument.tocList) ? markdownDocument.tocList : null
   })
 }

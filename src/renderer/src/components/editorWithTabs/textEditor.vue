@@ -29,6 +29,7 @@ import bus from '@/bus'
 import { createEditor } from '@/editor'
 import { goToPlace, takeJump } from '@/editor/jump'
 import { languageLayer } from '@/editor/languages'
+import { autoPair } from '@/editor/autoPair'
 import { clearPrintout, copyAsHtml, exportDocument } from '@/editor/exportDocument'
 import { imageInput, insertImage } from '@/editor/languages/markdown/imageInput'
 import { appImageHost } from '@/editor/imageHost'
@@ -49,7 +50,17 @@ const editorStore = useEditorStore()
 const navigatorStore = useNavigatorStore()
 const ipc = createIpcRegistry()
 const { currentFile } = storeToRefs(editorStore)
-const { editorFontFamily, codeFontFamily, fontSize, lineHeight, sourceCode, superSubScript, footnote } = storeToRefs(
+const {
+  editorFontFamily,
+  codeFontFamily,
+  fontSize,
+  lineHeight,
+  sourceCode,
+  superSubScript,
+  footnote,
+  autoPairBracket,
+  autoPairMarkdownSyntax
+} = storeToRefs(
   usePreferencesStore()
 )
 
@@ -73,10 +84,19 @@ const layerOptions = computed(() => ({
 // The layer as the editor takes it, or null for plain source. A Markdown
 // tab also takes dropped and pasted images (with what the app knows about
 // files and the clipboard).
+// Pairs while typing follow the kind of file in both modes; only the mixed
+// mode knows where code and math are.
+const pairing = () => {
+  const reader = languageLayer(kindOfTab(currentFile.value))
+  const markers = autoPairMarkdownSyntax.value && reader && reader.pairs ? reader.pairs.markers : ''
+  return autoPair({ brackets: autoPairBracket.value, markers, isLiteral: reader && reader.pairs ? reader.pairs.isLiteral : undefined })
+}
 const layerExtension = () => {
-  if (!layer.value) return null
+  if (!layer.value) return pairing()
   const extension = layer.value.extension(layerOptions.value)
-  return kindOfTab(currentFile.value) === 'markdown' ? [extension, imageInput(appImageHost)] : extension
+  return kindOfTab(currentFile.value) === 'markdown'
+    ? [extension, pairing(), imageInput(appImageHost)]
+    : [extension, pairing()]
 }
 
 // The headings of the text, in the shape the sidebar lists them (in source
@@ -282,7 +302,7 @@ const onCaret = (_position, state) => reportFormats(state)
 // The layer changes with the kind of document and source code mode, and is
 // told again when the document gets another path (Save As) or a preference
 // it reads changes.
-watch([layer, layerOptions], () => {
+watch([layer, layerOptions, autoPairBracket, autoPairMarkdownSyntax], () => {
   if (editor) editor.setLanguage(layerExtension())
 })
 
