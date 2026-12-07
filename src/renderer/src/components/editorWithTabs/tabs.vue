@@ -32,7 +32,7 @@
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '@/store/editor'
-import { useProjectStore } from '@/store/project'
+import { askForNewDocument } from '@/util/newDocument'
 import { storeToRefs } from 'pinia'
 import autoScroll from 'dom-autoscroller'
 import dragula from 'dragula'
@@ -40,7 +40,6 @@ import { showContextMenu } from '../../contextMenu/tabs'
 import bus from '../../bus'
 
 const editorStore = useEditorStore()
-const projectStore = useProjectStore()
 const { t } = useI18n()
 
 const { currentFile, tabs } = storeToRefs(editorStore)
@@ -85,14 +84,7 @@ const removeFileInTab = (file) => {
   }
 }
 
-// A new Markdown or LaTeX document wherever the writer chooses (the system's
-// save dialog, starting in the folder of the file in front, or else the open
-// folder). The sidebar's "+" makes one in the open folder by name.
-const newFile = () => {
-  const current = currentFile.value && currentFile.value.pathname
-  const start = current ? window.path.dirname(current) : projectStore.projectTree?.pathname || ''
-  window.electron.ipcRenderer.send('mt::new-document-dialog', start)
-}
+const newFile = askForNewDocument
 
 const handleTabScroll = (event) => {
   // Use mouse wheel value first but prioritize X value more (e.g. touchpad input).

@@ -2,20 +2,14 @@
   <div class="recent-files-projects">
     <div class="centered-group">
       {{ t('recent.noTabsOpen') }}
-      <button class="button-primary" @click="newFile">{{ t('recent.newFile') }}</button>
+      <button class="button-primary" data-testid="new-document-empty" @click="askForNewDocument">{{ t('recent.newFile') }}</button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { useEditorStore } from '@/store/editor'
+import { askForNewDocument } from '@/util/newDocument'
 import { t } from '../../i18n'
-
-const editorStore = useEditorStore()
-
-const newFile = () => {
-  editorStore.NEW_UNTITLED_TAB({})
-}
 </script>
 
 <style scoped>

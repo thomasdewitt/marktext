@@ -86,3 +86,19 @@ test('a file the save dialog names that is already there is opened as it is', as
 test('no renderer errors', () => {
   assert.deepEqual(t.errors(), [])
 })
+
+test('with no tab open, "New File" asks the save dialog too', async () => {
+  const empty = await startApp({ files: { 'notes.md': 'Some words.\n' } })
+  try {
+    const made = path.join(empty.workspace, 'chapter.md')
+    await empty.app.evaluate(({ dialog }, filePath) => {
+      dialog.showSaveDialog = async () => ({ canceled: false, filePath })
+    }, made)
+    await empty.win.locator('[data-testid="new-document-empty"]').click()
+    await until(async () => (await empty.store('editor', (s) => s.currentFile.pathname)) === made, 'the new file is open')
+    assert.equal(fs.readFileSync(made, 'utf8'), '')
+    assert.deepEqual(empty.errors(), [])
+  } finally {
+    await empty.close()
+  }
+})
