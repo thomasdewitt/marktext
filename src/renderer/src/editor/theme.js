@@ -50,9 +50,12 @@ export const theme = EditorView.theme({
     maxWidth: 'var(--mtColumnWidth, var(--editorAreaWidth, 750px))',
     margin: '0 auto',
     // Room below the last line, so it is not typed at the window's bottom edge.
-    padding: '40px 24px 40vh',
+    padding: '40px 0 40vh',
     caretColor: 'var(--editorColor)'
   },
+  // The space beside the text is each line's own, so that a selection running
+  // over a wrapped line is drawn from the text's edge and not from the page's.
+  '.cm-line': { padding: '0 24px' },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--editorColor)' },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': {
     background: 'var(--selectionColor)'
@@ -61,10 +64,13 @@ export const theme = EditorView.theme({
   '.mt-source': {
     fontFamily: CODE_FONT,
     fontSize: CODE_SIZE,
-    backgroundColor: 'var(--codeBlockBgColor)',
-    // The band is wider than the text column, so that the code itself starts
-    // where the prose does.
-    boxShadow: '-10px 0 0 var(--codeBlockBgColor), 10px 0 0 var(--codeBlockBgColor)'
+    // The band is 10px wider than the text column on each side, so that the
+    // code itself starts where the prose does. (Painted, not boxed: the space
+    // beside the text is the line's own padding, see `.cm-line`.)
+    backgroundImage: 'linear-gradient(var(--codeBlockBgColor), var(--codeBlockBgColor))',
+    backgroundSize: 'calc(100% - 28px) 100%',
+    backgroundPosition: '14px 0',
+    backgroundRepeat: 'no-repeat'
   },
   '.mt-syntax': { color: 'var(--editorColor40)' },
   '.mt-comment': { color: 'var(--editorColor40)', fontStyle: 'italic' },
@@ -89,20 +95,24 @@ export const theme = EditorView.theme({
   '.mt-highlight': { backgroundColor: 'var(--highlightColor, rgba(255, 196, 0, 0.35))', borderRadius: '2px' },
   '.mt-sub': { fontSize: '0.75em', verticalAlign: 'sub' },
   '.mt-sup': { fontSize: '0.75em', verticalAlign: 'super' },
-  '.mt-quote': {
-    borderLeft: '3px solid var(--editorColor10)',
-    paddingLeft: '14px',
+  '.cm-line.mt-quote': {
+    // A rule 3px wide at the text's left edge, and the text 14px in from it.
+    backgroundImage: 'linear-gradient(var(--editorColor10), var(--editorColor10))',
+    backgroundSize: '3px 100%',
+    backgroundPosition: '24px 0',
+    backgroundRepeat: 'no-repeat',
+    paddingLeft: '41px',
     color: 'var(--editorColor80)'
   },
   '.mt-hr': {
     backgroundImage: 'linear-gradient(var(--editorColor10), var(--editorColor10))',
-    backgroundSize: '100% 1px',
-    backgroundPosition: '0 50%',
+    backgroundSize: 'calc(100% - 48px) 1px',
+    backgroundPosition: '24px 50%',
     backgroundRepeat: 'no-repeat'
   },
   '.mt-task': { display: 'inline-flex', verticalAlign: 'middle', marginRight: '4px' },
   '.mt-task input': { margin: '0', cursor: 'pointer', accentColor: 'var(--themeColor)' },
-  '.mt-image': { padding: '6px 0' },
+  '.mt-image': { padding: '6px 24px' },
   '.mt-image img': { display: 'block', maxWidth: '100%', borderRadius: '2px' },
   '.mt-math': { cursor: 'text' },
   '.mt-tex': { fontFamily: CODE_FONT, fontSize: CODE_SIZE, color: 'var(--editorColor80)' },

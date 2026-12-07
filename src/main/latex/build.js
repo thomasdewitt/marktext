@@ -22,7 +22,8 @@
 // One file TeX itself would leave in the writing folder is taken away again:
 // pdfTeX converts an EPS figure by writing `figure-eps-converted-to.pdf`
 // beside it (its restricted shell escape allows that one program). The log
-// names each one, and those this run wrote are removed.
+// names each one, and they are removed, except those that were in the
+// folder before this app first built the document: those are the writer's.
 //
 // A run can be stopped: when the app quits, when it takes longer than
 // TIMEOUT_MS, and when newer text is waiting and it has run for much longer
@@ -112,18 +113,40 @@ const killTree = (child) => {
   }
 }
 
-// The files pdfTeX's EPS conversion wrote during a run that started at
-// `since`, as the log names them.
-const convertedFigures = async (log, cwd, since) => {
-  const files = []
-  for (const [, written] of log.matchAll(/Output file: <([^>\n]+-eps-converted-to\.pdf)>/g)) {
-    const file = path.resolve(cwd, written)
-    const at = await mtime(file)
-    // A second of slack for file systems that keep whole seconds.
-    if (at !== null && at >= since - 1000) files.push(file)
+const CONVERTED = /-eps-converted-to\.pdf$/
+// How much of a writing folder is looked through for converted figures.
+const SCAN_LIMIT = 20000
+
+// The converted EPS figures already in the writing folder: the writer's own
+// (an Overleaf download or another editor's build has them). Null when the
+// folder is too large to look through, and then none is ever removed.
+const convertedFiguresIn = async (cwd) => {
+  const found = new Set()
+  const waiting = [cwd]
+  let seen = 0
+  while (waiting.length) {
+    const dir = waiting.pop()
+    let entries
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true })
+    } catch {
+      continue // a folder that cannot be read holds nothing TeX could have written
+    }
+    for (const entry of entries) {
+      if (++seen > SCAN_LIMIT) return null
+      if (entry.isDirectory()) {
+        if (!entry.name.startsWith('.') && entry.name !== 'node_modules') waiting.push(path.join(dir, entry.name))
+      } else if (CONVERTED.test(entry.name)) {
+        found.add(path.join(dir, entry.name))
+      }
+    }
   }
-  return files
+  return found
 }
+
+// The converted figures the log says this run wrote.
+const convertedFiguresOf = (log, cwd) =>
+  [...log.matchAll(/Output file: <([^>\n]+-eps-converted-to\.pdf)>/g)].map(([, written]) => path.resolve(cwd, written))
 
 // What latexmk said last, for when the log holds no error: the lines that
 // say what went wrong (a missing program, a failed bibliography run).
@@ -154,7 +177,8 @@ export class LatexBuilder {
     // to start compiles and `asked` the number of the request that gave it,
     // `shownErrors` how many errors the build on show had (null until this
     // builder has shown one), `child` and `startedAt` the latexmk now running
-    // and when it began, `lastMs` how long the last finished run took.
+    // and when it began, `lastMs` how long the last finished run took, `ownFigures` the
+    // converted EPS figures that were in the writing folder before the first run.
     this.states = new Map()
     this.requests = 0
     this.children = new Set()
@@ -194,7 +218,7 @@ export class LatexBuilder {
 
     let state = this.states.get(root)
     if (!state) {
-      state = { running: null, queued: null, unsaved: [], asked: 0, shownErrors: null, child: null, startedAt: 0, lastMs: 0 }
+      state = { running: null, queued: null, unsaved: [], asked: 0, shownErrors: null, child: null, startedAt: 0, lastMs: 0, ownFigures: undefined }
       this.states.set(root, state)
     }
     // Finding the root reads files, so two requests made one after the other
@@ -245,6 +269,7 @@ export class LatexBuilder {
     const buildDir = await useBuildDir(root, this.cache)
     const engine = await engineOption(root, ioWith(unsaved))
     const source = await writeSourceCopy({ root, buildDir, unsaved })
+    if (state.ownFigures === undefined) state.ownFigures = await convertedFiguresIn(cwd)
 
     const args = [
       '-f',
@@ -281,7 +306,11 @@ export class LatexBuilder {
     const { errors, warnings } = parseLog(log, cwd)
     // An error in the copy of a file is an error in the file.
     for (const error of errors) if (error.file) error.file = realPathOf(error.file, root, buildDir)
-    for (const file of await convertedFigures(log, cwd, started)) await fs.rm(file, { force: true })
+    if (state.ownFigures) {
+      for (const file of convertedFiguresOf(log, cwd)) {
+        if (!state.ownFigures.has(file)) await fs.rm(file, { force: true })
+      }
+    }
     if (exitCode !== 0 && !errors.length) {
       // latexmk failed for a reason the log does not hold (bibtex, a missing engine).
       const said = lastWords(stderr)
