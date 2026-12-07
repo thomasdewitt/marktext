@@ -254,7 +254,10 @@ export const useEditorStore = defineStore('editor', {
         }
       })
 
-      ipc.subscribe('mt::latex-built', (_, { tabId, ...result }) => {
+      ipc.subscribe('mt::latex-built', (_, { tabId, pathname, ...result }) => {
+        // A build asked for before a Save As or a rename is of another file.
+        const asked = this.tabs.find((f) => f.id === tabId)
+        if (asked && asked.pathname !== pathname) return
         for (const tab of tabsOfBuild(this.tabs, tabId, result.root)) {
           tab.latex = afterBuild(tab.latex, result)
         }
@@ -729,6 +732,12 @@ export const useEditorStore = defineStore('editor', {
       forgetBlogPostTab(file.id)
       clearTimeout(liveBuildTimers.get(file.id))
       liveBuildTimers.delete(file.id)
+      // Its unsaved text is gone: the PDF of the document it belonged to is
+      // built again from what is left.
+      if (!file.isSaved && file.latex && file.latex.root) {
+        const sibling = this.tabs.find((tab) => tab.latex && tab.latex.root === file.latex.root)
+        if (sibling) this.BUILD_LATEX(sibling)
+      }
 
       if (file.id === currentFile.id) {
         const fileState = this.tabs[index] || this.tabs[index - 1] || this.tabs[0] || {}

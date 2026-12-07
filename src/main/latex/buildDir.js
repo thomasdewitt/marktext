@@ -91,7 +91,10 @@ export const pruneBuildDirs = async (root = cacheRoot(), maxAgeDays = MAX_AGE_DA
       if (error.code === 'ENOENT') continue // not one of ours
       throw error
     }
-    if (now - stamp.mtimeMs > maxAgeDays * 24 * 60 * 60 * 1000) {
+    const tooOld = (stat) => now - stat.mtimeMs > maxAgeDays * 24 * 60 * 60 * 1000
+    // Looked at again just before removing: a build that began a moment ago
+    // has stamped the folder afresh.
+    if (tooOld(stamp) && tooOld(await fs.stat(path.join(dir, STAMP_FILE)))) {
       await fs.rm(dir, { recursive: true, force: true })
       removed.push(dir)
     }

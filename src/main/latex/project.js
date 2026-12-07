@@ -47,7 +47,13 @@ export const includedFiles = (text) => {
   return names
 }
 
-const sameFile = (a, b) => path.resolve(a) === path.resolve(b)
+// macOS and Windows file systems do not tell `Sections/Intro.tex` from
+// `sections/intro.tex`, and TeX finds either.
+const CASELESS = process.platform === 'darwin' || process.platform === 'win32'
+const sameFile = (a, b) => {
+  const [one, other] = [path.resolve(a), path.resolve(b)]
+  return CASELESS ? one.toLowerCase() === other.toLowerCase() : one === other
+}
 
 const includes = (rootPath, rootText, texPath) => {
   const dir = path.dirname(rootPath)

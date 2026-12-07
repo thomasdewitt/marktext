@@ -100,6 +100,9 @@ describe('typing markers and brackets', () => {
   it('knows an empty pair, which Backspace removes whole', () => {
     expect(isInEmptyPair('()', 1, OPTIONS)).toBe(true)
     expect(isInEmptyPair('a $$ b', 3, OPTIONS)).toBe(true)
+    // Between two formulas the first `$` closes and the second opens: not a pair.
+    expect(isInEmptyPair('$a$$b$', 3, OPTIONS)).toBe(false)
+    expect(isInEmptyPair('$a$ and $$', 9, OPTIONS)).toBe(true)
     expect(isInEmptyPair('__', 1, OPTIONS)).toBe(true)
     expect(isInEmptyPair('(a)', 1, OPTIONS)).toBe(false)
     expect(isInEmptyPair('()', 0, OPTIONS)).toBe(false)

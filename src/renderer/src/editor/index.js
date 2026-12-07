@@ -6,7 +6,7 @@
 // is a language layer (languages/), which decorates the source and never
 // changes it.
 
-import { Annotation, Compartment, EditorState, StateEffect, StateField } from '@codemirror/state'
+import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction } from '@codemirror/state'
 import { indentUnit } from '@codemirror/language'
 import { Decoration, EditorView, drawSelection, keymap } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, selectAll, undo } from '@codemirror/commands'
@@ -110,13 +110,16 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
     /** The text as it would be saved. */
     text: () => view.state.doc.toString(),
 
-    /** Replace the whole text (the file changed on disk). Not reported as an edit, and not an undo step. */
+    /**
+     * Replace the whole text (the file changed on disk). Not reported as an edit,
+     * and not an undo step: undo goes on to the last thing typed.
+     */
     setText(next) {
       const head = Math.min(view.state.selection.main.head, next.length)
       view.dispatch({
         changes: { from: 0, to: view.state.doc.length, insert: next },
         selection: { anchor: head },
-        annotations: [external.of(true)]
+        annotations: [external.of(true), Transaction.addToHistory.of(false)]
       })
     },
 
@@ -133,7 +136,12 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
     },
 
     /** The document as it is now: text, selection, undo history and scroll position. */
-    snapshot: () => ({ state: view.state, scroll: view.scrollSnapshot() }),
+    snapshot() {
+      // Without the tint of a jump, which would never fade in a document put away.
+      clearTimeout(flashTimer)
+      if (view.state.field(flashField).size) view.dispatch({ effects: setFlash.of(null) })
+      return { state: view.state, scroll: view.scrollSnapshot() }
+    },
 
     /** Show a document again as a `snapshot()` left it. */
     restore({ state, scroll }) {

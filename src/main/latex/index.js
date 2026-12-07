@@ -5,7 +5,8 @@
 //                       `unsaved`: the open files with unsaved changes, as
 //                       [{ pathname, text, options }] (see sourceCopy.js)
 //   main → renderer   'mt::latex-build-started' { tabId }
-//                     'mt::latex-built' { tabId, ...result }   see `LatexBuilder.build`,
+//                     'mt::latex-built' { tabId, pathname, ...result }   `pathname` as asked, and
+//                       see `LatexBuilder.build`,
 //                       or { tabId, failure: { code, message } } when no build could run
 //
 // The renderer asks when a document opens, when it is saved, and a moment
@@ -39,10 +40,10 @@ const buildLatex = async (win, tabId, texPath, unsaved) => {
   send(win, 'mt::latex-build-started', { tabId })
   try {
     const result = await builder.build(texPath, unsaved)
-    send(win, 'mt::latex-built', { tabId, ...result })
+    send(win, 'mt::latex-built', { tabId, pathname: texPath, ...result })
   } catch (error) {
     if (!error.code) log.error('LaTeX build:', error)
-    send(win, 'mt::latex-built', { tabId, failure: { code: error.code || 'ERROR', message: error.message } })
+    send(win, 'mt::latex-built', { tabId, pathname: texPath, failure: { code: error.code || 'ERROR', message: error.message } })
   }
 }
 

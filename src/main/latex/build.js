@@ -19,6 +19,17 @@
 //     without errors: the PDF in the writing folder is always the last good
 //     build of what is on disk.
 //
+// One file TeX itself would leave in the writing folder is taken away again:
+// pdfTeX converts an EPS figure by writing `figure-eps-converted-to.pdf`
+// beside it (its restricted shell escape allows that one program). The log
+// names each one, and those this run wrote are removed.
+//
+// A run can be stopped: when the app quits, when it takes longer than
+// TIMEOUT_MS, and when newer text is waiting and it has run for much longer
+// than this document takes (half a macro that loops for ever must not hold
+// up the build of the line that fixes it). Stopping takes TeX with it, not
+// just latexmk.
+//
 // latexmk is run with -f so that an error does not stop it after the first
 // pass: a missing figure should not also cost the bibliography.
 
@@ -32,10 +43,13 @@ import { putOnShow, shownPdfOf } from './shown'
 import { realPathOf, writeSourceCopy } from './sourceCopy'
 
 const TIMEOUT_MS = 10 * 60 * 1000
+// With newer text waiting, a run is given this long, or three times what the
+// document's last finished run took, whichever is longer.
+const GIVE_WAY_AFTER_MS = 10 * 1000
 
 // An app started from the macOS Dock does not get the shell's PATH, so TeX's
 // usual homes are added to it.
-const MAC_TEX_PATHS = ['/Library/TeX/texbin', '/opt/homebrew/bin', '/usr/local/bin']
+const MAC_TEX_PATHS = ['/Library/TeX/texbin', '/opt/homebrew/bin', '/usr/local/bin', '/opt/local/bin']
 
 // Reading files as the editor holds them: the unsaved text of an open file
 // in place of what is on disk.
@@ -65,17 +79,64 @@ const fail = (code, message) => Object.assign(new Error(message), { code })
 
 const mtime = (file) => fs.stat(file).then((stat) => stat.mtimeMs, () => null)
 
-// Copy by way of a temporary file in the same folder, so a reader of
-// `target` never sees half a PDF.
-const copyInPlace = async (source, target) => {
-  const temp = path.join(path.dirname(target), `.${path.basename(target)}.${process.pid}.tmp`)
-  try {
-    await fs.copyFile(source, temp)
-    await fs.rename(temp, target)
-  } catch (error) {
-    await fs.rm(temp, { force: true })
-    throw error
+// Put a copy of `source` at `target` so that a reader of `target` never sees
+// half a PDF: the copy is made under another name and renamed. The other
+// name is in `scratch` (the build folder) when a rename from there works,
+// and beside the target only when the two are on different disks.
+const copyInPlace = async (source, target, scratch) => {
+  const name = `.${path.basename(target)}.${process.pid}.tmp`
+  for (const temp of [path.join(scratch, name), path.join(path.dirname(target), name)]) {
+    try {
+      await fs.copyFile(source, temp)
+      await fs.rename(temp, target)
+      return
+    } catch (error) {
+      await fs.rm(temp, { force: true })
+      if (error.code !== 'EXDEV' || path.dirname(temp) === path.dirname(target)) throw error
+    }
   }
+}
+
+// Stop a program and everything it started (latexmk's TeX run).
+const killTree = (child) => {
+  if (child.pid === undefined) return
+  if (process.platform === 'win32') {
+    spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' }).on('error', () => child.kill())
+    return
+  }
+  try {
+    // The child leads its own process group (see `spawn` below).
+    process.kill(-child.pid, 'SIGKILL')
+  } catch (error) {
+    if (error.code !== 'ESRCH') throw error
+  }
+}
+
+// The files pdfTeX's EPS conversion wrote during a run that started at
+// `since`, as the log names them.
+const convertedFigures = async (log, cwd, since) => {
+  const files = []
+  for (const [, written] of log.matchAll(/Output file: <([^>\n]+-eps-converted-to\.pdf)>/g)) {
+    const file = path.resolve(cwd, written)
+    const at = await mtime(file)
+    // A second of slack for file systems that keep whole seconds.
+    if (at !== null && at >= since - 1000) files.push(file)
+  }
+  return files
+}
+
+// What latexmk said last, for when the log holds no error: the lines that
+// say what went wrong (a missing program, a failed bibliography run).
+const lastWords = (stderr) => {
+  const lines = stderr
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const telling = lines.filter((line) => /fail|error|not found|no such|could not|cannot|missing/i.test(line))
+  return [...new Set(telling.length ? telling : lines)]
+    .slice(-3)
+    .map((line) => (line.length > 200 ? `${line.slice(0, 200)}…` : line))
+    .join(' ')
 }
 
 export class LatexBuilder {
@@ -88,11 +149,12 @@ export class LatexBuilder {
     this.cache = cache
     this.latexmk = latexmk
     this.env = buildEnv(env, platform)
-    // By root document: { running, queued, unsaved, asked, shownErrors }.
+    // By root document: { running, queued, unsaved, asked, shownErrors, child, startedAt, lastMs }.
     // `running` and `queued` are promises, `unsaved` is what the next build
     // to start compiles and `asked` the number of the request that gave it,
     // `shownErrors` how many errors the build on show had (null until this
-    // builder has shown one).
+    // builder has shown one), `child` and `startedAt` the latexmk now running
+    // and when it began, `lastMs` how long the last finished run took.
     this.states = new Map()
     this.requests = 0
     this.children = new Set()
@@ -123,6 +185,7 @@ export class LatexBuilder {
    * }>}
    * @throws code 'NO_ROOT' when the file belongs to no document, 'NO_LATEXMK'
    *   when latexmk cannot be started, 'TIMEOUT' when a run takes too long.
+   *   A run stopped to give way to newer text answers with that text's build.
    */
   async build(texPath, unsaved = []) {
     const asked = ++this.requests
@@ -130,7 +193,10 @@ export class LatexBuilder {
     if (!root) throw fail('NO_ROOT', `No root document found for ${texPath}`)
 
     let state = this.states.get(root)
-    if (!state) this.states.set(root, (state = { running: null, queued: null, unsaved: [], asked: 0, shownErrors: null }))
+    if (!state) {
+      state = { running: null, queued: null, unsaved: [], asked: 0, shownErrors: null, child: null, startedAt: 0, lastMs: 0 }
+      this.states.set(root, state)
+    }
     // Finding the root reads files, so two requests made one after the other
     // can arrive here in either order. The later request's text is the one.
     if (asked > state.asked) {
@@ -139,6 +205,7 @@ export class LatexBuilder {
     }
     if (!state.running) return this.start(root, state)
     if (!state.queued) {
+      this.giveWayLater(state)
       state.queued = state.running
         .then(() => {}, () => {})
         .then(() => {
@@ -153,7 +220,21 @@ export class LatexBuilder {
     state.running = this.run(root, state).finally(() => {
       state.running = null
     })
-    return state.running
+    // A run stopped for newer text is answered by the build of that text.
+    return state.running.catch((error) => (error.code === 'GAVE_WAY' && state.queued ? state.queued : Promise.reject(error)))
+  }
+
+  // Newer text is waiting for the run in progress. Once that run has had its
+  // time, stop it.
+  giveWayLater(state) {
+    const { child } = state
+    const allowed = Math.max(GIVE_WAY_AFTER_MS, 3 * state.lastMs)
+    const timer = setTimeout(() => {
+      if (state.child !== child || !child) return
+      child.gaveWay = true
+      killTree(child)
+    }, Math.max(0, state.startedAt + allowed - Date.now()))
+    if (timer.unref) timer.unref()
   }
 
   async run(root, state) {
@@ -178,29 +259,42 @@ export class LatexBuilder {
     // round. latexmk only knows the files the last run read, and would see
     // nothing to do, so it is told to run (-g).
     if (source.regrouped) args.unshift('-g')
-    const exitCode = await this.spawn(args, cwd, {
-      ...this.env,
-      // The copy first, then wherever TeX would have looked.
-      TEXINPUTS: `${source.dir}${path.delimiter}${this.env.TEXINPUTS || ''}`
-    })
+    const { code: exitCode, stderr } = await this.spawn(
+      args,
+      cwd,
+      {
+        ...this.env,
+        // The copy first, then wherever TeX would have looked.
+        TEXINPUTS: `${source.dir}${path.delimiter}${this.env.TEXINPUTS || ''}`
+      },
+      state
+    )
+    state.lastMs = Date.now() - started
 
     let log = ''
     try {
-      log = await fs.readFile(path.join(buildDir, `${name}.log`), 'latin1')
+      // TeX writes file names as the bytes they have on disk, which is UTF-8.
+      log = await fs.readFile(path.join(buildDir, `${name}.log`), 'utf8')
     } catch (error) {
       if (error.code !== 'ENOENT') throw error
     }
     const { errors, warnings } = parseLog(log, cwd)
     // An error in the copy of a file is an error in the file.
     for (const error of errors) if (error.file) error.file = realPathOf(error.file, root, buildDir)
+    for (const file of await convertedFigures(log, cwd, started)) await fs.rm(file, { force: true })
     if (exitCode !== 0 && !errors.length) {
       // latexmk failed for a reason the log does not hold (bibtex, a missing engine).
-      errors.push({ file: null, line: null, message: `latexmk exited with code ${exitCode}` })
+      const said = lastWords(stderr)
+      errors.push({ file: null, line: null, message: `latexmk exited with code ${exitCode}${said ? `: ${said}` : ''}` })
     }
-    const ok = errors.length === 0
 
     const builtPdf = path.join(buildDir, `${name}.pdf`)
     const builtAt = await mtime(builtPdf)
+    if (builtAt === null && !errors.length) {
+      // A latexmkrc that asks for DVI or PostScript, say.
+      errors.push({ file: null, line: null, message: 'The build made no PDF. Does the latexmkrc of this folder ask for one ($pdf_mode)?' })
+    }
+    const ok = errors.length === 0
 
     const shownPdf = shownPdfOf(buildDir, name)
     let shownAt = await mtime(shownPdf)
@@ -221,7 +315,7 @@ export class LatexBuilder {
     if (ok && source.saved && builtAt !== null) {
       const productAt = await mtime(product)
       if (productAt === null || productAt < builtAt) {
-        await copyInPlace(builtPdf, product)
+        await copyInPlace(builtPdf, product, buildDir)
         productUpdated = true
       }
     }
@@ -242,32 +336,53 @@ export class LatexBuilder {
     }
   }
 
-  spawn(args, cwd, env) {
+  // Run latexmk. Answers with its exit code and the end of what it wrote to stderr.
+  spawn(args, cwd, env, state) {
     return new Promise((resolve, reject) => {
-      const child = spawn(this.latexmk, args, { cwd, env, stdio: 'ignore' })
+      // Its own process group, so that stopping it stops the TeX it started.
+      const child = spawn(this.latexmk, args, { cwd, env, stdio: ['ignore', 'ignore', 'pipe'], detached: process.platform !== 'win32' })
       this.children.add(child)
+      state.child = child
+      state.startedAt = Date.now()
+      let stderr = ''
+      child.stderr.setEncoding('utf8')
+      child.stderr.on('data', (chunk) => {
+        stderr = (stderr + chunk).slice(-4000)
+      })
+      let timedOut = false
       const timer = setTimeout(() => {
-        child.kill('SIGKILL')
-        reject(fail('TIMEOUT', `latexmk did not finish in ${TIMEOUT_MS / 60000} minutes`))
+        timedOut = true
+        killTree(child)
       }, TIMEOUT_MS)
       const done = () => {
         clearTimeout(timer)
         this.children.delete(child)
+        if (state.child === child) state.child = null
       }
       child.on('error', (error) => {
         done()
-        reject(error.code === 'ENOENT' ? fail('NO_LATEXMK', `Could not start ${this.latexmk}: is TeX installed?`) : error)
+        reject(
+          error.code === 'ENOENT'
+            ? fail('NO_LATEXMK', `Could not start ${this.latexmk}. It comes with TeX Live and MacTeX; BasicTeX needs "tlmgr install latexmk".`)
+            : error
+        )
       })
       child.on('close', (code) => {
         done()
-        resolve(code)
+        if (timedOut) reject(fail('TIMEOUT', `latexmk did not finish in ${TIMEOUT_MS / 60000} minutes`))
+        else if (child.gaveWay) reject(fail('GAVE_WAY', 'Stopped for a build of newer text'))
+        else if (child.disposed) reject(fail('STOPPED', 'Stopped: the app is quitting'))
+        else resolve({ code, stderr })
       })
     })
   }
 
   /** Stop every running build (the app is quitting). */
   dispose() {
-    for (const child of this.children) child.kill('SIGKILL')
+    for (const child of this.children) {
+      child.disposed = true
+      killTree(child)
+    }
     this.children.clear()
   }
 }

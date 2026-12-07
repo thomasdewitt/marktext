@@ -80,8 +80,9 @@ const columnWidth = computed(() =>
   /^[0-9]+(?:ch|px|%)$/.test(editorLineWidth.value) ? `calc(48px + ${editorLineWidth.value})` : undefined
 )
 let editor = null
-// The tab whose document the editor shows.
+// The tab whose document the editor shows, and its kind.
 let shownId = null
+let shownKind = null
 // By tab id: the documents of the tabs not in front.
 const snapshots = new Map()
 let summaryTimer = null
@@ -129,7 +130,9 @@ const layerExtension = () => {
 // The headings of the text, in the shape the sidebar lists them (in source
 // code mode too: the sidebar is the same document's).
 const headings = (text) => {
-  const reader = languageLayer(kindOfTab(currentFile.value))
+  // Of the tab the editor shows, which for a moment during a switch is not
+  // yet the tab in front.
+  const reader = languageLayer(shownKind)
   return reader ? reader.outline(text).map(({ level, title, line }) => ({ lvl: level, content: title, line })) : []
 }
 // The lines of the shown tab's headings, as last listed: for jumps from the
@@ -190,6 +193,7 @@ const show = (tab, text) => {
       snapshots.set(shownId, editor.snapshot())
     }
     shownId = tab.id
+    shownKind = kindOfTab(tab)
     caretPlace = null
     const kept = snapshots.get(tab.id)
     snapshots.delete(tab.id)
@@ -200,6 +204,11 @@ const show = (tab, text) => {
       editor.open(text, layerExtension())
     }
     summarize()
+    // Putting another document in the view moves no caret, so nothing else says
+    // that the menus and the selection count are now this tab's.
+    reportedMenus = null
+    reportMenus(editor.state())
+    reportSelectionCount()
   }
   // The file changed on disk, here or while another tab was in front.
   if (editor.text() !== text) {

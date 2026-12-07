@@ -102,7 +102,13 @@ export const typesOverClosingChar = (text, offset, { brackets, markers }) => {
 export const isInEmptyPair = (text, offset, { brackets, markers }) => {
   const opening = text.charAt(offset - 1)
   if (!opening || CLOSING_CHAR[opening] !== text.charAt(offset)) return false
-  return /[{[(]/.test(opening) ? brackets : markers.includes(opening)
+  if (/[{[(]/.test(opening)) return brackets
+  if (!markers.includes(opening)) return false
+  // A mark that opens and closes with the same character: `$|$` is an empty
+  // pair only when the first one opens. In `$a$|$b$` it closes.
+  const lineStart = text.lastIndexOf('\n', offset - 2) + 1
+  const before = text.slice(lineStart, offset - 1).split(opening).length - 1
+  return before % 2 === 0
 }
 
 // --- In the editor ------------------------------------------------------------
