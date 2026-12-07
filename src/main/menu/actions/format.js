@@ -7,7 +7,11 @@ const MENU_ID_FORMAT_MAP = Object.freeze({
   strikeMenuItem: 'del',
   hyperlinkMenuItem: 'link',
   imageMenuItem: 'image',
-  inlineMathMenuItem: 'inline_math'
+  inlineMathMenuItem: 'inline_math',
+  underlineMenuItem: 'u',
+  superscriptMenuItem: 'sup',
+  subscriptMenuItem: 'sub',
+  highlightMenuItem: 'mark'
 })
 
 const format = (win, type) => {
