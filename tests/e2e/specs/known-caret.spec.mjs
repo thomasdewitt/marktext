@@ -7,6 +7,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { startWith } from './inline.helpers.mjs'
 
+// Start and end of the document: Ctrl+Home/End, and Cmd+Home/End on macOS.
+const MOD = process.platform === 'darwin' ? 'Meta' : 'Control'
+
 let t
 before(async () => {
   t = await startWith('\n')
@@ -60,13 +63,13 @@ const pressAndType = async (markdown, word, key) => {
 }
 
 test('Ctrl+Home goes to the start of the document, from the first line and from a later one', async () => {
-  assert.equal(await pressAndType('line one\n\nafter\n', 'one', 'Control+Home'), 'Xline one\n\nafter\n')
-  assert.equal(await pressAndType('line one\n\nafter\n', 'after', 'Control+Home'), 'Xline one\n\nafter\n')
+  assert.equal(await pressAndType('line one\n\nafter\n', 'one', `${MOD}+Home`), 'Xline one\n\nafter\n')
+  assert.equal(await pressAndType('line one\n\nafter\n', 'after', `${MOD}+Home`), 'Xline one\n\nafter\n')
   // The very start, in front of a heading's or an item's marker.
   for (const markdown of ['# line one\n\nafter\n', '- line one\n- two\n']) {
     await t.openDocument(markdown)
     await t.clickOn('one')
-    await t.press('Control+Home')
+    await t.press(`${MOD}+Home`)
     assert.deepEqual(await t.caret(), { caret: `|${markdown.split('\n')[0]}` })
   }
 })
@@ -75,7 +78,7 @@ test('Ctrl+End goes to the end of the document, the line after the last newline'
   for (const word of ['one', 'after']) {
     await t.openDocument('line one\n\nafter\n')
     await t.clickOn(word)
-    await t.press('Control+End')
+    await t.press(`${MOD}+End`)
     assert.ok(await t.view((view) => view.state.selection.main.head === view.state.doc.length), `from "${word}"`)
   }
 })
@@ -87,14 +90,14 @@ test('Ctrl+Shift+Home and Ctrl+Shift+End select up to the ends of the document',
     await t.press(key)
     return t.caret()
   }
-  assert.deepEqual(await select('line', 'Control+Shift+Home'), {
+  assert.deepEqual(await select('line', `${MOD}+Shift+Home`), {
     anchor: 'line| one',
     focus: '|line one',
     selected: 'line'
   })
-  assert.deepEqual(await select('aft', 'Control+Shift+End'), { anchor: 'aft|er', focus: '|', selected: 'er\n' })
-  assert.equal((await select('mid', 'Control+Shift+End')).selected, 'dle\n\nafter\n')
-  assert.equal((await select('mid', 'Control+Shift+Home')).selected, 'line one\n\nmid')
+  assert.deepEqual(await select('aft', `${MOD}+Shift+End`), { anchor: 'aft|er', focus: '|', selected: 'er\n' })
+  assert.equal((await select('mid', `${MOD}+Shift+End`)).selected, 'dle\n\nafter\n')
+  assert.equal((await select('mid', `${MOD}+Shift+Home`)).selected, 'line one\n\nmid')
 })
 
 test('no renderer errors', () => {

@@ -11,6 +11,9 @@ import assert from 'node:assert/strict'
 import { until } from '../harness.mjs'
 import { startWith } from './inline.helpers.mjs'
 
+// Start and end of the document: Ctrl+Home/End, and Cmd+Home/End on macOS.
+const MOD = process.platform === 'darwin' ? 'Meta' : 'Control'
+
 /** A PNG `width` × `height` pixels of one grey. */
 const png = (width, height) => {
   const chunk = (type, data) => {
@@ -79,7 +82,7 @@ test('Ctrl+End shows the last line, past pictures that load on the way down', as
   parts.push('The very end')
   await t.openDocument(parts.join('\n\n') + '\n')
   await t.view((view) => view.focus())
-  await t.press('Control+End')
+  await t.press(`${MOD}+End`)
   await t.settle()
   await t.press('ArrowUp')
   await t.settle(200)
