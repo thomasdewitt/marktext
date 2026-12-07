@@ -94,7 +94,7 @@ const missingFigures = () => {
 
 const sameText = () => t.view((view) => view.state.doc.toString() === window.__original)
 
-test('the paper opens as it is on disk, and builds with an error only for each figure missing from its folder', { skip: !present }, async () => {
+test('the paper opens as it is on disk, and builds with an error only for each figure missing from its folder and each error its .bib has', { skip: !present }, async () => {
   assert.equal(await t.markdown(), original.toString('utf8'))
   assert.equal(await t.store('editor', (s) => s.currentFile.isSaved), true)
   await t.view((view) => {
@@ -102,13 +102,16 @@ test('the paper opens as it is on disk, and builds with an error only for each f
   })
   const buildStarted = Date.now()
   const latex = await until(
-    () => t.store('editor', (s) => s.currentFile.latex && !s.currentFile.latex.building && s.currentFile.latex.revision > 0 && { ok: s.currentFile.latex.ok, errors: s.currentFile.latex.errors.map((e) => `${e.line}: ${e.message}`) }),
+    () => t.store('editor', (s) => s.currentFile.latex && !s.currentFile.latex.building && s.currentFile.latex.revision > 0 && { ok: s.currentFile.latex.ok, errors: s.currentFile.latex.errors.filter((e) => !e.bibliography).map((e) => `${e.line}: ${e.message}`), bibliography: s.currentFile.latex.errors.filter((e) => e.bibliography).map((e) => `${e.line}: ${e.message}`) }),
     'the first build',
     300000
   )
   console.log(`# paper: opened in ${opened} ms; first build reported ${Date.now() - buildStarted} ms after the editor showed; ${JSON.stringify(latex)}`)
   const missing = missingFigures()
-  assert.equal(latex.ok, missing.length === 0)
+  // A .bib error (a repeated entry, say) is the paper's own; it is placed in the
+  // .bib and does not count against the build, which is fine only with neither.
+  assert.equal(latex.ok, missing.length === 0 && latex.bibliography.length === 0)
+  latex.bibliography.forEach((error) => assert.match(error, /BibTeX/))
   assert.equal(latex.errors.length, missing.length, JSON.stringify(latex.errors))
   missing.forEach((figure, i) => assert.ok(latex.errors[i].includes(figure), `${latex.errors[i]} names ${figure}`))
 })
