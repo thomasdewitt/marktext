@@ -41,7 +41,7 @@ import { usePreferencesStore } from '@/store/preferences'
 import { createIpcRegistry } from '@/util/ipcSubscriptions'
 import { pdfPlaceOfSource, sourceOfPdfClick } from '../preview/latexSync'
 import { kindOfTab } from 'common/filesystem/documentKind'
-import { wordCount } from 'muya/lib/utils'
+import { wordCount } from '@/util/wordCount'
 
 const SUMMARY_DELAY_MS = 300
 
@@ -264,7 +264,7 @@ const onSearch = ({ value, opt }) => {
   // The bar was closed: typing goes on in the text, at the match last selected.
   if (!value && opt && opt.selectHighlight) editor.focus()
 }
-// The bar asks what is selected, to open with it as the search.
+// The find bar and Find in Folder ask what is selected, to open searching for it.
 const onSelectedText = (reply) => isInFront() && reply(editor.selectedText())
 const onReplace = ({ value, opt }) => isInFront() && editorStore.SEARCH(editor.replace(value, opt))
 const onFindAction = (action) => isInFront() && editorStore.SEARCH(editor.findStep(action))
@@ -289,22 +289,39 @@ const menuActions = {
 const runMenuCommand = (menu) => (name) => {
   const command = isInFront() && layer.value && layer.value[menu] && layer.value[menu][name]
   if (command) editor.run(command)
+  if (isInFront()) {
+    reportedMenus = null
+    reportMenus(editor.state())
+  }
 }
 
-// The Format menu ticks the formats in force at the selection. The main
-// process is told when they change.
-let reportedFormats = ''
-const reportFormats = (state) => {
-  const formats = layer.value && layer.value.activeFormats ? layer.value.activeFormats(state) : []
-  const key = formats.join(' ')
-  if (key === reportedFormats) return
-  reportedFormats = key
-  editorStore.SELECTION_FORMATS(formats.map((type) => ({ type })))
+// The Format and Paragraph menus tick what is in force at the selection. The
+// main process is told when that changes, and after each of their items has
+// run (a click ticks or unticks the item by itself, whatever it did).
+let reportedMenus = null
+const reportMenus = (state) => {
+  const reader = layer.value
+  const formats = reader && reader.activeFormats ? reader.activeFormats(state) : []
+  const paragraphs = reader && reader.activeParagraphs ? reader.activeParagraphs(state) : []
+  const key = `${formats.join(' ')}|${paragraphs.join('|')}`
+  if (key === reportedMenus) return
+  reportedMenus = key
+  editorStore.SELECTION_MENUS({ formats, paragraphs })
+}
+
+// The title bar counts the selected text beside the whole text.
+let countedSelection = false
+const reportSelectionCount = () => {
+  const selected = editor ? editor.selectedText() : ''
+  if (!selected && !countedSelection) return
+  countedSelection = !!selected
+  editorStore.UPDATE_SELECTION_WORD_COUNT(selected ? wordCount(selected) : null)
 }
 
 const onCaret = (position, state) => {
   noteCaret(position)
-  reportFormats(state)
+  reportMenus(state)
+  reportSelectionCount()
 }
 
 // The layer changes with the kind of document and source code mode, and is
@@ -356,7 +373,7 @@ const busHandlers = {
   'text-editor:take-jump': takeWaitingJumps,
   'navigator:go-to-heading': onGoToHeading,
   'pdf-preview:go-to-source': onPdfClick,
-  'find-bar:selected-text': onSelectedText,
+  'editor:selected-text': onSelectedText,
   searchValue: onSearch,
   replaceValue: onReplace,
   'find-action': onFindAction,

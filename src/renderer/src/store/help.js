@@ -34,12 +34,8 @@ export const defaultFileState = {
     word: 0,
     character: 0,
     all: 0,
-    selection: {
-      paragraph: 0,
-      word: 0,
-      character: 0,
-      all: 0
-    }
+    // The same counts for the selected text, or null with nothing selected.
+    selection: null
   },
   searchMatches: {
     index: -1,

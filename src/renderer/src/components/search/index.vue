@@ -108,6 +108,7 @@
 <script setup>
 import { ref, watch, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import bus from '../../bus'
+import { selectedPhrase } from '@/editor/selection'
 import FindCaseIcon from '@/assets/icons/searchIcons/iconCase.svg'
 import FindWordIcon from '@/assets/icons/searchIcons/iconWord.svg'
 import FindRegexIcon from '@/assets/icons/searchIcons/iconRegex.svg'
@@ -202,11 +203,8 @@ const toggleCtrl = (ctrl) => {
 
 // A word or phrase selected in the editor is what the bar opens searching for.
 const searchForSelection = () => {
-  let selected = ''
-  bus.emit('find-bar:selected-text', (text) => {
-    selected = text
-  })
-  if (selected && !selected.includes('\n')) searchValue.value = selected
+  const selected = selectedPhrase()
+  if (selected) searchValue.value = selected
 }
 
 const listenFind = () => {

@@ -6,7 +6,7 @@ import { ensureDirSync, isDirectory2, isFile2 } from 'common/filesystem'
 import { isLinux, isOsx, isWindows } from '../config'
 import { updateSidebarMenu } from '../menu/actions/edit'
 import { updateFormatMenu } from '../menu/actions/format'
-import { updateSelectionMenus } from '../menu/actions/paragraph'
+import { updateParagraphMenu } from '../menu/actions/paragraph'
 import { viewLayoutChanged } from '../menu/actions/view'
 import configureMenu, { configSettingMenu } from '../menu/templates'
 import { setLanguage } from '../i18n.js'
@@ -418,12 +418,12 @@ class AppMenu {
       }
       viewLayoutChanged(this.getWindowMenuById(windowId), viewSettings)
     })
-    ipcMain.on('mt::editor-selection-changed', (e, windowId, changes) => {
+    ipcMain.on('mt::update-paragraph-menu', (e, windowId, paragraphs) => {
       if (!this.has(windowId)) {
         log.error(`UpdateApplicationMenu: Cannot find window menu for window id ${windowId}.`)
         return
       }
-      updateSelectionMenus(this.getWindowMenuById(windowId), changes)
+      updateParagraphMenu(this.getWindowMenuById(windowId), paragraphs)
     })
 
     ipcMain.on('menu-add-recently-used', (pathname) => {

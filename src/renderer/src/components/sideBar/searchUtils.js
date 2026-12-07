@@ -2,17 +2,6 @@ const DATE_FILENAME_REG = /^(\d{1,2})-(\d{1,2})-(\d{2})(?:\s+([^.]+))?(?:\.md)?$
 
 export const escapeRegExp = (text = '') => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// Reads the editor's current selection off the tab's searchMatches state so
-// 'Find in Folder' can pre-fill the query. The selected text lives on the
-// `value` field (set by SELECTION_CHANGE); guard against no open tab, where
-// searchMatches is undefined.
-export const getSelectedText = (searchMatches) => {
-  const value = searchMatches?.value
-  return typeof value === 'string' ? value : ''
-}
-
-// The date in a note's name, "M-D-YY" with anything after a space ("3-14-26 notes.md"),
-// as `{ time }`; null when there is none or it is not a real day.
 export const parseDateFromFilename = (name) => {
   const match = name?.trim().match(DATE_FILENAME_REG)
   if (!match) return null
