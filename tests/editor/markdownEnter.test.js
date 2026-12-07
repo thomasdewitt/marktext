@@ -73,6 +73,41 @@ describe('Markdown layer: Enter', () => {
     expect(enter('<div>\n|')).toBe('<div>\n\n|')
   })
 
+  it('inside a format, closes it before the break and opens it again after it, as Muya did', () => {
+    expect(enter('some **bo|ld text** here')).toBe('some **bo**\n\n**|ld text** here')
+    expect(enter('some _it|al_ here')).toBe('some _it_\n\n_|al_ here')
+    expect(enter('some ~~str|uck~~ here')).toBe('some ~~str~~\n\n~~|uck~~ here')
+    expect(enter('some `co|de` here')).toBe('some `co`\n\n`|de` here')
+    expect(enter('some <u>und|er</u> here')).toBe('some <u>und</u>\n\n<u>|er</u> here')
+    expect(enter('see [li|nk text](http://a.b) here')).toBe('see [li](http://a.b)\n\n[|nk text](http://a.b) here')
+    expect(enter('some $a|+b$ here')).toBe('some $a$\n\n$|+b$ here')
+    expect(enter('a ***bo|ld*** b')).toBe('a ***bo***\n\n***|ld*** b')
+    expect(enter('a **x *y* z|w** b')).toBe('a **x *y* z**\n\n**|w** b')
+  })
+
+  it('keeps formats on both sides in list items, tasks and headings', () => {
+    expect(enter('- some **bo|ld text** here')).toBe('- some **bo**\n- **|ld text** here')
+    expect(enter('- [ ] some **bo|ld** here')).toBe('- [ ] some **bo**\n- [ ] **|ld** here')
+    expect(enter('## head $x^2$ and **bo|ld text** words')).toBe('## head $x^2$ and **bo**\n\n## **|ld text** words')
+  })
+
+  it('takes the spaces at a break inside a format away, keeping the marks against the words', () => {
+    expect(enter('some **bold| text** here')).toBe('some **bold**\n\n**|text** here')
+    expect(enter('some **bold |text** here')).toBe('some **bold**\n\n**|text** here')
+  })
+
+  it('breaks outside a format at the start or end of its text, and after an image, never in it', () => {
+    expect(enter('some **bold|** here')).toBe('some **bold**\n\n| here')
+    expect(enter('some **|bold** here')).toBe('some \n\n|**bold** here')
+    expect(enter('see ![al|t](a.png) here')).toBe('see ![alt](a.png)\n\n| here')
+    expect(enter('a ***bold*|** b')).toBe('a ***bold***\n\n| b')
+  })
+
+  it('leaves Enter in a table cell, and with a selection, to the rules without formats', () => {
+    expect(enter('| a | b |\n| --- | --- |\n| **c|d** | e |')).toBeNull()
+    expect(enter('some **«bo|ld** here')).toBe('some **\n\n|ld** here')
+  })
+
   it('breaks each of several carets', () => {
     const state = parsed(
       EditorState.create({

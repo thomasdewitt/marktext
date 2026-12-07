@@ -75,6 +75,15 @@ describe('Markdown parser', () => {
     expect(named('H~2~O and x^2^', 'Superscript', { superSubScript: false })).toEqual([])
   })
 
+  it('reads ~x~ as strikethrough, as the export does, when it is not subscript', () => {
+    const off = { superSubScript: false }
+    expect(named('x ~one~ y and ~~two~~ z, H~2~O', 'Strikethrough', off)).toEqual(['~one~', '~~two~~', '~2~'])
+    // One tilde closes only one, and a tilde beside a space opens or closes nothing.
+    expect(named('~a~~ b', 'Strikethrough', off)).toEqual([])
+    expect(named('a ~ b ~ c', 'Strikethrough', off)).toEqual([])
+    expect(named('x ~one~ y', 'Strikethrough')).toEqual([])
+  })
+
   it('keeps GFM: tables, task items, strikethrough, bare URLs', () => {
     expect(named('| a |\n|---|\n| 1 |', 'Table')).toHaveLength(1)
     expect(named('- [x] done', 'TaskMarker')).toEqual(['[x]'])

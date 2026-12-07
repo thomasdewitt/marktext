@@ -8,6 +8,7 @@
 //   [^label]       FootnoteReference
 //   [^label]: …    FootnoteDefinition  top level; continued by lines indented 4 spaces
 //   \eqref{key}    EqRef               also \ref{key}: a reference to a \label in display math
+//   ~x~            Strikethrough       as ~~x~~ is, when ~x~ is not subscript (the export's GFM del)
 //   ---            FrontMatter         YAML (or +++ TOML, ;;; JSON) on the first line, to the
 //                                      matching closing line
 //
@@ -192,6 +193,41 @@ const EqRef = {
   }]
 }
 
+const TILDE = 126
+// Lezer's own test for punctuation beside a delimiter.
+const PUNCTUATION = /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~\xA1\u2010-\u2027]/
+
+// A delimiter of its own, so that one tilde closes only one tilde.
+const SingleTildeDelim = { resolve: 'Strikethrough', mark: 'StrikethroughMark' }
+
+/**
+ * One tilde each side strikes through, as two do. The export reads both
+ * (Muya's marked: `del: /^(~~?)…\1/`); GFM's Strikethrough here reads two.
+ */
+const SingleTildeStrikethrough = {
+  parseInline: [{
+    name: 'SingleTildeStrikethrough',
+    parse(cx, next, pos) {
+      if (next !== TILDE || cx.char(pos + 1) === TILDE || cx.char(pos - 1) === TILDE) return -1
+      // Whether it can open or close, as for ~~ (lezer's Strikethrough).
+      const before = cx.slice(pos - 1, pos)
+      const after = cx.slice(pos + 1, pos + 2)
+      const spaceBefore = /\s|^$/.test(before)
+      const spaceAfter = /\s|^$/.test(after)
+      const punctBefore = PUNCTUATION.test(before)
+      const punctAfter = PUNCTUATION.test(after)
+      return cx.addDelimiter(
+        SingleTildeDelim,
+        pos,
+        pos + 1,
+        !spaceAfter && (!punctAfter || spaceBefore || punctBefore),
+        !spaceBefore && (!punctBefore || spaceAfter || punctAfter)
+      )
+    },
+    after: 'Strikethrough'
+  }]
+}
+
 const parsers = new Map()
 
 /**
@@ -206,7 +242,7 @@ export const markdownSyntax = ({ superSubScript = true, footnote = true } = {}) 
   if (!parsers.has(key)) {
     const extensions = [FrontMatter, DisplayMath, InlineMath, EqRef]
     if (footnote) extensions.push(Footnotes)
-    if (!superSubScript) extensions.push({ remove: ['Superscript', 'Subscript'] })
+    if (!superSubScript) extensions.push({ remove: ['Superscript', 'Subscript'] }, SingleTildeStrikethrough)
     // markdownLanguage is CommonMark + GFM + super/subscript + emoji. Its data
     // facet is kept, so that lang-markdown's list commands know the language.
     // HTML inside the document is not parsed further: nothing here needs it.

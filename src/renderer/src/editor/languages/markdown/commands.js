@@ -135,6 +135,20 @@ const unwrapChanges = (spans) => {
   return changes
 }
 
+/**
+ * The formats a caret is in, innermost first: [{ from, to, contentFrom, contentTo, whole }],
+ * the caret in each one's text or its marks, or at one of its ends. `whole`
+ * marks an image, whose text is its description and is not split.
+ */
+export const formatsAround = (state, pos) => {
+  const block = inlineContainer(treeOf(state), pos, pos)
+  if (!block || block === BLOCKED) return []
+  return [...CLEARED, 'image']
+    .flatMap((name) => formatSpans(state, block, FORMATS[name]).map((span) => ({ ...span, whole: name === 'image' })))
+    .filter((span) => span.from <= pos && pos <= span.to)
+    .sort((a, b) => b.from - a.from || a.to - b.to)
+}
+
 /** A changeByRange answer: the changes, and the range mapped through them. */
 const answer = (state, changes, anchor, head) => {
   const set = state.changes(changes)

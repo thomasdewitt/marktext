@@ -10,11 +10,16 @@
 // break, moving the text down, so blank lines do not pile up in threes. In
 // code, math, tables and the other blocks of source, Enter is the editor's own.
 //
+// Inside inline formats Enter closes each before the break and opens it again
+// after it, so that both halves keep it: `**bo|ld**` gives `**bo**` and
+// `**|ld**`, a link keeps its URL on both sides, a formula becomes two.
+//
 // Shift+Enter is one line break, the new line starting inside the same quote
 // and list item as the old one.
 
 import { EditorSelection } from '@codemirror/state'
 import { continueList, treeOf } from './lists'
+import { formatsAround } from './commands'
 
 const HEADINGS = new Set(['ATXHeading1', 'ATXHeading2', 'ATXHeading3', 'ATXHeading4', 'ATXHeading5', 'ATXHeading6'])
 
@@ -101,8 +106,58 @@ const breakParagraph = ({ state, dispatch }) => {
   return true
 }
 
-/** Enter (mixed mode): continue a list or quote, or start a new paragraph. */
-export const insertNewline = (view) => continueList(view) || breakParagraph(view)
+/** Enter without regard to formats: continue a list or quote, or start a new paragraph. */
+const plainNewline = (view) => continueList(view) || breakParagraph(view)
+
+/**
+ * Enter at a caret inside inline formats (see the top of this file), as one
+ * edit. The spaces at the break go. At the very start or end of a format's
+ * text, or in its marks, the break goes outside it instead, and an image is
+ * never split: the break goes after it. False where no format is in the way.
+ */
+const breakFormats = (view) => {
+  const { state } = view
+  const { ranges, main } = state.selection
+  if (ranges.length > 1 || !main.empty) return false
+  let pos = main.head
+  const split = []
+  for (const span of formatsAround(state, pos)) {
+    // Inside a format that is split, so is every one around it.
+    if (split.length) split.push(span)
+    else if (span.whole) pos = pos <= span.contentFrom ? span.from : span.to
+    else if (pos <= span.contentFrom) pos = span.from
+    else if (pos >= span.contentTo) pos = span.to
+    else split.push(span)
+  }
+  if (pos === main.head && !split.length) return false
+
+  let from = pos
+  let to = pos
+  if (split.length) {
+    const inner = split[0]
+    while (from > inner.contentFrom + 1 && /[ \t]/.test(state.sliceDoc(from - 1, from))) from--
+    while (to < inner.contentTo - 1 && /[ \t]/.test(state.sliceDoc(to, to + 1))) to++
+  }
+  const close = split.map((span) => state.sliceDoc(span.contentTo, span.to)).join('')
+  const open = split.map((span) => state.sliceDoc(span.from, span.contentFrom)).reverse().join('')
+  const closed = state.update({ changes: { from, to, insert: close }, selection: { anchor: from + close.length } })
+  let broken = null
+  if (!plainNewline({ state: closed.state, dispatch: (transaction) => (broken = transaction) })) return false
+  const head = broken.state.selection.main.head
+  const reopened = broken.state.changes({ from: head, insert: open })
+  view.dispatch(
+    state.update({
+      changes: closed.changes.compose(broken.changes).compose(reopened),
+      selection: EditorSelection.cursor(head + open.length),
+      userEvent: 'input',
+      scrollIntoView: true
+    })
+  )
+  return true
+}
+
+/** Enter (mixed mode): formats kept on both sides, a list or quote continued, or a new paragraph. */
+export const insertNewline = (view) => breakFormats(view) || plainNewline(view)
 
 // What starts a line inside the same quote and list item: the `>`s, and a
 // list marker turned into spaces.
