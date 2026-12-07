@@ -98,6 +98,17 @@ const closeWindow = (editorId) => {
   if (!link.win.isDestroyed()) link.win.destroy()
 }
 
+/**
+ * The editor window a preview window belongs to, or null when `win` is not a
+ * preview window. For the menu: on macOS the menu bar stays the editor's while
+ * the preview window is in front.
+ */
+export const editorOfPreviewWindow = (win) => {
+  const found = win && !win.isDestroyed() ? linkOfPreview(win.webContents) : null
+  if (!found) return null
+  return BrowserWindow.getAllWindows().find((other) => other.webContents.id === found.editorId) || null
+}
+
 /** Call once, when the app is ready. */
 export const setupPreviewWindows = (accessor) => {
   ipcMain.on('mt::preview-window-show', (event, preview) => {

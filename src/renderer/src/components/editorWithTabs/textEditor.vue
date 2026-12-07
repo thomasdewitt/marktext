@@ -5,7 +5,7 @@
     :class="{ plain: isPlain }"
     :style="{
       '--mtProseFont': editorFontFamily ? `'${editorFontFamily}', sans-serif` : undefined,
-      '--mtCodeFont': codeFontFamily ? `'${codeFontFamily}', monospace` : undefined,
+      '--mtCodeFont': codeFontFamily ? `'${codeFontFamily}', Menlo, Consolas, monospace` : undefined,
       '--mtFontSize': `${fontSize}px`,
       '--mtCodeFontSize': `${codeFontSize}px`,
       '--mtColumnWidth': columnWidth,
@@ -474,7 +474,7 @@ onBeforeUnmount(() => {
 }
 /* Plain source: everything in the code font, as source code mode shows Markdown. */
 .text-editor.plain :deep(.cm-scroller) {
-  font-family: var(--mtCodeFont, 'DejaVu Sans Mono', monospace);
+  font-family: var(--mtCodeFont, 'DejaVu Sans Mono', Menlo, Consolas, monospace);
   font-size: var(--mtCodeFontSize, 0.9em);
 }
 </style>

@@ -10,9 +10,27 @@ import { updateParagraphMenu } from '../menu/actions/paragraph'
 import { viewLayoutChanged } from '../menu/actions/view'
 import configureMenu, { configSettingMenu } from '../menu/templates'
 import { setLanguage } from '../i18n.js'
+import { editorOfPreviewWindow } from '../preview'
 
 const RECENTLY_USED_DOCUMENTS_FILE_NAME = 'recently-used-documents.json'
 const MAX_RECENTLY_USED_DOCUMENTS = 12
+// With a document's preview window in front (macOS, where the menu bar is the
+// app's and not a window's), a menu item acts on the document's editor window:
+// Save saves it, Bold formats it. Close Tab and Close Window close the preview
+// window itself. Items with a role (Minimize, Copy) are the system's.
+const CLOSES_THE_WINDOW = ['file.close-tab', 'file.close-window']
+const forPreviewWindows = (template) =>
+  template.map((item) => {
+    const submenu = Array.isArray(item.submenu) ? forPreviewWindows(item.submenu) : item.submenu
+    if (!item.click) return { ...item, submenu }
+    const click = (menuItem, browserWindow, event) => {
+      const editor = editorOfPreviewWindow(browserWindow)
+      if (editor && CLOSES_THE_WINDOW.includes(item.id)) return browserWindow.close()
+      return item.click(menuItem, editor || browserWindow, event)
+    }
+    return { ...item, submenu, click }
+  })
+
 export const MenuType = {
   DEFAULT: 0,
   EDITOR: 1,
@@ -352,7 +370,7 @@ class AppMenu {
     }
 
     const menuTemplate = configureMenu(this._keybindings, this._preferences, recentUsedDocuments)
-    const menu = Menu.buildFromTemplate(menuTemplate)
+    const menu = Menu.buildFromTemplate(forPreviewWindows(menuTemplate))
     return { menu, type: MenuType.EDITOR }
   }
 

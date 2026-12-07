@@ -39,6 +39,9 @@ const compose = async (steps, text) => {
   await t.settle()
 }
 
+// Word keys are Option on macOS, Control elsewhere.
+const WORD_KEY = process.platform === 'darwin' ? 'Alt' : 'Control'
+
 test('composing right after a bold span writes the composed text once, after it', async () => {
   await start('Some **bold** words.\n')
   await t.caretAfter('**bold**')
@@ -141,7 +144,7 @@ const caretAt = async (offset) => {
 test('Ctrl+Backspace just after a bold word deletes the word', async () => {
   await start(BOLD_LINE)
   await caretAt(BOLD_LINE.indexOf('words'))
-  await t.press('Control+Backspace')
+  await t.press(`${WORD_KEY}+Backspace`)
   await t.settle()
   assert.equal(await t.markdown(), 'Some words.\n')
 })
@@ -149,7 +152,7 @@ test('Ctrl+Backspace just after a bold word deletes the word', async () => {
 test('Ctrl+Delete just before a bold word deletes the word', async () => {
   await start(BOLD_LINE)
   await caretAt('Some'.length)
-  await t.press('Control+Delete')
+  await t.press(`${WORD_KEY}+Delete`)
   await t.settle()
   assert.equal(await t.markdown(), 'Some words.\n')
 })

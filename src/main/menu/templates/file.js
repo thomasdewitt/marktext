@@ -94,6 +94,7 @@ export default function (keybindings, userPreference, recentlyUsedFiles) {
       type: 'separator'
     },
     {
+      id: 'file.save',
       label: t('menu.file.save'),
       accelerator: keybindings.getAccelerator('file.save'),
       click(menuItem, browserWindow) {
@@ -183,6 +184,7 @@ export default function (keybindings, userPreference, recentlyUsedFiles) {
       type: 'separator'
     },
     {
+      id: 'file.close-tab',
       label: t('menu.file.closeTab'),
       accelerator: keybindings.getAccelerator('file.close-tab'),
       click(menuItem, browserWindow) {
@@ -190,6 +192,7 @@ export default function (keybindings, userPreference, recentlyUsedFiles) {
       }
     },
     {
+      id: 'file.close-window',
       label: t('menu.file.closeWindow'),
       accelerator: keybindings.getAccelerator('file.close-window'),
       click(menuItem, browserWindow) {

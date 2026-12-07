@@ -186,3 +186,24 @@ test('closing the window hides the preview, and showing it again reopens the win
   await until(pageLoaded, 'with the page')
   assert.deepEqual(t.errors(), [])
 })
+
+// On macOS the menu bar is the app's, so with the preview window in front a
+// menu item is clicked "in" the preview window. Clicked that way here.
+const menuInPreviewWindow = (id) =>
+  t.app.evaluate(({ BrowserWindow, Menu }, id) => {
+    const preview = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('type=preview'))
+    Menu.getApplicationMenu().getMenuItemById(id).click(undefined, preview, preview.webContents)
+  }, id)
+
+test('with the preview window in front, Save saves the document and Close Tab closes that window', async () => {
+  await t.view((view) => {
+    view.dispatch({ changes: { from: view.state.doc.length, insert: 'Typed before a save.\n' } })
+  })
+  await menuInPreviewWindow('file.save')
+  await until(() => t.readFile('post.md').endsWith('Typed before a save.\n'), 'the note was saved')
+
+  await menuInPreviewWindow('file.close-tab')
+  await until(async () => (await previewWindowCount()) === 0, 'the preview window closed')
+  assert.equal(await win.locator('.tabs-container li').count() >= 2, true, 'and both tabs are still open')
+  assert.deepEqual(t.errors(), [])
+})

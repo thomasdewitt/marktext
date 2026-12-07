@@ -67,11 +67,11 @@ const isFileWith = (filepath, hasWantedExtension) => {
  */
 export const isSamePathSync = (pathA, pathB, isNormalized = false) => {
   if (!pathA || !pathB) return false
-  const a = isNormalized ? pathA : path.normalize(pathA)
-  const b = isNormalized ? pathB : path.normalize(pathB)
-  if (a.length !== b.length) {
-    return false
-  } else if (a === b) {
+  // One Unicode form: a name made in Finder has its accents decomposed, the
+  // same name typed in a document has them composed, and macOS opens either.
+  const a = (isNormalized ? pathA : path.normalize(pathA)).normalize('NFC')
+  const b = (isNormalized ? pathB : path.normalize(pathB)).normalize('NFC')
+  if (a === b) {
     return true
   } else if (a.toLowerCase() === b.toLowerCase()) {
     try {
