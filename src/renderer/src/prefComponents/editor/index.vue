@@ -88,11 +88,6 @@
           :bool="autoPairMarkdownSyntax"
           :on-change="(value) => onSelectChange('autoPairMarkdownSyntax', value)"
         ></bool>
-        <bool
-          :description="t('preferences.editor.writingBehavior.autoCloseQuotes')"
-          :bool="autoPairQuote"
-          :on-change="(value) => onSelectChange('autoPairQuote', value)"
-        ></bool>
       </template>
     </compound>
 
@@ -124,12 +119,6 @@
           :bool="autoGuessEncoding"
           :on-change="(value) => onSelectChange('autoGuessEncoding', value)"
         ></bool>
-        <cur-select
-          :description="t('preferences.editor.fileRepresentation.trailingNewlines.title')"
-          :value="trimTrailingNewline"
-          :options="getTrimTrailingNewlineOptions()"
-          :on-change="(value) => onSelectChange('trimTrailingNewline', value)"
-        ></cur-select>
       </template>
     </compound>
 
@@ -183,7 +172,6 @@ import {
   tabSizeOptions,
   getEndOfLineOptions,
   getTextDirectionOptions,
-  getTrimTrailingNewlineOptions,
   getDefaultEncodingOptions
 } from './config'
 
@@ -198,7 +186,6 @@ const {
   lineHeight,
   autoPairBracket,
   autoPairMarkdownSyntax,
-  autoPairQuote,
   tabSize,
   endOfLine,
   textDirection,
@@ -212,8 +199,7 @@ const {
   wrapCodeBlocks,
   editorLineWidth,
   defaultEncoding,
-  autoGuessEncoding,
-  trimTrailingNewline
+  autoGuessEncoding
 } = storeToRefs(preferenceStore)
 
 const onSelectChange = (type, value) => {

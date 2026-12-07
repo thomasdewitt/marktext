@@ -196,6 +196,9 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
     selectAll: () => selectAll(view),
 
     // What the find bar asks for (see find.js).
+    /** The editor's state, for a language layer's questions about it. */
+    state: () => view.state,
+
     /** The selected text; '' with nothing selected. */
     selectedText: () => view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to),
     find: (value, options) => find(view, value, options),

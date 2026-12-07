@@ -99,14 +99,13 @@ test('a visit to a Markdown tab and back keeps the text and its undo history', {
   await t.app.evaluate(({ BrowserWindow, ipcMain }, pathname) => {
     ipcMain.emit('app-open-file-by-id', BrowserWindow.getAllWindows()[0].id, pathname)
   }, path.join(t.workspace, 'paper/note.md'))
-  await win.waitForSelector('#ag-editor-id .ag-paragraph')
-  assert.equal((await tab()).filename, 'note.md')
-  assert.equal(await win.locator('.text-editor').isVisible(), false)
+  await until(async () => (await tab()).filename === 'note.md', 'the note in front')
+  const note = (await tab()).markdown
+  await until(() => t.view((view, note) => view.state.doc.toString() === note, note), 'the editor shows the note')
 
   await t.store('editor', (s) => s.UPDATE_CURRENT_FILE(s.tabs.find((f) => f.filename === 'main.tex')))
-  await win.waitForSelector('.text-editor .cm-content', { state: 'visible' })
+  await until(() => t.view((view, text) => view.state.doc.toString() === text, before), 'the editor shows the document again')
   assert.equal((await tab()).markdown, before)
-  assert.equal(await win.locator('#ag-editor-id').count(), 0)
 
   // Undo takes back the typing from before the visit.
   await win.locator('.text-editor .cm-content').click()

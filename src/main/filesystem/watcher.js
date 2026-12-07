@@ -56,7 +56,7 @@ const safeSend = (win, ...args) => {
   }
 }
 
-const add = async (win, pathname, type, endOfLine, autoGuessEncoding, trimTrailingNewline) => {
+const add = async (win, pathname, type, endOfLine, autoGuessEncoding) => {
   let stats
   try {
     stats = await fsPromises.stat(pathname)
@@ -80,7 +80,7 @@ const add = async (win, pathname, type, endOfLine, autoGuessEncoding, trimTraili
   // the file, so a directory watcher doesn't read it.
   if (type === 'file') {
     try {
-      file.data = await loadMarkdownFile(pathname, endOfLine, autoGuessEncoding, trimTrailingNewline)
+      file.data = await loadMarkdownFile(pathname, endOfLine, autoGuessEncoding)
     } catch (err) {
       safeSend(win, 'mt::show-notification', {
         title: t('dialog.watcherIoError'),
@@ -104,7 +104,7 @@ const unlink = (win, pathname, type) => {
   })
 }
 
-const change = async (win, pathname, type, endOfLine, autoGuessEncoding, trimTrailingNewline) => {
+const change = async (win, pathname, type, endOfLine, autoGuessEncoding) => {
   const isDocument = hasDocumentExtension(pathname)
 
   // The project tree only needs to know that the file changed (its headings
@@ -123,12 +123,7 @@ const change = async (win, pathname, type, endOfLine, autoGuessEncoding, trimTra
     // HACK: Markdown data should be removed completely in #1034/#1035 and
     // should be only loaded after user interaction.
     try {
-      const data = await loadMarkdownFile(
-        pathname,
-        endOfLine,
-        autoGuessEncoding,
-        trimTrailingNewline
-      )
+      const data = await loadMarkdownFile(pathname, endOfLine, autoGuessEncoding)
       const file = {
         pathname,
         data
@@ -245,8 +240,8 @@ class Watcher {
           if (!await this._shouldIgnoreEvent(win.id, pathname, type, usePolling)) {
             const { _preferences } = this
             const eol = _preferences.getPreferredEol()
-            const { autoGuessEncoding, trimTrailingNewline } = _preferences.getAll()
-            await add(win, pathname, type, eol, autoGuessEncoding, trimTrailingNewline)
+            const { autoGuessEncoding } = _preferences.getAll()
+            await add(win, pathname, type, eol, autoGuessEncoding)
           }
         } catch (err) {
           log.error('Watcher add handler failed:', err)
@@ -257,8 +252,8 @@ class Watcher {
           if (!await this._shouldIgnoreEvent(win.id, pathname, type, usePolling)) {
             const { _preferences } = this
             const eol = _preferences.getPreferredEol()
-            const { autoGuessEncoding, trimTrailingNewline } = _preferences.getAll()
-            await change(win, pathname, type, eol, autoGuessEncoding, trimTrailingNewline)
+            const { autoGuessEncoding } = _preferences.getAll()
+            await change(win, pathname, type, eol, autoGuessEncoding)
           }
         } catch (err) {
           log.error('Watcher change handler failed:', err)

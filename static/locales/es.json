@@ -388,11 +388,9 @@
         "trimUnnecessaryCodeBlockEmptyLines": "Recortar las líneas vacías del principio y final en bloque de código",
         "autoPairBracket": "Paréntesis automáticos al editar",
         "autoPairMarkdownSyntax": "Autocompletar sintaxis de markdown",
-        "autoPairQuote": "Finalización automática de comillas",
         "endOfLine": "El carácter de nueva línea usado al final de cada línea. El valor predeterminado es default, que selecciona el carácter de nueva línea predeterminado de su sistema operativo",
         "defaultEncoding": "La codificación de archivo predeterminada",
         "autoGuessEncoding": "Intentar adivinar automáticamente la codificación del archivo al abrir archivos",
-        "trimTrailingNewline": "La opción de recortar nueva línea final",
         "textDirection": "La dirección de escritura del texto",
         "hideQuickInsertHint": "Ocultar sugerencia para crear párrafos rápidamente",
         "hideLinkPopup": "Ocultar popup de enlace cuando el cursor está sobre el enlace",
@@ -502,8 +500,7 @@
       "writingBehavior": {
         "title": "Comportamiento de Escritura",
         "autoCloseBrackets": "Cerrar corchetes automáticamente",
-        "autoCompleteMarkdown": "Autocompletar markdown",
-        "autoCloseQuotes": "Cerrar comillas automáticamente"
+        "autoCompleteMarkdown": "Autocompletar markdown"
       },
       "fileRepresentation": {
         "title": "Representación de Archivo",
@@ -511,13 +508,6 @@
         "lineSeparator": "Separador de línea",
         "defaultEncoding": "Codificación predeterminada",
         "autoDetectEncoding": "Detectar codificación automáticamente",
-        "trailingNewlines": {
-          "title": "Nuevas Líneas Finales",
-          "doNothing": "No Hacer Nada",
-          "ensureOne": "Asegurar Una",
-          "preserve": "Preservar",
-          "trimAll": "Recortar Todas"
-        },
         "endOfLine": {
           "default": "Predeterminado",
           "crlf": "CRLF",
@@ -704,7 +694,6 @@
       "quickOpen": "Apertura Rápida",
       "changeEncoding": "Cambiar Codificación",
       "changeLineEnding": "Cambiar Final de Línea",
-      "trailingNewline": "Nueva Línea Final",
       "print": "Imprimir",
       "preferences": "Preferencias",
       "closeTab": "Cerrar Pestaña",

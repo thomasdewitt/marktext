@@ -60,8 +60,7 @@ vi.mock('../../src/renderer/src/store/markdownHeading', () => ({
 vi.mock('../../src/renderer/src/commands', () => ({
   FileEncodingCommand: class {},
   LineEndingCommand: class {},
-  QuickOpenCommand: class {},
-  TrailingNewlineCommand: class {}
+  QuickOpenCommand: class {}
 }))
 
 describe('editor store', () => {
@@ -163,8 +162,7 @@ describe('editor store', () => {
         pathname: '/tmp/example.md',
         encoding: { encoding: 'utf8', isBom: false },
         lineEnding: 'lf',
-        adjustLineEndingOnSave: false,
-        trimTrailingNewline: 1
+        adjustLineEndingOnSave: false
       }
     })
     const tab = store.currentFile
@@ -206,8 +204,7 @@ describe('editor store', () => {
         pathname: '/tmp/example.md',
         encoding: { encoding: 'utf8', isBom: false },
         lineEnding: 'lf',
-        adjustLineEndingOnSave: false,
-        trimTrailingNewline: 1
+        adjustLineEndingOnSave: false
       }
     })
     store.currentFile.isSaved = true
@@ -231,8 +228,7 @@ describe('editor store', () => {
         pathname: '/tmp/example.md',
         encoding: { encoding: 'utf8', isBom: false },
         lineEnding: 'lf',
-        adjustLineEndingOnSave: false,
-        trimTrailingNewline: 1
+        adjustLineEndingOnSave: false
       }
     })
     // Simulate a real unsaved text edit already in flight.
@@ -245,28 +241,6 @@ describe('editor store', () => {
     expect(store.currentFile.isSaved).toBe(false)
   })
 
-  it('marks the file dirty when the final-newline setting changes in memory', () => {
-    const store = useEditorStore()
-    store.NEW_TAB_WITH_CONTENT({
-      markdownDocument: {
-        markdown: '# Heading\n',
-        filename: 'example.md',
-        pathname: '/tmp/example.md',
-        encoding: { encoding: 'utf8', isBom: false },
-        lineEnding: 'lf',
-        adjustLineEndingOnSave: false,
-        trimTrailingNewline: 1
-      }
-    })
-    store.currentFile.isSaved = true
-
-    store.LISTEN_FOR_SET_FINAL_NEWLINE()
-    handlers['mt::set-final-newline'](null, 2)
-
-    expect(store.currentFile.trimTrailingNewline).toBe(2)
-    expect(store.currentFile.isSaved).toBe(false)
-  })
-
   it('marks a non-current tab dirty when its buffer is committed on tab switch', () => {
     const store = useEditorStore()
     const oldTab = {
@@ -275,7 +249,6 @@ describe('editor store', () => {
       filename: 'old.md',
       isSaved: true,
       markdown: '# Old\n',
-      trimTrailingNewline: 1,
       tocList: [],
       encoding: { encoding: 'utf8', isBom: false },
       lineEnding: 'lf',
@@ -287,7 +260,6 @@ describe('editor store', () => {
       filename: 'new.md',
       isSaved: true,
       markdown: '# New\n',
-      trimTrailingNewline: 1,
       history: { stack: [], index: -1 },
       tocList: [],
       encoding: { encoding: 'utf8', isBom: false },
@@ -320,7 +292,6 @@ describe('editor store', () => {
       filename: 'old.md',
       isSaved: true,
       markdown: '# Old\n',
-      trimTrailingNewline: 1,
       history: { stack: [], index: -1 },
       tocList: [],
       encoding: { encoding: 'utf8', isBom: false },
@@ -407,8 +378,7 @@ describe('editor store', () => {
         pathname: '/tmp/example.md',
         encoding: { encoding: 'utf8', isBom: false },
         lineEnding: 'lf',
-        adjustLineEndingOnSave: false,
-        trimTrailingNewline: 1
+        adjustLineEndingOnSave: false
       }
     })
     const counter = computed(() => {

@@ -388,11 +388,9 @@
         "trimUnnecessaryCodeBlockEmptyLines": "Supprimer les lignes vides au début et à la fin du bloc de code",
         "autoPairBracket": "Parenthèses automatiques lors de l'édition",
         "autoPairMarkdownSyntax": "Complétion automatique de la syntaxe markdown",
-        "autoPairQuote": "Complétion automatique des guillemets",
         "endOfLine": "Le caractère de nouvelle ligne utilisé à la fin de chaque ligne. La valeur par défaut est default, qui sélectionne le caractère de nouvelle ligne par défaut de votre système d'exploitation",
         "defaultEncoding": "L'encodage de fichier par défaut",
         "autoGuessEncoding": "Essayer de deviner automatiquement l'encodage du fichier lors de l'ouverture des fichiers",
-        "trimTrailingNewline": "L'option de suppression des nouvelles lignes de fin",
         "textDirection": "La direction d'écriture du texte",
         "hideQuickInsertHint": "Masquer l'indice pour créer rapidement des paragraphes",
         "hideLinkPopup": "Masquer la popup de lien quand le curseur survole le lien",
@@ -502,8 +500,7 @@
       "writingBehavior": {
         "title": "Comportement d'écriture",
         "autoCloseBrackets": "Fermeture automatique des crochets",
-        "autoCompleteMarkdown": "Autocomplétion Markdown",
-        "autoCloseQuotes": "Fermeture automatique des guillemets"
+        "autoCompleteMarkdown": "Autocomplétion Markdown"
       },
       "fileRepresentation": {
         "title": "Représentation de fichier",
@@ -511,13 +508,6 @@
         "lineSeparator": "Séparateur de ligne",
         "defaultEncoding": "Encodage par défaut",
         "autoDetectEncoding": "Détection automatique de l'encodage",
-        "trailingNewlines": {
-          "title": "Nouvelles lignes de fin",
-          "doNothing": "Ne rien faire",
-          "ensureOne": "En assurer une",
-          "preserve": "Préserver",
-          "trimAll": "Tout supprimer"
-        },
         "endOfLine": {
           "default": "Par défaut",
           "crlf": "CRLF (Windows)",
@@ -704,7 +694,6 @@
       "quickOpen": "Ouverture rapide",
       "changeEncoding": "Changer l'encodage",
       "changeLineEnding": "Changer la fin de ligne",
-      "trailingNewline": "Nouvelle ligne de fin",
       "print": "Imprimer",
       "preferences": "Préférences",
       "closeTab": "Fermer l'onglet",

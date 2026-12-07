@@ -388,11 +388,9 @@
         "trimUnnecessaryCodeBlockEmptyLines": "修剪代码块开头和结尾的空行",
         "autoPairBracket": "编辑时自动配对括号",
         "autoPairMarkdownSyntax": "自动完成 Markdown 语法",
-        "autoPairQuote": "自动完成引号",
         "endOfLine": "每行末尾使用的换行符。默认值为 default，会选择您操作系统的默认换行符",
         "defaultEncoding": "默认文件编码",
         "autoGuessEncoding": "打开文件时尝试自动猜测文件编码",
-        "trimTrailingNewline": "修剪尾随换行符选项",
         "textDirection": "文本书写方向",
         "hideQuickInsertHint": "隐藏快速创建段落的提示",
         "hideLinkPopup": "当光标悬停在链接上时隐藏链接弹出窗口",
@@ -502,8 +500,7 @@
       "writingBehavior": {
         "title": "写作行为",
         "autoCloseBrackets": "自动关闭括号",
-        "autoCompleteMarkdown": "自动完成 Markdown",
-        "autoCloseQuotes": "自动关闭引号"
+        "autoCompleteMarkdown": "自动完成 Markdown"
       },
       "fileRepresentation": {
         "title": "文件表示",
@@ -511,13 +508,6 @@
         "lineSeparator": "行分隔符",
         "defaultEncoding": "默认文件编码",
         "autoDetectEncoding": "自动检测编码",
-        "trailingNewlines": {
-          "title": "尾随换行符",
-          "doNothing": "不做任何操作",
-          "ensureOne": "确保有一个",
-          "preserve": "保留",
-          "trimAll": "删除所有尾随换行符"
-        },
         "endOfLine": {
           "default": "默认",
           "crlf": "CRLF (Windows)",
@@ -707,7 +697,6 @@
       "quickOpen": "快速打开",
       "changeEncoding": "更改编码",
       "lineEnding": "行结束符",
-      "trailingNewline": "尾随换行",
       "print": "打印",
       "preferences": "偏好设置",
       "close": "关闭",

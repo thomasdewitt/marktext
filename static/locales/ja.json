@@ -388,11 +388,9 @@
         "trimUnnecessaryCodeBlockEmptyLines": "コードブロックの最初と最後の空行をトリミング",
         "autoPairBracket": "編集時に自動的に括弧をペアにする",
         "autoPairMarkdownSyntax": "Markdown構文の自動補完",
-        "autoPairQuote": "引用符の自動補完",
         "endOfLine": "各行の末尾で使用される改行文字。デフォルト値はdefaultで、オペレーティングシステムのデフォルトの改行文字を選択します",
         "defaultEncoding": "デフォルトのファイルエンコーディング",
         "autoGuessEncoding": "ファイルを開くときにファイルエンコーディングを自動的に推測しようとする",
-        "trimTrailingNewline": "末尾改行のトリミングオプション",
         "textDirection": "テキストの書字方向",
         "hideQuickInsertHint": "段落を素早く作成するためのヒントを非表示",
         "hideLinkPopup": "カーソルがリンクの上にホバーしたときにリンクポップアップを非表示",
@@ -502,8 +500,7 @@
       "writingBehavior": {
         "title": "書き込み動作",
         "autoCloseBrackets": "括弧を自動で閉じる",
-        "autoCompleteMarkdown": "Markdownを自動補完",
-        "autoCloseQuotes": "引用符を自動で閉じる"
+        "autoCompleteMarkdown": "Markdownを自動補完"
       },
       "fileRepresentation": {
         "title": "ファイル表現",
@@ -511,13 +508,6 @@
         "lineSeparator": "行区切り文字",
         "defaultEncoding": "デフォルトエンコーディング",
         "autoDetectEncoding": "エンコーディングを自動検出",
-        "trailingNewlines": {
-          "title": "末尾の改行",
-          "doNothing": "何もしない",
-          "ensureOne": "1つ確保",
-          "preserve": "保持",
-          "trimAll": "すべて削除"
-        },
         "endOfLine": {
           "default": "デフォルト",
           "crlf": "CRLF (Windows)",
@@ -704,7 +694,6 @@
       "quickOpen": "クイックオープン",
       "changeEncoding": "エンコーディングを変更",
       "changeLineEnding": "改行コードを変更",
-      "trailingNewline": "末尾の改行",
       "print": "印刷",
       "preferences": "環境設定",
       "closeTab": "タブを閉じる",

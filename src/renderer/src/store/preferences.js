@@ -33,11 +33,9 @@ export const usePreferencesStore = defineStore('preferences', {
 
     autoPairBracket: true,
     autoPairMarkdownSyntax: true,
-    autoPairQuote: true,
     endOfLine: 'default',
     defaultEncoding: 'utf8',
     autoGuessEncoding: true,
-    trimTrailingNewline: 2,
     textDirection: 'ltr',
     hideQuickInsertHint: false,
     hideLinkPopup: false,

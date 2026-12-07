@@ -244,12 +244,12 @@ class EditorWindow extends BaseWindow {
     const { browserWindow } = this
     const { preferences } = this._accessor
     const eol = preferences.getPreferredEol()
-    const { autoGuessEncoding, trimTrailingNewline } = preferences.getAll()
+    const { autoGuessEncoding } = preferences.getAll()
 
     // Read the files at the same time, but open their tabs in the order
     // given, not in the order the reads happen to finish.
     const loads = fileList.map(({ filePath }) =>
-      loadMarkdownFile(filePath, eol, autoGuessEncoding, trimTrailingNewline).then(
+      loadMarkdownFile(filePath, eol, autoGuessEncoding).then(
         (doc) => ({ doc }),
         (error) => ({ error })
       )

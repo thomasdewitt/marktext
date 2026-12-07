@@ -71,14 +71,14 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useLayoutStore } from '@/store/layout'
 import { useProjectStore } from '@/store/project'
-import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 import { storeToRefs } from 'pinia'
 import bus from '../../bus'
 import log from 'electron-log'
 import SearchResultItem from './searchResultItem.vue'
 import RipgrepDirectorySearcher from '../../node/ripgrepSearcher'
-import { appendFilenameMatches, compareSearchResults, getSelectedText } from './searchUtils'
+import { appendFilenameMatches, compareSearchResults } from './searchUtils'
+import { selectedPhrase } from '@/editor/selection'
 import FindCaseIcon from '@/assets/icons/searchIcons/iconCase.svg'
 import FindWordIcon from '@/assets/icons/searchIcons/iconWord.svg'
 import FindRegexIcon from '@/assets/icons/searchIcons/iconRegex.svg'
@@ -88,7 +88,6 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 const layoutStore = useLayoutStore()
 const projectStore = useProjectStore()
-const editorStore = useEditorStore()
 const preferencesStore = usePreferencesStore()
 
 let searcherCancelCallback = null
@@ -108,7 +107,6 @@ const isRegexp = ref(false)
 const searchEl = ref(null)
 
 const { rightColumn, showSideBar } = storeToRefs(layoutStore)
-const { currentFile } = storeToRefs(editorStore)
 const { projectTree } = storeToRefs(projectStore)
 const {
   searchExclusions,
@@ -118,7 +116,6 @@ const {
   searchFollowSymlinks
 } = storeToRefs(preferencesStore)
 
-const searchMatches = computed(() => currentFile.value?.searchMatches)
 
 const searchResultInfo = computed(() => {
   const fileCount = searchResult.value.length
@@ -309,7 +306,7 @@ const handleFindInFolder = (executeSearch = true) => {
   nextTick(() => {
     if (searchEl.value) {
       searchEl.value.focus()
-      const selectedText = getSelectedText(searchMatches.value)
+      const selectedText = selectedPhrase()
       if (selectedText) {
         keyword.value = selectedText
         if (executeSearch) {
