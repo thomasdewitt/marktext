@@ -441,6 +441,13 @@ onBeforeUnmount(() => {
 .text-editor {
   height: 100%;
 }
+/* A thin scrollbar with no track: the page's edge stays the editor's colour. */
+.text-editor :deep(.cm-scroller)::-webkit-scrollbar {
+  background: transparent;
+}
+.text-editor :deep(.cm-scroller)::-webkit-scrollbar:vertical {
+  width: 8px;
+}
 /* Plain source: everything in the code font, as source code mode shows Markdown. */
 .text-editor.plain :deep(.cm-scroller) {
   font-family: var(--mtCodeFont, 'DejaVu Sans Mono', monospace);
