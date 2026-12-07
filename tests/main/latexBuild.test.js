@@ -71,6 +71,20 @@ describe('the source copy', () => {
     expect(await fs.readFile(copy.root, 'utf8')).toBe('root on disk\n')
   })
 
+  it('a change of the same length, made at once, still moves the copy to another second', async () => {
+    // What an older latexmk goes by: size, and time in whole seconds.
+    const own = path.join(work, 'build-same-length')
+    const two = path.join(work, 'paper', 'sections', 'two.tex')
+    const copy = path.join(own, 'source', 'sections', 'two.tex')
+    const second = async () => Math.floor((await fs.stat(copy)).mtimeMs / 1000)
+    const seen = []
+    for (const text of ['First.\n', 'Third.\n', 'Fifth.\n', 'Sixth.\n']) {
+      await writeSourceCopy({ root, buildDir: own, unsaved: [unsavedFile(two, text)] })
+      seen.push(await second())
+    }
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1])
+  })
+
   it('holds the unsaved text of the root and of an included file', async () => {
     const two = path.join(work, 'paper', 'sections', 'two.tex')
     const copy = await writeSourceCopy({

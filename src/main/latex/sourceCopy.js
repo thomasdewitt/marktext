@@ -100,7 +100,15 @@ export const writeSourceCopy = async ({ root, buildDir, unsaved = [] }) => {
     if (there && there.equals(bytes)) continue
     if (!there) regrouped = true
     await fs.mkdir(path.dirname(file), { recursive: true })
+    const before = there ? Math.floor((await fs.stat(file)).mtimeMs / 1000) : null
     await fs.writeFile(file, bytes)
+    // An older latexmk (4.70, TeX Live 2021) takes a file for unchanged when
+    // its size and its time in whole seconds are: one letter typed over
+    // another within a second of the last build. So the second always moves.
+    if (before !== null && there.length === bytes.length) {
+      const now = Math.floor((await fs.stat(file)).mtimeMs / 1000)
+      if (now === before) await fs.utimes(file, before + 1, before + 1)
+    }
   }
   return { dir, root: rootCopy, saved, regrouped }
 }
