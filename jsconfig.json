@@ -3,8 +3,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/renderer/src/*"],
-      "common/*": ["src/common/*"],
-      "muya/*": ["src/muya/*"]
+      "common/*": ["src/common/*"]
     }
   },
   "include": ["src/**/*"],

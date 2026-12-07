@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { Parser } from '../../src/muya/lib/parser/marked'
+import { Parser } from '../../src/common/marked'
 
 describe('marked Parser', () => {
   it('logs unknown token types in silent mode', () => {

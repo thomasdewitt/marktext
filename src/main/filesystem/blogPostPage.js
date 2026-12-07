@@ -17,7 +17,7 @@
 // article is.
 
 import crypto from 'crypto'
-import { KATEX_CSS_LINK, hasKatex } from 'muya/lib/utils/blogPostTemplate'
+import { KATEX_CSS_LINK, hasKatex } from 'common/blogPostTemplate'
 import { findClosingTag, decodeEntities, escapeText } from './blogPostHtml'
 
 export const BODY_BEGIN_PREFIX = '<!-- marktext:body:begin sha256='

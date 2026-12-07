@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import marked from '../../src/muya/lib/parser/marked'
+import marked from '../../src/common/marked'
 
 describe('marked list rendering', () => {
   it('starts a new list when bullet markers change', () => {

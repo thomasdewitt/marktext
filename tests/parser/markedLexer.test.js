@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Lexer } from '../../src/muya/lib/parser/marked'
+import { Lexer } from '../../src/common/marked'
 
 describe('marked lexer tokenization', () => {
   it('detects front matter when separated by blank line', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import marked from '../../src/muya/lib/parser/marked'
+import marked from '../../src/common/marked'
 
 describe('marked advanced rendering', () => {
   it('renders block and inline math and calls mathRenderer with display mode', () => {

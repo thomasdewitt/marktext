@@ -6,7 +6,7 @@ import {
   rtrim,
   splitCells,
   unescape
-} from '../../src/muya/lib/parser/marked/utils'
+} from '../../src/common/marked/utils'
 
 describe('marked parser utils', () => {
   it('sanitizes dangerous protocols when enabled', () => {

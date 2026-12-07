@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import marked from '../../src/muya/lib/parser/marked'
+import marked from '../../src/common/marked'
 
 describe('marked inline and extension features', () => {
   it('renders front matter blocks with dedicated markup', () => {
