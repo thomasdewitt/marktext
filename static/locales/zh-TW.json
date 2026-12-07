@@ -1031,8 +1031,6 @@
     "pageNotUpdated": "頁面未更新",
     "noMatchInEditor": "在編輯器中找不到這段文字",
     "notOnPage": "在頁面中找不到這個區塊",
-    "notPaired": "此檔案沒有配對的頁面",
-    "leaveSourceCode": "離開原始碼模式後才能在頁面和文字之間跳轉",
     "closePreview": "關閉預覽"
   }
 }

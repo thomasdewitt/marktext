@@ -1,6 +1,7 @@
-// A small HTML parser for the blog preview tests: turns the well-formed HTML
-// that marked and KaTeX produce into stub nodes with just what pageText.js
-// uses (nodeType, nodeValue, tagName, classList, childNodes, parentNode).
+// A small HTML parser for the blog sync tests: turns the well-formed HTML
+// that marked and KaTeX produce into stub nodes with just what
+// src/common/blogSync/page.js uses (nodeType, nodeValue, tagName, classList,
+// childNodes, parentNode).
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'])
 

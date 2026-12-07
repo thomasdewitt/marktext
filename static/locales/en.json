@@ -1086,9 +1086,7 @@
   "blogPreview": {
     "pageNotUpdated": "Page not updated",
     "noMatchInEditor": "Could not find this text in the editor",
-    "notOnPage": "Could not find this block on the page",
-    "notPaired": "This file has no paired page",
-    "leaveSourceCode": "Leave source code mode to jump between the page and the text"
+    "notOnPage": "Could not find this place on the page"
   },
   "preview": {
     "close": "Hide preview",

@@ -1039,8 +1039,6 @@
     "pageNotUpdated": "페이지가 업데이트되지 않음",
     "noMatchInEditor": "편집기에서 이 텍스트를 찾을 수 없습니다",
     "notOnPage": "페이지에서 이 블록을 찾을 수 없습니다",
-    "notPaired": "이 파일에 연결된 페이지가 없습니다",
-    "leaveSourceCode": "페이지와 텍스트 사이를 이동하려면 소스 코드 모드를 종료하세요",
     "closePreview": "미리보기 닫기"
   }
 }

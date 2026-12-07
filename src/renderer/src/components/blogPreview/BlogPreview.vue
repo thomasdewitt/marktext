@@ -11,7 +11,8 @@
 // runs in it). It reloads after every write of the page (`revision`) and when
 // the page or a file next to it changes on disk (see
 // src/main/blogPreview/watchPage.js), reports modified clicks
-// (`go-to-source`) and scrolls to the block it is asked for (`reveal`).
+// (`go-to-source`, with the words around the place clicked) and shows the
+// place it is asked for (`reveal`); see components/preview/blogSync.js.
 //
 // It reads nothing but its props, so the same component serves beside the
 // editor and in the preview's own window (see ../preview/PreviewPane.vue).
@@ -31,7 +32,7 @@ const props = defineProps({
   // The page is behind the note: a write is being held back.
   held: { type: Boolean, default: false }
 })
-// A modified click in the page: what the page's script reported.
+// A modified click in the page: `{ context }`, the words around the place clicked.
 const emit = defineEmits(['go-to-source'])
 
 const { t } = useI18n()
@@ -162,7 +163,7 @@ const onPageChanged = (_event, { changedAt }) => {
   if (changedAt >= loadedAt) reload()
 }
 
-// Scroll the page to a block: `target` is what blockMap.js's findBlockElement returns.
+// Scroll the page to a place and mark it: `target` is `{ context }` (see preview/blogSync.js).
 const reveal = (target) => {
   if (view && isReady) {
     view.send('reveal', target)

@@ -94,7 +94,7 @@ const props = defineProps({
 
 const emit = defineEmits([
   // A click that asks for its place in the source:
-  //   { kind: 'page', click }              what the page's script reported (see blockMap.js)
+  //   { kind: 'page', click }              click: { context }, the words around the place (preview/blogSync.js)
   //   { kind: 'pdf', position, context }   a place on a PDF page and the words around it
   //                                        (see docs/dev/NEW_EDITOR.md)
   'sync',
@@ -132,8 +132,8 @@ const viewOf = () => ({ page: pageRef.value, pdf: pdfRef.value })[kind.value] ||
 
 /**
  * Scroll the view to a place in the document and mark it. What `target` is
- * depends on the kind of view: a block of the page (blockMap.js), or for a
- * PDF `{ boxes, context }` (preview/latexSync.js).
+ * depends on the kind of view: for a page `{ context }` (preview/blogSync.js),
+ * for a PDF `{ boxes, context }` (preview/latexSync.js).
  */
 const reveal = (target) => {
   const view = viewOf()
