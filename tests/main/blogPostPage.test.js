@@ -11,7 +11,7 @@ import {
   updateTitles,
   writeBody
 } from '../../src/main/filesystem/blogPostPage'
-import { buildBlogPostHtml, KATEX_CSS_LINK } from '../../src/muya/lib/utils/blogPostTemplate'
+import { buildBlogPostHtml, KATEX_CSS_LINK } from '../../src/common/blogPostTemplate'
 
 // A page shaped like a live thought-cloud post: SEO block, asset lines, nav,
 // header, and the body container on one line.

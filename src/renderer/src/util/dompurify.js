@@ -1,16 +1,4 @@
-import runSanitize from 'muya/lib/utils/dompurify'
-
-export const PREVIEW_DOMPURIFY_CONFIG = Object.freeze({
-  FORBID_ATTR: ['style', 'contenteditable'],
-  ALLOW_DATA_ATTR: false,
-  USE_PROFILES: {
-    html: true,
-    svg: true,
-    svgFilters: true,
-    mathMl: false
-  },
-  RETURN_TRUSTED_TYPE: false
-})
+import DOMPurify from 'dompurify'
 
 export const EXPORT_DOMPURIFY_CONFIG = Object.freeze({
   FORBID_ATTR: ['contenteditable'],
@@ -28,5 +16,5 @@ export const EXPORT_DOMPURIFY_CONFIG = Object.freeze({
 })
 
 export const sanitize = (html, purifyOptions) => {
-  return runSanitize(html, purifyOptions)
+  return DOMPurify.sanitize(html, purifyOptions)
 }

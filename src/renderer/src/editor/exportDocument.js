@@ -11,7 +11,7 @@
 // again (the 'print-service-clearup' event).
 
 import log from 'electron-log'
-import ExportHtml, { getSanitizeHtml } from 'muya/lib/utils/exportHtml'
+import ExportHtml, { getSanitizeHtml } from '@/export/exportHtml'
 import notice from '@/services/notification'
 import Printer from '@/services/printService'
 import { getCssForOptions, getHtmlToc } from '@/util/pdf'

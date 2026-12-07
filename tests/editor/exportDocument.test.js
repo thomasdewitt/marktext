@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const calls = vi.hoisted(() => ({ exporter: [], store: [], notices: [], printer: [], logs: [] }))
 const failWith = vi.hoisted(() => ({ error: null }))
 
-vi.mock('muya/lib/utils/exportHtml', () => ({
+vi.mock('@/export/exportHtml', () => ({
   default: class {
     constructor(markdown, options) {
       calls.exporter.push({ markdown, options })

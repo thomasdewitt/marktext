@@ -11,7 +11,7 @@ import {
   syncPage
 } from '../../src/main/filesystem/blogPostSync'
 import { beginMarker, BODY_END } from '../../src/main/filesystem/blogPostPage'
-import { buildBlogPostHtml } from '../../src/muya/lib/utils/blogPostTemplate'
+import { buildBlogPostHtml } from '../../src/common/blogPostTemplate'
 
 const page = (inner) =>
   '<html><head><title>T - Thought Cloud</title></head><body><h1 class="article-title">T</h1>' +

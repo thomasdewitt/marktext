@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import marked from '../../src/muya/lib/parser/marked'
+import marked from '../../src/common/marked'
 
 describe('marked index entry', () => {
   it('rejects undefined/null and non-string input', () => {

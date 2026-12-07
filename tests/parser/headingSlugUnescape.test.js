@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import marked from '../../src/muya/lib/parser/marked'
+import marked from '../../src/common/marked'
 
 // Regression: parser.js used to call the global percent-decoding `unescape`
 // instead of the HTML-entity-aware `unescape` from ./utils when building

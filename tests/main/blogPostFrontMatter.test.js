@@ -4,8 +4,8 @@ import {
   readBlogHtml,
   writeBlogHtml
 } from '../../src/main/filesystem/blogPostFrontMatter'
-import { extractFrontmatter, resolveBlogPost } from '../../src/muya/lib/utils/blogPostTemplate'
-import { Lexer } from '../../src/muya/lib/parser/marked'
+import { extractFrontmatter, resolveBlogPost } from '../../src/common/blogPostTemplate'
+import { Lexer } from '../../src/common/marked'
 
 // The first block the editor itself sees (front matter is on by default).
 const firstToken = (markdown) => new Lexer().lex(markdown)[0]

@@ -20,9 +20,9 @@
 // saves.
 
 import katex from 'katex'
-import marked from '../../../src/muya/lib/parser/marked'
-import { collectEqLabelsFromTex, resolveEquation } from '../../../src/muya/lib/utils/eqLabels'
-import { extractFrontmatter, resolveBlogPost } from '../../../src/muya/lib/utils/blogPostTemplate'
+import marked from '../../../src/common/marked'
+import { collectEqLabelsFromTex, resolveEquation } from '../../../src/common/marked/eqLabels'
+import { extractFrontmatter, resolveBlogPost } from '../../../src/common/blogPostTemplate'
 import { foldPlain, PLACEHOLDER } from '../../../src/common/latex/syncMatch'
 import { contextAtIndex, indexAtPoint, pointAtIndex, readPage } from '../../../src/common/blogSync/page'
 import { noteContextAt, noteIndexOfClick, pageIndexOfContext } from '../../../src/common/blogSync/match'

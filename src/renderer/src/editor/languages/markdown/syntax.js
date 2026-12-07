@@ -1,6 +1,6 @@
 // The Markdown parser: CommonMark and GFM from @lezer/markdown (through
 // @codemirror/lang-markdown), plus what MarkText's files hold beyond that,
-// read the way Muya reads it (src/muya/lib/parser/rules.js and marked/):
+// read the way the export reads it (src/common/marked/):
 //
 //   $…$            InlineMath          the next $ closes it, if no $ follows that one
 //   $$…$$          InlineDisplayMath   on one line inside a paragraph
@@ -9,6 +9,7 @@
 //   [^label]: …    FootnoteDefinition  top level; continued by lines indented 4 spaces
 //   \eqref{key}    EqRef               also \ref{key}: a reference to a \label in display math
 //   ~x~            Strikethrough       as ~~x~~ is, when ~x~ is not subscript (the export's GFM del)
+//   ~~~            (text)              three or more tildes in a row open and close nothing
 //   ---            FrontMatter         YAML (or +++ TOML, ;;; JSON) on the first line, to the
 //                                      matching closing line
 //
@@ -202,9 +203,11 @@ const SingleTildeDelim = { resolve: 'Strikethrough', mark: 'StrikethroughMark' }
 
 /**
  * One tilde each side strikes through, as two do. The export reads both
- * (Muya's marked: `del: /^(~~?)…\1/`); GFM's Strikethrough here reads two.
+ * (its marked: `del: /^(~~?)…\1/`); GFM's Strikethrough here reads two.
+ * With subscripts on it comes after Subscript, so it takes only the `~x~`
+ * that cannot be one (`~one two~`), as the export does.
  */
-const SingleTildeStrikethrough = {
+const singleTildeStrikethrough = (after) => ({
   parseInline: [{
     name: 'SingleTildeStrikethrough',
     parse(cx, next, pos) {
@@ -224,7 +227,25 @@ const SingleTildeStrikethrough = {
         !spaceBefore && (!punctBefore || spaceAfter || punctAfter)
       )
     },
-    after: 'Strikethrough'
+    after
+  }]
+})
+
+/**
+ * A run of three or more tildes is text: the export's del takes one or two
+ * tildes and no more, while GFM's Strikethrough would take the last two of
+ * a longer run.
+ */
+const TildeRun = {
+  parseInline: [{
+    name: 'TildeRun',
+    parse(cx, next, pos) {
+      if (next !== TILDE) return -1
+      let end = pos
+      while (cx.char(end) === TILDE) end++
+      return end - pos >= 3 ? end : -1
+    },
+    before: 'Strikethrough'
   }]
 }
 
@@ -240,9 +261,10 @@ const parsers = new Map()
 export const markdownSyntax = ({ superSubScript = true, footnote = true } = {}) => {
   const key = `${superSubScript}/${footnote}`
   if (!parsers.has(key)) {
-    const extensions = [FrontMatter, DisplayMath, InlineMath, EqRef]
+    const extensions = [FrontMatter, DisplayMath, InlineMath, EqRef, TildeRun]
     if (footnote) extensions.push(Footnotes)
-    if (!superSubScript) extensions.push({ remove: ['Superscript', 'Subscript'] }, SingleTildeStrikethrough)
+    if (superSubScript) extensions.push(singleTildeStrikethrough('Subscript'))
+    else extensions.push({ remove: ['Superscript', 'Subscript'] }, singleTildeStrikethrough('Strikethrough'))
     // markdownLanguage is CommonMark + GFM + super/subscript + emoji. Its data
     // facet is kept, so that lang-markdown's list commands know the language.
     // HTML inside the document is not parsed further: nothing here needs it.
