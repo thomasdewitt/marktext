@@ -110,10 +110,12 @@ const headings = (text) => {
 let headingLines = []
 // A heading jumped to is drawn this far below the top of the view.
 const HEADING_TOP_GAP = 30
-// The heading last jumped to, with the scroll position the jump ended at.
-// It stays the heading in view until the text is scrolled again, also when
-// it is too close to the end of the document to reach the top.
-let jumpedHeading = null
+// Where the caret was last put (by a click, a key, a jump): its line, and the
+// scroll position that left the text at. Null once the text has been scrolled
+// away from there.
+let caretPlace = null
+// True from a move of the caret until the scroll it causes is over.
+let caretMoving = false
 
 const commit = () => {
   editorStore.LISTEN_FOR_CONTENT_CHANGE({ id: shownId, markdown: editor.text() })
@@ -132,17 +134,25 @@ const summarize = () => {
   reportHeadingInView()
 }
 
-// The sidebar marks the heading in view: the last one at or above the top of
-// what is on screen.
+// The sidebar marks the heading the reader is at. That is the section the
+// caret was last put in, also when its heading is too close to the end of the
+// document to reach the top of the view; once the text is scrolled away from
+// there, it is the section at the top of what is on screen.
 const reportHeadingInView = () => {
-  if (!editor) return
-  if (jumpedHeading && Math.abs(editor.scrollTop() - jumpedHeading.scrollTop) < 2) {
-    navigatorStore.activeHeadingIndex = jumpedHeading.index
-    return
-  }
-  jumpedHeading = null
-  const line = editor.lineAtTop(HEADING_TOP_GAP + 10)
+  if (!editor || caretMoving) return
+  if (caretPlace && Math.abs(editor.scrollTop() - caretPlace.scrollTop) >= 2) caretPlace = null
+  const line = caretPlace ? caretPlace.line : editor.lineAtTop(HEADING_TOP_GAP + 10)
   navigatorStore.activeHeadingIndex = headingLines.findLastIndex((headingLine) => headingLine <= line)
+}
+const noteCaret = ({ line }) => {
+  caretMoving = true
+  // Once the editor has scrolled the caret into view.
+  requestAnimationFrame(() => {
+    caretMoving = false
+    if (!editor) return
+    caretPlace = { line, scrollTop: editor.scrollTop() }
+    reportHeadingInView()
+  })
 }
 
 // Show `tab` in the editor, with `text` as its content.
@@ -153,7 +163,7 @@ const show = (tab, text) => {
       snapshots.set(shownId, editor.snapshot())
     }
     shownId = tab.id
-    jumpedHeading = null
+    caretPlace = null
     const kept = snapshots.get(tab.id)
     snapshots.delete(tab.id)
     if (kept) {
@@ -190,11 +200,6 @@ const isShown = (target) => {
 const goToHeading = (index) => {
   if (index < 0 || index >= headingLines.length) return
   editor.goTo({ line: headingLines[index], column: Infinity }, { top: HEADING_TOP_GAP })
-  // Once the editor has scrolled.
-  requestAnimationFrame(() => {
-    jumpedHeading = { index, scrollTop: editor.scrollTop() }
-    navigatorStore.activeHeadingIndex = index
-  })
 }
 
 // Jumps asked for while their file was not showing: a place (see editor/jump.js) or a sidebar heading.
@@ -297,7 +302,10 @@ const reportFormats = (state) => {
   editorStore.SELECTION_FORMATS(formats.map((type) => ({ type })))
 }
 
-const onCaret = (_position, state) => reportFormats(state)
+const onCaret = (position, state) => {
+  noteCaret(position)
+  reportFormats(state)
+}
 
 // The layer changes with the kind of document and source code mode, and is
 // told again when the document gets another path (Save As) or a preference
