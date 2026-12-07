@@ -14,5 +14,5 @@ export const DEFAULT_STYLE = Object.freeze({
   theme: 'light'
 })
 
-export const railscastsThemes = Object.freeze(['dark', 'material-dark'])
+export const railscastsThemes = Object.freeze(['dark', 'material-dark', 'sienna-dark'])
 export const oneDarkThemes = Object.freeze(['one-dark'])

@@ -128,6 +128,13 @@ const onSelectChange = (type, value) => {
         color: #f48237;
       }
     }
+    &.sienna-dark {
+      color: rgba(236, 228, 213, 0.84);
+      background: #1d1814;
+      & a {
+        color: #d9623a;
+      }
+    }
     &.one-dark {
       color: #9da5b4;
       background: #282c34;

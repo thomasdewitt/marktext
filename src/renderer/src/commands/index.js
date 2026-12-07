@@ -533,6 +533,11 @@ const commands = [
         value: 'material-dark'
       },
       {
+        id: 'window.change-theme-sienna-dark',
+        description: 'Sienna Dark',
+        value: 'sienna-dark'
+      },
+      {
         id: 'window.change-theme-one-dark',
         description: 'One Dark',
         value: 'one-dark'
@@ -670,6 +675,7 @@ const THEME_DESCRIPTION_KEYS = {
   graphite: 'theme.graphiteLight',
   'material-dark': 'theme.materialDark',
   'one-dark': 'theme.oneDark',
+  'sienna-dark': 'theme.siennaDark',
   ulysses: 'theme.ulyssesLight'
 }
 

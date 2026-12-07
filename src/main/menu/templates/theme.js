@@ -39,6 +39,14 @@ export default function (userPreference) {
         actions.selectTheme('material-dark')
       }
     }, {
+      label: t('menu.theme.siennaDark'),
+      type: 'radio',
+      id: 'sienna-dark',
+      checked: theme === 'sienna-dark',
+      click (menuItem, browserWindow) {
+        actions.selectTheme('sienna-dark')
+      }
+    }, {
       label: t('menu.theme.oneDark'),
       type: 'radio',
       id: 'one-dark',

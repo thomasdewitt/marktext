@@ -1,0 +1,125 @@
+:root {
+  /* Sienna Dark: the night side of thomasddewitt.com. Its ink (#2b1f15) deepened
+     into the page, its parchment (#f4efe5) as the ink, its burnt sienna (#b8431f)
+     lifted far enough to read on a dark page (#d9623a). */
+
+  /*editor*/
+  --themeColor: #d9623a;
+  --themeColor90: rgba(217, 98, 58, .9);
+  --themeColor80: rgba(217, 98, 58, .8);
+  --themeColor70: rgba(217, 98, 58, .7);
+  --themeColor60: rgba(217, 98, 58, .6);
+  --themeColor50: rgba(217, 98, 58, .5);
+  --themeColor40: rgba(217, 98, 58, .4);
+  --themeColor30: rgba(217, 98, 58, .3);
+  --themeColor20: rgba(217, 98, 58, .2);
+  --themeColor10: rgba(217, 98, 58, .12);
+
+  --highlightColor: rgba(217, 98, 58, .35);
+  --selectionColor: rgba(244, 239, 229, .16);
+  --editorColor: rgba(236, 228, 213, .84);
+  --editorColor80: rgba(244, 239, 229, .96);
+  --editorColor60: rgba(236, 228, 213, .72);
+  --editorColor50: rgba(214, 200, 176, .66);
+  --editorColor40: rgba(168, 150, 122, .78);
+  --editorColor30: rgba(168, 150, 122, .55);
+  --editorColor10: rgba(244, 239, 229, .12);
+  --editorColor04: rgba(244, 239, 229, .04);
+  --editorBgColor: #1d1814;
+  --deleteColor: #e5645a;
+  --iconColor: rgba(236, 228, 213, .56);
+  --codeBgColor: rgba(244, 239, 229, .10);
+  --codeBlockBgColor: #27201a;
+  --footnoteBgColor: rgba(244, 239, 229, .05);
+  --inputBgColor: rgba(0, 0, 0, .22);
+  --focusColor: var(--themeColor);
+
+  --buttonFontColor: rgba(236, 228, 213, .8);
+  --buttonBgColor: #3a3027;
+  --buttonBorder: 1px solid #2c241d;
+  --buttonShadow: none;
+  --buttonFontColorHover: var(--buttonFontColor);
+  --buttonBgColorHover: #463a2f;
+  --buttonBorderHover: var(--buttonBorder);
+  --buttonFontColorActive: var(--buttonFontColor);
+  --buttonBgColorActive: #31281f;
+  --buttonBorderActive: var(--buttonBorder);
+
+  --buttonPrimaryFontColor: #fffaf2;
+  --buttonPrimaryBgColor: #b8431f;
+  --buttonPrimaryBorder: none;
+  --buttonPrimaryShadow: none;
+  --buttonPrimaryFontColorHover: var(--buttonPrimaryFontColor);
+  --buttonPrimaryBgColorHover: #c9512b;
+  --buttonPrimaryBorderHover: var(--buttonPrimaryBorder);
+  --buttonPrimaryFontColorActive: var(--buttonPrimaryFontColor);
+  --buttonPrimaryBgColorActive: #a23a1a;
+  --buttonPrimaryBorderActive: var(--buttonPrimaryBorder);
+  --buttonPrimaryFocusBorder: none;
+  --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(120, 44, 20, 0.6), 0 0 0 1px var(--themeColor);
+  --tableBorderColor: #43382d;
+
+  /*marktext*/
+  --sideBarColor: rgba(236, 228, 213, .68);
+  --sideBarIconColor: var(--iconColor);
+  --sideBarTitleColor: rgba(244, 239, 229, .96);
+  --sideBarTextColor: rgba(168, 150, 122, .85);
+  --sideBarBgColor: #171310;
+  --sideBarItemHoverBgColor: rgba(244, 239, 229, .04);
+  --itemBgColor: rgba(244, 239, 229, .06);
+
+  --floatFontColor: rgba(236, 228, 213, .84);
+  --floatBgColor: #2a231c;
+  --floatHoverColor: rgba(244, 239, 229, .05);
+  --floatBorderColor: rgba(244, 239, 229, .06);
+  --floatShadow: rgba(0, 0, 0, 0.35);
+  --maskColor: rgba(0, 0, 0, .7);
+  --editorAreaWidth: 750px;
+}
+
+/* An unticked task box drawn dark, not as a white square. */
+.mt-task input {
+  color-scheme: dark;
+}
+
+.title-bar .frameless-titlebar-button > div > svg {
+  fill: #ffffff;
+}
+.title-bar .frameless-titlebar-minimize:hover,
+.title-bar .frameless-titlebar-toggle:hover {
+  background-color: rgb(255, 255, 255, .05);
+}
+
+.recent-files-projects a,
+.open-project a {
+  box-shadow: none !important;
+}
+
+.tabs-container > li {
+  background: none !important;
+}
+.tabs-container > li.active {
+  background: var(--floatBgColor) !important;
+}
+
+.open-project button,
+.recent-files-projects button {
+  box-shadow: none !important;
+}
+
+/* ------------------------------------ */
+
+:not(pre) > code[class*="language-"],
+pre:not(.CodeMirror-line),
+pre[class*="language-"] {
+  background: var(--codeBlockBgColor) !important;
+  border: none !important;
+}
+
+/*
+ * Prism.js theme (override light theme)
+ */
+
+/*
+@import url("prismjs/dark.theme.css");
+*/

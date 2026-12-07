@@ -14,6 +14,9 @@ export const themes = [
     name: 'material-dark'
   },
   {
+    name: 'sienna-dark'
+  },
+  {
     name: 'ulysses'
   },
   {
