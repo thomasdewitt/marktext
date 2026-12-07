@@ -11,7 +11,7 @@ import { LatexBuilder } from '../../src/main/latex/build'
 
 const has = (program, ...args) => spawnSync(program, args).status === 0
 const hasTex = has('latexmk', '-v') && has('pdflatex', '-version')
-const hasEpsTools = hasTex && has('repstopdf', '--version') && has('gs', '--version')
+const hasEpsTools = hasTex && has('repstopdf', '--version') && has('epstopdf', '--version') && has('gs', '--version')
 const hasMemoize = hasTex && spawnSync('kpsewhich', ['memoize.sty'], { encoding: 'utf8' }).stdout.trim() !== ''
 
 const listAll = async (dir) => (await fs.readdir(dir, { recursive: true })).sort()
@@ -101,6 +101,23 @@ describe.skipIf(!hasTex)('the LaTeX build, cases from a review', () => {
     const result = await builder.build(path.join(dir, 'main.tex'))
     expect(result.ok).toBe(true)
     expect(await listAll(dir)).toEqual(['figs', 'figs/line.eps', 'main.pdf', 'main.tex'])
+  }, 60000)
+
+  it.skipIf(!hasEpsTools)('a converted EPS figure the writer already had is not deleted', async () => {
+    // As an Overleaf download has it: the figure and its conversion side by side.
+    const dir = await folder('eps-own', {
+      'main.tex': '\\documentclass{article}\n\\usepackage{graphicx}\n\\begin{document}\n\\includegraphics{figs/line}\n\\end{document}\n',
+      'figs/line.eps': EPS
+    })
+    const theirs = path.join(dir, 'figs', 'line-eps-converted-to.pdf')
+    spawnSync('epstopdf', [path.join(dir, 'figs', 'line.eps'), `--outfile=${theirs}`])
+    // Made well before the build, as a file that came with the project would be.
+    const past = new Date(Date.now() - 60 * 60 * 1000)
+    await fs.utimes(theirs, past, past)
+    const result = await builder.build(path.join(dir, 'main.tex'))
+    expect(result.ok).toBe(true)
+    // pdfTeX converts the figure again and so rewrites the file; it must still be there.
+    expect(await listAll(dir)).toEqual(['figs', 'figs/line-eps-converted-to.pdf', 'figs/line.eps', 'main.pdf', 'main.tex'])
   }, 60000)
 
   it.skipIf(!hasMemoize)('memoize leaves its extern PDFs out of the writing folder', async () => {
