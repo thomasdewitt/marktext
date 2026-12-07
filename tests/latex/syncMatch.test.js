@@ -127,6 +127,13 @@ describe('refineInSource', () => {
     expect(at(SOURCE, answer)).toBe('f kilometres|.\nThe energy')
   })
 
+  it('puts a click right before a letter after punctuation inside a word before that letter', () => {
+    // "1005.|7": not after the 5, where the same two digits also meet.
+    const source = 'with $c_p = \\SI{1005.7}{J\\,kg^{-1}}$ the isobaric specific heat of dry air at constant pressure.'
+    const answer = refineInSource(source, 1, { word: '1005.7', offset: 5, before: ['with', 'cp', '='], after: ['J', 'kg−1', 'the', 'isobaric', 'specific', 'heat'] })
+    expect(at(source, answer)).toBe(' = \\SI{1005.|7}{J\\,kg^{-1')
+  })
+
   it('takes the citation key that holds the clicked author or year', () => {
     const answer = refineInSource(SOURCE, 2, click(PRINTED, 'Ceppi', 0))
     expect(answer.kind).toBe('cite')
@@ -211,6 +218,12 @@ describe('contextAtSource', () => {
     expect(context.offset).toBe(2)
     expect(context.before).toEqual(['clouds'])
     expect(context.after.slice(0, 4)).toEqual(['edges', PLACEHOLDER, 'that', 'are'])
+  })
+
+  it('takes a position right before a letter after punctuation as that letter’s word', () => {
+    // Before the "f" of "(fractal": the start of "fractal", not the end of "are".
+    const context = contextAtSource('Clouds are (fractal) things.', { line: 1, column: 12 })
+    expect(context).toMatchObject({ word: 'fractal', offset: 0, before: ['clouds', 'are'] })
   })
 
   it('gives the placeholder as the word inside a citation key', () => {
