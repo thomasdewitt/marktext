@@ -149,9 +149,10 @@ describe('LaTeX layer: inline math', () => {
     expect(decorated(latexState(sentence, close + 1))).toEqual([['$\\varepsilon$', 'widget \\varepsilon']])
   })
 
-  it('shows the source when a selection range overlaps the formula', () => {
+  it('shows the source while an end of a selection is in the formula, and keeps it rendered under a selection that passes over it', () => {
     const state = latexState(sentence).update({ selection: { anchor: 2, head: 12 } }).state
     expect(decorated(state).map(([, what]) => what)).toEqual(['mt-syntax', 'mt-tex', 'mt-syntax'])
+    expect(decorated(latexState(sentence, [0, sentence.length]))).toEqual([['$\\varepsilon$', 'widget \\varepsilon']])
   })
 
   it('renders \\(…\\) the same way', () => {

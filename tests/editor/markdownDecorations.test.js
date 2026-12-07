@@ -66,6 +66,16 @@ describe('Markdown layer: decorations', () => {
     expect(decorated(touching)).toEqual([['$', 'mt-syntax'], ['\\varepsilon', 'mt-tex'], ['$', 'mt-syntax']])
   })
 
+  it('keeps a formula and a task box rendered under a selection that passes over them, and shows the source where an end of it is', () => {
+    const doc = '- [ ] Flux $\\varepsilon$ here.'
+    const over = mdState(doc, { caret: [0, doc.length] })
+    expect(decorated(over).map(([, what]) => what)).toEqual(['mt-syntax', 'task', 'widget \\varepsilon'])
+    const endIn = mdState(doc, { caret: [0, doc.indexOf('vareps')] })
+    expect(marked(endIn, 'mt-tex')).toEqual(['\\varepsilon'])
+    // The anchor is beside the list marker, not the box, which stays a checkbox.
+    expect(decorated(endIn).map(([, what]) => what)).toEqual(['mt-syntax', 'task', 'mt-syntax', 'mt-tex', 'mt-syntax'])
+  })
+
   it('keeps as source a formula KaTeX cannot render, one across a line break, and $$…$$ in a paragraph', () => {
     expect(marked(mdState('a $\\frac{1$ b', { caret: 0 }), 'mt-tex')).toEqual(['\\frac{1'])
     expect(marked(mdState('a $x\ny$ b', { caret: 0 }), 'mt-tex')).toEqual(['x\ny'])

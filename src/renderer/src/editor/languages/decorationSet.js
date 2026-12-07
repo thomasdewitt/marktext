@@ -16,13 +16,6 @@ const lineFor = (cls) => {
   return lineClasses.get(cls)
 }
 
-/**
- * Whether an end of the selection, its anchor or its head, is in [from, to],
- * either edge included: where a layer shows markup it otherwise hides.
- */
-export const selectionEndIn = (selection, from, to) =>
-  selection.ranges.some(({ anchor, head }) => (from <= head && head <= to) || (from <= anchor && anchor <= to))
-
 /** Turn a layer's decorations into a CodeMirror decoration set. */
 export const toDecorationSet = (specs) =>
   Decoration.set(

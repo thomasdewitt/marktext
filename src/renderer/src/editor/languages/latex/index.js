@@ -8,7 +8,9 @@
 // selection is inside or beside it, a heading's while neither end is on its
 // line, and an \href shows the braces of its text while an end is in or
 // beside the link, its address only while an end is in or beside the address
-// (HIDE_MARKS). Citations and references keep their commands, which say what
+// (HIDE_MARKS and the selection that decides, in ../reveal.js). Moving and
+// deleting by word take hidden markup with the word beside it (../words.js).
+// Citations and references keep their commands, which say what
 // they print (\citet or \citep, \ref or \eqref). The preamble, every
 // environment except the prose ones (itemize, abstract, theorem, ... see
 // scan.js), \[…\] and $$…$$ are shown as source lines and never rendered.
@@ -22,17 +24,15 @@
 import { ViewPlugin } from '@codemirror/view'
 import { scanLine } from './scan'
 import { latexStructure } from './structure'
-import { inlineMath } from '../../widgets/math'
-import { selectionEndIn, visibleDecorations } from '../decorationSet'
+import { formulaDoubleClick, inlineMath } from '../../widgets/math'
+import { visibleDecorations } from '../decorationSet'
+import { HIDE_MARKS, revealChanged, revealHold, revealSelection, selectionEndIn } from '../reveal'
 import { latexLinks } from './links'
+import { wordKeys } from '../words'
 
 export { outline } from './outline'
 
 const HEADING_CLASSES = ['mt-h1', 'mt-h2', 'mt-h3', 'mt-h4']
-
-// Hide markup where the selection is not (see above). false: all markup
-// stays on screen, dimmed.
-const HIDE_MARKS = true
 
 /**
  * What to draw over the lines that [from, to] touches.
@@ -46,6 +46,22 @@ const HIDE_MARKS = true
  *   each within one line), in no particular order.
  */
 export const decorations = (state, from, to) => {
+  const specs = describe(state, from, to)
+  const selection = revealSelection(state)
+  return specs.filter(
+    (spec) => !spec.hide || (HIDE_MARKS && !selectionEndIn(selection, spec.reveal[0], spec.reveal[1]))
+  )
+}
+
+/**
+ * The markup over the lines that [from, to] touches that hides away from the
+ * selection, hidden or not: [{ from, to, reveal, whole }] in document offsets
+ * (see scan.js). For ../words.js.
+ */
+export const hideableMarks = (state, from, to) => describe(state, from, to).filter((spec) => spec.hide)
+
+/** Every decoration over the lines that [from, to] touches, with all hideable markup hidden. */
+const describe = (state, from, to) => {
   const structure = state.field(latexStructure, false)
   if (!structure) throw new Error('LaTeX decorations need the latex() extension in the editor state')
   const doc = state.doc
@@ -70,12 +86,10 @@ export const decorations = (state, from, to) => {
           contentFrom: line.from + token.math.contentFrom,
           contentTo: line.from + token.math.contentTo
         }
-        for (const spec of inlineMath(state, formula, structure.macros)) specs.push(spec)
-      } else if (token.hide) {
-        const [spanFrom, spanTo] = token.hide
-        if (HIDE_MARKS && !selectionEndIn(state.selection, line.from + spanFrom, line.from + spanTo)) {
-          specs.push({ from: tokenFrom, to: tokenTo, hide: true })
-        }
+        for (const spec of inlineMath(state, revealSelection(state), formula, structure.macros)) specs.push(spec)
+      } else if (token.reveal) {
+        const offset = ([a, b]) => [line.from + a, line.from + b]
+        specs.push({ from: tokenFrom, to: tokenTo, hide: true, reveal: offset(token.reveal), whole: token.whole && offset(token.whole) })
       } else if (token.line) {
         specs.push({ from: line.from, to: line.from, line: token.line })
       }
@@ -108,8 +122,8 @@ const latexView = ViewPlugin.fromClass(
     }
 
     update(update) {
-      // The selection decides which formulas show their source.
-      if (update.docChanged || update.viewportChanged || update.selectionSet) {
+      // The selection decides which formulas and markup show their source.
+      if (update.docChanged || update.viewportChanged || update.selectionSet || revealChanged(update)) {
         this.decorations = visibleDecorations(update.view, decorations)
       }
     }
@@ -118,4 +132,4 @@ const latexView = ViewPlugin.fromClass(
 )
 
 /** Everything the editor needs for a .tex file. */
-export const latex = () => [latexStructure, latexView, latexLinks]
+export const latex = () => [latexStructure, latexView, latexLinks, revealHold, formulaDoubleClick, wordKeys(hideableMarks)]

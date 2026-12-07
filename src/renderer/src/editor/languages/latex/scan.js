@@ -15,12 +15,15 @@
 //                                    0 for \part up to 4 for \subsubsection
 //   { from, to, math: { contentFrom, contentTo } }
 //                                    an inline formula, delimiters included
-//   { from, to, hide: [from, to] }   markup to hide while no end of the selection
-//                                    is in the second range, either edge included:
-//                                    the command and braces of \emph{...} and the
-//                                    like, a heading's (its line), \url's, \verb's,
-//                                    the backslash of \% and the like, and \href's
-//                                    braces (the whole link) and address (itself)
+//   { from, to, reveal: [from, to], whole?: [from, to] }
+//                                    markup to hide while no end of the selection
+//                                    is in `reveal`, either edge included: the
+//                                    command and braces of \emph{...} and the like,
+//                                    a heading's (revealed on its line), \url's,
+//                                    \verb's, the backslash of \% and the like, and
+//                                    \href's braces (revealed by the whole link) and
+//                                    address (by itself). `whole` is the command it
+//                                    belongs to, for moving by word; none for headings.
 //   { line: 'mt-source' }            the line is shown as code
 //
 // What it understands is what the editor shows; it is not a TeX parser. Brace
@@ -167,9 +170,9 @@ export const scanLine = (text, start, out = null) => {
     if (out && to > from) out.push({ from, to, class: cls })
   }
 
-  // Hide [from, to] while no end of the selection is in [spanFrom, spanTo].
-  const hide = (from, to, spanFrom, spanTo) => {
-    if (out && to > from) out.push({ from, to, hide: [spanFrom, spanTo] })
+  // Hide [from, to] while no end of the selection is in `reveal`; `whole`, the command it belongs to.
+  const hide = (from, to, reveal, whole) => {
+    if (out && to > from) out.push({ from, to, reveal, whole })
   }
 
   const openSource = (at) => {
@@ -183,14 +186,18 @@ export const scanLine = (text, start, out = null) => {
       else if (group.heading !== undefined) out.push({ from: group.contentFrom, to: at, heading: group.heading })
       if (group.link !== undefined) {
         // \href{address}{text}: the braces of the text hide with the link, the address with itself.
-        hide(group.link, group.openFrom, group.link, group.openFrom)
-        hide(group.openFrom, group.contentFrom, group.link, at + 1)
-        hide(at, at + 1, group.link, at + 1)
-      } else if (group.hides) {
+        const link = [group.link, at + 1]
+        hide(group.link, group.openFrom, [group.link, group.openFrom], link)
+        hide(group.openFrom, group.contentFrom, link, link)
+        hide(at, at + 1, link, link)
+      } else if (group.heading !== undefined) {
         // A heading's markup shows while the selection is on its line, as a Markdown heading's #s do.
-        const [spanFrom, spanTo] = group.heading !== undefined ? [0, n] : [group.openFrom, at + 1]
-        hide(group.openFrom, group.contentFrom, spanFrom, spanTo)
-        hide(at, at + 1, spanFrom, spanTo)
+        hide(group.openFrom, group.contentFrom, [0, n])
+        hide(at, at + 1, [0, n])
+      } else if (group.hides) {
+        const span = [group.openFrom, at + 1]
+        hide(group.openFrom, group.contentFrom, span, span)
+        hide(at, at + 1, span, span)
       }
     }
     mark(at, at + 1, 'mt-syntax')
@@ -265,8 +272,9 @@ export const scanLine = (text, start, out = null) => {
     mark(open + 1, close, 'mt-mono')
     mark(close, close + 1, 'mt-syntax')
     if (name === 'url') {
-      hide(at, open + 1, at, close + 1)
-      hide(close, close + 1, at, close + 1)
+      const url = [at, close + 1]
+      hide(at, open + 1, url, url)
+      hide(close, close + 1, url, url)
       return close + 1
     }
     // \href's text, in the brace group after the address, is the link.
@@ -289,8 +297,9 @@ export const scanLine = (text, start, out = null) => {
     mark(at, p + 1, 'mt-syntax')
     mark(p + 1, close, 'mt-mono')
     mark(close, close + 1, 'mt-syntax')
-    hide(at, p + 1, at, close + 1)
-    hide(close, close + 1, at, close + 1)
+    const verb = [at, close + 1]
+    hide(at, p + 1, verb, verb)
+    hide(close, close + 1, verb, verb)
     return close + 1
   }
 
@@ -344,7 +353,7 @@ export const scanLine = (text, start, out = null) => {
     // An escaped character (\%, \$, \{), its backslash hidden as a Markdown
     // escape's is, or a one-symbol command (\, \'): left as text.
     if (!isLetter(c)) {
-      if (ESCAPED.has(c)) hide(at, at + 1, at, at + 2)
+      if (ESCAPED.has(c)) hide(at, at + 1, [at, at + 2], [at, at + 2])
       return at + 2
     }
 

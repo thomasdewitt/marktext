@@ -34,16 +34,19 @@ describe('inline math widget', () => {
     expect(new MathWidget('a', html).eq(new MathWidget('b', renderMath('b')))).toBe(false)
   })
 
-  it('replaces the formula when the selection is away, and shows its source when it touches', () => {
-    const doc = 'so $x$ holds'
+  it('replaces the formula when the selection is away, and shows its source when an end of the selection is in or beside it', () => {
+    const state = EditorState.create({ doc: 'so $x$ holds' })
     const formula = { from: 3, to: 6, contentFrom: 4, contentTo: 5 }
-    const at = (caret) => EditorState.create({ doc, selection: EditorSelection.cursor(caret) })
-    const [replaced] = inlineMath(at(0), formula)
+    const show = (anchor, head = anchor) => inlineMath(state, EditorSelection.single(anchor, head), formula)
+    const [replaced] = show(0)
     expect(replaced.from).toBe(3)
     expect(replaced.to).toBe(6)
     expect(replaced.widget.tex).toBe('x')
-    expect(inlineMath(at(3), formula)).toEqual(mathSource(3, 6, 4, 5))
-    expect(inlineMath(at(6), formula)).toEqual(mathSource(3, 6, 4, 5))
+    expect(show(3)).toEqual(mathSource(3, 6, 4, 5))
+    expect(show(6)).toEqual(mathSource(3, 6, 4, 5))
+    expect(show(2, 5)).toEqual(mathSource(3, 6, 4, 5))
+    // A selection that passes over the formula leaves it rendered.
+    expect(show(0, 12)).toEqual([replaced])
   })
 
   it('marks source math as delimiters and TeX', () => {
