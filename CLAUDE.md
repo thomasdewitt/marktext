@@ -53,6 +53,9 @@ Use `npm ci`, not `npm install`, so the lockfile's exact versions are what gets 
 
 - The editor never rewrites text it was not asked to change: no table padding, no list renumbering, no joining of lists, no repair of a half-deleted pair of marks, no trailing-newline fixing.
 - Multi-line things are shown as their source and never rendered in the editor: display math, tables, code fences, HTML, LaTeX environments and the preamble. Inline things are rendered where they sit, and show their source while the caret is in them.
+- Format marks (`**`, `\emph{`, a heading's `#` or `\section{`) are hidden unless the caret or a selection end is in or beside their span; a link's address shows only when the caret is at it. A rendered formula follows the same rule, so a selection passing over one leaves it rendered. `\cite`, `\ref` and `\label` always show their command.
+- A click does not show the marks at once: they wait for the first key, a mouse move, or half a second, so that the second click of a double click lands on the same word.
+- Word keys (Ctrl or Option with arrows, Backspace, Delete) treat hidden marks as part of the word beside them, and a deletion removes a span's marks only when all of its text goes too.
 - Enter in a Markdown paragraph starts a new paragraph (a blank line); Shift+Enter is a single line break. Inside a format, Enter closes it and opens it again on the next paragraph.
 - Paste is plain text.
 - Dragging an image file in inserts a reference to its existing path; nothing is copied or embedded.
