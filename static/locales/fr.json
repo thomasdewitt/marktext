@@ -373,38 +373,23 @@
         "zoom": "Le niveau de zoom. Entre 0.5 et 2.0 inclus",
         "hideScrollbar": "Masquer les barres de défilement",
         "wordWrapInToc": "Activer le retour à la ligne dans la table des matières",
-        "fileSortBy": "Trier les fichiers dans le dossier ouvert par heure de création, heure de modification et titre",
         "startUpAction": "L'action après le démarrage de MarkText, ouvrir le dernier contenu édité, ouvrir le dossier spécifié ou une page vierge",
         "defaultDirectoryToOpen": "Le répertoire par défaut qui devrait être ouvert au démarrage quand startUp=folder",
         "language": "La langue utilisée par MarkText",
         "editorFontFamily": "Famille de police de l'éditeur",
         "fontSize": "Taille de police en pixels",
         "lineHeight": "Hauteur de ligne",
-        "wrapCodeBlocks": "Retour à la ligne dans les blocs de code",
         "editorLineWidth": "Définit la largeur maximale de la zone d'édition. Une chaîne vide ou des suffixes de ch (caractères), px (pixels) ou % (pourcentage) sont autorisés",
         "codeFontSize": "Taille de police dans le bloc de code, la plage est de 12 ~ 18",
         "codeFontFamily": "Famille de police utilisée dans le bloc de code",
-        "codeBlockLineNumbers": "Afficher les numéros de ligne",
-        "trimUnnecessaryCodeBlockEmptyLines": "Supprimer les lignes vides au début et à la fin du bloc de code",
         "autoPairBracket": "Parenthèses automatiques lors de l'édition",
         "autoPairMarkdownSyntax": "Complétion automatique de la syntaxe markdown",
         "endOfLine": "Le caractère de nouvelle ligne utilisé à la fin de chaque ligne. La valeur par défaut est default, qui sélectionne le caractère de nouvelle ligne par défaut de votre système d'exploitation",
         "defaultEncoding": "L'encodage de fichier par défaut",
         "autoGuessEncoding": "Essayer de deviner automatiquement l'encodage du fichier lors de l'ouverture des fichiers",
-        "textDirection": "La direction d'écriture du texte",
-        "hideQuickInsertHint": "Masquer l'indice pour créer rapidement des paragraphes",
-        "hideLinkPopup": "Masquer la popup de lien quand le curseur survole le lien",
-        "autoCheck": "Cocher automatiquement la tâche associée",
-        "preferLooseListItem": "Le type de liste préféré",
-        "bulletListMarker": "Le marqueur utilisé dans la liste à puces",
-        "orderListDelimiter": "Le délimiteur utilisé dans la liste ordonnée",
-        "preferHeadingStyle": "Le style de titre préféré dans MarkText",
         "tabSize": "Remplacer la tabulation par x espaces",
-        "listIndentation": "Sélectionner l'indentation de liste",
-        "frontmatterType": "Le type de frontmatter",
         "superSubScript": "Activer l'extension markdown de pandoc pour exposant et indice",
         "footnote": "Activer l'extension markdown de pandoc pour note de bas de page",
-        "isHtmlEnabled": "Activer le rendu HTML",
         "isGitlabCompatibilityEnabled": "Activer le mode de compatibilité GitLab",
         "theme": "Sélectionner le thème utilisé dans MarkText",
         "autoSwitchTheme": "Ajuster automatiquement le thème de l'application selon le système",
@@ -457,12 +442,7 @@
         "title": "Barre latérale",
         "wrapTextInToc": "Retour à la ligne dans la table des matières",
         "excludePatterns": "Motifs d'exclusion",
-        "excludePatternsNotes": "Notes sur les motifs d'exclusion",
-        "fileSortBy": {
-          "title": "Trier les fichiers par",
-          "creationTime": "Heure de création",
-          "modificationTime": "Heure de modification"
-        }
+        "excludePatternsNotes": "Notes sur les motifs d'exclusion"
       },
       "misc": {
         "title": "Divers",
@@ -493,9 +473,7 @@
       "codeBlock": {
         "title": "Bloc de code",
         "fontSize": "Taille de police",
-        "fontFamily": "Famille de police",
-        "showLineNumbers": "Afficher les numéros de ligne",
-        "removeEmptyLines": "Supprimer les lignes vides"
+        "fontFamily": "Famille de police"
       },
       "writingBehavior": {
         "title": "Comportement d'écriture",
@@ -513,18 +491,6 @@
           "crlf": "CRLF (Windows)",
           "lf": "LF (Linux/Mac)"
         }
-      },
-      "misc": {
-        "title": "Divers",
-        "textDirection": {
-          "title": "Direction du texte",
-          "ltr": "Gauche à droite",
-          "rtl": "Droite à gauche"
-        },
-        "hideQuickInsertHint": "Masquer l'indice d'insertion rapide",
-        "hideLinkPopup": "Masquer la popup de lien",
-        "autoCheck": "Vérification automatique",
-        "wrapCodeBlocks": "Retour à la ligne des blocs de code"
       }
     },
     "image": {
@@ -567,46 +533,16 @@
         "subscript": "Indice",
         "frontMatter": "Métadonnées",
         "math": "Mathématiques",
-        "footnoteNotes": "Notes de bas de page",
-        "frontmatterType": {
-          "frontmatterType": "Type de métadonnées",
-          "jsonBrace": "Accolade JSON",
-          "jsonSemicolon": "Point-virgule JSON",
-          "title": "Type de métadonnées"
-        }
+        "footnoteNotes": "Notes de bas de page"
       },
       "math": {
         "title": "Mathématiques",
         "katex": "KaTeX",
         "mathJax": "MathJax"
       },
-      "misc": {
-        "preferHeadingStyle": {
-          "title": "Style de titre préféré",
-          "atx": "Style ATX",
-          "setext": "Style Setext"
-        },
-        "title": "Divers"
-      },
       "compatibility": {
         "enableGitlab": "Activer la compatibilité GitLab",
-        "enableHtml": "Activer le support HTML",
         "title": "Compatibilité"
-      },
-      "lists": {
-        "bulletListMarker": "Marqueur de liste à puces",
-        "listIndentation": {
-          "title": "Indentation de liste",
-          "dfm": "Style DFM",
-          "fourSpaces": "Quatre espaces",
-          "oneSpace": "Un espace",
-          "tab": "Tabulation",
-          "threeSpaces": "Trois espaces",
-          "twoSpaces": "Deux espaces"
-        },
-        "orderListDelimiter": "Délimiteur de liste ordonnée",
-        "preferLooseListItem": "Préférer les éléments de liste lâches",
-        "title": "Listes"
       }
     },
     "theme": {
@@ -790,7 +726,6 @@
       "toggleDevTools": "Basculer les outils de développement",
       "devReload": "Rechargement développeur",
       "reloadImages": "Recharger les images",
-      "textDirection": "Direction du texte",
       "actualSize": "Taille réelle",
       "zoomIn": "Agrandir",
       "zoomOut": "Réduire",
@@ -1092,8 +1027,6 @@
     "pageNotUpdated": "Page non mise à jour",
     "noMatchInEditor": "Texte introuvable dans l’éditeur",
     "notOnPage": "Bloc introuvable dans la page",
-    "notPaired": "Ce fichier n’a pas de page associée",
-    "leaveSourceCode": "Quittez le mode code source pour passer de la page au texte",
     "closePreview": "Fermer l'aperçu"
   }
 }

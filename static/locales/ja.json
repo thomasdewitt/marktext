@@ -373,38 +373,23 @@
         "zoom": "ズームレベル。0.5から2.0の間",
         "hideScrollbar": "スクロールバーを非表示にするかどうか",
         "wordWrapInToc": "目次で自動改行を有効にするかどうか",
-        "fileSortBy": "開いたフォルダ内のファイルを作成時刻、変更時刻、タイトルで並べ替え",
         "startUpAction": "MarkText起動後のアクション、最後に編集したコンテンツを開く、指定されたフォルダを開く、または空白ページ",
         "defaultDirectoryToOpen": "startUp=folderの場合に起動時に開かれるデフォルトディレクトリ",
         "language": "MarkTextが使用する言語",
         "editorFontFamily": "エディターのフォントファミリー",
         "fontSize": "フォントサイズ（ピクセル）",
         "lineHeight": "行の高さ",
-        "wrapCodeBlocks": "コードブロック内でテキストを折り返す",
         "editorLineWidth": "エディターエリアの最大幅を定義します。空文字列またはch（文字）、px（ピクセル）、%（パーセンテージ）の接尾辞が許可されます",
         "codeFontSize": "コードブロックのフォントサイズ、範囲は12〜18",
         "codeFontFamily": "コードブロックで使用されるフォントファミリー",
-        "codeBlockLineNumbers": "行番号を表示するかどうか",
-        "trimUnnecessaryCodeBlockEmptyLines": "コードブロックの最初と最後の空行をトリミング",
         "autoPairBracket": "編集時に自動的に括弧をペアにする",
         "autoPairMarkdownSyntax": "Markdown構文の自動補完",
         "endOfLine": "各行の末尾で使用される改行文字。デフォルト値はdefaultで、オペレーティングシステムのデフォルトの改行文字を選択します",
         "defaultEncoding": "デフォルトのファイルエンコーディング",
         "autoGuessEncoding": "ファイルを開くときにファイルエンコーディングを自動的に推測しようとする",
-        "textDirection": "テキストの書字方向",
-        "hideQuickInsertHint": "段落を素早く作成するためのヒントを非表示",
-        "hideLinkPopup": "カーソルがリンクの上にホバーしたときにリンクポップアップを非表示",
-        "autoCheck": "関連するタスクを自動的にチェックするかどうか",
-        "preferLooseListItem": "優先されるリストタイプ",
-        "bulletListMarker": "箇条書きリストで使用されるマーカー",
-        "orderListDelimiter": "順序付きリストで使用される区切り文字",
-        "preferHeadingStyle": "MarkTextで優先される見出しスタイル",
         "tabSize": "タブをx個のスペースに置き換える",
-        "listIndentation": "リストのインデントを選択",
-        "frontmatterType": "フロントマターのタイプ",
         "superSubScript": "Pandocのmarkdown拡張上付き文字と下付き文字を有効にする",
         "footnote": "Pandocのmarkdown拡張脚注を有効にする",
-        "isHtmlEnabled": "HTMLレンダリングを有効にする",
         "isGitlabCompatibilityEnabled": "GitLab互換モードを有効にする",
         "theme": "MarkTextで使用するテーマを選択",
         "autoSwitchTheme": "システムに応じてアプリケーションテーマを自動調整",
@@ -457,12 +442,7 @@
         "title": "サイドバー",
         "wrapTextInToc": "目次でテキストを折り返し",
         "excludePatterns": "除外パターン",
-        "excludePatternsNotes": "除外パターンの注意事項",
-        "fileSortBy": {
-          "title": "ファイルの並び順",
-          "creationTime": "作成時刻",
-          "modificationTime": "変更時刻"
-        }
+        "excludePatternsNotes": "除外パターンの注意事項"
       },
       "misc": {
         "title": "その他",
@@ -493,9 +473,7 @@
       "codeBlock": {
         "title": "コードブロック",
         "fontSize": "フォントサイズ",
-        "fontFamily": "フォントファミリー",
-        "showLineNumbers": "行番号を表示",
-        "removeEmptyLines": "空行を削除"
+        "fontFamily": "フォントファミリー"
       },
       "writingBehavior": {
         "title": "書き込み動作",
@@ -513,18 +491,6 @@
           "crlf": "CRLF (Windows)",
           "lf": "LF (Linux/Mac)"
         }
-      },
-      "misc": {
-        "title": "その他",
-        "textDirection": {
-          "title": "テキスト方向",
-          "ltr": "左から右",
-          "rtl": "右から左"
-        },
-        "hideQuickInsertHint": "クイック挿入ヒントを隠す",
-        "hideLinkPopup": "リンクポップアップを隠す",
-        "autoCheck": "自動チェック",
-        "wrapCodeBlocks": "コードブロックを折り返し"
       }
     },
     "image": {
@@ -567,46 +533,16 @@
         "subscript": "下付き文字",
         "frontMatter": "フロントマター",
         "math": "数式",
-        "footnoteNotes": "脚注",
-        "frontmatterType": {
-          "frontmatterType": "フロントマタータイプ",
-          "jsonBrace": "JSON括弧",
-          "jsonSemicolon": "JSONセミコロン",
-          "title": "フロントマタータイプ"
-        }
+        "footnoteNotes": "脚注"
       },
       "math": {
         "title": "数式",
         "katex": "KaTeX",
         "mathJax": "MathJax"
       },
-      "misc": {
-        "preferHeadingStyle": {
-          "title": "優先見出しスタイル",
-          "atx": "ATXスタイル",
-          "setext": "Setextスタイル"
-        },
-        "title": "その他"
-      },
       "compatibility": {
         "enableGitlab": "GitLab互換性を有効",
-        "enableHtml": "HTMLサポートを有効",
         "title": "互換性"
-      },
-      "lists": {
-        "bulletListMarker": "箇条書きマーカー",
-        "listIndentation": {
-          "title": "リストインデント",
-          "dfm": "DFMスタイル",
-          "fourSpaces": "4つのスペース",
-          "oneSpace": "1つのスペース",
-          "tab": "タブ",
-          "threeSpaces": "3つのスペース",
-          "twoSpaces": "2つのスペース"
-        },
-        "orderListDelimiter": "番号付きリスト区切り文字",
-        "preferLooseListItem": "ルーズリストアイテムを優先",
-        "title": "リスト"
       }
     },
     "theme": {
@@ -790,7 +726,6 @@
       "toggleDevTools": "開発者ツールを切り替え",
       "devReload": "開発者リロード",
       "reloadImages": "画像を再読み込み",
-      "textDirection": "テキスト方向",
       "actualSize": "実際のサイズ",
       "zoomIn": "拡大",
       "zoomOut": "縮小",
@@ -1092,8 +1027,6 @@
     "pageNotUpdated": "ページは更新されていません",
     "noMatchInEditor": "このテキストはエディタに見つかりません",
     "notOnPage": "このブロックはページに見つかりません",
-    "notPaired": "このファイルには対応するページがありません",
-    "leaveSourceCode": "ページとテキストの間を移動するにはソースコードモードを終了してください",
     "closePreview": "プレビューを閉じる"
   }
 }

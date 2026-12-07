@@ -7,6 +7,8 @@
       '--mtProseFont': editorFontFamily ? `'${editorFontFamily}', sans-serif` : undefined,
       '--mtCodeFont': codeFontFamily ? `'${codeFontFamily}', monospace` : undefined,
       '--mtFontSize': `${fontSize}px`,
+      '--mtCodeFontSize': `${codeFontSize}px`,
+      '--mtColumnWidth': columnWidth,
       '--mtLineHeight': lineHeight
     }"
   ></div>
@@ -26,7 +28,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import bus from '@/bus'
-import { createEditor } from '@/editor'
+import { createEditor, tabWidth } from '@/editor'
 import { goToPlace, takeJump } from '@/editor/jump'
 import { languageLayer } from '@/editor/languages'
 import { autoPair } from '@/editor/autoPair'
@@ -40,6 +42,9 @@ import { useNavigatorStore } from '@/store/navigator'
 import { usePreferencesStore } from '@/store/preferences'
 import { createIpcRegistry } from '@/util/ipcSubscriptions'
 import { pdfPlaceOfSource, sourceOfPdfClick } from '../preview/latexSync'
+import { pagePlaceOfSource, sourceOfPageClick } from '../preview/blogSync'
+import { pairedPage } from '../preview/previewOf'
+import { toOffset, toPosition } from '@/editor/positions'
 import { kindOfTab } from 'common/filesystem/documentKind'
 import { wordCount } from '@/util/wordCount'
 
@@ -54,7 +59,10 @@ const {
   editorFontFamily,
   codeFontFamily,
   fontSize,
+  codeFontSize,
   lineHeight,
+  editorLineWidth,
+  tabSize,
   sourceCode,
   superSubScript,
   footnote,
@@ -65,6 +73,11 @@ const {
 )
 
 const hostRef = ref(null)
+// The text column as wide as the preference asks ("80ch", "700px", "90%"), plus
+// the padding beside it; the theme's own width when the preference is empty.
+const columnWidth = computed(() =>
+  /^[0-9]+(?:ch|px|%)$/.test(editorLineWidth.value) ? `calc(48px + ${editorLineWidth.value})` : undefined
+)
 let editor = null
 // The tab whose document the editor shows.
 let shownId = null
@@ -92,11 +105,10 @@ const pairing = () => {
   return autoPair({ brackets: autoPairBracket.value, markers, isLiteral: reader && reader.pairs ? reader.pairs.isLiteral : undefined })
 }
 const layerExtension = () => {
-  if (!layer.value) return pairing()
+  const typing = [pairing(), tabWidth(tabSize.value)]
+  if (!layer.value) return typing
   const extension = layer.value.extension(layerOptions.value)
-  return kindOfTab(currentFile.value) === 'markdown'
-    ? [extension, pairing(), imageInput(appImageHost)]
-    : [extension, pairing()]
+  return kindOfTab(currentFile.value) === 'markdown' ? [extension, typing, imageInput(appImageHost)] : [extension, typing]
 }
 
 // The headings of the text, in the shape the sidebar lists them (in source
@@ -256,6 +268,25 @@ const revealInPdf = async (caret) => {
   else bus.emit('preview:reveal', place)
 }
 
+// --- A blog post: its page and the note in step (preview/blogSync.js) ---------
+
+// A click on the page: the caret goes to the character clicked.
+const onPageClick = (click) => {
+  if (!isInFront() || !pairedPage(currentFile.value)) return
+  const hit = sourceOfPageClick(editor.text(), click)
+  if (!hit) brief(t('blogPreview.noMatchInEditor'))
+  else editor.goTo(toPosition(editor.view.state.doc, hit.index), { flash: 'word' })
+}
+
+// The other way, for the View menu's item and a modified click: the page of
+// a paired note, else the PDF.
+const revealInPreview = (caret) => {
+  if (!pairedPage(currentFile.value)) return revealInPdf(caret)
+  if (!isInFront()) return
+  const place = pagePlaceOfSource(editor.text(), toOffset(editor.view.state.doc, caret))
+  if (place) bus.emit('preview:reveal', place)
+}
+
 // --- The find bar (components/search) ----------------------------------------------
 
 const onSearch = ({ value, opt }) => {
@@ -327,7 +358,7 @@ const onCaret = (position, state) => {
 // The layer changes with the kind of document and source code mode, and is
 // told again when the document gets another path (Save As) or a preference
 // it reads changes.
-watch([layer, layerOptions, autoPairBracket, autoPairMarkdownSyntax], () => {
+watch([layer, layerOptions, autoPairBracket, autoPairMarkdownSyntax, tabSize], () => {
   if (editor) editor.setLanguage(layerExtension())
 })
 
@@ -373,6 +404,7 @@ const busHandlers = {
   'text-editor:take-jump': takeWaitingJumps,
   'navigator:go-to-heading': onGoToHeading,
   'pdf-preview:go-to-source': onPdfClick,
+  'blog-preview:go-to-source': onPageClick,
   'editor:selected-text': onSelectedText,
   searchValue: onSearch,
   replaceValue: onReplace,
@@ -389,10 +421,10 @@ onMounted(() => {
     onChange: commit,
     onCaret,
     onScroll: reportHeadingInView,
-    onModClick: revealInPdf
+    onModClick: revealInPreview
   })
   for (const [name, handler] of Object.entries(busHandlers)) bus.on(name, handler)
-  ipc.subscribe('mt::preview-reveal-caret', () => revealInPdf(editor.caret()))
+  ipc.subscribe('mt::preview-reveal-caret', () => revealInPreview(editor.caret()))
   show(currentFile.value, currentFile.value.markdown)
 })
 
@@ -412,6 +444,6 @@ onBeforeUnmount(() => {
 /* Plain source: everything in the code font, as source code mode shows Markdown. */
 .text-editor.plain :deep(.cm-scroller) {
   font-family: var(--mtCodeFont, 'DejaVu Sans Mono', monospace);
-  font-size: 0.9em;
+  font-size: var(--mtCodeFontSize, 0.9em);
 }
 </style>

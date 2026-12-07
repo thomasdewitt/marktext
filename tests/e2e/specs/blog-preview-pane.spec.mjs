@@ -1,8 +1,9 @@
 // The blog preview: a paired markdown file shows its .html page beside the
 // editor, the page reloads in place after a write, a modified click in the
 // page moves the editor's caret there, and the View menu's reveal command
-// scrolls the page to the caret's block. A change on disk to the page or a file
-// next to it reloads the page too.
+// scrolls the page to the caret and marks it. A change on disk to the page or
+// a file next to it reloads the page too. (Sync on a page the exporter
+// rendered, math and footnotes included: blog-sync.spec.mjs.)
 //
 // The pairing itself is teammate work (store/editor.js); here a tab gets its
 // `blogPost` through the store, as that code will set it.
@@ -59,7 +60,6 @@ let t
 let win
 let htmlPath
 
-
 // What a menu item or its keyboard shortcut sends to the window.
 const fromMenu = (channel) =>
   t.app.evaluate(({ BrowserWindow }, channel) => BrowserWindow.getAllWindows()[0].webContents.send(channel), channel)
@@ -76,6 +76,15 @@ const pageLoaded = () => inPage('document.readyState === "complete" && !!documen
 // The top of paragraph n relative to the preview's viewport.
 const paragraphTop = (n) =>
   inPage(`[...document.querySelectorAll('.body.markup p')][${n - 1}].getBoundingClientRect().top`)
+
+// The caret's offset in the editor's text, and whether it is on screen.
+const caretOffset = () => t.view((view) => view.state.selection.main.head)
+const caretInView = () =>
+  t.view((view) => {
+    const at = view.coordsAtPos(view.state.selection.main.head)
+    const box = view.scrollDOM.getBoundingClientRect()
+    return Boolean(at) && at.top >= box.top && at.bottom <= box.bottom
+  })
 
 const switchTo = (name) =>
   t.store('editor', (s, name) => s.UPDATE_CURRENT_FILE(s.tabs.find((tab) => tab.pathname.endsWith(name))), name)
@@ -210,36 +219,26 @@ test('a modified click on a sentence far down the page puts the caret there', as
     guest.sendInputEvent({ type: 'mouseUp', ...event })
   }, { point, modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] })
 
-  const caret = await until(
-    () => win.evaluate(() => {
-      const selection = document.getSelection()
-      const node = selection && selection.anchorNode
-      const block = node && (node.nodeType === 3 ? node.parentElement : node).closest('#ag-editor-id .ag-paragraph')
-      return block && block.textContent.includes('Paragraph 36') ? { text: node.textContent, offset: selection.anchorOffset } : null
-    }),
-    'the caret in paragraph 36'
-  )
   // The click was on the third letter; the caret lands on either side of it.
-  const at = caret.text.indexOf(word(n))
-  assert.ok(at !== -1 && caret.offset >= at + 1 && caret.offset <= at + 4, `caret in ${word(n)}: ${caret.offset} vs ${at}`)
-  const inView = await win.evaluate(() => {
-    const block = document.getSelection().anchorNode.parentElement.closest('.ag-paragraph')
-    const r = block.getBoundingClientRect()
-    return r.top >= 0 && r.bottom <= window.innerHeight
-  })
-  assert.ok(inView, 'the paragraph is scrolled into view')
+  const at = (await t.markdown()).indexOf(word(n))
+  await until(async () => (await caretOffset()) === at + 2 || (await caretOffset()) === at + 3, `the caret in ${word(n)}`)
+  assert.ok(await caretInView(), 'the caret is scrolled into view')
   assert.deepEqual(t.errors(), [])
 })
 
-test('the reveal command scrolls the page to the caret block', async () => {
+test('the reveal command scrolls the page to the caret and marks it', async () => {
   await inPage('window.scrollTo(0, document.body.scrollHeight), true')
-  await t.caretAtEndOf(word(5))
+  await t.caretAfter(word(5))
   await fromMenu('mt::preview-reveal-caret')
-  await until(async () => {
-    const top = await paragraphTop(6) // the 6th <p>: the save added one above
-    const height = await inPage('window.innerHeight')
-    return top > 0 && top < height
-  }, 'paragraph 5 in view in the page')
+  // The 6th <p>: the save added one above. The mark is on its word, in view.
+  await until(
+    () => inPage(`(() => {
+      const p = document.querySelectorAll('.body.markup p')[5].getBoundingClientRect()
+      const marks = [...document.querySelectorAll('[data-mt-mark]')].map((m) => m.getBoundingClientRect())
+      return marks.length > 0 && p.top > 0 && p.bottom < window.innerHeight && marks.every((m) => m.top >= p.top - 4 && m.bottom <= p.bottom + 4)
+    })()`),
+    'paragraph 5 in view in the page, marked'
+  )
 })
 
 test('the reload command brings in a change to a file the page loads', async () => {
@@ -305,9 +304,9 @@ test('the title bar button hides and shows the pane, and is there only for a pai
 test('the title bar button switches source code mode on and off', async () => {
   const button = win.locator('[data-testid="toggle-source-code"]')
   await button.click()
-  await win.locator('.source-code').waitFor()
+  await win.locator('.text-editor.plain').waitFor()
   assert.equal(await t.store('preferences', (s) => s.sourceCode), true)
   await button.click()
-  await until(async () => (await win.locator('.source-code').count()) === 0, 'source code mode off')
+  await until(async () => (await win.locator('.text-editor.plain').count()) === 0, 'source code mode off')
   assert.equal(await t.store('preferences', (s) => s.sourceCode), false)
 })

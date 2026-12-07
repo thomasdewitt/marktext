@@ -79,14 +79,6 @@
           more="https://github.com/isaacs/minimatch"
         ></text-box>
 
-        <!-- TODO: The description is very bad and the entry isn't used by the editor. -->
-        <cur-select
-          :description="t('preferences.general.sidebar.fileSortBy.title')"
-          :value="fileSortBy"
-          :options="getFileSortByOptions()"
-          :on-change="(value) => onSelectChange('fileSortBy', value)"
-          :disable="true"
-        ></cur-select>
       </template>
     </compound>
 
@@ -139,7 +131,7 @@ import Bool from '../common/bool/index.vue'
 import textBox from '../common/textBox/index.vue'
 import { isOsx } from '@/util'
 
-import { getTitleBarStyleOptions, zoomOptions, getFileSortByOptions, getLanguageOptions } from './config'
+import { getTitleBarStyleOptions, zoomOptions, getLanguageOptions } from './config'
 
 const { t } = useI18n()
 const preferenceStore = usePreferencesStore()
@@ -155,7 +147,6 @@ const {
   zoom,
   hideScrollbar,
   wordWrapInToc,
-  fileSortBy,
   language
 } = storeToRefs(preferenceStore)
 
