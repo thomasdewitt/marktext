@@ -144,7 +144,8 @@
       "materialDark": "Material sombre",
       "oneDark": "One Dark",
       "ulyssesLight": "Ulysses clair",
-      "siennaDark": "Sienna Dark"
+      "siennaDark": "Sienna Dark",
+      "siennaLight": "Sienna Light"
     }
   },
   "contextMenu": {

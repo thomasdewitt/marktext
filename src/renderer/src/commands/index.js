@@ -538,6 +538,11 @@ const commands = [
         value: 'sienna-dark'
       },
       {
+        id: 'window.change-theme-sienna-light',
+        description: 'Sienna Light',
+        value: 'sienna-light'
+      },
+      {
         id: 'window.change-theme-one-dark',
         description: 'One Dark',
         value: 'one-dark'
@@ -669,14 +674,16 @@ if (isOsx) {
   })
 }
 
-const THEME_DESCRIPTION_KEYS = {
-  light: 'theme.cadmiumLight',
-  dark: 'theme.dark',
-  graphite: 'theme.graphiteLight',
-  'material-dark': 'theme.materialDark',
-  'one-dark': 'theme.oneDark',
-  'sienna-dark': 'theme.siennaDark',
-  ulysses: 'theme.ulyssesLight'
+// The names the Theme menu shows.
+export const THEME_DESCRIPTION_KEYS = {
+  light: 'menu.theme.cadmiumLight',
+  dark: 'menu.theme.dark',
+  graphite: 'menu.theme.graphiteLight',
+  'material-dark': 'menu.theme.materialDark',
+  'one-dark': 'menu.theme.oneDark',
+  'sienna-dark': 'menu.theme.siennaDark',
+  'sienna-light': 'menu.theme.siennaLight',
+  ulysses: 'menu.theme.ulyssesLight'
 }
 
 /**

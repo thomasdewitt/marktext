@@ -1,0 +1,112 @@
+:root {
+  /* Sienna Light: the day side of thomasddewitt.com, Sienna Dark's companion.
+     The site's parchment (#f4efe5) as the page, its panels (#faf7f0) and
+     wells (#fffdf7) for what floats, its ink (#2b1f15), muted (#6b5840) and
+     faint (#a8967a) browns for the text, and its burnt sienna (#b8431f). */
+
+  /*editor*/
+  --themeColor: #b8431f;
+  --themeColor90: rgba(184, 67, 31, .9);
+  --themeColor80: rgba(184, 67, 31, .8);
+  --themeColor70: rgba(184, 67, 31, .7);
+  --themeColor60: rgba(184, 67, 31, .6);
+  --themeColor50: rgba(184, 67, 31, .5);
+  --themeColor40: rgba(184, 67, 31, .4);
+  --themeColor30: rgba(184, 67, 31, .3);
+  --themeColor20: rgba(184, 67, 31, .2);
+  --themeColor10: rgba(184, 67, 31, .1);
+
+  --highlightColor: rgba(184, 67, 31, .22);
+  --selectionColor: rgba(43, 31, 21, .14);
+  --editorColor: rgba(43, 31, 21, .88);
+  --editorColor80: rgba(43, 31, 21, .96);
+  --editorColor60: rgba(43, 31, 21, .74);
+  --editorColor50: rgba(107, 88, 64, .82);
+  --editorColor40: rgba(107, 88, 64, .64);
+  --editorColor30: rgba(168, 150, 122, .9);
+  --editorColor10: rgba(43, 31, 21, .1);
+  --editorColor04: rgba(43, 31, 21, .04);
+  --editorBgColor: #f4efe5;
+  --deleteColor: #c3412b;
+  --iconColor: rgba(107, 88, 64, .72);
+  --codeBgColor: rgba(43, 31, 21, .07);
+  --codeBlockBgColor: #ebe4d6;
+  --footnoteBgColor: rgba(43, 31, 21, .04);
+  --inputBgColor: rgba(255, 253, 247, .75);
+  --focusColor: var(--themeColor);
+
+  --buttonFontColor: rgba(43, 31, 21, .85);
+  --buttonBgColor: #faf7f0;
+  --buttonBorder: 1px solid #ddd3c2;
+  --buttonShadow: none;
+  --buttonFontColorHover: var(--buttonFontColor);
+  --buttonBgColorHover: #fffdf7;
+  --buttonBorderHover: var(--buttonBorder);
+  --buttonFontColorActive: var(--buttonFontColor);
+  --buttonBgColorActive: #efe8db;
+  --buttonBorderActive: var(--buttonBorder);
+  --buttonFocusBorder: 1px solid var(--themeColor);
+
+  --buttonPrimaryFontColor: #fffaf2;
+  --buttonPrimaryBgColor: #b8431f;
+  --buttonPrimaryBorder: none;
+  --buttonPrimaryShadow: none;
+  --buttonPrimaryFontColorHover: var(--buttonPrimaryFontColor);
+  --buttonPrimaryBgColorHover: #c9512b;
+  --buttonPrimaryBorderHover: var(--buttonPrimaryBorder);
+  --buttonPrimaryFontColorActive: var(--buttonPrimaryFontColor);
+  --buttonPrimaryBgColorActive: #a23a1a;
+  --buttonPrimaryBorderActive: var(--buttonPrimaryBorder);
+  --buttonPrimaryFocusBorder: none;
+  --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(120, 44, 20, 0.4), 0 0 0 1px var(--themeColor);
+  --tableBorderColor: #ddd3c2;
+
+  /*marktext*/
+  --sideBarColor: rgba(43, 31, 21, .74);
+  --sideBarIconColor: var(--iconColor);
+  --sideBarTitleColor: rgba(43, 31, 21, .94);
+  --sideBarTextColor: rgba(107, 88, 64, .86);
+  --sideBarBgColor: #ede6d9;
+  --sideBarItemHoverBgColor: rgba(43, 31, 21, .04);
+  --itemBgColor: rgba(43, 31, 21, .07);
+
+  --floatFontColor: rgba(43, 31, 21, .86);
+  --floatBgColor: #faf7f0;
+  --floatHoverColor: rgba(43, 31, 21, .05);
+  --floatBorderColor: rgba(43, 31, 21, .1);
+  --floatShadow: rgba(43, 31, 21, 0.18);
+  --maskColor: rgba(244, 239, 229, .8);
+  --editorAreaWidth: 750px;
+}
+
+.title-bar .frameless-titlebar-button > div > svg {
+  fill: #2b1f15;
+}
+.title-bar .frameless-titlebar-minimize:hover,
+.title-bar .frameless-titlebar-toggle:hover {
+  background-color: rgba(43, 31, 21, .06);
+}
+
+.recent-files-projects a,
+.open-project a {
+  box-shadow: none !important;
+}
+
+.tabs-container > li {
+  background: none !important;
+}
+.tabs-container > li.active {
+  background: var(--floatBgColor) !important;
+}
+
+.open-project button,
+.recent-files-projects button {
+  box-shadow: none !important;
+}
+
+:not(pre) > code[class*="language-"],
+pre:not(.CodeMirror-line),
+pre[class*="language-"] {
+  background: var(--codeBlockBgColor) !important;
+  border: none !important;
+}

@@ -22,4 +22,14 @@ describe('command descriptions', () => {
     const missing = ids.filter((id) => typeof lookup(descriptionKey(id)) !== 'string')
     expect(missing).toEqual([])
   })
+
+  it('name every theme the Theme menu offers', () => {
+    const source = fs.readFileSync(path.resolve(__dirname, '../../src/renderer/src/commands/index.js'), 'utf8')
+    const table = /THEME_DESCRIPTION_KEYS = \{([^}]*)\}/.exec(source)[1]
+    const keys = [...table.matchAll(/'([\w.]+)'\s*(?:,|$)/gm)].map((match) => match[1])
+    const menu = fs.readFileSync(path.resolve(__dirname, '../../src/main/menu/templates/theme.js'), 'utf8')
+    const themes = [...menu.matchAll(/selectTheme\('([\w-]+)'\)/g)].map((match) => match[1])
+    expect(keys.length).toBe(themes.length)
+    expect(keys.filter((key) => typeof lookup(key) !== 'string')).toEqual([])
+  })
 })

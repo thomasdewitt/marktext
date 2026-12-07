@@ -64,13 +64,23 @@ export const theme = EditorView.theme({
   '.mt-source': {
     fontFamily: CODE_FONT,
     fontSize: CODE_SIZE,
-    // The band is 10px wider than the text column on each side, so that the
-    // code itself starts where the prose does. (Painted, not boxed: the space
-    // beside the text is the line's own padding, see `.cm-line`.)
-    backgroundImage: 'linear-gradient(var(--codeBlockBgColor), var(--codeBlockBgColor))',
-    backgroundSize: 'calc(100% - 28px) 100%',
-    backgroundPosition: '14px 0',
-    backgroundRepeat: 'no-repeat'
+    position: 'relative'
+  },
+  // The band is 10px wider than the text column on each side, so that the
+  // code itself starts where the prose does (the space beside the text is the
+  // line's own padding, see `.cm-line`). It is drawn under the selection,
+  // which CodeMirror draws in a layer behind the text: a background of the
+  // line itself would cover it.
+  '.mt-source::before': {
+    content: '""',
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: '14px',
+    right: '14px',
+    background: 'var(--codeBlockBgColor)',
+    zIndex: -1000,
+    pointerEvents: 'none'
   },
   '.mt-syntax': { color: 'var(--editorColor40)' },
   '.mt-comment': { color: 'var(--editorColor40)', fontStyle: 'italic' },

@@ -5,7 +5,7 @@ import {
   oneDarkThemes,
   railscastsThemes
 } from '../config'
-import { dark, graphite, materialDark, oneDark, siennaDark, ulysses } from './themeColor'
+import { dark, graphite, materialDark, oneDark, siennaDark, siennaLight, ulysses } from './themeColor'
 
 const patchTheme = (css) => {
   return `@media not print {\n${css}\n}`
@@ -34,6 +34,9 @@ export const addThemeStyle = (theme) => {
       break
     case 'sienna-dark':
       themeStyleEle.innerHTML = patchTheme(siennaDark())
+      break
+    case 'sienna-light':
+      themeStyleEle.innerHTML = patchTheme(siennaLight())
       break
     case 'ulysses':
       themeStyleEle.innerHTML = patchTheme(ulysses())

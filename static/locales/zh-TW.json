@@ -144,7 +144,8 @@
       "materialDark": "Material 深色",
       "oneDark": "One Dark",
       "ulyssesLight": "Ulysses 淺色",
-      "siennaDark": "Sienna Dark"
+      "siennaDark": "Sienna Dark",
+      "siennaLight": "Sienna Light"
     }
   },
   "contextMenu": {

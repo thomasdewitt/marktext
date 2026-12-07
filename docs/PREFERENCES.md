@@ -45,7 +45,7 @@ Preferences can be controlled and modified in the settings window or via the `pr
 
 | Key   | Type   | Default | Description                                                           |
 | ----- | ------ | ------- | --------------------------------------------------------------------- |
-| theme | String | light   | `dark`, `graphite`, `material-dark`, `one-dark`, `sienna-dark`, `light` or `ulysses` |
+| theme | String | light   | `dark`, `graphite`, `material-dark`, `one-dark`, `sienna-dark`, `sienna-light`, `light` or `ulysses` |
 
 #### Editable via file
 
