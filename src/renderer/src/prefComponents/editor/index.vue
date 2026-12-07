@@ -102,11 +102,6 @@
           :options="defaultEncodingOptions"
           :on-change="(value) => onSelectChange('defaultEncoding', value)"
         ></cur-select>
-        <bool
-          :description="t('preferences.editor.fileRepresentation.autoDetectEncoding')"
-          :bool="autoGuessEncoding"
-          :on-change="(value) => onSelectChange('autoGuessEncoding', value)"
-        ></bool>
       </template>
     </compound>
   </div>
@@ -144,8 +139,7 @@ const {
   codeFontSize,
   codeFontFamily,
   editorLineWidth,
-  defaultEncoding,
-  autoGuessEncoding
+  defaultEncoding
 } = storeToRefs(preferenceStore)
 
 const onSelectChange = (type, value) => {

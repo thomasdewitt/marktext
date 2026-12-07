@@ -341,7 +341,6 @@
         "autoPairMarkdownSyntax": "Markdown構文の自動補完",
         "endOfLine": "各行の末尾で使用される改行文字。デフォルト値はdefaultで、オペレーティングシステムのデフォルトの改行文字を選択します",
         "defaultEncoding": "デフォルトのファイルエンコーディング",
-        "autoGuessEncoding": "ファイルを開くときにファイルエンコーディングを自動的に推測しようとする",
         "tabSize": "タブをx個のスペースに置き換える",
         "superSubScript": "Pandocのmarkdown拡張上付き文字と下付き文字を有効にする",
         "footnote": "Pandocのmarkdown拡張脚注を有効にする",
@@ -439,7 +438,6 @@
         "tabWidth": "タブ幅",
         "lineSeparator": "行区切り文字",
         "defaultEncoding": "デフォルトエンコーディング",
-        "autoDetectEncoding": "エンコーディングを自動検出",
         "endOfLine": {
           "default": "デフォルト",
           "crlf": "CRLF (Windows)",

@@ -341,7 +341,6 @@
         "autoPairMarkdownSyntax": "自動完成 Markdown 語法",
         "endOfLine": "每行結尾使用的換行字元。預設值為 default，會選擇您作業系統的預設換行字元",
         "defaultEncoding": "預設檔案編碼",
-        "autoGuessEncoding": "開啟檔案時嘗試自動猜測檔案編碼",
         "tabSize": "用 x 個空格替換製表符",
         "superSubScript": "啟用 Pandoc 的 Markdown 擴充功能上標和下標",
         "footnote": "啟用 Pandoc 的 Markdown 擴充功能腳註",
@@ -439,7 +438,6 @@
         "tabWidth": "Tab 寬度",
         "lineSeparator": "行分隔符",
         "defaultEncoding": "預設編碼",
-        "autoDetectEncoding": "自動偵測編碼",
         "endOfLine": {
           "default": "預設",
           "crlf": "CRLF（Windows）",

@@ -84,16 +84,15 @@ export const encodeDocument = (content, options) => {
  *
  * @param {string} pathname The path to the markdown file.
  * @param {string} preferredEol The preferred EOL.
- * @param {boolean} autoGuessEncoding Whether we should try to auto guess encoding.
  * @returns {IMarkdownDocumentRaw} Returns a raw markdown document.
  */
-export const loadMarkdownFile = async (pathname, preferredEol, autoGuessEncoding = true) => {
+export const loadMarkdownFile = async (pathname, preferredEol) => {
   // TODO: Use streams to not buffer the file multiple times and only guess
   //       encoding on the first 256/512 bytes.
 
   let buffer = await fsPromises.readFile(path.resolve(pathname))
 
-  const encoding = guessEncoding(buffer, autoGuessEncoding)
+  const encoding = guessEncoding(buffer)
   const supported = iconv.encodingExists(encoding.encoding)
   if (!supported) {
     throw new Error(`"${encoding.encoding}" encoding is not supported.`)

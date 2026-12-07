@@ -401,7 +401,6 @@
         "autoPairMarkdownSyntax": "Autocomplete markdown syntax",
         "endOfLine": "The newline character used at the end of each line. The default value is default, which selects your operating system's default newline character",
         "defaultEncoding": "The default file encoding",
-        "autoGuessEncoding": "Try to automatically guess the file encoding when opening files",
         "tabSize": "Replace the tab with x spaces",
         "superSubScript": "Enable pandoc's markdown extension superscript and subscript",
         "footnote": "Enable pandoc's markdown extension footnote",
@@ -499,7 +498,6 @@
         "tabWidth": "Tab width",
         "lineSeparator": "Line separator",
         "defaultEncoding": "Default encoding",
-        "autoDetectEncoding": "Auto detect encoding",
         "endOfLine": {
           "default": "Default",
           "crlf": "CRLF(Windows)",

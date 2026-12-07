@@ -31,7 +31,6 @@ Preferences can be controlled and modified in the settings window or via the `pr
 | codeFontSize                       | Number  | 14                 | Font size on code block, the range is 12 ~ 28                                                                                                                                  |
 | codeFontFamily                     | String  | `DejaVu Sans Mono` | Code font family                                                                                                                                                               |
 | defaultEncoding                    | String  | `utf8`             | The default file encoding                                                                                                                                                      |
-| autoGuessEncoding                  | Boolean | true               | Try to automatically guess the file encoding when opening files                                                                                                                |
 
 #### Markdown
 

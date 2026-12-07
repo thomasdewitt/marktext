@@ -341,7 +341,6 @@
         "autoPairMarkdownSyntax": "Complétion automatique de la syntaxe markdown",
         "endOfLine": "Le caractère de nouvelle ligne utilisé à la fin de chaque ligne. La valeur par défaut est default, qui sélectionne le caractère de nouvelle ligne par défaut de votre système d'exploitation",
         "defaultEncoding": "L'encodage de fichier par défaut",
-        "autoGuessEncoding": "Essayer de deviner automatiquement l'encodage du fichier lors de l'ouverture des fichiers",
         "tabSize": "Remplacer la tabulation par x espaces",
         "superSubScript": "Activer l'extension markdown de pandoc pour exposant et indice",
         "footnote": "Activer l'extension markdown de pandoc pour note de bas de page",
@@ -439,7 +438,6 @@
         "tabWidth": "Largeur de tabulation",
         "lineSeparator": "Séparateur de ligne",
         "defaultEncoding": "Encodage par défaut",
-        "autoDetectEncoding": "Détection automatique de l'encodage",
         "endOfLine": {
           "default": "Par défaut",
           "crlf": "CRLF (Windows)",
