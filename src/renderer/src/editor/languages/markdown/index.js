@@ -8,11 +8,12 @@
 // display math, tables, HTML blocks and front matter are source lines.
 // (decorations.js, images.js)
 //
-// Editing: Enter continues a list, task list or quote, and on an empty item
-// ends it; Backspace just after an item's marker removes the marker (the text
-// stays in the item above); Tab and Shift-Tab indent and outdent list items
-// (lists.js). The formatting and paragraph commands for the menus are in
-// commands.js.
+// Editing: Enter starts a new paragraph, and Shift+Enter breaks the line
+// (enter.js); in a list, task list or quote Enter continues it, and on an
+// empty item ends it; Backspace just after an item's marker removes the marker
+// (the text stays in the item above); Tab and Shift-Tab indent and outdent
+// list items (lists.js). The formatting and paragraph commands for the menus
+// are in commands.js.
 
 import { Prec } from '@codemirror/state'
 import { ViewPlugin, keymap } from '@codemirror/view'
@@ -21,7 +22,8 @@ import { deleteMarkupBackward } from '@codemirror/lang-markdown'
 import { markdownSyntax } from './syntax'
 import { decorations } from './decorations'
 import { documentPath, images } from './images'
-import { indentListItem, insertNewline, outdentListItem } from './lists'
+import { indentListItem, outdentListItem } from './lists'
+import { insertNewline, insertSoftBreak } from './enter'
 import { visibleDecorations } from '../decorationSet'
 
 export { decorations } from './decorations'
@@ -53,6 +55,7 @@ const markdownView = ViewPlugin.fromClass(
 const markdownKeys = Prec.high(
   keymap.of([
     { key: 'Enter', run: insertNewline },
+    { key: 'Shift-Enter', run: insertSoftBreak },
     { key: 'Backspace', run: deleteMarkupBackward },
     { key: 'Tab', run: indentListItem },
     { key: 'Shift-Tab', run: outdentListItem }
