@@ -63,9 +63,14 @@ describe('Markdown layer: Enter', () => {
     expect(enter('```\nco|de\n```')).toBeNull()
     expect(enter('$$\nx|\n$$')).toBeNull()
     expect(enter('| a | b |\n| --- | --- |\n| c| | d |')).toBeNull()
-    expect(enter('<div>\nx|\n</div>')).toBeNull()
     expect(enter('---\ntitle: x|\n---\n')).toBeNull()
     expect(enter('Title|\n=====')).toBeNull()
+  })
+
+  it('starts a new paragraph after HTML, which is edited as paragraphs of its source, as in Muya', () => {
+    expect(enter('<div>|')).toBe('<div>\n\n|')
+    expect(enter('<iframe src="a.html"></iframe>|\nnext')).toBe('<iframe src="a.html"></iframe>\n\n|\nnext')
+    expect(enter('<div>\n|')).toBe('<div>\n\n|')
   })
 
   it('breaks each of several carets', () => {

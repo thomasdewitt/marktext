@@ -12,7 +12,7 @@ after(() => t?.close())
 
 // Type `text` into an empty document and return the markdown it becomes.
 const typed = async (text) => {
-  await t.openDocument('\n')
+  await t.openDocument('')
   await t.editor().click()
   await t.win.keyboard.type(text, { delay: 10 })
   return (await t.markdown()).replace(/\n+$/, '')

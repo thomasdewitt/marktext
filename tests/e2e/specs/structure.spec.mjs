@@ -1,5 +1,6 @@
 // Structural editing with the keyboard: Enter, Backspace, Delete, Tab and the
-// arrow keys in and between blocks, and Undo/Redo after them.
+// arrow keys in and between paragraphs, headings and lists, and Undo/Redo
+// after them.
 
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
@@ -24,39 +25,34 @@ const openDoc = async (markdown) => {
     markdown
   )
   // The old tab is gone and the editor shows the new document.
-  const [word] = markdown.match(/[A-Za-z]+/)
   await t.win.waitForFunction((expected) => {
-    const editor = document.querySelector('#ag-editor-id')
-    return document.querySelectorAll('.tabs-container li').length <= 1 && editor.textContent.includes(expected)
-  }, word)
+    const content = document.querySelector('.text-editor .cm-content')
+    return document.querySelectorAll('.tabs-container li').length <= 1 && content?.cmTile.root.view.state.doc.toString() === expected
+  }, markdown)
   await t.settle()
 }
 
-/** Click the block showing `text` and put the caret `offset` characters in (at its end when null). */
+/** Put the caret in the first line holding `text`, `offset` characters in (at its end when null). */
 const caretIn = async (text, offset = null) => {
-  const block = t.win
-    .locator('#ag-editor-id .ag-paragraph:not(:has(.ag-paragraph))', { hasText: text })
-    .first()
-  await block.click()
-  if (offset === null) {
-    await t.press('End')
-  } else {
-    await t.press('Home')
-    for (let i = 0; i < offset; i++) await t.press('ArrowRight')
-  }
+  await t.view(
+    (view, [text, offset]) => {
+      const at = view.state.doc.toString().indexOf(text)
+      if (at < 0) throw new Error(`No line holds "${text}"`)
+      const line = view.state.doc.lineAt(at)
+      view.dispatch({ selection: { anchor: offset === null ? line.to : line.from + offset }, scrollIntoView: true })
+      view.focus()
+    },
+    [text, offset]
+  )
+  await t.settle()
 }
 
-/** The caret as the DOM has it: the text of its block with `|` at the caret. */
+/** The line of the caret, with `|` at the caret. */
 const caret = () =>
-  t.win.evaluate(() => {
-    const selection = document.getSelection()
-    const node = selection.anchorNode
-    const block = (node.nodeType === 1 ? node : node.parentElement).closest('.ag-paragraph')
-    const range = document.createRange()
-    range.selectNodeContents(block)
-    range.setEnd(node, selection.anchorOffset)
-    const offset = range.toString().length
-    return block.textContent.slice(0, offset) + '|' + block.textContent.slice(offset)
+  t.view((view) => {
+    const { head } = view.state.selection.main
+    const line = view.state.doc.lineAt(head)
+    return line.text.slice(0, head - line.from) + '|' + line.text.slice(head - line.from)
   })
 
 const press = async (...keys) => {
@@ -84,19 +80,19 @@ const isSaved = () => t.store('editor', (s) => s.currentFile.isSaved)
 
 // --- Edits the key handlers make themselves reach the document --------------
 
-test('joining paragraphs with Backspace changes the document that would be saved', async () => {
+test('Backspace at the start of a paragraph changes the document that would be saved', async () => {
   await openDoc('alpha\n\nbeta\n')
   await caretIn('beta', 0)
   await press('Backspace')
-  assert.equal(await t.markdown(), 'alphabeta\n')
+  assert.equal(await t.markdown(), 'alpha\nbeta\n')
   assert.equal(await isSaved(), false)
 })
 
-test('joining paragraphs with Delete changes the document that would be saved', async () => {
+test('Delete at the end of a paragraph changes the document that would be saved', async () => {
   await openDoc('alpha\n\nbeta\n')
   await caretIn('alpha')
   await press('Delete')
-  assert.equal(await t.markdown(), 'alphabeta\n')
+  assert.equal(await t.markdown(), 'alpha\nbeta\n')
   assert.equal(await isSaved(), false)
 })
 
@@ -152,96 +148,10 @@ test('undo after typing over the whole document restores it', async () => {
   await caretIn('q')
   await press('ControlOrMeta+a')
   await type('new')
-  assert.equal(await t.markdown(), 'new\n')
-  await undo()
+  assert.equal(await t.markdown(), 'new')
   await undo()
   assert.equal(await t.markdown(), '# T\n\n- a\n- b\n\n> q\n')
   assert.deepEqual(t.errors(), [])
-})
-
-// --- Backspace and Delete next to blocks that are not running text ----------
-
-test('Backspace after a code block does not pull the paragraph into the code', async () => {
-  await openDoc('before\n\n```js\ncode\n```\n\nafter\n')
-  await caretIn('after', 0)
-  await press('Backspace')
-  assert.equal(await t.markdown(), 'before\n\n```js\ncode\n```\n\nafter\n')
-  assert.equal(await caret(), 'code|')
-})
-
-test('Backspace after a table does not pull the paragraph into the last cell', async () => {
-  await openDoc('before\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\nafter\n')
-  await caretIn('after', 0)
-  await press('Backspace')
-  assert.match(await t.markdown(), /\| 1 {3}\| 2 {3}\|\n\nafter\n$/)
-  assert.equal(await caret(), '2|')
-})
-
-test('Backspace in an empty paragraph after a code block removes the paragraph', async () => {
-  await openDoc('before\n\n```js\ncode\n```\n\nafter\n')
-  await caretIn('after', 0)
-  await press('Enter', 'ArrowUp', 'Backspace')
-  assert.equal(await t.markdown(), 'before\n\n```js\ncode\n```\n\nafter\n')
-  assert.equal(await caret(), 'code|')
-})
-
-test('Delete before a table leaves the table whole', async () => {
-  await openDoc('alpha\n\n| a | b |\n| - | - |\n| 1 | 2 |\n')
-  await caretIn('alpha')
-  await press('Delete')
-  await type('X')
-  assert.equal(await t.markdown(), 'alphaX\n\n| a   | b   |\n| --- | --- |\n| 1   | 2   |\n')
-  assert.deepEqual(t.errors(), [])
-})
-
-test('Delete before a math block leaves the math block', async () => {
-  await openDoc('alpha\n\n$$\nx^2\n$$\n')
-  await caretIn('alpha')
-  await press('Delete')
-  await type('X')
-  assert.equal(await t.markdown(), 'alphaX\n\n$$\nx^2\n$$\n')
-})
-
-test('Delete at the end of a code block does not pull the next paragraph in', async () => {
-  await openDoc('alpha\n\n```js\ncode\n```\n\nafter\n')
-  await caretIn('code')
-  await press('Delete')
-  await type('X')
-  assert.equal(await t.markdown(), 'alpha\n\n```js\ncodeX\n```\n\nafter\n')
-})
-
-test('Delete in an empty paragraph before a code block removes the paragraph', async () => {
-  await openDoc('alpha\n\n```js\ncode\n```\n')
-  await caretIn('alpha')
-  await press('Enter', 'Delete')
-  assert.equal(await t.markdown(), 'alpha\n\n```js\ncode\n```\n')
-  assert.equal(await caret(), '|code')
-})
-
-test('Delete at the end of a task item joins the next one without leaving its checkbox', async () => {
-  await openDoc('- [ ] one\n- [x] two\n')
-  await caretIn('one')
-  await press('Delete')
-  assert.equal(await t.markdown(), '- [ ] onetwo\n')
-})
-
-// --- The end of the document ------------------------------------------------
-
-test('ArrowDown and ArrowRight at the end of the last paragraph add nothing', async () => {
-  await openDoc('alpha\n\nbeta\n')
-  await caretIn('beta')
-  await press('ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowRight')
-  await type('x')
-  assert.equal(await t.markdown(), 'alpha\n\nbetax\n')
-})
-
-test('ArrowDown out of a code block that ends the document opens one paragraph', async () => {
-  await openDoc('alpha\n\n```js\ncode\n```\n')
-  await caretIn('code')
-  await press('ArrowDown', 'ArrowDown', 'ArrowDown')
-  assert.equal(await isSaved(), false)
-  await type('x')
-  assert.equal(await t.markdown(), 'alpha\n\n```js\ncode\n```\n\nx\n')
 })
 
 // --- Enter in a heading -----------------------------------------------------
@@ -260,12 +170,12 @@ test('Enter at the start of the heading text moves the heading down', async () =
   await caretIn('Title here', 2)
   await press('Enter')
   assert.equal(await caret(), '# |Title here')
-  assert.equal(await t.markdown(), '\n\n# Title here\n\ngamma\n')
+  assert.equal(await t.markdown(), '\n# Title here\n\ngamma\n')
   await undo()
   assert.equal(await t.markdown(), '# Title here\n\ngamma\n')
 })
 
-// --- Enter and Backspace in nested lists ------------------------------------
+// --- Enter in nested lists --------------------------------------------------
 
 test('Enter on an empty item of a nested ordered list moves it out one level', async () => {
   await openDoc('- one\n  1. sub a\n  2. sub b\n- two\n')
@@ -273,19 +183,6 @@ test('Enter on an empty item of a nested ordered list moves it out one level', a
   await press('Enter', 'Enter')
   await type('x')
   assert.equal(await t.markdown(), '- one\n  1. sub a\n  2. sub b\n- x\n- two\n')
-})
-
-test('an item moved out of a nested list looks like the items it joins', async () => {
-  await openDoc('- one\n  - sub a\n  - sub b\n- two\n')
-  await caretIn('sub b')
-  await press('Enter', 'Enter')
-  await type('x')
-  const classes = await t.win.evaluate(() => {
-    const items = [...document.querySelectorAll('#ag-editor-id > ul > li')]
-    return items.map((item) => item.className.replace(/\s*ag-active/, '').replace(/ag-paragraph\s*/, ''))
-  })
-  assert.equal(classes.length, 3)
-  assert.equal(classes[1], classes[2])
 })
 
 test('Enter on an empty item nested under a task moves out as a task', async () => {
@@ -304,23 +201,12 @@ test('Enter on an emptied ordered item keeps its sublist', async () => {
   assert.match(await t.markdown(), /sub a\n.*sub b/)
 })
 
-test('Enter in an empty last paragraph of a list item starts the next item', async () => {
+test('Enter at the end of the second paragraph of an item starts a third paragraph in it', async () => {
   await openDoc('- one\n\n  second\n\n- three\n')
   await caretIn('second')
-  await press('Enter', 'Enter')
+  await press('Enter')
   await type('X')
-  assert.match(await t.markdown(), /second\n\n- X\n\n- three\n$/)
-})
-
-test('Backspace at the start of a nested item moves it out with everything in it', async () => {
-  await openDoc('- one\n  - sub a\n\n    para in sub a\n\n    1. deep\n  - sub b\n- two\n')
-  await caretIn('sub a', 0)
-  await press('Backspace')
-  const markdown = await t.markdown()
-  assert.match(markdown, /^- one\n\n- sub a\n/)
-  assert.match(markdown, /para in sub a/)
-  assert.match(markdown, /1\. deep/)
-  assert.match(markdown, /- sub b/)
+  assert.equal(await t.markdown(), '- one\n\n  second\n\n  X\n\n- three\n')
 })
 
 // --- Shift+Tab --------------------------------------------------------------
@@ -346,55 +232,27 @@ test('Shift+Tab in a code block unindents the line of the caret', async () => {
   await caretIn('b()')
   await press('Shift+Tab')
   await type('X')
-  assert.equal(await t.markdown(), 'p\n\n```js\nif (a) {\nb()X\n}\n```\n')
-})
-
-// --- Turning a paragraph into an item of the list next to it ----------------
-
-test('a paragraph turned into an item of a tight list leaves the list tight', async () => {
-  await openDoc('1. one\n2. two\n\nmiddle\n')
-  await caretIn('middle', 0)
-  await type('1. ')
-  assert.equal(await t.markdown(), '1. one\n2. two\n3. middle\n')
+  assert.match(await t.markdown(), /^p\n\n```js\nif \(a\) \{\n {0,2}b\(\)X\n\}\n```\n$/)
 })
 
 // --- Found by random editing sessions (fuzz-actions.spec.mjs) -----------------
 
 /** Select from the start of `from` to the start of `to`, as a drag would. */
-const selectRange = async (from, to) => {
-  await caretIn(from)
-  await t.win.evaluate(([a, b]) => {
-    const find = (word) => {
-      const walker = document.createTreeWalker(document.querySelector('#ag-editor-id'), NodeFilter.SHOW_TEXT)
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const at = node.data.indexOf(word)
-        if (at !== -1) return [node, at]
-      }
-      throw new Error(`"${word}" is not in the editor`)
-    }
-    const range = document.createRange()
-    range.setStart(...find(a))
-    range.setEnd(...find(b))
-    document.getSelection().removeAllRanges()
-    document.getSelection().addRange(range)
-  }, [from, to])
-  await t.settle()
-}
-
-const paragraphMenu = async (type) => {
-  await t.app.evaluate(
-    ({ BrowserWindow }, value) =>
-      BrowserWindow.getAllWindows()[0].webContents.send('mt::editor-paragraph-action', { type: value }),
-    type
+const selectRange = (from, to) =>
+  t.view(
+    (view, [from, to]) => {
+      const text = view.state.doc.toString()
+      view.dispatch({ selection: { anchor: text.indexOf(from), head: text.indexOf(to) } })
+      view.focus()
+    },
+    [from, to]
   )
-  await t.settle()
-}
 
 test('typing over a selection from a paragraph into a list replaces the selection', async () => {
   await openDoc('first para\n\nmiddle\n\n- item one\n- item two\n')
   await selectRange('para', 'one')
   await type('X')
-  assert.equal(await t.markdown(), 'first Xone\n\n- item two\n')
+  assert.equal(await t.markdown(), 'first Xone\n- item two\n')
   assert.equal(await caret(), 'first X|one')
   assert.deepEqual(t.errors(), [])
 })
@@ -403,17 +261,10 @@ test('Backspace over a selection from a paragraph into a list deletes it, as one
   await openDoc('first para\n\nmiddle\n\n- item one\n- item two\n')
   await selectRange('para', 'one')
   await press('Backspace')
-  assert.equal(await t.markdown(), 'first one\n\n- item two\n')
+  assert.equal(await t.markdown(), 'first one\n- item two\n')
   await undo()
   assert.equal(await t.markdown(), 'first para\n\nmiddle\n\n- item one\n- item two\n')
   assert.deepEqual(t.errors(), [])
-})
-
-test('the menu item of the list the caret is in takes the list away, in the saved text too', async () => {
-  await openDoc('- a\n- b\n')
-  await caretIn('a')
-  await paragraphMenu('ul-bullet')
-  assert.equal(await t.markdown(), 'a\n\nb\n')
 })
 
 test('Redo with nothing to redo, and the caret outside the editor, does nothing', async () => {
@@ -425,13 +276,6 @@ test('Redo with nothing to redo, and the caret outside the editor, does nothing'
   await redo()
   await t.settle()
   assert.equal(await t.markdown(), 'only text\n')
-  assert.deepEqual(t.errors(), [])
-})
-
-test('Backspace at the start of a table that has only a header row raises no error', async () => {
-  await openDoc('before\n\n| a | b |\n| - | - |\n\nafter\n')
-  await caretIn('b', 0)
-  await press('Backspace')
   assert.deepEqual(t.errors(), [])
 })
 

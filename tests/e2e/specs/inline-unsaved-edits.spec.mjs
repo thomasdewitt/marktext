@@ -1,4 +1,4 @@
-// Edits that are not typed (a format command, cut, replace) have to reach the document the
+// Edits that are not typed (a format shortcut or menu item, cut, replace) have to reach the document the
 // app saves: it used to keep the old markdown and show the tab as saved until the next
 // keystroke or click, so Ctrl+B, Ctrl+S, close lost the change.
 
@@ -25,10 +25,10 @@ test('a format shortcut changes the markdown and marks the file unsaved', async 
   assert.equal(await t.isSaved(), false)
 })
 
-test('a click in the format toolbar changes the markdown', async () => {
+test('Format > Italic in the menu changes the markdown and marks the file unsaved', async () => {
   await t.openDocument(DOCUMENT)
   await t.selectWord('quick')
-  await t.win.locator('.ag-float-wrapper[data-popper-placement] .ag-format-picker li.em').click()
+  await t.menu('emphasisMenuItem')
 
   assert.equal(await t.markdown(), 'The *quick* brown fox.\n\nA cat and another cat.\n')
   assert.equal(await t.isSaved(), false)

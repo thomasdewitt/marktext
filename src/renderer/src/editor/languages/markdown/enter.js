@@ -2,7 +2,8 @@
 // Shift+Enter breaks the line inside the paragraph.
 //
 // In a list or a quote, Enter continues it (lists.js). In a paragraph or a #
-// heading it writes a blank line, so what follows is a paragraph of its own,
+// heading, and in HTML, which the editor edits as paragraphs of its source
+// (as Muya did), it writes a blank line, so what follows is a paragraph of its own,
 // in the export as on screen; in the middle of a heading the rest of the line
 // becomes a heading of the same level. With nothing before the caret on its
 // line (a blank line, or the start of a block's first line) it adds one line
@@ -24,7 +25,6 @@ const SOURCE = new Set([
   'DisplayMath',
   'FrontMatter',
   'Table',
-  'HTMLBlock',
   'CommentBlock',
   'ProcessingInstructionBlock',
   'LinkReference',
@@ -33,12 +33,12 @@ const SOURCE = new Set([
   'HorizontalRule'
 ])
 
-/** The paragraph or # heading holding `line`, 'source' in a block of source, or null on a blank line. */
+/** The paragraph, HTML or # heading holding `line`, 'source' in a block of source, or null on a blank line. */
 const blockOfLine = (state, tree, line) => {
   const first = line.from + /^[ \t]*/.exec(line.text)[0].length
   for (let node = tree.resolveInner(first, 1); node; node = node.parent) {
     if (SOURCE.has(node.name)) return 'source'
-    if (node.name === 'Paragraph' || HEADINGS.has(node.name)) return node
+    if (node.name === 'Paragraph' || node.name === 'HTMLBlock' || HEADINGS.has(node.name)) return node
   }
   return line.text.trim() === '' ? null : 'source'
 }
