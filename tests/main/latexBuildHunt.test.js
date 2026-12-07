@@ -50,9 +50,10 @@ describe.skipIf(!hasTex)('the LaTeX build, cases from a review', () => {
     await fs.rm(work, { recursive: true, force: true })
   })
 
-  // TeX processes running on files under `dir`.
+  // TeX processes running on files under `dir`. pgrep lists command lines
+  // with -a on Linux and -l on macOS (where -a means something else).
   const texRunningIn = (dir) =>
-    spawnSync('pgrep', ['-af', dir], { encoding: 'utf8' })
+    spawnSync('pgrep', [process.platform === 'darwin' ? '-lf' : '-af', dir], { encoding: 'utf8' })
       .stdout.split('\n')
       .filter((line) => /pdftex|pdflatex/.test(line))
   const waitFor = async (check, ms) => {
@@ -183,7 +184,8 @@ describe.skipIf(!hasTex)('the LaTeX build, cases from a review', () => {
       const where = spawnSync('which', [program], { encoding: 'utf8' }).stdout.trim()
       await fs.symlink(where, path.join(bin, program))
     }
-    const partial = new LatexBuilder({ cache: path.join(work, 'cache-no-engine'), env: { PATH: bin, HOME: home } })
+    // As on Linux: on macOS the builder adds TeX's usual homes to PATH, which would find pdflatex.
+    const partial = new LatexBuilder({ cache: path.join(work, 'cache-no-engine'), env: { PATH: bin, HOME: home }, platform: 'linux' })
     const dir = await folder('no-engine', { 'main.tex': '\\documentclass{article}\n\\begin{document}\nHi.\n\\end{document}\n' })
     const result = await partial.build(path.join(dir, 'main.tex'))
     expect(result.ok).toBe(false)
