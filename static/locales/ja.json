@@ -411,7 +411,6 @@
         "theme": "MarkTextで使用するテーマを選択",
         "autoSwitchTheme": "システムに応じてアプリケーションテーマを自動調整",
         "customCss": "現在のテーマに適用するカスタムCSS",
-        "sideBarVisibility": "サイドバーが表示されているかどうか",
         "tabBarVisibility": "タブが表示されているかどうか",
         "sourceCodeModeEnabled": "ソースコードモードがデフォルトで有効かどうか",
         "searchExclusions": "検索から除外するglobパターンのリスト",

@@ -469,7 +469,6 @@
         "theme": "Select the theme used in MarkText",
         "autoSwitchTheme": "Automatically adjust application theme according system",
         "customCss": "Custom CSS to apply to the current theme",
-        "sideBarVisibility": "Whether the side bar is visible",
         "tabBarVisibility": "Whether the tabs are shown",
         "sourceCodeModeEnabled": "Whether the source-code mode is enabled by default",
         "searchExclusions": "List of glob patterns to exclude from search",

@@ -331,6 +331,31 @@ export const startApp = async ({
         view.focus()
       }, text),
 
+    /**
+     * How far below the top of the editor's visible area the heading named
+     * `text` is, in pixels, or null when the document has no such heading.
+     * (A heading far from the screen has no element to measure: the editor
+     * draws only the lines near what is shown.)
+     */
+    headingOffset: (text) =>
+      api.view((view, text) => {
+        const { doc } = view.state
+        for (let number = 1; number <= doc.lines; number++) {
+          const line = doc.line(number)
+          const heading = /^ {0,3}#{1,6}\s+(.*?)\s*$/.exec(line.text)
+          if (!heading || heading[1] !== text) continue
+          return view.lineBlockAt(line.from).top + view.documentTop - view.scrollDOM.getBoundingClientRect().top
+        }
+        return null
+      }, text),
+
+    /** The text of the heading the caret is in, or null. */
+    caretHeading: () =>
+      api.view((view) => {
+        const heading = /^ {0,3}#{1,6}\s+(.*?)\s*$/.exec(view.state.doc.lineAt(view.state.selection.main.head).text)
+        return heading ? heading[1] : null
+      }),
+
     type: (text, options) => win.keyboard.type(text, options),
     press: (key) => win.keyboard.press(key),
 

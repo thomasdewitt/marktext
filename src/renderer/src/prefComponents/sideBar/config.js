@@ -43,7 +43,6 @@ export const getCategory = () => [
 // Settings shown on no preference page, so not offered by the search.
 const UNLISTED = new Set([
   'customCss',
-  'sideBarVisibility',
   'tabBarVisibility',
   'sourceCodeModeEnabled',
   'searchExclusions',

@@ -411,7 +411,6 @@
         "theme": "選擇 MarkText 中使用的主題",
         "autoSwitchTheme": "根據系統自動調整應用程式主題",
         "customCss": "套用到當前主題的自訂 CSS",
-        "sideBarVisibility": "側邊欄是否可見",
         "tabBarVisibility": "是否顯示標籤頁",
         "sourceCodeModeEnabled": "是否預設啟用原始碼模式",
         "searchExclusions": "要從搜尋中排除的 glob 模式清單",

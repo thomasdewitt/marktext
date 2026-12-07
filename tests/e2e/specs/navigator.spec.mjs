@@ -12,14 +12,7 @@ let win
 const rowLabels = () => win.locator('.nav-row .label').allTextContents()
 const row = (kind, text) => win.locator(`.nav-row.${kind}`, { hasText: text }).first()
 // Distance from the top of the editor's scroll area to a heading.
-const headingOffset = (text) =>
-  win.evaluate((text) => {
-    const container = document.querySelector('.editor-component')
-    const heading = [...document.querySelectorAll('#ag-editor-id > :is(h1,h2,h3,h4,h5,h6)')].find(
-      (el) => el.textContent.includes(text)
-    )
-    return heading.getBoundingClientRect().top - container.getBoundingClientRect().top
-  }, text)
+const headingOffset = (text) => t.headingOffset(text)
 
 before(async () => {
   t = await startApp({ open: ['kitchen-sink.md'] })
@@ -50,13 +43,7 @@ test('there is one sidebar pane for files and headings, not two', async () => {
 })
 
 // The heading the caret is in, or null.
-const caretHeading = () =>
-  win.evaluate(() => {
-    const { anchorNode } = document.getSelection()
-    const element = anchorNode && (anchorNode.nodeType === 1 ? anchorNode : anchorNode.parentElement)
-    const heading = element && element.closest('h1,h2,h3,h4,h5,h6')
-    return heading ? heading.textContent.replace(/^#+\s*/, '') : null
-  })
+const caretHeading = () => t.caretHeading()
 const isInView = (text) => row('heading', text).evaluate((el) => el.classList.contains('in-view'))
 
 test('clicking a heading scrolls the editor to it, puts the caret there and marks it in view', async () => {
@@ -86,12 +73,12 @@ test('folding the heading in view moves the mark to the heading above it that st
 })
 
 test('scrolling the editor moves the in-view mark to the section on screen', async () => {
-  await win.locator('.editor-component').evaluate((el) => (el.scrollTop = 0))
+  await win.locator('.text-editor .cm-scroller').evaluate((el) => (el.scrollTop = 0))
   await until(() => isInView('Kitchen sink'), 'first heading marked after scrolling to the top')
 })
 
 test('folding a heading hides its sub-headings without moving the editor', async () => {
-  const scrollTop = () => win.locator('.editor-component').evaluate((el) => el.scrollTop)
+  const scrollTop = () => win.locator('.text-editor .cm-scroller').evaluate((el) => el.scrollTop)
   const before = await scrollTop()
   await row('heading', 'Math').locator('.twisty').click()
   assert.ok(!(await rowLabels()).includes('Deep heading'))
@@ -161,7 +148,7 @@ test('the + button creates a file next to the current one and opens it', async (
   assert.ok((await rowLabels()).includes('fresh note'))
   // The new tab takes the keyboard focus; let that settle before the next test types.
   await until(
-    () => win.evaluate(() => !!document.activeElement?.closest('.editor-component')),
+    () => win.evaluate(() => !!document.activeElement?.closest('.text-editor')),
     'editor focused on the new file'
   )
   await t.settle()

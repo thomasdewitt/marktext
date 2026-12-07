@@ -32,7 +32,7 @@ const search = async (query) => {
 const clickFirstHit = async () => {
   await win.locator('.search-result-item .matches li').first().click()
   await until(
-    () => win.evaluate(() => !!document.activeElement?.closest('.editor-component')),
+    () => win.evaluate(() => !!document.activeElement?.closest('.text-editor')),
     'editor focused after clicking a hit'
   )
   await t.settle()
@@ -67,8 +67,6 @@ test('the result line counts in the singular and the plural', async () => {
 })
 
 test('a hit in another open tab switches to it with the match selected', async () => {
-  // The editor re-wrote this file's lists on opening, so the hit's line
-  // number on disk is not its line in the tab.
   await search('blockquote')
   await clickFirstHit()
   await until(async () => (await currentFilename()) === 'kitchen-sink.md', 'tab switched')
@@ -86,11 +84,9 @@ test('a hit at the very start of a heading keeps the heading a heading', async (
   await search('Deep heading')
   await clickFirstHit()
   await until(async () => (await selectedText()) === 'Deep heading', 'match selected')
-  const tag = await win.evaluate(() => {
-    const { anchorNode } = document.getSelection()
-    return anchorNode.parentElement.closest('h1,h2,h3,h4,h5,h6,p')?.tagName
-  })
-  assert.equal(tag, 'H3')
+  assert.equal(await t.caretHeading(), 'Deep heading')
+  assert.equal(await t.view((view) => view.state.doc.lineAt(view.state.selection.main.head).text), '### Deep heading')
+  assert.ok(await win.locator('.text-editor .cm-line .mt-h3', { hasText: 'Deep heading' }).count(), 'and is drawn as one')
 })
 
 test('no renderer errors', () => {

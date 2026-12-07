@@ -6,7 +6,7 @@
 import bus from '@/bus'
 import { useEditorStore } from '@/store/editor'
 
-// The one jump waiting: { pathname, position, flash }. A newer one replaces it.
+// The one jump waiting: { pathname, position, end, flash }. A newer one replaces it.
 let waiting = null
 
 const samePath = (a, b) => !!a && !!b && window.fileUtils.isSamePathSync(a, b)
@@ -18,11 +18,12 @@ const samePath = (a, b) => !!a && !!b && window.fileUtils.isSamePathSync(a, b)
  * @param {object} place
  * @param {string} place.pathname
  * @param {{line: number, column?: number}} place.position
+ * @param {{line: number, column?: number}} [place.end] Select from `position` to here (a search hit).
  * @param {false | 'line' | 'word'} [place.flash] What to tint for a moment (see the editor's `goTo`).
  */
-export const goToPlace = ({ pathname, position, flash = false }) => {
+export const goToPlace = ({ pathname, position, end = null, flash = false }) => {
   const store = useEditorStore()
-  waiting = { pathname, position, flash }
+  waiting = { pathname, position, end, flash }
   const tab = store.tabs.find((candidate) => samePath(candidate.pathname, pathname))
   if (!tab) {
     window.electron.ipcRenderer.send('mt::open-file', pathname, {})

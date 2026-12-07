@@ -68,7 +68,7 @@ test('the preference search finds a setting and opens its page', async () => {
 })
 
 test('the find bar counts the matches', async () => {
-  await win.locator('#ag-editor-id').click()
+  await t.editor().click()
   await fromMenu('mt::editor-edit-action', 'find')
   await win.locator('.search-bar input').first().pressSequentially('item')
   await until(async () => (await win.locator('.search-bar .search-result').textContent()).trim() === '1 / 3', 'match count shown')
@@ -78,7 +78,7 @@ test('the find bar counts the matches', async () => {
 })
 
 test('Replace opens with the search field focused, so typing does not go into the document', async () => {
-  await win.locator('#ag-editor-id').click()
+  await t.editor().click()
   const before = await t.markdown()
   await fromMenu('mt::editor-edit-action', 'replace')
   await until(() => win.evaluate(() => document.activeElement?.closest('.search-bar') !== null), 'search field focused')
@@ -100,7 +100,7 @@ test('many open tabs scroll in their strip instead of stretching the editor off 
   const layout = await win.evaluate(() => {
     const strip = document.querySelector('.scrollable-tabs').getBoundingClientRect()
     const active = document.querySelector('.scrollable-tabs li.active').getBoundingClientRect()
-    const editor = document.querySelector('.editor-component').getBoundingClientRect()
+    const editor = document.querySelector('.text-editor').getBoundingClientRect()
     return {
       window: window.innerWidth,
       editorRight: editor.right,

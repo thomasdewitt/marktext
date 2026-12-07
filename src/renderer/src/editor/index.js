@@ -57,8 +57,9 @@ const flashField = StateField.define({
  * @param {(position: {line: number, column: number}) => void} [options.onModClick] Called for a click with
  *   Cmd (macOS) or Ctrl held, with the place clicked: "show me this in the preview". Such a click does
  *   nothing else.
+ * @param {() => void} [options.onScroll] Called when the text is scrolled.
  */
-export const createEditor = ({ parent, text = '', language = null, onChange, onCaret, onModClick }) => {
+export const createEditor = ({ parent, text = '', language = null, onChange, onCaret, onModClick, onScroll }) => {
   const languageSlot = new Compartment()
   let flashTimer = null
 
@@ -97,6 +98,7 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
     })
 
   const view = new EditorView({ parent, state: makeState(text, language) })
+  if (onScroll) view.scrollDOM.addEventListener('scroll', onScroll, { passive: true })
 
   return {
     view,
@@ -135,6 +137,15 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
       view.dispatch({ effects: scroll })
     },
 
+    /** How far the text is scrolled, in pixels. */
+    scrollTop: () => view.scrollDOM.scrollTop,
+
+    /** The number of the line drawn `below` pixels under the top edge of the view. */
+    lineAtTop(below = 0) {
+      const height = view.scrollDOM.getBoundingClientRect().top + below - view.documentTop
+      return view.state.doc.lineAt(view.lineBlockAtHeight(height).from).number
+    },
+
     /** Where the caret is: { line, column }. */
     caret: () => toPosition(view.state.doc, view.state.selection.main.head),
 
@@ -142,17 +153,25 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
      * Put the caret at a position, bring it into view and take the focus.
      *
      * @param {{line: number, column?: number}} position
-     * @param {{flash?: false | 'line' | 'word'}} [options] Tint the line, or the word at the
-     *   position (the line when there is no word there), for a moment.
+     * @param {object} [options]
+     * @param {false | 'line' | 'word'} [options.flash] Tint the line, or the word at the position
+     *   (the line when there is no word there), for a moment.
+     * @param {{line: number, column?: number}} [options.end] Select from the position to there.
+     * @param {number} [options.top] Bring the position this many pixels below the top of the
+     *   view, as far as the document's length allows, instead of to the middle.
      */
-    goTo(position, { flash = false } = {}) {
+    goTo(position, { flash = false, end = null, top = null } = {}) {
       const offset = toOffset(view.state.doc, position)
-      const effects = [EditorView.scrollIntoView(offset, { y: 'center' })]
+      const effects = [
+        top === null
+          ? EditorView.scrollIntoView(offset, { y: 'center' })
+          : EditorView.scrollIntoView(offset, { y: 'start', yMargin: top })
+      ]
       if (flash) {
         const word = flash === 'word' ? view.state.wordAt(offset) : null
         effects.push(setFlash.of(word ? { from: word.from, to: word.to } : { from: view.state.doc.lineAt(offset).from }))
       }
-      view.dispatch({ selection: { anchor: offset }, effects })
+      view.dispatch({ selection: { anchor: offset, head: end ? toOffset(view.state.doc, end) : offset }, effects })
       view.focus()
       if (flash) {
         clearTimeout(flashTimer)
@@ -177,6 +196,8 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
     selectAll: () => selectAll(view),
 
     // What the find bar asks for (see find.js).
+    /** The selected text; '' with nothing selected. */
+    selectedText: () => view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to),
     find: (value, options) => find(view, value, options),
     findStep: (direction) => findStep(view, direction),
     replace: (replacement, options) => replace(view, replacement, options),

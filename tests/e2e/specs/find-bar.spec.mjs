@@ -33,17 +33,17 @@ const openFindBar = async () => {
 }
 const field = () => win.locator('.search-bar input').first()
 const counter = async () => (await win.locator('.search-bar .search-result').textContent()).trim()
-const MATCHES = '#ag-editor-id .ag-highlight, #ag-editor-id .ag-selection'
+const MATCHES = '.text-editor .cm-searchMatch'
 
 test('typing a phrase searches once, for the phrase, not for each prefix of it', async () => {
-  await win.locator('#ag-editor-id').click()
+  await t.editor().click()
   await openFindBar()
   // The most matches the document ever showed at once while typing.
   await win.evaluate((selector) => {
     window.__mostMatches = 0
     new MutationObserver(() => {
       window.__mostMatches = Math.max(window.__mostMatches, document.querySelectorAll(selector).length)
-    }).observe(document.querySelector('#ag-editor-id'), {
+    }).observe(document.querySelector('.text-editor .cm-content'), {
       childList: true,
       subtree: true,
       attributes: true,
@@ -66,8 +66,11 @@ test('typing a phrase searches once, for the phrase, not for each prefix of it',
   await win.keyboard.press('Escape')
 })
 
-test('Enter straight after typing goes to the first match, then on to the next', async () => {
-  await win.locator('#ag-editor-id').click()
+test('Enter straight after typing goes to the first match after the caret, then on to the next', async () => {
+  await t.view((view) => {
+    view.dispatch({ selection: { anchor: 0 } })
+    view.focus()
+  })
   await openFindBar()
   await field().pressSequentially('banana')
   await win.keyboard.press('Enter') // before the pause that would start the search
@@ -77,28 +80,20 @@ test('Enter straight after typing goes to the first match, then on to the next',
   await win.keyboard.press('Escape')
 })
 
-// Where on screen `word` is, after scrolling its paragraph into view.
+// Where on screen `word` is, once its line is scrolled into view.
 const centreOfWord = (word) =>
-  win.evaluate((word) => {
-    const walker = document.createTreeWalker(document.querySelector('#ag-editor-id'), NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const at = node.data.indexOf(word)
-      if (at === -1) continue
-      node.parentElement.scrollIntoView({ block: 'center' })
-      const range = document.createRange()
-      range.setStart(node, at)
-      range.setEnd(node, at + word.length)
-      const box = range.getBoundingClientRect()
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-    }
-    return null
+  t.view((view, word) => {
+    const at = view.state.doc.toString().indexOf(word)
+    const from = view.coordsAtPos(at, 1)
+    const to = view.coordsAtPos(at + word.length, -1)
+    return from && to ? { x: (from.left + to.right) / 2, y: (from.top + from.bottom) / 2 } : null
   }, word)
 
 test('selected text opens the find bar already searched for', async () => {
   // Closing the find bar in the test before scrolls the editor a moment later.
   await t.settle()
   // Scrolled into view first, then measured where the scroll left it.
-  await centreOfWord('zebra')
+  await t.caretAfter('zebra')
   await t.settle()
   const { x, y } = await centreOfWord('zebra')
   await win.mouse.dblclick(x, y)
@@ -120,10 +115,10 @@ test('selected text opens the find bar already searched for', async () => {
 test('a key released in the editor as the focus leaves it raises no error', async () => {
   // Cmd/Ctrl+F does this: the F key comes up in the editor, and before the
   // editor's deferred handler for it runs, the focus is in the find field.
-  await win.locator('#ag-editor-id').click()
+  await t.editor().click()
   await t.settle()
   await win.evaluate(() => {
-    const inEditor = document.getSelection().anchorNode.parentElement
+    const inEditor = document.querySelector('.text-editor .cm-content')
     inEditor.dispatchEvent(new KeyboardEvent('keyup', { key: 'f', bubbles: true }))
     const elsewhere = document.createElement('input')
     elsewhere.id = 'focus-thief'
@@ -136,7 +131,7 @@ test('a key released in the editor as the focus leaves it raises no error', asyn
 })
 
 test('the counter sits beside a long search phrase, not on top of it', async () => {
-  await win.locator('#ag-editor-id').click()
+  await t.editor().click()
   await openFindBar()
   await field().pressSequentially('a phrase much longer than the field has room for, typed to its end')
   await until(async () => (await counter()) === '0 / 0', 'counted')

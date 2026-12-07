@@ -326,11 +326,6 @@
     "type": "string",
     "default": ""
   },
-  "sideBarVisibility": {
-    "description": "View--Whether the side bar is visible.",
-    "type": "boolean",
-    "default": false
-  },
   "tabBarVisibility": {
     "description": "View--Whether the tabs are shown.",
     "type": "boolean",

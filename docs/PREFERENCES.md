@@ -70,7 +70,6 @@ These entires don't have a settings option and need to be changed manually.
 
 | Key                           | Type    | Default | Description                                        |
 | ----------------------------- | ------- | ------- | -------------------------------------------------- |
-| sideBarVisibility<sup>*</sup> | Boolean | false   | Controls the visibility of the sidebar.            |
 | tabBarVisibility<sup>*</sup>  | Boolean | false   | Controls the visibility of the tabs.               |
 | sourceCodeModeEnabled*        | Boolean | false   | Controls the visibility of the source-code editor. |
 

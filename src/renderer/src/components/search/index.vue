@@ -200,7 +200,17 @@ const toggleCtrl = (ctrl) => {
   searchFn()
 }
 
+// A word or phrase selected in the editor is what the bar opens searching for.
+const searchForSelection = () => {
+  let selected = ''
+  bus.emit('find-bar:selected-text', (text) => {
+    selected = text
+  })
+  if (selected && !selected.includes('\n')) searchValue.value = selected
+}
+
 const listenFind = () => {
+  searchForSelection()
   showSearch.value = true
   type.value = 'search'
   nextTick(() => {
@@ -212,6 +222,7 @@ const listenFind = () => {
 }
 
 const listenReplace = () => {
+  searchForSelection()
   showSearch.value = true
   type.value = 'replace'
   // Type the search term first, as with Find; otherwise the keys go to the document.

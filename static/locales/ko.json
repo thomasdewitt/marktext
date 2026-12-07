@@ -411,7 +411,6 @@
         "theme": "MarkText에서 사용할 테마 선택",
         "autoSwitchTheme": "시스템에 따라 애플리케이션 테마 자동 조정",
         "customCss": "현재 테마에 적용할 사용자 정의 CSS",
-        "sideBarVisibility": "사이드바가 보이는지 여부",
         "tabBarVisibility": "탭이 표시되는지 여부",
         "sourceCodeModeEnabled": "소스 코드 모드가 기본적으로 활성화되어 있는지 여부",
         "searchExclusions": "검색에서 제외할 glob 패턴 목록",

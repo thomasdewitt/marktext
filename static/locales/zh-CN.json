@@ -411,7 +411,6 @@
         "theme": "选择 MarkText 中使用的主题",
         "autoSwitchTheme": "根据系统自动调整应用程序主题",
         "customCss": "应用到当前主题的自定义 CSS",
-        "sideBarVisibility": "侧边栏是否可见",
         "tabBarVisibility": "是否显示标签页",
         "sourceCodeModeEnabled": "是否默认启用源代码模式",
         "searchExclusions": "要从搜索中排除的 glob 模式列表",

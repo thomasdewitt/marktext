@@ -50,9 +50,6 @@
   "theme": "light",
   "autoSwitchTheme": 2,
   "customCss": "",
-
-
-  "sideBarVisibility": false,
   "tabBarVisibility": false,
   "sourceCodeModeEnabled": false,
 

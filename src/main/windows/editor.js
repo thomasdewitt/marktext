@@ -53,13 +53,11 @@ class EditorWindow extends BaseWindow {
       winOptions.icon = path.join(process.cwd(), 'static', 'logo-96px.png')
     }
 
-    const {
-      titleBarStyle,
-      theme,
-      sideBarVisibility,
-      tabBarVisibility,
-      sourceCodeModeEnabled
-    } = preferences.getAll()
+    const { titleBarStyle, theme, tabBarVisibility, sourceCodeModeEnabled } = preferences.getAll()
+    // A window opened for a file shows the file alone. One opened for nothing
+    // in particular shows the sidebar, to pick a file from (and opening a
+    // folder always shows it: see `mt::open-directory`).
+    const sideBarVisibility = fileList.length === 0 && markdownList.length === 0
 
     // Enable native or custom/frameless window and titlebar
     if (!isOsx) {
@@ -420,13 +418,13 @@ class EditorWindow extends BaseWindow {
     browserWindow.webContents.once('did-finish-load', () => {
       this.lifecycle = WindowLifecycle.READY
       const { preferences } = this._accessor
-      const { sideBarVisibility, tabBarVisibility, sourceCodeModeEnabled } = preferences.getAll()
+      const { tabBarVisibility, sourceCodeModeEnabled } = preferences.getAll()
       const lineEnding = preferences.getPreferredEol()
       browserWindow.webContents.send('mt::bootstrap-editor', {
         addBlankTab: true,
         markdownList: [],
         lineEnding,
-        sideBarVisibility,
+        sideBarVisibility: true,
         tabBarVisibility,
         sourceCodeModeEnabled
       })

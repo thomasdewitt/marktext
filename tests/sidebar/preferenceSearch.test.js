@@ -18,7 +18,7 @@ describe('preference search', () => {
     expect(byKey.autoSave).toBeDefined()
     expect(byKey.customCss).toBeUndefined()
     expect(byKey.watcherUsePolling).toBeUndefined()
-    expect(items.length).toBe(Object.keys(schema).length - 10)
+    expect(items.length).toBe(Object.keys(schema).length - 9)
   })
 
   it('splits a description into its category and what the setting does', () => {

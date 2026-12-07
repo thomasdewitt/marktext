@@ -33,24 +33,9 @@ after(() => t?.close())
 
 const row = (kind, text) => win.locator(`.nav-row.${kind}`, { hasText: text }).first()
 
-
 // Distance of a heading from the top of the editor's visible area.
-const headingOffset = (text) =>
-  win.evaluate((text) => {
-    const container = document.querySelector('.editor-component')
-    const heading = [...document.querySelectorAll('#ag-editor-id > :is(h1,h2,h3,h4,h5,h6)')].find(
-      (h) => h.textContent.replace(/^#+\s*/, '').trim() === text
-    )
-    return heading ? heading.getBoundingClientRect().top - container.getBoundingClientRect().top : null
-  }, text)
-
-const caretHeading = () =>
-  win.evaluate(() => {
-    const { anchorNode } = document.getSelection()
-    const element = anchorNode && (anchorNode.nodeType === 1 ? anchorNode : anchorNode.parentElement)
-    const heading = element && element.closest('h1,h2,h3,h4,h5,h6')
-    return heading ? heading.textContent.replace(/^#+\s*/, '') : null
-  })
+const headingOffset = (text) => t.headingOffset(text)
+const caretHeading = () => t.caretHeading()
 
 test('clicking a heading far down a closed file opens the file scrolled to that heading', async () => {
   assert.equal(await t.store('editor', (s) => s.tabs.length), 0)

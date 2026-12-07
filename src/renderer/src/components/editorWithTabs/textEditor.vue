@@ -76,8 +76,14 @@ const headings = (text) => {
   return reader ? reader.outline(text).map(({ level, title, line }) => ({ lvl: level, content: title, line })) : []
 }
 // The lines of the shown tab's headings, as last listed: for jumps from the
-// sidebar and for marking there the heading the caret is under.
+// sidebar and for marking there the heading in view.
 let headingLines = []
+// A heading jumped to is drawn this far below the top of the view.
+const HEADING_TOP_GAP = 30
+// The heading last jumped to, with the scroll position the jump ended at.
+// It stays the heading in view until the text is scrolled again, also when
+// it is too close to the end of the document to reach the top.
+let jumpedHeading = null
 
 const commit = () => {
   editorStore.LISTEN_FOR_CONTENT_CHANGE({ id: shownId, markdown: editor.text() })
@@ -93,10 +99,19 @@ const summarize = () => {
   const toc = headings(text)
   headingLines = toc.map((heading) => heading.line)
   editorStore.LISTEN_FOR_CONTENT_CHANGE({ id: shownId, markdown: text, wordCount: wordCount(text), toc })
-  reportHeadingAtCaret(editor.caret())
+  reportHeadingInView()
 }
 
-const reportHeadingAtCaret = ({ line }) => {
+// The sidebar marks the heading in view: the last one at or above the top of
+// what is on screen.
+const reportHeadingInView = () => {
+  if (!editor) return
+  if (jumpedHeading && Math.abs(editor.scrollTop() - jumpedHeading.scrollTop) < 2) {
+    navigatorStore.activeHeadingIndex = jumpedHeading.index
+    return
+  }
+  jumpedHeading = null
+  const line = editor.lineAtTop(HEADING_TOP_GAP + 10)
   navigatorStore.activeHeadingIndex = headingLines.findLastIndex((headingLine) => headingLine <= line)
 }
 
@@ -108,6 +123,7 @@ const show = (tab, text) => {
       snapshots.set(shownId, editor.snapshot())
     }
     shownId = tab.id
+    jumpedHeading = null
     const kept = snapshots.get(tab.id)
     snapshots.delete(tab.id)
     if (kept) {
@@ -139,15 +155,23 @@ const isShown = (target) => {
   return target.tabId ? target.tabId === tab.id : window.fileUtils.isSamePathSync(target.pathname, tab.pathname)
 }
 
+// The heading comes to the top of the view, with the caret at its end, so
+// typing continues there.
 const goToHeading = (index) => {
-  if (index >= 0 && index < headingLines.length) editor.goTo({ line: headingLines[index], column: 0 })
+  if (index < 0 || index >= headingLines.length) return
+  editor.goTo({ line: headingLines[index], column: Infinity }, { top: HEADING_TOP_GAP })
+  // Once the editor has scrolled.
+  requestAnimationFrame(() => {
+    jumpedHeading = { index, scrollTop: editor.scrollTop() }
+    navigatorStore.activeHeadingIndex = index
+  })
 }
 
 // Jumps asked for while their file was not showing: a place (see editor/jump.js) or a sidebar heading.
 const takeWaitingJumps = () => {
   if (!editor || !currentFile.value || currentFile.value.id !== shownId) return
   const jump = takeJump(currentFile.value.pathname)
-  if (jump) editor.goTo(jump.position, { flash: jump.flash })
+  if (jump) editor.goTo(jump.position, { flash: jump.flash, end: jump.end })
   const heading = navigatorStore.pendingHeadingJump
   if (heading && isShown(heading)) {
     navigatorStore.pendingHeadingJump = null
@@ -205,6 +229,8 @@ const onSearch = ({ value, opt }) => {
   // The bar was closed: typing goes on in the text, at the match last selected.
   if (!value && opt && opt.selectHighlight) editor.focus()
 }
+// The bar asks what is selected, to open with it as the search.
+const onSelectedText = (reply) => isInFront() && reply(editor.selectedText())
 const onReplace = ({ value, opt }) => isInFront() && editorStore.SEARCH(editor.replace(value, opt))
 const onFindAction = (action) => isInFront() && editorStore.SEARCH(editor.findStep(action))
 
@@ -241,10 +267,7 @@ const reportFormats = (state) => {
   editorStore.SELECTION_FORMATS(formats.map((type) => ({ type })))
 }
 
-const onCaret = (position, state) => {
-  reportHeadingAtCaret(position)
-  reportFormats(state)
-}
+const onCaret = (_position, state) => reportFormats(state)
 
 // The layer changes with the kind of document and source code mode, and is
 // told again when the document gets another path (Save As) or a preference
@@ -266,6 +289,7 @@ const busHandlers = {
   'text-editor:take-jump': takeWaitingJumps,
   'navigator:go-to-heading': onGoToHeading,
   'pdf-preview:go-to-source': onPdfClick,
+  'find-bar:selected-text': onSelectedText,
   searchValue: onSearch,
   replaceValue: onReplace,
   'find-action': onFindAction,
@@ -279,6 +303,7 @@ onMounted(() => {
     parent: hostRef.value,
     onChange: commit,
     onCaret,
+    onScroll: reportHeadingInView,
     onModClick: revealInPdf
   })
   for (const [name, handler] of Object.entries(busHandlers)) bus.on(name, handler)
