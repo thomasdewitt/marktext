@@ -17,6 +17,8 @@
       :fetch-suggestions="querySearch"
       :placeholder="t('preferences.selectFont')"
       @select="handleSelect"
+      @keydown.enter="takeExactMatch"
+      @blur="onBlur"
     >
       <template #suffix>
         <ArrowDown width="16" height="16" class="el-input__icon" />
@@ -25,11 +27,12 @@
         <div class="family">{{ item }}</div>
       </template>
     </el-autocomplete>
+    <div v-if="notInstalled" class="not-installed">{{ t('preferences.fontNotInstalled') }}</div>
   </section>
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { InfoFilled, ArrowDown } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 
@@ -64,20 +67,43 @@ watch(
   }
 )
 
+// The fonts whose name holds what is typed, anywhere and in any case; all of
+// them while the box shows the font in use.
 const querySearch = (queryString, callback) => {
-  const results =
-    queryString && defaultValue !== queryString
-      ? fontFamilies.value.filter((f) => f.toLowerCase().indexOf(queryString.toLowerCase()) === 0)
+  const query = (queryString || '').trim().toLowerCase()
+  callback(
+    query && queryString !== defaultValue
+      ? fontFamilies.value.filter((f) => f.toLowerCase().includes(query))
       : fontFamilies.value
-  callback(results)
+  )
 }
 
+const installed = (name) => fontFamilies.value.find((f) => f.toLowerCase() === (name || '').trim().toLowerCase())
+
+// Only a font this computer has can be chosen.
 const handleSelect = (value) => {
-  if (/^[^\s]+((-|\s)*[^\s])*$/.test(value)) {
-    selectValue.value = value
-    props.onChange(value)
-  }
+  const font = installed(value)
+  if (!font) return
+  selectValue.value = font
+  defaultValue = font
+  props.onChange(font)
 }
+
+// Enter on a name typed in full chooses that font.
+const takeExactMatch = () => {
+  if (installed(selectValue.value)) handleSelect(selectValue.value)
+}
+
+// Text that names no font is not kept: the box goes back to the font in use.
+// (Later than the blur itself, so a click on a suggestion is taken first.)
+const onBlur = () => {
+  setTimeout(() => {
+    if (!installed(selectValue.value)) selectValue.value = defaultValue
+  }, 200)
+}
+
+// The font in use is not on this computer (a preference from another one).
+const notInstalled = computed(() => fontFamilies.value.length > 0 && !!props.value && !installed(props.value))
 
 const handleMoreClick = () => {
   if (typeof props.more === 'string') {
@@ -90,7 +116,7 @@ onMounted(async () => {
   const { getFonts } = require('font-list')
 
   const fonts = await getFonts()
-  fontFamilies.value = fonts.map((f) => f.replace(/\"/g, '').trim())
+  fontFamilies.value = fonts.map((f) => f.replace(/"/g, '').trim())
 })
 </script>
 
@@ -141,6 +167,11 @@ onMounted(async () => {
   & .el-input__inner {
     line-height: 30px;
   }
+}
+.pref-font-input-item .not-installed {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--editorColor50);
 }
 .pref-font-input-item .description {
   margin-bottom: 10px;

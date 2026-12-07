@@ -25,24 +25,24 @@
   --editorColor30: rgba(168, 150, 122, .55);
   --editorColor10: rgba(244, 239, 229, .12);
   --editorColor04: rgba(244, 239, 229, .04);
-  --editorBgColor: #120e0b;
+  --editorBgColor: #18130f;
   --deleteColor: #e5645a;
   --iconColor: rgba(236, 228, 213, .56);
   --codeBgColor: rgba(244, 239, 229, .10);
-  --codeBlockBgColor: #1b1511;
+  --codeBlockBgColor: #211b16;
   --footnoteBgColor: rgba(244, 239, 229, .05);
-  --inputBgColor: rgba(0, 0, 0, .35);
+  --inputBgColor: rgba(0, 0, 0, .28);
   --focusColor: var(--themeColor);
 
   --buttonFontColor: rgba(236, 228, 213, .8);
-  --buttonBgColor: #2e251d;
-  --buttonBorder: 1px solid #221b15;
+  --buttonBgColor: #342a22;
+  --buttonBorder: 1px solid #271f19;
   --buttonShadow: none;
   --buttonFontColorHover: var(--buttonFontColor);
-  --buttonBgColorHover: #3a2f25;
+  --buttonBgColorHover: #40342a;
   --buttonBorderHover: var(--buttonBorder);
   --buttonFontColorActive: var(--buttonFontColor);
-  --buttonBgColorActive: #261e17;
+  --buttonBgColorActive: #2c231b;
   --buttonBorderActive: var(--buttonBorder);
 
   --buttonPrimaryFontColor: #fffaf2;
@@ -57,19 +57,19 @@
   --buttonPrimaryBorderActive: var(--buttonPrimaryBorder);
   --buttonPrimaryFocusBorder: none;
   --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(120, 44, 20, 0.6), 0 0 0 1px var(--themeColor);
-  --tableBorderColor: #372d24;
+  --tableBorderColor: #3d3228;
 
   /*marktext*/
   --sideBarColor: rgba(236, 228, 213, .68);
   --sideBarIconColor: var(--iconColor);
   --sideBarTitleColor: rgba(244, 239, 229, .96);
   --sideBarTextColor: rgba(168, 150, 122, .85);
-  --sideBarBgColor: #0c0907;
+  --sideBarBgColor: #120e0c;
   --sideBarItemHoverBgColor: rgba(244, 239, 229, .04);
   --itemBgColor: rgba(244, 239, 229, .06);
 
   --floatFontColor: rgba(236, 228, 213, .84);
-  --floatBgColor: #201913;
+  --floatBgColor: #251e17;
   --floatHoverColor: rgba(244, 239, 229, .05);
   --floatBorderColor: rgba(244, 239, 229, .06);
   --floatShadow: rgba(0, 0, 0, 0.35);

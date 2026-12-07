@@ -502,7 +502,8 @@
         "unbind": "解除綁定"
       }
     },
-    "selectFont": "選擇字型"
+    "selectFont": "選擇字型",
+    "fontNotInstalled": "此電腦未安裝該字型：文字以替代字型顯示。"
   },
   "about": {
     "copyright": "版權",
@@ -666,7 +667,8 @@
     "replace": "取代",
     "save": "儲存",
     "saveChanges": "儲存變更",
-    "saveFailure": "儲存失敗"
+    "saveFailure": "儲存失敗",
+    "newDocumentFailed": "無法建立文件"
   },
   "error": {
     "configSchemaViolation": "設定結構違規",
@@ -733,5 +735,8 @@
     "noMatchInEditor": "在編輯器中找不到這段文字",
     "notOnPage": "在頁面中找不到這個區塊",
     "closePreview": "關閉預覽"
+  },
+  "tabs": {
+    "newDocument": "新增 Markdown 或 LaTeX 檔案…"
   }
 }

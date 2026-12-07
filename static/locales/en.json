@@ -557,7 +557,8 @@
         "unbind": "Unbind"
       }
     },
-    "selectFont": "Select Font"
+    "selectFont": "Select Font",
+    "fontNotInstalled": "Not installed on this computer: the text shows in a fallback font."
   },
   "edit": {
     "undo": "Undo",
@@ -736,7 +737,8 @@
     "cannotOpenTab": "Cannot open tab",
     "watcherIoError": "Watcher I/O error",
     "inotifyLimit": "inotify limit reached",
-    "inotifyLimitDetail": "Cannot watch all files and file changes because too many file descriptors are opened."
+    "inotifyLimitDetail": "Cannot watch all files and file changes because too many file descriptors are opened.",
+    "newDocumentFailed": "Could not create the document"
   },
   "error": {
     "configSchemaViolation": "Configuration schema violation",
@@ -790,7 +792,6 @@
     "notOnPage": "Could not find this place on the page"
   },
   "preview": {
-    "close": "Hide preview",
     "detach": "Move preview to its own window",
     "dock": "Move preview back beside the editor",
     "closeWindow": "Close",
@@ -806,5 +807,8 @@
     "hidePreview": "Hide preview",
     "building": "Building…",
     "line": "Line"
+  },
+  "tabs": {
+    "newDocument": "New Markdown or LaTeX file…"
   }
 }

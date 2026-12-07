@@ -502,7 +502,8 @@
         "unbind": "Aufheben"
       }
     },
-    "selectFont": "Schrift auswählen"
+    "selectFont": "Schrift auswählen",
+    "fontNotInstalled": "Auf diesem Computer nicht installiert: der Text erscheint in einer Ersatzschrift."
   },
   "about": {
     "copyright": "Urheberrecht",
@@ -666,7 +667,8 @@
     "replace": "Ersetzen",
     "save": "Speichern",
     "saveChanges": "Änderungen speichern",
-    "saveFailure": "Speichern fehlgeschlagen"
+    "saveFailure": "Speichern fehlgeschlagen",
+    "newDocumentFailed": "Das Dokument konnte nicht erstellt werden"
   },
   "error": {
     "configSchemaViolation": "Konfigurationsschema-Verletzung",
@@ -727,5 +729,8 @@
     "noMatchInEditor": "Dieser Text wurde im Editor nicht gefunden",
     "notOnPage": "Dieser Block wurde auf der Seite nicht gefunden",
     "closePreview": "Vorschau schließen"
+  },
+  "tabs": {
+    "newDocument": "Neue Markdown- oder LaTeX-Datei…"
   }
 }

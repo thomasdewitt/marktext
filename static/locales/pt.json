@@ -502,7 +502,8 @@
         "unbind": "Desvincular"
       }
     },
-    "selectFont": "Selecionar Fonte"
+    "selectFont": "Selecionar Fonte",
+    "fontNotInstalled": "Não instalada neste computador: o texto aparece numa fonte substituta."
   },
   "about": {
     "copyright": "Copyright",
@@ -666,7 +667,8 @@
     "replace": "Substituir",
     "save": "Salvar",
     "saveChanges": "Salvar alterações",
-    "saveFailure": "Falha ao salvar"
+    "saveFailure": "Falha ao salvar",
+    "newDocumentFailed": "Não foi possível criar o documento"
   },
   "error": {
     "configSchemaViolation": "Violação do esquema de configuração",
@@ -733,5 +735,8 @@
     "noMatchInEditor": "Este texto não foi encontrado no editor",
     "notOnPage": "Este bloco não foi encontrado na página",
     "closePreview": "Fechar pré-visualização"
+  },
+  "tabs": {
+    "newDocument": "Novo arquivo Markdown ou LaTeX…"
   }
 }

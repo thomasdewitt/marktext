@@ -3,6 +3,7 @@
     v-show="showSideBar"
     ref="sideBar"
     class="side-bar"
+    :class="{ folded: rightColumn === '' }"
     :style="{ width: `${finalSideBarWidth}px`, minWidth: `${finalSideBarWidth}px` }"
   >
     <div class="left-column">
@@ -139,8 +140,21 @@ const handleLeftBottomClick = (name) => {
   box-sizing: border-box;
 }
 
+/* Folded to its icons, the sidebar is part of the page, and the icons show
+   only while the pointer is over them (or a key brings the focus there). */
+.side-bar {
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+}
+.side-bar.folded {
+  background: var(--editorBgColor);
+  border-right-color: transparent;
+}
 .left-column > ul {
   opacity: 1;
+  transition: opacity 0.2s ease-in-out;
+}
+.side-bar.folded:not(:hover):not(:focus-within) .left-column > ul {
+  opacity: 0;
 }
 
 .left-column ul {

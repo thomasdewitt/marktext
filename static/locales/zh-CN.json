@@ -497,7 +497,8 @@
         "unbind": "解绑"
       }
     },
-    "selectFont": "选择字体"
+    "selectFont": "选择字体",
+    "fontNotInstalled": "此电脑未安装该字体：文字以替代字体显示。"
   },
   "edit": {
     "undo": "撤销",
@@ -669,7 +670,8 @@
     "replace": "替换",
     "save": "保存",
     "saveChanges": "保存修改",
-    "saveFailure": "保存失败"
+    "saveFailure": "保存失败",
+    "newDocumentFailed": "无法创建文档"
   },
   "error": {
     "configSchemaViolation": "配置架构违规",
@@ -722,5 +724,8 @@
     "noMatchInEditor": "在编辑器中找不到这段文字",
     "notOnPage": "在页面中找不到这个块",
     "closePreview": "关闭预览"
+  },
+  "tabs": {
+    "newDocument": "新建 Markdown 或 LaTeX 文件…"
   }
 }

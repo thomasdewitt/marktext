@@ -550,6 +550,33 @@ ipcMain.on('mt::ask-for-open-project-in-sidebar', async (e) => {
   }
 })
 
+// The tab bar's "+": a new Markdown or LaTeX document wherever the writer
+// chooses, made empty and opened. `dirname` is where the dialog starts. A
+// file that is already there is opened as it is, never emptied.
+ipcMain.on('mt::new-document-dialog', async (e, dirname) => {
+  const win = BrowserWindow.fromWebContents(e.sender)
+  const start = dirname && isDirectory(dirname) ? dirname : app.getPath('documents')
+  const { filePath, canceled } = await dialog.showSaveDialog(win, {
+    defaultPath: path.join(start, 'Untitled.md'),
+    filters: [
+      { name: 'Markdown', extensions: ['md'] },
+      { name: 'LaTeX', extensions: ['tex'] }
+    ],
+    properties: ['createDirectory', 'showOverwriteConfirmation']
+  })
+  if (canceled || !filePath) return
+  if (!isFile(filePath)) {
+    try {
+      await writeFile(filePath, '')
+    } catch (error) {
+      log.error(`mt::new-document-dialog: cannot create "${filePath}".`, error)
+      dialog.showErrorBox(t('dialog.newDocumentFailed'), `${filePath}\n\n${error.message}`)
+      return
+    }
+  }
+  openFileOrFolder(win, filePath)
+})
+
 // A link followed in the editor. `data.href` is the target as written in the document.
 ipcMain.on('mt::format-link-click', (e, { data, dirname }) => {
   const target = linkTarget(data && data.href, dirname)

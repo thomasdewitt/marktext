@@ -93,7 +93,7 @@
               Hide "lastState" for now (#2064).
             <el-radio class="ag-underdevelop" label="lastState">Restore last editor session</el-radio>
             -->
-            <el-radio label="folder" style="margin-bottom: 10px"
+            <el-radio label="folder" style="margin-bottom: 10px; margin-top: 0"
               >{{ t('preferences.general.startup.openDefaultDirectory') }}<span>: {{ defaultDirectoryToOpen }}</span></el-radio
             >
             <el-button size="small" @click="selectDefaultDirectoryToOpen">{{ t('preferences.general.startup.selectFolder') }}</el-button>
@@ -174,12 +174,20 @@ const selectDefaultDirectoryToOpen = () => {
   color: var(--editorColor);
 }
 
+/* One choice under the other, the folder button under its choice. (Element
+   Plus lays a radio group out as a row.) */
+.pref-general .startup-action-ctrl .el-radio-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .pref-general .startup-action-ctrl .el-button--small {
   margin-left: 25px;
 }
 
 .pref-general .startup-action-ctrl label {
-  display: block;
+  display: flex;
   margin: 20px 0;
 }
 </style>

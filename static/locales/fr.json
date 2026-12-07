@@ -502,7 +502,8 @@
         "unbind": "Délier"
       }
     },
-    "selectFont": "Sélectionner une police"
+    "selectFont": "Sélectionner une police",
+    "fontNotInstalled": "Non installée sur cet ordinateur : le texte s'affiche dans une police de remplacement."
   },
   "about": {
     "copyright": "Droits d'auteur",
@@ -666,7 +667,8 @@
     "replace": "Remplacer",
     "save": "Enregistrer",
     "saveChanges": "Enregistrer les modifications",
-    "saveFailure": "Échec de l'enregistrement"
+    "saveFailure": "Échec de l'enregistrement",
+    "newDocumentFailed": "Impossible de créer le document"
   },
   "error": {
     "configSchemaViolation": "Violation du schéma de configuration",
@@ -727,5 +729,8 @@
     "noMatchInEditor": "Texte introuvable dans l’éditeur",
     "notOnPage": "Bloc introuvable dans la page",
     "closePreview": "Fermer l'aperçu"
+  },
+  "tabs": {
+    "newDocument": "Nouveau fichier Markdown ou LaTeX…"
   }
 }

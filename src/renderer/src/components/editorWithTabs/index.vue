@@ -19,8 +19,6 @@
           :style="{ width: `${previewPixels}px` }"
           :preview="preview"
           @sync="onSync"
-          @close="setPreviewVisible(false)"
-          @detach="setPreviewDetached(true)"
         ></preview-pane>
       </template>
       <!-- While dragging, the page would swallow the mouse events. -->

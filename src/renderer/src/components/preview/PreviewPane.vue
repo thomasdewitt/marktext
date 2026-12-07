@@ -24,9 +24,10 @@
 
     <div v-if="message" class="preview-message">{{ message }}</div>
 
-    <div class="preview-tools">
+    <!-- In its own window, the way back beside the editor. Beside the editor,
+         the title bar's buttons show, hide and move it. -->
+    <div v-if="detached" class="preview-tools">
       <button
-        v-if="detached"
         data-testid="preview-dock"
         :title="t('preview.dock')"
         :aria-label="t('preview.dock')"
@@ -38,43 +39,13 @@
           <path d="M9 3h4.5a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9z" fill="currentColor" />
         </svg>
       </button>
-      <template v-else>
-        <button
-          data-testid="preview-detach"
-          :title="t('preview.detach')"
-          :aria-label="t('preview.detach')"
-          @click="emit('detach')"
-        >
-          <!-- an arrow leaving a box -->
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              d="M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5 7.5 8.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.3"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
-        <button
-          data-testid="preview-close"
-          :title="t('preview.close')"
-          :aria-label="t('preview.close')"
-          @click="emit('close')"
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
-          </svg>
-        </button>
-      </template>
     </div>
   </div>
 </template>
 
 <script setup>
 // The preview of one document (see previewOf.js): a blog post's page or a
-// LaTeX document's PDF, with the two buttons every preview has. It is given
+// LaTeX document's PDF, with, in its own window, the button that brings it back. It is given
 // the preview as a prop and reports what happens in it, and knows nothing of
 // the editor, so the same pane is used beside the editor
 // (editorWithTabs/index.vue) and alone in the preview's own window
@@ -104,9 +75,7 @@ const emit = defineEmits([
   //   { kind: 'pdf', position, context }   a place on a PDF page and the words around it
   //                                        (see docs/dev/NEW_EDITOR.md)
   'sync',
-  // The buttons: hide the preview, move it to its own window, move it back.
-  'close',
-  'detach',
+  // The button of the preview in its own window: move it back beside the editor.
   'dock'
 ])
 

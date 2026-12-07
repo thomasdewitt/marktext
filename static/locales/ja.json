@@ -502,7 +502,8 @@
         "unbind": "バインド解除"
       }
     },
-    "selectFont": "フォントを選択"
+    "selectFont": "フォントを選択",
+    "fontNotInstalled": "このコンピュータにはインストールされていません。代替フォントで表示されます。"
   },
   "about": {
     "copyright": "著作権",
@@ -666,7 +667,8 @@
     "replace": "置換",
     "save": "保存",
     "saveChanges": "変更を保存",
-    "saveFailure": "保存に失敗"
+    "saveFailure": "保存に失敗",
+    "newDocumentFailed": "ドキュメントを作成できませんでした"
   },
   "error": {
     "configSchemaViolation": "設定スキーマ違反",
@@ -727,5 +729,8 @@
     "noMatchInEditor": "このテキストはエディタに見つかりません",
     "notOnPage": "このブロックはページに見つかりません",
     "closePreview": "プレビューを閉じる"
+  },
+  "tabs": {
+    "newDocument": "新しい Markdown または LaTeX ファイル…"
   }
 }

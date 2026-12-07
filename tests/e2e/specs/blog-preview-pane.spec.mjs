@@ -304,10 +304,12 @@ test('a write by MarkText itself reloads the page once', async () => {
   assert.equal(await inPage('window.__afterFirstReload'), true, 'no second reload from the watcher')
 })
 
-test('the close button hides the pane, and the View menu brings it back', async () => {
-  await win.locator('[data-testid="preview-close"]').click()
-  await until(async () => !(await win.locator('.blog-preview').isVisible()), 'pane hidden')
+test('the docked pane has no buttons of its own, and the View menu hides and shows it', async () => {
+  // The title bar's buttons hide it and move it to its own window.
+  assert.equal(await win.locator('.docked-preview .preview-tools').count(), 0)
   await fromMenu('mt::preview-toggle') // View > Toggle Preview
+  await until(async () => !(await win.locator('.blog-preview').isVisible()), 'pane hidden')
+  await fromMenu('mt::preview-toggle')
   await win.locator('.blog-preview').waitFor({ state: 'visible' })
 })
 

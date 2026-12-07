@@ -25,7 +25,8 @@
           <span class="save-dot" :class="{ show: !isSaved }"></span>
         </span>
       </div>
-      <doc-toolbar v-if="filename"></doc-toolbar>
+      <!-- Beside the word count where that is at the right; on its own where it is not. -->
+      <doc-toolbar v-if="filename && showCustomTitleBar" :revealed="pointerAtTop"></doc-toolbar>
       <div :class="showCustomTitleBar ? 'left-toolbar title-no-drag' : 'right-toolbar'">
         <div
           v-if="showCustomTitleBar"
@@ -66,6 +67,7 @@
             </span>
           </div>
         </el-tooltip>
+        <doc-toolbar v-if="filename && !showCustomTitleBar" inline :revealed="pointerAtTop"></doc-toolbar>
       </div>
       <div
         v-if="titleBarStyle === 'custom' && !isFullScreen && !isOsx"
@@ -175,6 +177,23 @@ const showCustomTitleBar = computed(() => {
   return titleBarStyle.value === 'custom' && !isOsx
 })
 
+// Whether the pointer is at the top of the window: in the title bar or just
+// below it. The document's buttons show only then. Read from the window's
+// pointer moves, because a draggable title bar does not get :hover on macOS.
+const REVEAL_BELOW_PX = 24
+const pointerAtTop = ref(false)
+let titleBarHeight = 0
+const onPointerMove = (event) => {
+  if (!titleBarHeight) titleBarHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--titleBarHeight')) || 32
+  const atTop = event.clientY <= titleBarHeight + REVEAL_BELOW_PX
+  if (atTop !== pointerAtTop.value) pointerAtTop.value = atTop
+}
+const onPointerLeave = () => {
+  pointerAtTop.value = false
+}
+window.addEventListener('mousemove', onPointerMove, { passive: true })
+document.documentElement.addEventListener('mouseleave', onPointerLeave)
+
 watch(
   () => props.filename,
   (value) => {
@@ -253,6 +272,8 @@ window.electron.ipcRenderer.on('mt::window-enter-full-screen', onEnterFullScreen
 window.electron.ipcRenderer.on('mt::window-leave-full-screen', onLeaveFullScreen)
 
 onBeforeUnmount(() => {
+  window.removeEventListener('mousemove', onPointerMove)
+  document.documentElement.removeEventListener('mouseleave', onPointerLeave)
   window.electron.ipcRenderer.removeListener('mt::window-maximize', onMaximize)
   window.electron.ipcRenderer.removeListener('mt::window-unmaximize', onUnmaximize)
   window.electron.ipcRenderer.removeListener('mt::window-enter-full-screen', onEnterFullScreen)
@@ -359,7 +380,7 @@ div.title > span {
   position: absolute;
   top: 0;
   right: 0;
-  width: 138px;
+  min-width: 138px;
   display: flex;
   align-items: center;
   flex-direction: row-reverse;

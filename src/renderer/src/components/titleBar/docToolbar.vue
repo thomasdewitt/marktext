@@ -1,5 +1,5 @@
 <template>
-  <div class="doc-toolbar title-no-drag">
+  <div class="doc-toolbar title-no-drag" :class="{ inline, revealed }">
     <!-- LaTeX: a build in progress, or how many errors the last one had. -->
     <span v-if="building" class="build-spinner" data-testid="latex-building" :title="t('docToolbar.building')"></span>
     <button
@@ -28,6 +28,27 @@
     </button>
 
     <button
+      v-if="hasPreview"
+      class="tool"
+      :class="{ on: previewShownApart }"
+      data-testid="preview-detach"
+      :title="previewShownApart ? t('preview.dock') : t('preview.detach')"
+      @click.stop="togglePreviewWindow"
+    >
+      <!-- an arrow leaving a box -->
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d="M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5 7.5 8.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+
+    <button
       class="tool"
       :class="{ on: sourceCode }"
       data-testid="toggle-source-code"
@@ -51,8 +72,10 @@
 
 <script setup>
 // The few controls of the document in front, at the top right of the window:
-// source code mode, the preview pane, and for LaTeX the state of the build.
-// Each does what its View menu item does.
+// the preview (shown or hidden, beside the editor or in its own window),
+// source code mode, and for LaTeX the state of the build. The buttons show
+// only while the pointer is at the top of the window (`revealed`); the state
+// of the build always shows.
 
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -62,7 +85,14 @@ import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 import { dispatchIpcLocally } from '@/util/ipcSubscriptions'
 import { previewOf } from '../preview/previewOf'
-import { previewVisible, setPreviewVisible } from '../preview/paneState'
+import { previewDetached, previewVisible, setPreviewDetached, setPreviewVisible } from '../preview/paneState'
+
+defineProps({
+  // Beside the word count, in its row, rather than placed on its own.
+  inline: { type: Boolean, default: false },
+  // The pointer is at the top of the window.
+  revealed: { type: Boolean, default: false }
+})
 
 const { t } = useI18n()
 const { currentFile } = storeToRefs(useEditorStore())
@@ -84,6 +114,18 @@ const problem = computed(() => {
   return { label: String(state.errors.length), title: `${where}${first.message}`, error: first }
 })
 
+const previewShownApart = computed(() => previewVisible.value && previewDetached.value)
+
+// Into a window of its own (shown, if it was hidden), or back beside the editor.
+const togglePreviewWindow = () => {
+  if (previewShownApart.value) {
+    setPreviewDetached(false)
+  } else {
+    setPreviewDetached(true)
+    setPreviewVisible(true)
+  }
+}
+
 const toggleSourceCode = () => dispatchIpcLocally('mt::toggle-view-mode-entry', 'sourceCode')
 
 // To the first error, in whichever file of the document it is.
@@ -104,6 +146,20 @@ const goToFirstError = () => {
   display: flex;
   align-items: center;
   gap: 2px;
+}
+.doc-toolbar.inline {
+  position: static;
+  margin-right: 2px;
+}
+/* Out of sight until the pointer comes to the top of the window, or a key
+   brings the focus to one of them. */
+.tool {
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+}
+.revealed .tool,
+.doc-toolbar:focus-within .tool {
+  opacity: 1;
 }
 .tool,
 .build-errors {

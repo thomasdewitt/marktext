@@ -502,7 +502,8 @@
         "unbind": "바인딩 해제"
       }
     },
-    "selectFont": "글꼴 선택"
+    "selectFont": "글꼴 선택",
+    "fontNotInstalled": "이 컴퓨터에 설치되어 있지 않아 대체 글꼴로 표시됩니다."
   },
   "about": {
     "copyright": "저작권",
@@ -666,7 +667,8 @@
     "replace": "바꾸기",
     "save": "저장",
     "saveChanges": "변경 사항 저장",
-    "saveFailure": "저장 실패"
+    "saveFailure": "저장 실패",
+    "newDocumentFailed": "문서를 만들 수 없습니다"
   },
   "error": {
     "configSchemaViolation": "구성 스키마 위반",
@@ -741,5 +743,8 @@
     "noMatchInEditor": "편집기에서 이 텍스트를 찾을 수 없습니다",
     "notOnPage": "페이지에서 이 블록을 찾을 수 없습니다",
     "closePreview": "미리보기 닫기"
+  },
+  "tabs": {
+    "newDocument": "새 Markdown 또는 LaTeX 파일…"
   }
 }
