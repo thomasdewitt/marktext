@@ -1,11 +1,10 @@
 import fs from 'fs'
 import path from 'path'
 import EventEmitter from 'events'
-import { BrowserWindow, dialog, ipcMain } from 'electron'
+import { BrowserWindow, ipcMain } from 'electron'
 import schema from './schema'
 import Store from 'electron-store'
 import { ensureDirSync } from 'common/filesystem'
-import { IMAGE_EXTENSIONS } from 'common/filesystem/paths'
 
 const DATA_CENTER_NAME = 'dataCenter'
 
@@ -61,25 +60,6 @@ class DataCenter extends EventEmitter {
       win.webContents.send('mt::user-preference', userData)
     })
 
-    // TODO: Replace sync. call.
-    ipcMain.on('mt::ask-for-image-path', async (e) => {
-      const win = BrowserWindow.fromWebContents(e.sender)
-      const { filePaths } = await dialog.showOpenDialog(win, {
-        properties: ['openFile'],
-        filters: [
-          {
-            name: 'Images',
-            extensions: IMAGE_EXTENSIONS
-          }
-        ]
-      })
-
-      if (filePaths && filePaths[0]) {
-        e.returnValue = filePaths[0]
-      } else {
-        e.returnValue = ''
-      }
-    })
   }
 }
 

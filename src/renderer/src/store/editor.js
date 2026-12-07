@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import log from 'electron-log'
 import bus from '../bus'
-import { hasKeys, getUniqueId, deepClone } from '../util'
+import { hasKeys, deepClone } from '../util'
 import { EMPTY_LATEX_BUILD, LIVE_BUILD_DELAY_MS, afterBuild, tabsOfBuild, tabsToBuild, unsavedInputs } from './latexBuilds'
 import {
   createDocumentState,
@@ -65,26 +65,6 @@ export const useEditorStore = defineStore('editor', {
   }),
 
   actions: {
-    /**
-     * Copies the specified heading's github-slug to the clipboard.
-     * @param {string} id The heading-id to copy.
-     */
-    copyGithubSlug(key) {
-      const item = this.listToc.find((i) => i.slug === key)
-
-      if (item) {
-        window.electron.clipboard.writeText(`#${item.githubSlug}`)
-        notice.notify({
-          title: i18n.global.t('store.editor.anchorLinkCopied'),
-          type: 'primary',
-          time: 2000,
-          showConfirm: false
-        })
-      } else {
-        log.warn(i18n.global.t('store.editor.tocItemNotFound', { key }))
-      }
-    },
-
     /**
      * Push a tab specific notification on stack that never disappears.
      */
@@ -201,55 +181,10 @@ export const useEditorStore = defineStore('editor', {
       }
     },
 
-    FORMAT_LINK_CLICK({ data, dirname }) {
-      // Check if the link starts with a #, that is a local anchor link.
-
-      if (data.href.length > 0 && data.href[0] === '#') {
-        const anchorSlug = data.href.substring(1)
-        if (!anchorSlug) return
-
-        // Find the block with the anchor slug from the TOC
-        for (const item of this.listToc) {
-          if (item.githubSlug === anchorSlug) {
-            // Scroll to the corresponding element that matches this github-slug
-            bus.emit('scroll-to-header', item.slug)
-            return
-          }
-        }
-
-        return
-      }
-
-      window.electron.ipcRenderer.send('mt::format-link-click', { data, dirname })
-    },
-
     LISTEN_SCREEN_SHOT() {
       ipc.subscribe('mt::screenshot-captured', () => {
         bus.emit('screenshot-captured')
       })
-    },
-
-    // image path auto complement
-    ASK_FOR_IMAGE_AUTO_PATH(src) {
-      const { pathname } = this.currentFile
-      if (pathname) {
-        let rs
-        const promise = new Promise((resolve) => {
-          rs = resolve
-        })
-        const id = getUniqueId()
-        window.electron.ipcRenderer.once(`mt::response-of-image-path-${id}`, (_, files) => {
-          rs(files)
-        })
-        window.electron.ipcRenderer.send('mt::ask-for-image-auto-path', {
-          pathname,
-          src,
-          id
-        })
-        return promise
-      } else {
-        return Promise.resolve([])
-      }
     },
 
     SEARCH(searchMatches) {
@@ -678,7 +613,6 @@ export const useEditorStore = defineStore('editor', {
           sourceCodeModeEnabled
         } = config
 
-        window.electron.ipcRenderer.send('mt::window-initialized')
         mainStore.SET_INITIALIZED()
         preferencesStore.SET_USER_PREFERENCE({ endOfLine: lineEnding })
         layoutStore.SET_LAYOUT({
@@ -1376,10 +1310,6 @@ export const useEditorStore = defineStore('editor', {
           log.error(`LISTEN_FOR_FILE_CHANGE: Cannot find tab for path "${pathname}".`)
         }
       })
-    },
-
-    ASK_FOR_IMAGE_PATH() {
-      return window.electron.ipcRenderer.sendSync('mt::ask-for-image-path')
     },
 
     LISTEN_WINDOW_ZOOM() {

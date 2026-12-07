@@ -344,16 +344,6 @@ class WindowManager extends EventEmitter {
   // --- private --------------------------------
 
   _listenForIpcMain() {
-    // HACK: Don't use this event! Please see #1034 and #1035
-    ipcMain.on('mt::window-add-file-path', (e, filePath) => {
-      const win = BrowserWindow.fromWebContents(e.sender)
-      const editor = this.get(win.id)
-      if (!editor) {
-        log.error(`Cannot find window id "${win.id}" to add opened file.`)
-        return
-      }
-      editor.addToOpenedFiles(filePath)
-    })
 
     // Force close a BrowserWindow
     ipcMain.on('mt::close-window', (e) => {

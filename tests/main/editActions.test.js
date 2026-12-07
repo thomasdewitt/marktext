@@ -15,11 +15,6 @@ vi.mock('electron-log', () => ({
   default: { info: vi.fn(), error: vi.fn(), warn: vi.fn() }
 }))
 
-vi.mock('../../src/main/utils/imagePathAutoComplement', () => ({
-  searchFilesAndDir: vi.fn(() => Promise.resolve([])),
-  clearImagePathCache: vi.fn()
-}))
-
 import { editorReplace, editorUndo, editorFind } from '../../src/main/menu/actions/edit'
 
 const makeWin = () => {

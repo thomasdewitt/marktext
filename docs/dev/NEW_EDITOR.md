@@ -1,8 +1,8 @@
-# The new editor: design, contract, and who is building what
+# The editor: design and contracts
 
-Started 2026-12-06 on branch `new-editor`. This file is the shared reference
-for the sessions working on it. When the work lands, what is still true here
-moves into `CLAUDE.md` and the rest is deleted.
+Built 2026-12-06 on branch `new-editor`, replacing the Muya block editor and
+the CodeMirror 5 source mode. This file records what was asked for, what was
+decided and why, and the contracts between the parts.
 
 ## What Thomas asked for
 
@@ -36,11 +36,11 @@ LaTeX (papers). In his words, 2026-12-06:
    buffer is the file, byte for byte. Nothing is parsed into a tree and
    written back out, so the editor cannot change text the user did not touch.
    The "rendered" look is CodeMirror decorations over the source.
-2. **Muya's editing engine is retired** (`src/muya/lib/contentState`,
-   `parser/render`, `eventHandler`, `ui`) once the Markdown layer covers what
-   Thomas uses. Until then it keeps working and `trunk` stays installable.
-   Muya's export code (the `marked` fork, `exportHtml`, `blogPostTemplate`)
-   stays: it works on the markdown text, not on the block tree.
+2. **Muya is gone.** Its block tree re-exported the whole document on
+   save, which is what changed text the user had not touched. What it did for
+   export (the `marked` fork, `exportHtml`, the blog post template) works on
+   the markdown text and was kept: `src/common/marked/`,
+   `src/renderer/src/export/`.
 3. **LaTeX builds run through latexmk into a cache folder** (`src/main/latex/`),
    from the text the editor holds, saved or not. Three PDFs come of it: the
    build folder's own; the one on show (`shown/`), which the preview draws;
@@ -58,20 +58,16 @@ LaTeX (papers). In his words, 2026-12-06:
    editor, or in its own window (`src/main/preview/`). One `PreviewPane.vue`
    serves all three; `previewOf(tab)` says what it shows.
 
-## Layout and owners
+## Layout
 
-| Area | Files | Owner |
-| --- | --- | --- |
-| Build service | `src/main/latex/{build,buildDir,sourceCopy,shown,project,log,index}.js` | lead |
-| Editor core | `src/renderer/src/editor/{index,theme,find,jump,positions}.js` | lead |
-| App integration: tabs, save, when to build, toolbar, preview host and window, IPC | `components/editorWithTabs/`, `components/preview/`, `store/latexBuilds.js`, `src/main/preview/` | lead |
-| LaTeX language layer | `src/renderer/src/editor/languages/latex/`, `src/renderer/src/editor/widgets/` | A (done) |
-| Markdown language layer | `src/renderer/src/editor/languages/markdown/` | A |
-| PDF pane and sync | `components/pdfPreview/`, `src/common/latex/`, `src/main/latex/synctex.js`, `tests/latex/` | B (done) |
-| Blog page sync on the markdown text | `components/blogPreview/` | B |
-
-Stay inside your own files. If you need a change in someone else's, ask the
-lead session rather than making it.
+| Area | Files |
+| --- | --- |
+| Editor core | `src/renderer/src/editor/{index,theme,find,jump,positions,autoPair,selection}.js` |
+| Language layers | `src/renderer/src/editor/languages/{markdown,latex}/`, listed in `languages/index.js`; `editor/widgets/` |
+| App integration: tabs, save, when to build, toolbar, menus | `components/editorWithTabs/textEditor.vue`, `store/latexBuilds.js` |
+| Preview: pane, window, sync glue | `components/preview/`, `components/pdfPreview/`, `src/main/preview/` |
+| Build service | `src/main/latex/{build,buildDir,sourceCopy,shown,project,log,synctex,index}.js` |
+| Sync, pure | `src/common/latex/syncMatch.js`, `src/common/blogSync/` |
 
 ## Contract
 
@@ -92,17 +88,20 @@ Click context     { word, offset, before, after, figure? }
                                            words each, in reading order
 ```
 
-### Editor core (lead) — `src/renderer/src/editor/index.js`
+### Editor core — `src/renderer/src/editor/index.js`
 
 ```js
-createEditor({ parent, text, language, onChange, onCaret, onModClick })
+createEditor({ parent, text, language, onChange, onCaret, onModClick, onScroll })
 // language: a CodeMirror Extension from a language layer, or null for plain text
 // onChange(): called after each edit, with no arguments; read text() when you need it
-// onCaret(position): called when the caret moves
+// onCaret(position, state): called when the caret or the selection moves
 // onModClick(position): a click with Cmd (macOS) or Ctrl held; the click does nothing else
-// returns { view, text(), setText(text), setLanguage(ext), caret(),
-//           goTo(position, { flash: false | 'line' | 'word' }), focus(), destroy(),
-//           find(value, options), findStep('next' | 'prev'), replace(...), findState() }
+// returns { view, state(), text(), setText(text), setLanguage(ext),
+//           open(text, ext), snapshot(), restore(snapshot),      one view, many tabs
+//           caret(), selectedText(), goTo(position, { flash, end, top }),
+//           scrollTop(), lineAtTop(below), run(command), undo(), redo(), selectAll(),
+//           find(value, options), findStep('next' | 'prev'), replace(...), findState(),
+//           focus(), destroy() }
 ```
 
 `positions.js` converts between document offsets and `{ line, column }`.
@@ -122,7 +121,7 @@ LaTeX look like one editor:
 
 Everything not marked is prose, in the reading font.
 
-### Language layer (A) — `src/renderer/src/editor/languages/latex/index.js`
+### Language layer — `src/renderer/src/editor/languages/latex/index.js`
 
 ```js
 export const latex = () => Extension          // everything the editor needs for .tex
@@ -145,7 +144,7 @@ export const decorations = (state, from, to) => [{ from, to, class | widget | li
 - The inline math widget goes in `src/renderer/src/editor/widgets/math.js`,
   written so the Markdown layer can use it unchanged.
 
-### PDF pane and sync (B)
+### PDF pane and sync
 
 ```js
 // src/main/latex/synctex.js   (main process; everything it reads is beside the PDF it is given)
@@ -172,7 +171,7 @@ exposes reveal({ boxes, context }, { flash })   → Promise<{ found }>
 On three of his papers: body text 99.5 to 100% exact character, source to
 PDF 100%, a click about 4 ms.
 
-### Builds (lead)
+### Builds
 
 ```
 ~/.cache/marktext/latex/main-3f9c2ab41d07/     (macOS: ~/Library/Caches/marktext/latex)
@@ -202,25 +201,11 @@ PDF 100%, a click about 4 ms.
 `mt::latex-built-text`; the preview window: `mt::preview-window-*`,
 `mt::preview-show`, `mt::preview-message`, `mt::preview-event`.
 
-## Working rules
+## Rules that held up
 
-- Branch from `new-editor`, in your own git worktree. Commit to your own
-  branch (`new-editor-markdown`, `new-editor-pdf`). Do not push to `trunk`.
-- No new dependencies without asking the lead. CodeMirror 6
-  (`@codemirror/state`, `view`, `language`, `commands`, `search`,
-  `lang-markdown`, `@lezer/markdown`) and `pdfjs-dist` are installed at exact
-  versions. Use `npm ci`.
-- Every behaviour comes with a unit test (`npm test`, vitest in plain node).
-- The end-to-end suite opens app windows on the real display, and Thomas has
-  asked to be warned first. On Linux, run it as
-  `MT_E2E_HEADLESS=1 npm run test:e2e` (after `npm run build`), which shows
-  no windows. Never run it without that on Linux, or at all on the Mac,
-  without asking.
-- Performance is a requirement, not a later pass. Typing must stay fast in a
-  300 KB file: do work for the visible range, parse incrementally, and
-  measure before reporting done.
-- Write code a scientist can read. Comments say what the code does, in plain
-  words. No silent fallbacks: if something cannot be done, say so to the
-  caller. Delete what you supersede.
-- Read `CLAUDE.md` first. When you finish, or are blocked, message the lead
-  session with what you built, what you measured, and what is not done.
+- Every behaviour comes with a test: unit (`npm test`, plain node) where the
+  logic is pure, end-to-end where it is in the DOM.
+- Performance is a requirement. Typing must stay fast in a 300 KB file: work
+  for the visible range, parse incrementally, measure.
+- No silent fallbacks: if something cannot be done, say so to the caller.
+  Delete what is superseded.
