@@ -29,6 +29,7 @@ import {
   savedMarkdown,
   forgetTab as forgetBlogPostTab,
   pageLabel,
+  showUnsavedSoon,
   syncWithPage
 } from '../components/blogPost/pairing'
 
@@ -361,7 +362,8 @@ export const useEditorStore = defineStore('editor', {
     // that). `tab.blogPost` is { htmlPath, held, revision }: `held` is true
     // while a question about the page is unanswered or after choosing to
     // hold, and then saves leave the page alone; `revision` goes up by one
-    // after every write of the page, for the preview pane to reload on.
+    // after every write of the page, and whenever the preview has the note's
+    // unsaved text to show, for the preview pane to reload on.
 
     /** Pair `tab` with the page its text names, or unpair it if none. */
     BLOG_POST_ATTACH(tab) {
@@ -485,6 +487,25 @@ export const useEditorStore = defineStore('editor', {
       } else {
         this.BLOG_POST_SYNC(tabId, 'save')
       }
+    },
+
+    /** A moment after an edit, the preview shows the page with the note's unsaved text (see pairing.js). */
+    BLOG_POST_SHOW_SOON(tab) {
+      if (!tab.blogPost || tab.blogPost.held) return
+      const { id } = tab
+      const { htmlPath } = tab.blogPost
+      const paired = () => {
+        const now = this.tabs.find((t) => t.id === id)
+        return now && now.blogPost && now.blogPost.htmlPath === htmlPath && !now.blogPost.held ? now : null
+      }
+      showUnsavedSoon(id, {
+        htmlPath,
+        markdownOf: () => (paired() ? paired().markdown : null),
+        preferences: usePreferencesStore(),
+        onShown: () => {
+          if (paired()) paired().blogPost.revision++
+        }
+      })
     },
 
     LISTEN_FOR_CLOSE() {
@@ -1145,6 +1166,7 @@ export const useEditorStore = defineStore('editor', {
       if (changed) {
         tab.isSaved = false
         this.BUILD_LATEX_SOON(tab)
+        this.BLOG_POST_SHOW_SOON(tab)
         if (tab.pathname && usePreferencesStore().autoSave) {
           this.HANDLE_AUTO_SAVE({
             id: tab.id,
