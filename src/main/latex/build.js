@@ -156,8 +156,13 @@ const lastWords = (stderr) => {
     .map((line) => line.trim())
     .filter(Boolean)
   const telling = lines.filter((line) => /fail|error|not found|no such|could not|cannot|missing/i.test(line))
-  return [...new Set(telling.length ? telling : lines)]
-    .slice(-3)
+  const pool = [...new Set(telling.length ? telling : lines)]
+  // A program that is not there says the most, and an older latexmk (4.70)
+  // follows it with three lines of summary, so it goes first.
+  const isMissing = (line) => /not found|no such/i.test(line)
+  const missing = pool.filter(isMissing).slice(-3)
+  const others = pool.filter((line) => !isMissing(line))
+  return [...missing, ...others.slice(others.length - (3 - missing.length))]
     .map((line) => (line.length > 200 ? `${line.slice(0, 200)}…` : line))
     .join(' ')
 }
@@ -289,6 +294,13 @@ export class LatexBuilder {
       cwd,
       {
         ...this.env,
+        // TeX Live's default openout_any=p refuses writes to an absolute path
+        // outside TEXMFOUTPUT, and an older latexmk (TeX Live 2021, say) runs
+        // bibtex on the absolute path of the build folder.
+        TEXMFOUTPUT: buildDir,
+        // kpathsea writes the fonts it could not make to missfont.log in the
+        // folder TeX runs in, the writing folder, unless told another file.
+        MISSFONT_LOG: path.join(buildDir, 'missfont.log'),
         // The copy first, then wherever TeX would have looked.
         TEXINPUTS: `${source.dir}${path.delimiter}${this.env.TEXINPUTS || ''}`
       },
