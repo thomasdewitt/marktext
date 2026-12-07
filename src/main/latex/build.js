@@ -88,11 +88,13 @@ export class LatexBuilder {
     this.cache = cache
     this.latexmk = latexmk
     this.env = buildEnv(env, platform)
-    // By root document: { running, queued, unsaved, shownErrors }. `running`
-    // and `queued` are promises, `unsaved` is what the next build to start
-    // compiles, `shownErrors` how many errors the build on show had (null
-    // until this builder has shown one).
+    // By root document: { running, queued, unsaved, asked, shownErrors }.
+    // `running` and `queued` are promises, `unsaved` is what the next build
+    // to start compiles and `asked` the number of the request that gave it,
+    // `shownErrors` how many errors the build on show had (null until this
+    // builder has shown one).
     this.states = new Map()
+    this.requests = 0
     this.children = new Set()
   }
 
@@ -123,12 +125,18 @@ export class LatexBuilder {
    *   when latexmk cannot be started, 'TIMEOUT' when a run takes too long.
    */
   async build(texPath, unsaved = []) {
+    const asked = ++this.requests
     const root = await findRoot(texPath, ioWith(unsaved))
     if (!root) throw fail('NO_ROOT', `No root document found for ${texPath}`)
 
     let state = this.states.get(root)
-    if (!state) this.states.set(root, (state = { running: null, queued: null, unsaved: [], shownErrors: null }))
-    state.unsaved = unsaved
+    if (!state) this.states.set(root, (state = { running: null, queued: null, unsaved: [], asked: 0, shownErrors: null }))
+    // Finding the root reads files, so two requests made one after the other
+    // can arrive here in either order. The later request's text is the one.
+    if (asked > state.asked) {
+      state.asked = asked
+      state.unsaved = unsaved
+    }
     if (!state.running) return this.start(root, state)
     if (!state.queued) {
       state.queued = state.running
