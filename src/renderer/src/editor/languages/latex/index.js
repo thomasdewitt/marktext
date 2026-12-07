@@ -65,6 +65,23 @@ export const decorations = (state, from, to) => {
   return specs
 }
 
+/**
+ * Whether a `$` typed at `pos` would not open a formula: the place is already
+ * inside one ($…$, \(…\), \[…\], $$…$$) or in verbatim text. False in a state
+ * without the `latex()` extension.
+ */
+export const isLiteral = (state, pos) => {
+  const structure = state.field(latexStructure, false)
+  if (!structure) return false
+  const line = state.doc.lineAt(pos)
+  const start = structure.lines[line.number - 1]
+  if (start.mode === 'display' || start.mode === 'verbatim' || start.math) return true
+  const tokens = []
+  scanLine(line.text, start, tokens)
+  const at = pos - line.from
+  return tokens.some((token) => token.math && token.from < at && at < token.to)
+}
+
 const latexView = ViewPlugin.fromClass(
   class {
     constructor(view) {

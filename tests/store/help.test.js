@@ -70,13 +70,9 @@ describe('store/help document state helpers', () => {
       lineEnding: 'lf',
       adjustLineEndingOnSave: false,
       trimTrailingNewline: 1,
-      cursor: { line: 1, ch: 2 },
-      muyaIndexCursor: { anchor: { line: 1, ch: 0 }, focus: { line: 1, ch: 0 } },
       tocList: [{ content: 'B', lvl: 1 }]
     })
 
-    expect(doc.cursor).toEqual({ line: 1, ch: 2 })
-    expect(doc.muyaIndexCursor).toEqual({ anchor: { line: 1, ch: 0 }, focus: { line: 1, ch: 0 } })
     expect(doc.tocList).toEqual([{ content: 'B', lvl: 1 }])
   })
 

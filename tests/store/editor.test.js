@@ -276,8 +276,6 @@ describe('editor store', () => {
       isSaved: true,
       markdown: '# Old\n',
       trimTrailingNewline: 1,
-      cursor: null,
-      history: { stack: [], index: -1 },
       tocList: [],
       encoding: { encoding: 'utf8', isBom: false },
       lineEnding: 'lf',
@@ -305,11 +303,7 @@ describe('editor store', () => {
       id: 'tab-old',
       markdown: '# Old edited\n',
       wordCount: null,
-      cursor: null,
-      muyaIndexCursor: null,
-      history: null,
-      toc: [],
-      blocks: []
+      toc: []
     })
 
     expect(oldTab.markdown).toBe('# Old edited\n')
@@ -341,11 +335,7 @@ describe('editor store', () => {
       id: 'tab-old',
       markdown: '# Old\n',
       wordCount: null,
-      cursor: null,
-      muyaIndexCursor: null,
-      history: null,
-      toc: [],
-      blocks: []
+      toc: []
     })
 
     expect(oldTab.isSaved).toBe(true)

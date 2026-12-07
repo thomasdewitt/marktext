@@ -87,13 +87,6 @@ export const useEditorStore = defineStore('editor', {
     },
 
     /**
-     * Update scroll position for the currentFile
-     */
-    updateScrollPosition(scrollTop) {
-      this.currentFile.scrollTop = scrollTop
-    },
-
-    /**
      * Push a tab specific notification on stack that never disappears.
      */
     pushTabNotification(data) {
@@ -176,18 +169,6 @@ export const useEditorStore = defineStore('editor', {
       const oldNotifications = tab.notifications
       const oldBlogPost = tab.blogPost
       const oldLatex = tab.latex
-      let oldHistory = null
-      if (tab.history.index >= 0 && tab.history.stack.length >= 1) {
-        // Allow to restore the old document.
-        oldHistory = {
-          stack: [tab.history.stack[tab.history.index]],
-          index: 0
-        }
-
-        // Free reference from array
-        tab.history.index--
-        tab.history.stack.pop()
-      }
 
       // Update file content and restore some entries.
       Object.assign(tab, newFileState)
@@ -195,9 +176,6 @@ export const useEditorStore = defineStore('editor', {
       tab.notifications = oldNotifications
       tab.blogPost = oldBlogPost
       tab.latex = oldLatex
-      if (oldHistory) {
-        tab.history = oldHistory
-      }
       // The reloaded text may name another page, or none (e.g. after pairing
       // from the Open Blog Post dialog wrote the key into the file).
       this.BLOG_POST_ATTACH(tab)
@@ -221,16 +199,7 @@ export const useEditorStore = defineStore('editor', {
       // Reload the editor if the tab is currently opened.
       if (pathname === currentFile.pathname) {
         this.currentFile = tab
-        const { id, cursor, history, scrollTop, blocks } = tab
-        bus.emit('file-changed', {
-          id,
-          markdown,
-          cursor,
-          renderCursor: true,
-          history,
-          scrollTop,
-          blocks
-        })
+        bus.emit('file-changed', { id: tab.id, markdown })
       }
     },
 
@@ -661,19 +630,10 @@ export const useEditorStore = defineStore('editor', {
     UPDATE_CURRENT_FILE(currentFile) {
       const oldCurrentFile = this.currentFile
       if (!oldCurrentFile.id || oldCurrentFile.id !== currentFile.id) {
-        const { id, markdown, cursor, history, pathname, scrollTop, blocks, muyaIndexCursor } = currentFile
+        const { id, markdown, pathname } = currentFile
         window.DIRNAME = pathname ? window.path.dirname(pathname) : ''
         this.currentFile = currentFile
-        bus.emit('file-changed', {
-          id,
-          markdown,
-          cursor,
-          renderCursor: true,
-          history,
-          scrollTop,
-          muyaIndexCursor,
-          blocks
-        })
+        bus.emit('file-changed', { id, markdown })
       }
 
       if (!this.tabs.some((file) => file.id === currentFile.id)) {
@@ -822,18 +782,9 @@ export const useEditorStore = defineStore('editor', {
         const fileState = this.tabs[index] || this.tabs[index - 1] || this.tabs[0] || {}
         this.currentFile = fileState
         if (typeof fileState.markdown === 'string') {
-          const { id, markdown, cursor, history, pathname, scrollTop, blocks, muyaIndexCursor } = fileState
+          const { id, markdown, pathname } = fileState
           window.DIRNAME = pathname ? window.path.dirname(pathname) : ''
-          bus.emit('file-changed', {
-            id,
-            markdown,
-            cursor,
-            renderCursor: true,
-            history,
-            scrollTop,
-            muyaIndexCursor,
-            blocks
-          })
+          bus.emit('file-changed', { id, markdown })
         } else {
           window.DIRNAME = ''
         }
@@ -908,19 +859,9 @@ export const useEditorStore = defineStore('editor', {
       if (!this.currentFile.id && this.tabs.length > 0) {
         this.currentFile = this.tabs[tabIndex] || this.tabs[tabIndex - 1] || this.tabs[0] || {}
         if (typeof this.currentFile.markdown === 'string') {
-          const { id, markdown, cursor, history, pathname, scrollTop, blocks, muyaIndexCursor } =
-            this.currentFile
+          const { id, markdown, pathname } = this.currentFile
           window.DIRNAME = pathname ? window.path.dirname(pathname) : ''
-          bus.emit('file-changed', {
-            id,
-            markdown,
-            cursor,
-            renderCursor: true,
-            history,
-            scrollTop,
-            muyaIndexCursor,
-            blocks
-          })
+          bus.emit('file-changed', { id, markdown })
         }
       }
 

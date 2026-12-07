@@ -11,8 +11,12 @@
 //   format, paragraph    by the name a menu item sends, the command it runs
 //                        (a CodeMirror command: ({ state, dispatch }) => boolean)
 //   activeFormats(state) the Format menu names in force at the selection
+// and, for pairs while typing (editor/autoPair.js):
+//   pairs                { markers, isLiteral(state, pos) }: the markers the
+//                        kind pairs, and where they are ordinary characters
 
-import { latex, outline as latexOutline } from './latex'
+import { syntaxTree } from '@codemirror/language'
+import { latex, outline as latexOutline, isLiteral as isLatexLiteral } from './latex'
 import {
   markdown,
   outline as markdownOutline,
@@ -68,14 +72,24 @@ const commandsByMenuName = (names, commands) =>
 
 const menuNameOfFormat = Object.fromEntries(Object.entries(MARKDOWN_FORMATS).map(([menuName, name]) => [name, menuName]))
 
+// Code and math in Markdown, where `_` and `$` are not markers.
+const MARKDOWN_LITERAL = new Set(['InlineCode', 'FencedCode', 'CodeBlock', 'InlineMath', 'InlineDisplayMath', 'DisplayMath'])
+const isMarkdownLiteral = (state, pos) => {
+  for (let node = syntaxTree(state).resolveInner(pos, -1); node; node = node.parent) {
+    if (MARKDOWN_LITERAL.has(node.name)) return true
+  }
+  return false
+}
+
 const layers = {
-  latex: { extension: () => latex(), outline: latexOutline },
+  latex: { extension: () => latex(), outline: latexOutline, pairs: { markers: '$', isLiteral: isLatexLiteral } },
   markdown: {
     extension: ({ pathname, superSubScript, footnote }) => markdown({ pathname, superSubScript, footnote }),
     outline: markdownOutline,
     format: commandsByMenuName(MARKDOWN_FORMATS, markdownCommands),
     paragraph: commandsByMenuName(MARKDOWN_PARAGRAPHS, markdownCommands),
-    activeFormats: (state) => markdownActiveFormats(state).map((name) => menuNameOfFormat[name])
+    activeFormats: (state) => markdownActiveFormats(state).map((name) => menuNameOfFormat[name]),
+    pairs: { markers: '_$', isLiteral: isMarkdownLiteral }
   }
 }
 
