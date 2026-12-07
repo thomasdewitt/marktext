@@ -30,7 +30,7 @@ import { visibleDecorations } from '../decorationSet'
 
 export { decorations } from './decorations'
 export { outline } from './outline'
-export { commands, activeFormats } from './commands'
+export { commands, activeFormats, activeParagraphs } from './commands'
 
 const markdownView = ViewPlugin.fromClass(
   class {

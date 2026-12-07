@@ -2,7 +2,7 @@
 // writing what Muya's export writes.
 
 import { describe, expect, it } from 'vitest'
-import { activeFormats, commands } from '@/editor/languages/markdown'
+import { activeFormats, activeParagraphs, commands } from '@/editor/languages/markdown'
 import { mdState, run, withCaret } from './markdownHelpers'
 
 /**
@@ -200,6 +200,7 @@ describe('Markdown layer: paragraph commands', () => {
     // Only the list at the caret, whatever its items hold; in a quote, the blank lines keep the >.
     expect(after(commands.looseListItem, '- a\n  - x|\n  - y\n- b')).toBe('- a\n  - x|\n\n  - y\n- b')
     expect(after(commands.looseListItem, '> 1. on|e\n> 2. two')).toBe('> 1. on|e\n>\n> 2. two')
+    expect(after(commands.looseListItem, '> 1. on|e\n>\n> 2. two')).toBe('> 1. on|e\n> 2. two')
     expect(after(commands.looseListItem, '- on|ly')).toBeNull()
     expect(after(commands.looseListItem, 'not a lis|t')).toBeNull()
   })
@@ -219,5 +220,32 @@ describe('Markdown layer: paragraph commands', () => {
   it('adds front matter at the top, once', () => {
     expect(after(commands.frontMatter, '# Ti|tle')).toBe('---\n|\n---\n# Title')
     expect(after(commands.frontMatter, '---\na: 1\n---\n# Ti|tle')).toBeNull()
+  })
+})
+
+describe('Markdown layer: what the caret is in, for the Paragraph menu', () => {
+  const at = (text) => activeParagraphs(mdState(text))
+
+  it('names the block: a heading of its level, a paragraph, or a block of source', () => {
+    expect(at('## Ti|tle')).toEqual(['heading2'])
+    expect(at('Title|\n===')).toEqual(['heading1'])
+    expect(at('some |text')).toEqual(['paragraph'])
+    expect(at('```\nco|de\n```')).toEqual(['codeFence'])
+    expect(at('$$\nx|\n$$')).toEqual(['mathBlock'])
+    expect(at('<div>|</div>')).toEqual(['htmlBlock'])
+    expect(at('| a | b |\n| --- | --- |\n| c| | d |')).toEqual(['table'])
+    expect(at('a\n\n--|-')).toEqual(['horizontalRule'])
+    expect(at('---\ntitle: x|\n---\n\ntext')).toEqual(['frontMatter'])
+    expect(at('a\n\n|\n\nb')).toEqual([])
+  })
+
+  it('adds the innermost list, loose when it is, and a quote around it all', () => {
+    expect(at('- o|ne\n- two')).toEqual(['paragraph', 'bulletList'])
+    expect(at('1. one\n\n2. tw|o')).toEqual(['paragraph', 'orderedList', 'looseListItem'])
+    expect(at('- [ ] ta|sk\n- [x] done')).toEqual(['paragraph', 'taskList'])
+    expect(at('1. one\n   - su|b')).toEqual(['paragraph', 'bulletList'])
+    expect(at('> - quo|ted')).toEqual(['paragraph', 'bulletList', 'quote'])
+    expect(at('> - one\n>\n> - tw|o')).toEqual(['paragraph', 'bulletList', 'looseListItem', 'quote'])
+    expect(at('> ## he|ad')).toEqual(['heading2', 'quote'])
   })
 })

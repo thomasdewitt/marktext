@@ -591,14 +591,74 @@ const toggleLooseList = ({ state, dispatch }) => {
   const list = enclosing(state, tree, state.selection.main.head, ['BulletList', 'OrderedList'])
   const items = list ? list.getChildren('ListItem') : []
   if (items.length < 2) return false
-  // Between each item and the next: from the end of the one to the line before the next.
-  const gaps = items.slice(1).map((next, k) => ({ from: items[k].to, to: state.doc.lineAt(markerAt(next)).from - 1, next }))
-  const loose = gaps.some(({ from, to }) => to > from)
-  const changes = gaps.map(({ from, to, next }) =>
-    loose ? { from, to } : { from, insert: '\n' + continuation(state, markerAt(next)).trimEnd() }
-  )
+  const loose = isLoose(state, list)
+  const changes = items.slice(1).map((next) => {
+    const { from, to } = gapBefore(state, next)
+    return loose ? { from, to } : { from, insert: '\n' + continuation(state, markerAt(next)).trimEnd() }
+  })
   // A caret at the end of an item stays there, before the new blank line.
   return apply(state, dispatch, changes, loose ? 'delete.list' : 'input.list', (set) => state.selection.map(set, -1))
+}
+
+/**
+ * The blank lines before an item, `>` lines in a quote counting as blank:
+ * [from, to) from the end of the last line of text above to the end of the
+ * line before the item's marker; empty when there are none.
+ */
+const gapBefore = (state, item) => {
+  const marker = state.doc.lineAt(markerAt(item))
+  let first = marker
+  while (first.number > 1 && isBlankLine(state.doc.line(first.number - 1).text)) first = state.doc.line(first.number - 1)
+  return { from: first.from - 1, to: marker.from - 1 }
+}
+
+/** Whether a list has a blank line between two of its items. */
+const isLoose = (state, list) =>
+  list
+    .getChildren('ListItem')
+    .slice(1)
+    .some((item) => {
+      const { from, to } = gapBefore(state, item)
+      return to > from
+    })
+
+// What each leaf block is, by the Paragraph menu's commands.
+const LEAF_KINDS = {
+  Paragraph: 'paragraph',
+  Task: 'paragraph',
+  FencedCode: 'codeFence',
+  CodeBlock: 'codeFence',
+  DisplayMath: 'mathBlock',
+  HTMLBlock: 'htmlBlock',
+  CommentBlock: 'htmlBlock',
+  Table: 'table',
+  HorizontalRule: 'horizontalRule',
+  FrontMatter: 'frontMatter'
+}
+
+/**
+ * What the caret is in, by the Paragraph menu's commands (for the menu's
+ * ticks): its block (heading1…6, paragraph, codeFence, …), the innermost list
+ * around it (bulletList, orderedList or taskList, and looseListItem when the
+ * list is loose), and quote when a quote holds it.
+ */
+export const activeParagraphs = (state) => {
+  const tree = treeOf(state)
+  const { head } = state.selection.main
+  const names = []
+  const leaf = leafAt(state, tree, head)
+  if (leaf) {
+    const level = headingLevel(leaf)
+    const kind = level ? `heading${level}` : LEAF_KINDS[leaf.name]
+    if (kind) names.push(kind)
+  }
+  const list = enclosing(state, tree, head, ['BulletList', 'OrderedList'])
+  if (list) {
+    names.push(`${listKind(list)}List`)
+    if (isLoose(state, list)) names.push('looseListItem')
+  }
+  if (enclosing(state, tree, head, ['Blockquote'])) names.push('quote')
+  return names
 }
 
 // --- Quotes
