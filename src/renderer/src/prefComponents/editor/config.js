@@ -26,20 +26,6 @@ export const getEndOfLineOptions = () => [{
   value: 'lf'
 }]
 
-export const getTrimTrailingNewlineOptions = () => [{
-  label: t('preferences.editor.fileRepresentation.trailingNewlines.trimAll'),
-  value: 0
-}, {
-  label: t('preferences.editor.fileRepresentation.trailingNewlines.ensureOne'),
-  value: 1
-}, {
-  label: t('preferences.editor.fileRepresentation.trailingNewlines.preserve'),
-  value: 2
-}, {
-  label: t('preferences.editor.fileRepresentation.trailingNewlines.doNothing'),
-  value: 3
-}]
-
 export const getTextDirectionOptions = () => [{
   label: t('preferences.editor.misc.textDirection.ltr'),
   value: 'ltr'

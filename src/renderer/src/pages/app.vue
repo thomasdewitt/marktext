@@ -161,7 +161,6 @@ onMounted(async () => {
   editorStore.LISTEN_FOR_RENAME()
   editorStore.LISTEN_FOR_SET_LINE_ENDING()
   editorStore.LISTEN_FOR_SET_ENCODING()
-  editorStore.LISTEN_FOR_SET_FINAL_NEWLINE()
   editorStore.LISTEN_FOR_NEW_TAB()
   editorStore.LISTEN_FOR_CLOSE_TAB()
   editorStore.LISTEN_FOR_TAB_CYCLE()

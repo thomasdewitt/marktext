@@ -41,7 +41,7 @@ import { usePreferencesStore } from '@/store/preferences'
 import { createIpcRegistry } from '@/util/ipcSubscriptions'
 import { pdfPlaceOfSource, sourceOfPdfClick } from '../preview/latexSync'
 import { kindOfTab } from 'common/filesystem/documentKind'
-import { wordCount } from 'muya/lib/utils'
+import { wordCount } from '@/util/wordCount'
 
 const SUMMARY_DELAY_MS = 300
 
@@ -110,10 +110,12 @@ const headings = (text) => {
 let headingLines = []
 // A heading jumped to is drawn this far below the top of the view.
 const HEADING_TOP_GAP = 30
-// The heading last jumped to, with the scroll position the jump ended at.
-// It stays the heading in view until the text is scrolled again, also when
-// it is too close to the end of the document to reach the top.
-let jumpedHeading = null
+// Where the caret was last put (by a click, a key, a jump): its line, and the
+// scroll position that left the text at. Null once the text has been scrolled
+// away from there.
+let caretPlace = null
+// True from a move of the caret until the scroll it causes is over.
+let caretMoving = false
 
 const commit = () => {
   editorStore.LISTEN_FOR_CONTENT_CHANGE({ id: shownId, markdown: editor.text() })
@@ -132,17 +134,25 @@ const summarize = () => {
   reportHeadingInView()
 }
 
-// The sidebar marks the heading in view: the last one at or above the top of
-// what is on screen.
+// The sidebar marks the heading the reader is at. That is the section the
+// caret was last put in, also when its heading is too close to the end of the
+// document to reach the top of the view; once the text is scrolled away from
+// there, it is the section at the top of what is on screen.
 const reportHeadingInView = () => {
-  if (!editor) return
-  if (jumpedHeading && Math.abs(editor.scrollTop() - jumpedHeading.scrollTop) < 2) {
-    navigatorStore.activeHeadingIndex = jumpedHeading.index
-    return
-  }
-  jumpedHeading = null
-  const line = editor.lineAtTop(HEADING_TOP_GAP + 10)
+  if (!editor || caretMoving) return
+  if (caretPlace && Math.abs(editor.scrollTop() - caretPlace.scrollTop) >= 2) caretPlace = null
+  const line = caretPlace ? caretPlace.line : editor.lineAtTop(HEADING_TOP_GAP + 10)
   navigatorStore.activeHeadingIndex = headingLines.findLastIndex((headingLine) => headingLine <= line)
+}
+const noteCaret = ({ line }) => {
+  caretMoving = true
+  // Once the editor has scrolled the caret into view.
+  requestAnimationFrame(() => {
+    caretMoving = false
+    if (!editor) return
+    caretPlace = { line, scrollTop: editor.scrollTop() }
+    reportHeadingInView()
+  })
 }
 
 // Show `tab` in the editor, with `text` as its content.
@@ -153,7 +163,7 @@ const show = (tab, text) => {
       snapshots.set(shownId, editor.snapshot())
     }
     shownId = tab.id
-    jumpedHeading = null
+    caretPlace = null
     const kept = snapshots.get(tab.id)
     snapshots.delete(tab.id)
     if (kept) {
@@ -190,11 +200,6 @@ const isShown = (target) => {
 const goToHeading = (index) => {
   if (index < 0 || index >= headingLines.length) return
   editor.goTo({ line: headingLines[index], column: Infinity }, { top: HEADING_TOP_GAP })
-  // Once the editor has scrolled.
-  requestAnimationFrame(() => {
-    jumpedHeading = { index, scrollTop: editor.scrollTop() }
-    navigatorStore.activeHeadingIndex = index
-  })
 }
 
 // Jumps asked for while their file was not showing: a place (see editor/jump.js) or a sidebar heading.
@@ -259,7 +264,7 @@ const onSearch = ({ value, opt }) => {
   // The bar was closed: typing goes on in the text, at the match last selected.
   if (!value && opt && opt.selectHighlight) editor.focus()
 }
-// The bar asks what is selected, to open with it as the search.
+// The find bar and Find in Folder ask what is selected, to open searching for it.
 const onSelectedText = (reply) => isInFront() && reply(editor.selectedText())
 const onReplace = ({ value, opt }) => isInFront() && editorStore.SEARCH(editor.replace(value, opt))
 const onFindAction = (action) => isInFront() && editorStore.SEARCH(editor.findStep(action))
@@ -284,20 +289,40 @@ const menuActions = {
 const runMenuCommand = (menu) => (name) => {
   const command = isInFront() && layer.value && layer.value[menu] && layer.value[menu][name]
   if (command) editor.run(command)
+  if (isInFront()) {
+    reportedMenus = null
+    reportMenus(editor.state())
+  }
 }
 
-// The Format menu ticks the formats in force at the selection. The main
-// process is told when they change.
-let reportedFormats = ''
-const reportFormats = (state) => {
-  const formats = layer.value && layer.value.activeFormats ? layer.value.activeFormats(state) : []
-  const key = formats.join(' ')
-  if (key === reportedFormats) return
-  reportedFormats = key
-  editorStore.SELECTION_FORMATS(formats.map((type) => ({ type })))
+// The Format and Paragraph menus tick what is in force at the selection. The
+// main process is told when that changes, and after each of their items has
+// run (a click ticks or unticks the item by itself, whatever it did).
+let reportedMenus = null
+const reportMenus = (state) => {
+  const reader = layer.value
+  const formats = reader && reader.activeFormats ? reader.activeFormats(state) : []
+  const paragraphs = reader && reader.activeParagraphs ? reader.activeParagraphs(state) : []
+  const key = `${formats.join(' ')}|${paragraphs.join('|')}`
+  if (key === reportedMenus) return
+  reportedMenus = key
+  editorStore.SELECTION_MENUS({ formats, paragraphs })
 }
 
-const onCaret = (_position, state) => reportFormats(state)
+// The title bar counts the selected text beside the whole text.
+let countedSelection = false
+const reportSelectionCount = () => {
+  const selected = editor ? editor.selectedText() : ''
+  if (!selected && !countedSelection) return
+  countedSelection = !!selected
+  editorStore.UPDATE_SELECTION_WORD_COUNT(selected ? wordCount(selected) : null)
+}
+
+const onCaret = (position, state) => {
+  noteCaret(position)
+  reportMenus(state)
+  reportSelectionCount()
+}
 
 // The layer changes with the kind of document and source code mode, and is
 // told again when the document gets another path (Save As) or a preference
@@ -348,7 +373,7 @@ const busHandlers = {
   'text-editor:take-jump': takeWaitingJumps,
   'navigator:go-to-heading': onGoToHeading,
   'pdf-preview:go-to-source': onPdfClick,
-  'find-bar:selected-text': onSelectedText,
+  'editor:selected-text': onSelectedText,
   searchValue: onSearch,
   replaceValue: onReplace,
   'find-action': onFindAction,
