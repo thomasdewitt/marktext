@@ -13,8 +13,7 @@ import notice from '../services/notification'
 import {
   FileEncodingCommand,
   LineEndingCommand,
-  QuickOpenCommand,
-  TrailingNewlineCommand
+  QuickOpenCommand
 } from '../commands'
 import { defineStore } from 'pinia'
 import { usePreferencesStore } from './preferences'
@@ -141,12 +140,11 @@ export const useEditorStore = defineStore('editor', {
         isMixedLineEndings,
         lineEnding,
         adjustLineEndingOnSave,
-        trimTrailingNewline,
         encoding,
         markdown,
         filename
       } = data
-      const options = { encoding, lineEnding, adjustLineEndingOnSave, trimTrailingNewline }
+      const options = { encoding, lineEnding, adjustLineEndingOnSave }
       // Create a new document and update few entires later.
       const newFileState = getSingleFileState({ markdown, filename, pathname, options })
 
@@ -663,7 +661,6 @@ export const useEditorStore = defineStore('editor', {
           })
         )
         bus.emit('cmd::register-command', new LineEndingCommand(this))
-        bus.emit('cmd::register-command', new TrailingNewlineCommand(this))
 
         setTimeout(() => {
           window.electron.ipcRenderer.send('mt::request-keybindings')
@@ -1339,17 +1336,6 @@ export const useEditorStore = defineStore('editor', {
           this.currentFile.encoding.encoding = encodingName
           this.currentFile.encoding.isBom = false
           // The new encoding only exists in memory until the next save.
-          this.currentFile.isSaved = false
-        }
-      })
-    },
-
-    LISTEN_FOR_SET_FINAL_NEWLINE() {
-      ipc.subscribe('mt::set-final-newline', (_, value) => {
-        const { trimTrailingNewline } = this.currentFile
-        if (trimTrailingNewline !== value) {
-          this.currentFile.trimTrailingNewline = value
-          // The new final-newline setting only exists in memory until the next save.
           this.currentFile.isSaved = false
         }
       })

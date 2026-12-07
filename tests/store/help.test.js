@@ -38,15 +38,13 @@ describe('store/help document state helpers', () => {
       encoding: { encoding: 'utf8', isBom: false },
       lineEnding: 'lf',
       adjustLineEndingOnSave: false,
-      trimTrailingNewline: 2,
       ignored: true
     })
 
     expect(options).toEqual({
       encoding: { encoding: 'utf8', isBom: false },
       lineEnding: 'lf',
-      adjustLineEndingOnSave: false,
-      trimTrailingNewline: 2
+      adjustLineEndingOnSave: false
     })
   })
 
@@ -57,8 +55,7 @@ describe('store/help document state helpers', () => {
       pathname: '/tmp/a.md',
       encoding: { encoding: 'utf8', isBom: false },
       lineEnding: 'lf',
-      adjustLineEndingOnSave: false,
-      trimTrailingNewline: 1
+      adjustLineEndingOnSave: false
     })
     expect(fileState.tocList).toBeNull()
 
@@ -69,7 +66,6 @@ describe('store/help document state helpers', () => {
       encoding: { encoding: 'utf8', isBom: false },
       lineEnding: 'lf',
       adjustLineEndingOnSave: false,
-      trimTrailingNewline: 1,
       tocList: [{ content: 'B', lvl: 1 }]
     })
 
@@ -85,8 +81,7 @@ describe('store/help document state helpers', () => {
       options: {
         encoding: { encoding: 'utf8', isBom: false },
         lineEnding: 'lf',
-        adjustLineEndingOnSave: false,
-        trimTrailingNewline: 1
+        adjustLineEndingOnSave: false
       }
     })
 
@@ -102,8 +97,7 @@ describe('store/help document state helpers', () => {
       pathname: '',
       encoding: { encoding: 'utf8', isBom: false },
       lineEnding: 'lf',
-      adjustLineEndingOnSave: true,
-      trimTrailingNewline: 1
+      adjustLineEndingOnSave: true
     })
 
     expect(spy).toHaveBeenCalled()

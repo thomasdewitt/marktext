@@ -85,15 +85,9 @@ export const encodeDocument = (content, options) => {
  * @param {string} pathname The path to the markdown file.
  * @param {string} preferredEol The preferred EOL.
  * @param {boolean} autoGuessEncoding Whether we should try to auto guess encoding.
- * @param {*} trimTrailingNewline The trim trailing newline option.
  * @returns {IMarkdownDocumentRaw} Returns a raw markdown document.
  */
-export const loadMarkdownFile = async (
-  pathname,
-  preferredEol,
-  autoGuessEncoding = true,
-  trimTrailingNewline = 2
-) => {
+export const loadMarkdownFile = async (pathname, preferredEol, autoGuessEncoding = true) => {
   // TODO: Use streams to not buffer the file multiple times and only guess
   //       encoding on the first 256/512 bytes.
 
@@ -126,26 +120,6 @@ export const loadMarkdownFile = async (
     markdown = convertLineEndings(markdown, 'lf')
   }
 
-  // Detect final newline
-  if (trimTrailingNewline === 2) {
-    if (!markdown) {
-      // Use default value
-      trimTrailingNewline = 3
-    } else {
-      const lastIndex = markdown.length - 1
-      if (lastIndex >= 1 && markdown[lastIndex] === '\n' && markdown[lastIndex - 1] === '\n') {
-        // Disabled
-        trimTrailingNewline = 2
-      } else if (markdown[lastIndex] === '\n') {
-        // Ensure single trailing newline
-        trimTrailingNewline = 1
-      } else {
-        // Trim trailing newlines
-        trimTrailingNewline = 0
-      }
-    }
-  }
-
   const filename = path.basename(pathname)
   return {
     // document information
@@ -157,7 +131,6 @@ export const loadMarkdownFile = async (
     encoding,
     lineEnding,
     adjustLineEndingOnSave,
-    trimTrailingNewline,
 
     // raw file information
     isMixedLineEndings

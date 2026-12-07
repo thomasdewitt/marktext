@@ -136,11 +136,6 @@
     "type": "boolean",
     "default": true
   },
-  "autoPairQuote": {
-    "description": "Editor--Automatic completion of quotes",
-    "type": "boolean",
-    "default": true
-  },
   "endOfLine": {
     "description": "Editor--The newline character used at the end of each line. The default value is default, which selects your operating system's default newline character.",
     "enum": [
@@ -196,16 +191,6 @@
     "description": "Editor--Try to automatically guess the file encoding when opening files.",
     "type": "boolean",
     "default": true
-  },
-  "trimTrailingNewline": {
-    "description": "Editor--The trim trailing newline option.",
-    "default": 2,
-    "enum": [
-      0,
-      1,
-      2,
-      3
-    ]
   },
   "textDirection": {
     "description": "Editor--The writing text direction",

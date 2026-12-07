@@ -388,11 +388,9 @@
         "trimUnnecessaryCodeBlockEmptyLines": "코드 블록의 시작과 끝에 있는 빈 줄 제거",
         "autoPairBracket": "편집 시 자동으로 괄호 쌍 만들기",
         "autoPairMarkdownSyntax": "마크다운 구문 자동 완성",
-        "autoPairQuote": "따옴표 자동 완성",
         "endOfLine": "각 줄 끝에서 사용되는 줄바꿈 문자. 기본값은 default로, 운영 체제의 기본 줄바꿈 문자를 선택합니다",
         "defaultEncoding": "기본 파일 인코딩",
         "autoGuessEncoding": "파일을 열 때 파일 인코딩을 자동으로 추측하려고 시도",
-        "trimTrailingNewline": "후행 줄바꿈 제거 옵션",
         "textDirection": "텍스트 쓰기 방향",
         "hideQuickInsertHint": "빠르게 단락을 만들기 위한 힌트 숨기기",
         "hideLinkPopup": "커서가 링크 위에 호버할 때 링크 팝업 숨기기",
@@ -502,8 +500,7 @@
       "writingBehavior": {
         "title": "작성 동작",
         "autoCloseBrackets": "괄호 자동 닫기",
-        "autoCompleteMarkdown": "마크다운 자동 완성",
-        "autoCloseQuotes": "따옴표 자동 닫기"
+        "autoCompleteMarkdown": "마크다운 자동 완성"
       },
       "fileRepresentation": {
         "title": "파일 표현",
@@ -511,13 +508,6 @@
         "lineSeparator": "줄 구분자",
         "defaultEncoding": "기본 인코딩",
         "autoDetectEncoding": "인코딩 자동 감지",
-        "trailingNewlines": {
-          "title": "끝 줄바꿈",
-          "doNothing": "아무것도 하지 않음",
-          "ensureOne": "하나 확보",
-          "preserve": "보존",
-          "trimAll": "모두 제거"
-        },
         "endOfLine": {
           "default": "기본값",
           "crlf": "CRLF",
@@ -704,7 +694,6 @@
       "quickOpen": "빠른 열기",
       "changeEncoding": "인코딩 변경",
       "changeLineEnding": "줄 끝 변경",
-      "trailingNewline": "끝 줄바꿈",
       "print": "인쇄",
       "preferences": "환경설정",
       "closeTab": "탭 닫기",

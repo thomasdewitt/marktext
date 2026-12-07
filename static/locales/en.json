@@ -446,11 +446,9 @@
         "trimUnnecessaryCodeBlockEmptyLines": "Trim the beginning and ending empty lines in code block",
         "autoPairBracket": "Automatically brackets when editing",
         "autoPairMarkdownSyntax": "Autocomplete markdown syntax",
-        "autoPairQuote": "Automatic completion of quotes",
         "endOfLine": "The newline character used at the end of each line. The default value is default, which selects your operating system's default newline character",
         "defaultEncoding": "The default file encoding",
         "autoGuessEncoding": "Try to automatically guess the file encoding when opening files",
-        "trimTrailingNewline": "The trim trailing newline option",
         "textDirection": "The writing text direction",
         "hideQuickInsertHint": "Hide hint for quickly creating paragraphs",
         "hideLinkPopup": "Hide link popup when the cursor is hover on the link",
@@ -560,8 +558,7 @@
       "writingBehavior": {
         "title": "Writing Behavior",
         "autoCloseBrackets": "Auto close brackets",
-        "autoCompleteMarkdown": "Auto complete markdown",
-        "autoCloseQuotes": "Auto close quotes"
+        "autoCompleteMarkdown": "Auto complete markdown"
       },
       "fileRepresentation": {
         "title": "File Representation",
@@ -569,13 +566,6 @@
         "lineSeparator": "Line separator",
         "defaultEncoding": "Default encoding",
         "autoDetectEncoding": "Auto detect encoding",
-        "trailingNewlines": {
-          "title": "Trailing Newlines",
-          "doNothing": "Do Nothing",
-          "ensureOne": "Ensure One",
-          "preserve": "Preserve",
-          "trimAll": "Trim All"
-        },
         "endOfLine": {
           "default": "Default",
           "crlf": "CRLF(Windows)",
@@ -765,7 +755,6 @@
       "quickOpen": "Quick Open",
       "changeEncoding": "Change Encoding",
       "changeLineEnding": "Change Line Ending",
-      "trailingNewline": "Trailing Newline",
       "print": "Print",
       "preferences": "Preferences",
       "closeTab": "Close Tab",

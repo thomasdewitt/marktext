@@ -28,7 +28,6 @@ export const defaultFileState = {
     isBom: false
   },
   lineEnding: 'lf', // lf or crlf
-  trimTrailingNewline: 3,
   adjustLineEndingOnSave: false, // convert editor buffer (LF) to CRLF when saving
   wordCount: {
     paragraph: 0,
@@ -55,8 +54,8 @@ export const defaultFileState = {
 }
 
 export const getOptionsFromState = (file) => {
-  const { encoding, lineEnding, adjustLineEndingOnSave, trimTrailingNewline } = file
-  return { encoding, lineEnding, adjustLineEndingOnSave, trimTrailingNewline }
+  const { encoding, lineEnding, adjustLineEndingOnSave } = file
+  return { encoding, lineEnding, adjustLineEndingOnSave }
 }
 
 export const getFileStateFromData = (data) => {
@@ -67,8 +66,7 @@ export const getFileStateFromData = (data) => {
     pathname,
     encoding,
     lineEnding,
-    adjustLineEndingOnSave,
-    trimTrailingNewline
+    adjustLineEndingOnSave
   } = data
   const id = getUniqueId()
 
@@ -82,7 +80,6 @@ export const getFileStateFromData = (data) => {
     encoding,
     lineEnding,
     adjustLineEndingOnSave,
-    trimTrailingNewline,
     tocList: Array.isArray(data.tocList) ? data.tocList : null
   })
 }
@@ -138,7 +135,7 @@ export const getSingleFileState = ({
   // TODO(refactor:renderer/editor): Replace this function with `createDocumentState`.
 
   const fileState = deepClone(defaultFileState)
-  const { encoding, lineEnding, adjustLineEndingOnSave, trimTrailingNewline } = options
+  const { encoding, lineEnding, adjustLineEndingOnSave } = options
 
   assertLineEnding(adjustLineEndingOnSave, lineEnding)
 
@@ -149,8 +146,7 @@ export const getSingleFileState = ({
     pathname,
     encoding,
     lineEnding,
-    adjustLineEndingOnSave,
-    trimTrailingNewline
+    adjustLineEndingOnSave
   })
 }
 
@@ -169,8 +165,7 @@ export const createDocumentState = (markdownDocument, id = getUniqueId()) => {
     pathname,
     encoding,
     lineEnding,
-    adjustLineEndingOnSave,
-    trimTrailingNewline
+    adjustLineEndingOnSave
   } = markdownDocument
 
   assertLineEnding(adjustLineEndingOnSave, lineEnding)
@@ -183,7 +178,6 @@ export const createDocumentState = (markdownDocument, id = getUniqueId()) => {
     encoding,
     lineEnding,
     adjustLineEndingOnSave,
-    trimTrailingNewline,
     tocList: Array.isArray(markdownDocument.tocList) ? markdownDocument.tocList : null
   })
 }

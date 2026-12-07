@@ -388,11 +388,9 @@
         "trimUnnecessaryCodeBlockEmptyLines": "Aparar as linhas vazias do início e fim no bloco de código",
         "autoPairBracket": "Parênteses automáticos ao editar",
         "autoPairMarkdownSyntax": "Autocompletar sintaxe markdown",
-        "autoPairQuote": "Finalização automática de aspas",
         "endOfLine": "O caractere de nova linha usado no final de cada linha. O valor padrão é default, que seleciona o caractere de nova linha padrão do seu sistema operacional",
         "defaultEncoding": "A codificação de arquivo padrão",
         "autoGuessEncoding": "Tentar adivinhar automaticamente a codificação do arquivo ao abrir arquivos",
-        "trimTrailingNewline": "A opção de aparar nova linha final",
         "textDirection": "A direção de escrita do texto",
         "hideQuickInsertHint": "Ocultar dica para criar parágrafos rapidamente",
         "hideLinkPopup": "Ocultar popup de link quando o cursor está sobre o link",
@@ -502,8 +500,7 @@
       "writingBehavior": {
         "title": "Comportamento de Escrita",
         "autoCloseBrackets": "Fechar colchetes automaticamente",
-        "autoCompleteMarkdown": "Completar markdown automaticamente",
-        "autoCloseQuotes": "Fechar aspas automaticamente"
+        "autoCompleteMarkdown": "Completar markdown automaticamente"
       },
       "fileRepresentation": {
         "title": "Representação de Arquivo",
@@ -511,13 +508,6 @@
         "lineSeparator": "Separador de linha",
         "defaultEncoding": "Codificação padrão",
         "autoDetectEncoding": "Detectar codificação automaticamente",
-        "trailingNewlines": {
-          "title": "Novas Linhas Finais",
-          "doNothing": "Não Fazer Nada",
-          "ensureOne": "Garantir Uma",
-          "preserve": "Preservar",
-          "trimAll": "Remover Todas"
-        },
         "endOfLine": {
           "default": "Padrão",
           "crlf": "CRLF",
@@ -704,7 +694,6 @@
       "quickOpen": "Abertura Rápida",
       "changeEncoding": "Alterar Codificação",
       "changeLineEnding": "Alterar Terminação de Linha",
-      "trailingNewline": "Nova Linha Final",
       "print": "Imprimir",
       "preferences": "Preferências",
       "closeTab": "Fechar Aba",
