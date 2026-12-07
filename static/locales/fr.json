@@ -1103,8 +1103,6 @@
     "pageNotUpdated": "Page non mise à jour",
     "noMatchInEditor": "Texte introuvable dans l’éditeur",
     "notOnPage": "Bloc introuvable dans la page",
-    "notPaired": "Ce fichier n’a pas de page associée",
-    "leaveSourceCode": "Quittez le mode code source pour passer de la page au texte",
     "closePreview": "Fermer l'aperçu"
   }
 }

@@ -2,13 +2,26 @@
 
 import { describe, expect, it } from 'vitest'
 import katex from 'katex'
-import { contextAtIndex, indexAtPoint, pointAtIndex, readPage } from '../../src/common/blogSync/page'
+import { bodyElements, contextAtIndex, indexAtPoint, pointAtIndex, readPage } from '../../src/common/blogSync/page'
 import { PLACEHOLDER } from '../../src/common/latex/syncMatch'
 import { findTextNode, parseHtml } from '../blogPreview/htmlNodes'
 
 const elementsOf = (html) => parseHtml(html).childNodes.filter((n) => n.nodeType === 1)
 // Placeholders as ¤, KaTeX's zero-width spaces left out, white space collapsed.
 const shown = (text) => text.replace(new RegExp(PLACEHOLDER, 'g'), '¤').replace(/\u200b/g, '').replace(/\s+/g, ' ').trim()
+
+describe('the article body of a page', () => {
+  it('is the elements between the MarkText markers', () => {
+    const container = parseHtml(
+      '<p>before</p><!-- marktext:body:begin sha256=abc --><h2>a</h2>\n<p>b</p><!-- marktext:body:end --><p>after</p>'
+    )
+    expect(bodyElements(container).map((e) => e.tagName)).toEqual(['H2', 'P'])
+  })
+
+  it('is all the children without markers', () => {
+    expect(bodyElements(parseHtml('<p>a</p> <ul><li>b</li></ul>')).map((e) => e.tagName)).toEqual(['P', 'UL'])
+  })
+})
 
 describe('readPage', () => {
   it('reads math as KaTeX’s glyphs, without its MathML copy', () => {

@@ -121,27 +121,24 @@ test('a modified click in the window puts the caret in the editor', async () => 
     guest.sendInputEvent({ type: 'mouseUp', ...event })
   }, { point, modifiers: [process.platform === 'darwin' ? 'meta' : 'control'] })
 
-  const caret = await until(
-    () => win.evaluate(() => {
-      const selection = document.getSelection()
-      const node = selection && selection.anchorNode
-      const block = node && (node.nodeType === 3 ? node.parentElement : node).closest('#ag-editor-id .ag-paragraph')
-      return block && block.textContent.includes('Paragraph 24') ? { text: node.textContent, offset: selection.anchorOffset } : null
-    }),
-    'the caret in paragraph 24'
-  )
-  const at = caret.text.indexOf(word(n))
-  assert.ok(caret.offset >= at + 1 && caret.offset <= at + 4, `caret in ${word(n)}: ${caret.offset} vs ${at}`)
+  // The click was on the third letter; the caret lands on either side of it.
+  const at = markdown.indexOf(word(n))
+  const caret = () => t.view((view) => view.state.selection.main.head)
+  await until(async () => (await caret()) === at + 2 || (await caret()) === at + 3, `the caret in ${word(n)}`)
 })
 
 test('the reveal command scrolls the page in the window to the caret', async () => {
   await inPage('window.scrollTo(0, document.body.scrollHeight), true')
-  await t.caretAtEndOf(word(3))
+  await t.caretAfter(word(3))
   await fromMenu('mt::preview-reveal-caret')
-  await until(async () => {
-    const top = await inPage(`[...document.querySelectorAll('.body.markup p')][2].getBoundingClientRect().top`)
-    return top > 0 && top < (await inPage('window.innerHeight'))
-  }, 'paragraph 3 in view in the window')
+  await until(
+    () => inPage(`(() => {
+      const p = document.querySelectorAll('.body.markup p')[2].getBoundingClientRect()
+      const marks = [...document.querySelectorAll('[data-mt-mark]')].map((m) => m.getBoundingClientRect())
+      return marks.length > 0 && p.top > 0 && p.bottom < window.innerHeight && marks.every((m) => m.top >= p.top - 4 && m.bottom <= p.bottom + 4)
+    })()`),
+    'paragraph 3 in view in the window, marked'
+  )
 })
 
 test('the window button brings the preview back beside the editor', async () => {

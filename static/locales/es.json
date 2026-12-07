@@ -1139,8 +1139,6 @@
     "pageNotUpdated": "Página no actualizada",
     "noMatchInEditor": "No se encontró este texto en el editor",
     "notOnPage": "No se encontró este bloque en la página",
-    "notPaired": "Este archivo no tiene una página asociada",
-    "leaveSourceCode": "Sal del modo de código fuente para saltar entre la página y el texto",
     "closePreview": "Cerrar vista previa"
   }
 }

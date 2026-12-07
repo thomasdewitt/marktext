@@ -1,121 +1,246 @@
-// Preload of the blog preview: the <webview> beside the editor that shows a
-// paired .html page (see src/main/blogPreview and
-// src/renderer/src/components/blogPreview).
+// Preload of the blog preview: the <webview> that shows a paired .html page
+// (see src/main/blogPreview and src/renderer/src/components/blogPreview).
 //
 // It runs sandboxed and in an isolated world, so the page's own scripts can
-// see neither it nor Electron. Its one channel is to the editor window that
-// hosts the webview: `sendToHost` out, `reveal` in. Nothing it does is
-// written anywhere; the highlight and the saved scroll position live only in
-// the loaded page.
+// see neither it nor Electron. Its one channel is to the window that hosts
+// the webview: `sendToHost` out, `reveal` in. Nothing it does is written
+// anywhere; the mark and the kept scroll place live only in the loaded page.
+//
+// Sync with the note works on the article's text as the reader sees it
+// (src/common/blogSync): a modified click sends the words around the place
+// clicked, and a reveal brings the words around the editor's caret, which
+// are looked for here.
 
 import { ipcRenderer } from 'electron'
-import {
-  anchorText,
-  bodyElements,
-  elementText,
-  findRevealTarget,
-  findScrollAnchor,
-  footnoteIndex,
-  footnoteItems,
-  topLevelIndex
-} from '../renderer/src/components/blogPreview/pageText'
+import { bodyElements, contextAtIndex, indexAtPoint, pointAtIndex, readPage } from '../common/blogSync/page'
+import { pageIndexOfContext } from '../common/blogSync/match'
+import { PLACEHOLDER } from '../common/latex/syncMatch'
 
 const isMac = process.platform === 'darwin'
-const articleElements = () => bodyElements(document.querySelector('.body.markup'))
 
-// --- Click to source ---------------------------------------------------------
+// --- The article's text --------------------------------------------------------
 
-// Cmd-click (macOS) or Ctrl-click on the article body reports the clicked
-// top-level element, its text and where in that text the click fell. The
-// editor finds the block (see blockMap.js). Capturing, and cancelling the
-// click, keeps a modified click on a link from following it.
+// The page title, then the article body's top-level elements: what sync reads.
+const articleElements = () => {
+  const title = document.querySelector('.article-title')
+  const body = bodyElements(document.querySelector('.body.markup'))
+  return title ? [title, ...body] : body
+}
+
+// The text as last read (see readPage), until the article changes: the
+// site's scripts add to it after load (footnote tooltips, for one).
+let article = null
+const changes = new MutationObserver(() => {
+  article = null
+})
+const currentPage = () => {
+  if (article) return article
+  article = readPage(articleElements())
+  changes.disconnect()
+  for (const root of [document.querySelector('.article-title'), document.querySelector('.body.markup')]) {
+    if (root) changes.observe(root, { childList: true, subtree: true, characterData: true })
+  }
+  return article
+}
+
+// A DOM range over [from, to) of the page's text; a placeholder's element is
+// taken whole.
+const rangeOf = (page, from, to) => {
+  const start = pointAtIndex(page, from)
+  const last = pointAtIndex(page, Math.max(from, to - 1))
+  if (!start || !last) return null
+  const range = document.createRange()
+  if (start.generated) range.setStartBefore(start.node)
+  else range.setStart(start.node, start.offset)
+  if (last.generated) range.setEndAfter(last.node)
+  else range.setEnd(last.node, Math.min(last.offset + (to > from ? 1 : 0), last.node.nodeValue.length))
+  return range
+}
+
+const isEmpty = (rect) => !rect || (rect.width === 0 && rect.height === 0)
+
+// Where the caret at `index` is drawn, in the window: `{ left, top, height }`.
+const caretRect = (page, index) => {
+  const point = pointAtIndex(page, index)
+  if (!point) return null
+  if (point.generated) return point.node.getBoundingClientRect()
+  const after = rangeOf(page, index, index + 1)
+  const next = after && after.getBoundingClientRect()
+  if (!isEmpty(next) && page.text[index] !== '\n') return { left: next.left, top: next.top, height: next.height }
+  const before = index > 0 ? rangeOf(page, index - 1, index) : null
+  const previous = before && before.getBoundingClientRect()
+  if (!isEmpty(previous)) return { left: previous.right, top: previous.top, height: previous.height }
+  return isEmpty(next) ? null : { left: next.left, top: next.top, height: next.height }
+}
+
+// --- Click to source -----------------------------------------------------------
+
+// Cmd-click (macOS) or Ctrl-click in the article sends the words around the
+// place clicked; the editor puts its caret there. On a footnote number or a
+// picture, the place is that element. Capturing, and cancelling the click,
+// keeps a modified click on a link from following it.
 window.addEventListener(
   'click',
   (event) => {
     const modified = isMac ? event.metaKey : event.ctrlKey
     if (!modified || event.button !== 0) return
-    const elements = articleElements()
-    const index = topLevelIndex(elements, event.target)
-    if (index === -1) return
+    if (!articleElements().some((element) => element.contains(event.target))) return
     event.preventDefault()
     event.stopPropagation()
 
-    const element = elements[index]
-    const item = footnoteIndex(element, event.target)
-    const clicked = item === null ? element : footnoteItems(element)[item]
-    const range = document.caretRangeFromPoint(event.clientX, event.clientY)
-    const point = range ? { node: range.startContainer, offset: range.startOffset } : null
-    const { text, offset } = elementText(clicked, point)
-    ipcRenderer.sendToHost('go-to-source', {
-      index,
-      item,
-      tag: clicked.tagName.toLowerCase(),
-      text,
-      offset: Math.max(offset, 0)
-    })
+    const page = currentPage()
+    const generated = event.target.closest && event.target.closest('img, .footnote-ref')
+    let index = -1
+    if (generated) {
+      index = indexAtPoint(page, generated, 0)
+    } else {
+      const range = document.caretRangeFromPoint(event.clientX, event.clientY)
+      if (range) index = indexAtPoint(page, range.startContainer, range.startOffset)
+    }
+    const context = index === -1 ? null : contextAtIndex(page, index)
+    if (context) ipcRenderer.sendToHost('go-to-source', { context })
   },
   true
 )
 
-// --- Reveal a block ----------------------------------------------------------
+// --- Reveal a place --------------------------------------------------------------
 
-const flash = (element) => {
-  element.animate(
-    [{ backgroundColor: 'rgba(255, 196, 0, 0.35)' }, { backgroundColor: 'rgba(255, 196, 0, 0)' }],
-    { duration: 1400, easing: 'ease-out' }
-  )
+// The mark looks like the PDF pane's: the word in yellow with a red caret bar
+// in it, held for a moment and then faded.
+const MARK_MS = 1600
+const WORD_COLOUR = 'rgba(255, 196, 0, 0.35)'
+const CARET_COLOUR = 'rgba(220, 60, 0, 0.9)'
+let marks = []
+let markTimer = null
+
+const clearMarks = () => {
+  clearTimeout(markTimer)
+  for (const mark of marks) mark.remove()
+  marks = []
+}
+
+// A box over a rect of the window, placed in the document so that it scrolls with it.
+const addBox = (rect, colour) => {
+  const box = document.createElement('div')
+  Object.assign(box.style, {
+    position: 'absolute',
+    left: `${rect.left + window.scrollX}px`,
+    top: `${rect.top + window.scrollY}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    borderRadius: '2px',
+    background: colour,
+    pointerEvents: 'none',
+    zIndex: '2147483647'
+  })
+  box.dataset.mtMark = ''
+  document.documentElement.appendChild(box)
+  box.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: MARK_MS, easing: 'ease-out', fill: 'forwards' })
+  marks.push(box)
+}
+
+// The rects of a range, one per line it covers (KaTeX's nested boxes give many).
+const lineRects = (range) => {
+  const lines = []
+  const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).sort((a, b) => a.top - b.top)
+  for (const r of rects) {
+    const middle = (r.top + r.bottom) / 2
+    const line = lines.find((l) => middle >= l.top && middle <= l.bottom)
+    if (line) {
+      line.left = Math.min(line.left, r.left)
+      line.right = Math.max(line.right, r.right)
+      line.top = Math.min(line.top, r.top)
+      line.bottom = Math.max(line.bottom, r.bottom)
+    } else {
+      lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom })
+    }
+  }
+  return lines.map((l) => ({ left: l.left, top: l.top, width: l.right - l.left, height: l.bottom - l.top }))
+}
+
+const isWordChar = (c) => /[\p{L}\p{N}\p{M}]/u.test(c)
+
+// Scroll so that a rect of the window is in its middle part, unless it is there already.
+const bringIntoView = (rect) => {
+  const height = window.innerHeight
+  if (rect.top >= height * 0.15 && rect.top + rect.height <= height * 0.85) return
+  window.scrollTo(window.scrollX, window.scrollY + rect.top - height / 3)
+}
+
+/** Mark the place at `index` of the page's text and bring it into view. */
+const markPlace = (page, index) => {
+  clearMarks()
+  let shown = null
+  if (page.text[index] === PLACEHOLDER) {
+    // A footnote number or a picture: the element.
+    const range = rangeOf(page, index, index + 1)
+    const rects = range ? lineRects(range) : []
+    for (const rect of rects) addBox(rect, WORD_COLOUR)
+    shown = rects[0] || null
+  } else {
+    let start = index
+    let end = index
+    while (start > 0 && isWordChar(page.text[start - 1])) start--
+    while (end < page.text.length && isWordChar(page.text[end])) end++
+    const range = end > start ? rangeOf(page, start, end) : null
+    if (range) for (const rect of lineRects(range)) addBox(rect, WORD_COLOUR)
+    const caret = caretRect(page, index)
+    if (caret) {
+      addBox({ left: caret.left - 1, top: caret.top - 2, width: 2, height: caret.height + 4 }, CARET_COLOUR)
+      shown = caret
+    }
+  }
+  markTimer = setTimeout(clearMarks, MARK_MS)
+  if (shown) bringIntoView(shown)
 }
 
 ipcRenderer.on('reveal', (_event, target) => {
   // A scroll asked for on purpose: the place kept from before a reload must
-  // not pull the page back (see "Keeping the scroll position" below).
+  // not pull the page back (see below).
   userScrolled = true
-  if (target.top) {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    const title = document.querySelector('.article-title')
-    if (title) flash(title)
-    ipcRenderer.sendToHost('revealed', { found: true })
-    return
-  }
-  const element = findRevealTarget(articleElements(), target)
-  if (element) {
-    element.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    flash(element)
-  }
-  ipcRenderer.sendToHost('revealed', { found: !!element })
+  const page = currentPage()
+  const found = target && target.context ? pageIndexOfContext(page, target.context) : null
+  if (found) markPlace(page, found.index)
+  ipcRenderer.sendToHost('revealed', { found: Boolean(found) })
 })
 
 // --- Keeping the scroll position across reloads ------------------------------
 
-// The preview reloads after every save. Chromium restores the scroll offset
-// of a reload by itself; this keeps the same text in view instead, which
-// differs when the edit added, removed or resized something above it. The
-// place is kept as "this far into this top-level element", per page, in
-// sessionStorage (which lives as long as the webview), so returning to a page
-// after looking at another one also lands where it was.
+// The preview reloads whenever the page is written again. Chromium's own
+// restoring of the scroll offset is turned off; this keeps the same
+// character at the same height instead, which differs when the edit added,
+// removed or resized something above it. The place is the words around the
+// first character in view (found again the way a reveal is) and its distance
+// from the window's top, kept per page in sessionStorage (which lives as long
+// as the webview), so returning to a page after another one also lands where
+// it was. Above the article (the site's header) the offset itself is kept.
+history.scrollRestoration = 'manual'
 const scrollKey = () => `mt-blog-preview-scroll:${location.pathname}`
 
-// For a moment after a reload the scroll offset is Chromium's restoration or
-// ours, not the reader's, and the saved place must survive it. Chromium may
-// put its own remembered offset back even after `load`, so the place is put
-// right again on every scroll that happens in that time.
-const RESTORE_TIME = 400
-let restoring = true
+// For a moment after a load the page's layout is still settling (images,
+// fonts, plots), and a kept place is put right again whenever it changes.
+const RESTORE_TIME = 600
+let restoring = sessionStorage.getItem(scrollKey()) !== null
 let userScrolled = false
+
+// The first character in view, read along the article's left edge.
+const placeInView = () => {
+  const elements = articleElements()
+  if (!elements.length || elements[0].getBoundingClientRect().top >= 0) return { y: window.scrollY }
+  const page = currentPage()
+  const left = Math.max(0, elements[0].getBoundingClientRect().left + 2)
+  for (const y of [2, 12, 30, 60, 120]) {
+    const range = document.caretRangeFromPoint(left, y)
+    const index = range ? indexAtPoint(page, range.startContainer, range.startOffset) : -1
+    const rect = index === -1 ? null : caretRect(page, index)
+    if (rect) return { context: contextAtIndex(page, index), dy: rect.top, y: window.scrollY }
+  }
+  return { y: window.scrollY }
+}
 
 const saveScroll = () => {
   if (restoring && !userScrolled) return
-  const elements = articleElements()
-  const index = elements.findIndex((element) => element.getBoundingClientRect().bottom > 0)
-  const place = index === -1
-    ? { index: -1, into: 0, y: window.scrollY }
-    : {
-        index,
-        text: anchorText(elements[index]),
-        into: -elements[index].getBoundingClientRect().top,
-        y: window.scrollY
-      }
-  sessionStorage.setItem(scrollKey(), JSON.stringify(place))
+  sessionStorage.setItem(scrollKey(), JSON.stringify(placeInView()))
 }
 
 const restoreScroll = () => {
@@ -127,30 +252,40 @@ const restoreScroll = () => {
     return
   }
   if (!place) return
-  const element = findScrollAnchor(articleElements(), place)
-  const y = element ? element.getBoundingClientRect().top + window.scrollY + place.into : place.y
-  if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y)
+  let y = place.y
+  if (place.context) {
+    const page = currentPage()
+    const found = pageIndexOfContext(page, place.context)
+    const rect = found && caretRect(page, found.index)
+    if (rect) y = window.scrollY + rect.top - place.dy
+  }
+  if (Math.abs(window.scrollY - y) > 1) window.scrollTo(window.scrollX, y)
 }
 
-// Stop restoring once the reader scrolls by hand (or asks for a block to be shown).
+// Stop restoring once the reader scrolls by hand (or asks for a place to be shown).
 for (const type of ['wheel', 'keydown', 'mousedown', 'touchstart']) {
   window.addEventListener(type, () => { userScrolled = true }, { capture: true, passive: true })
 }
 window.addEventListener('pagehide', saveScroll)
 window.addEventListener('scroll', () => {
-  if (restoring && !userScrolled) {
-    restoreScroll()
-    return
-  }
+  if (restoring && !userScrolled) return
   // Debounced, so a page that is closed rather than reloaded keeps its place too.
   clearTimeout(saveScroll.timer)
   saveScroll.timer = setTimeout(saveScroll, 200)
 }, { passive: true })
-document.addEventListener('DOMContentLoaded', restoreScroll)
+
+const settling = new ResizeObserver(() => {
+  if (restoring) restoreScroll()
+})
+document.addEventListener('DOMContentLoaded', () => {
+  restoreScroll()
+  settling.observe(document.documentElement)
+})
 window.addEventListener('load', () => {
   restoreScroll()
   setTimeout(() => {
     restoreScroll()
     restoring = false
+    settling.disconnect()
   }, RESTORE_TIME)
 })

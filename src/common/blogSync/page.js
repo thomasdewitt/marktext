@@ -9,6 +9,23 @@ import { PLACEHOLDER } from '../latex/syncMatch'
 
 const TEXT = 3
 const ELEMENT = 1
+const COMMENT = 8
+
+/**
+ * The top-level elements of the article body inside `container` (the page's
+ * `div.body.markup`): those between the `marktext:body:begin …` and
+ * `marktext:body:end` comments MarkText writes, or all of its element
+ * children when the page has no markers yet.
+ */
+export const bodyElements = (container) => {
+  if (!container) return []
+  const nodes = [...container.childNodes]
+  const isMarker = (node, marker) => node.nodeType === COMMENT && node.nodeValue.trim().startsWith(marker)
+  const begin = nodes.findIndex((node) => isMarker(node, 'marktext:body:begin'))
+  const end = nodes.findIndex((node) => isMarker(node, 'marktext:body:end'))
+  const inside = begin !== -1 && end > begin ? nodes.slice(begin + 1, end) : nodes
+  return inside.filter((node) => node.nodeType === ELEMENT)
+}
 
 // Elements whose edges separate words even with no space in the markup.
 const BREAKING = /^(P|LI|DIV|BR|TD|TH|TR|H[1-6]|FIGCAPTION|FIGURE|PRE|BLOCKQUOTE|SECTION|OL|UL|TABLE|THEAD|TBODY|DT|DD|DL|SUMMARY|DETAILS|HR)$/
