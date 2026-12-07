@@ -3,7 +3,13 @@
 // Prose is left alone (the editor's theme sets the reading font). Markup is
 // dimmed, headings and emphasis are styled, citation and reference keys are
 // chips, comments are comments, and inline formulas are rendered by KaTeX
-// whenever the selection is not touching them. The preamble, every
+// whenever the selection is not touching them. As in Markdown, the markup of
+// styled text, \url, \verb and escapes is hidden while neither end of the
+// selection is inside or beside it, a heading's while neither end is on its
+// line, and an \href shows the braces of its text while an end is in or
+// beside the link, its address only while an end is in or beside the address
+// (HIDE_MARKS). Citations and references keep their commands, which say what
+// they print (\citet or \citep, \ref or \eqref). The preamble, every
 // environment except the prose ones (itemize, abstract, theorem, ... see
 // scan.js), \[…\] and $$…$$ are shown as source lines and never rendered.
 //
@@ -17,12 +23,16 @@ import { ViewPlugin } from '@codemirror/view'
 import { scanLine } from './scan'
 import { latexStructure } from './structure'
 import { inlineMath } from '../../widgets/math'
-import { visibleDecorations } from '../decorationSet'
+import { selectionEndIn, visibleDecorations } from '../decorationSet'
 import { latexLinks } from './links'
 
 export { outline } from './outline'
 
 const HEADING_CLASSES = ['mt-h1', 'mt-h2', 'mt-h3', 'mt-h4']
+
+// Hide markup where the selection is not (see above). false: all markup
+// stays on screen, dimmed.
+const HIDE_MARKS = true
 
 /**
  * What to draw over the lines that [from, to] touches.
@@ -30,9 +40,10 @@ const HEADING_CLASSES = ['mt-h1', 'mt-h2', 'mt-h3', 'mt-h4']
  * @param {import('@codemirror/state').EditorState} state A state with the `latex()` extension.
  * @param {number} from
  * @param {number} to
- * @returns {Array<{from: number, to: number, class?: string, widget?: import('@codemirror/view').WidgetType, line?: string}>}
- *   Marks (`class`), replacing widgets (`widget`) and line classes (`line`,
- *   with `from` the line's start and `to` equal to it), in no particular order.
+ * @returns {Array<{from: number, to: number, class?: string, widget?: import('@codemirror/view').WidgetType, line?: string, hide?: true}>}
+ *   Marks (`class`), replacing widgets (`widget`), line classes (`line`, with
+ *   `from` the line's start and `to` equal to it) and hidden text (`hide`,
+ *   each within one line), in no particular order.
  */
 export const decorations = (state, from, to) => {
   const structure = state.field(latexStructure, false)
@@ -60,6 +71,11 @@ export const decorations = (state, from, to) => {
           contentTo: line.from + token.math.contentTo
         }
         for (const spec of inlineMath(state, formula, structure.macros)) specs.push(spec)
+      } else if (token.hide) {
+        const [spanFrom, spanTo] = token.hide
+        if (HIDE_MARKS && !selectionEndIn(state.selection, line.from + spanFrom, line.from + spanTo)) {
+          specs.push({ from: tokenFrom, to: tokenTo, hide: true })
+        }
       } else if (token.line) {
         specs.push({ from: line.from, to: line.from, line: token.line })
       }
