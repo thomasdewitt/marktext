@@ -19,9 +19,7 @@
       "exportHtml": "HTML로 내보내기",
       "exportPdf": "PDF로 내보내기",
       "print": "인쇄",
-      "recent": "최근 파일",
       "close": "닫기",
-      "closeAll": "모두 닫기",
       "closeTab": "탭 닫기",
       "closeWindow": "창 닫기",
       "quit": "종료",
@@ -39,8 +37,6 @@
       "pasteAsPlainText": "일반 텍스트로 붙여넣기",
       "selectAll": "모두 선택",
       "duplicate": "복제",
-      "createParagraph": "단락 만들기",
-      "deleteParagraph": "단락 삭제",
       "find": "찾기",
       "replace": "바꾸기",
       "findNext": "다음 찾기",
@@ -64,25 +60,20 @@
       "demoteHeading": "제목 수준 내리기",
       "table": "표",
       "codeFences": "코드 블록",
-      "codeBlock": "코드 블록",
       "quoteBlock": "인용 블록",
       "mathBlock": "수식 블록",
       "htmlBlock": "HTML 블록",
       "quote": "인용",
       "orderedList": "순서 목록",
       "bulletList": "글머리 기호 목록",
-      "unorderedList": "순서 없는 목록",
       "taskList": "작업 목록",
       "looseListItem": "느슨한 목록 항목",
-      "paragraphItem": "단락 항목",
       "horizontalRule": "수평선",
       "frontMatter": "프론트 매터"
     },
     "window": {
       "title": "창",
-      "window": "창",
       "minimize": "최소화",
-      "close": "닫기",
       "zoom": "확대/축소",
       "zoomIn": "확대",
       "zoomOut": "축소",
@@ -98,20 +89,16 @@
       "reportBug": "버그 신고",
       "viewSource": "소스 보기",
       "license": "라이선스",
-      "checkForUpdates": "업데이트 확인",
-      "aboutMarkText": "MarkText 정보",
       "about": "정보",
       "checkUpdates": "업데이트 확인"
     },
     "marktext": {
       "title": "MarkText",
-      "marktext": "MarkText",
       "about": "MarkText 정보",
       "checkUpdates": "업데이트 확인...",
       "preferences": "환경설정",
       "services": "서비스",
       "hide": "MarkText 숨기기",
-      "hideMarkText": "MarkText 숨기기",
       "hideOthers": "다른 앱 숨기기",
       "showAll": "모두 보기",
       "quit": "MarkText 종료"
@@ -127,8 +114,6 @@
       "typewriterMode": "타자기 모드",
       "focus": "집중 모드",
       "focusMode": "집중 모드",
-      "showTabBar": "탭바 보기",
-      "toc": "목차",
       "toggleTableOfContents": "목차 토글",
       "reloadImages": "이미지 새로고침",
       "togglePreview": "블로그 미리보기 전환",
@@ -142,35 +127,18 @@
       "italic": "기울임",
       "underline": "밑줄",
       "strikethrough": "취소선",
-      "code": "인라인 코드",
-      "codeBlock": "코드 블록",
-      "quote": "인용",
-      "unorderedList": "순서 없는 목록",
-      "orderedList": "순서 목록",
-      "taskList": "작업 목록",
-      "table": "표",
-      "link": "링크",
       "image": "이미지",
-      "heading1": "제목 1",
-      "heading2": "제목 2",
-      "heading3": "제목 3",
-      "heading4": "제목 4",
-      "heading5": "제목 5",
-      "heading6": "제목 6",
       "superscript": "위 첨자",
       "subscript": "아래 첨자",
       "highlight": "강조",
       "inlineCode": "인라인 코드",
       "inlineMath": "인라인 수식",
       "hyperlink": "하이퍼링크",
-      "clearFormatting": "서식 지우기",
       "clearFormat": "서식 지우기"
     },
     "theme": {
       "theme": "&테마",
-      "light": "밝게",
       "dark": "어둡게",
-      "auto": "자동",
       "cadmiumLight": "카드뮴 라이트",
       "graphiteLight": "그래파이트 라이트",
       "materialDark": "머티리얼 다크",
@@ -232,20 +200,14 @@
     },
     "tree": {
       "openedFiles": "열린 파일",
-      "saveAll": "모두 저장",
-      "closeAll": "모두 닫기",
       "collapseAll": "모두 접기",
       "emptyProject": "빈 프로젝트",
       "createFile": "파일 만들기",
       "openFolder": "폴더 열기"
     },
-    "toc": {
-      "title": "목차"
-    },
     "icons": {
       "files": "파일",
       "search": "검색",
-      "toc": "목차",
       "settings": "설정"
     }
   },
@@ -335,13 +297,6 @@
       }
     }
   },
-  "table": {
-    "resizeTable": "테이블 크기 조정",
-    "alignLeft": "왼쪽 정렬",
-    "alignCenter": "가운데 정렬",
-    "alignRight": "오른쪽 정렬",
-    "deleteTable": "테이블 삭제"
-  },
   "recent": {
     "noTabsOpen": "열린 탭이 없습니다.",
     "newFile": "새 파일"
@@ -354,7 +309,6 @@
     "title": "환경설정",
     "search": {
       "placeholder": "환경설정 검색...",
-      "optionalValues": "선택적 값",
       "categories": {
         "general": "일반",
         "editor": "편집기",
@@ -424,7 +378,6 @@
         "titleBarStyle": {
           "title": "제목 표시줄 스타일",
           "custom": "사용자 정의",
-          "titleBarStyle": "제목 표시줄 스타일",
           "native": "네이티브"
         },
         "requiresRestart": "재시작 필요",
@@ -501,45 +454,11 @@
     },
     "markdown": {
       "title": "마크다운",
-      "listItem": {
-        "title": "목록 항목",
-        "preferLooseListItem": "느슨한 목록 항목 선호",
-        "bulletListMarker": "글머리 기호 목록 마커",
-        "orderListDelimiter": "순서 목록 구분자",
-        "listIndentation": {
-          "title": "목록 들여쓰기",
-          "dfm": "기본 형식 모드",
-          "tab": "탭",
-          "oneSpace": "한 칸 공백",
-          "twoSpaces": "두 칸 공백",
-          "threeSpaces": "세 칸 공백",
-          "fourSpaces": "네 칸 공백"
-        }
-      },
-      "heading": {
-        "title": "제목",
-        "preferHeadingStyle": "제목 스타일 선호"
-      },
-      "frontmatter": {
-        "title": "프론트 매터",
-        "frontmatterType": "프론트 매터 유형"
-      },
       "extensions": {
         "title": "확장",
         "superSubScript": "위/아래 첨자",
         "footnote": "각주",
-        "isHtmlEnabled": "HTML 활성화",
-        "isGitlabCompatibilityEnabled": "GitLab 호환성",
-        "superscript": "위 첨자",
-        "subscript": "아래 첨자",
-        "frontMatter": "프론트 매터",
-        "math": "수학",
         "footnoteNotes": "각주 노트"
-      },
-      "math": {
-        "title": "수학",
-        "katex": "KaTeX",
-        "mathJax": "MathJax"
       },
       "compatibility": {
         "enableGitlab": "GitLab 호환성 활성화",
@@ -548,22 +467,6 @@
     },
     "theme": {
       "title": "테마",
-      "theme": "테마",
-      "autoSwitchTheme": {
-        "title": "테마 자동 전환",
-        "description": "시스템에 따라 테마 자동 전환",
-        "followSystem": "시스템 따르기",
-        "light": "밝게",
-        "dark": "어둡게"
-      },
-      "realTime": {
-        "title": "실시간",
-        "description": "실시간 테마 전환"
-      },
-      "codeBlockTheme": {
-        "title": "코드 블록 테마",
-        "description": "코드 블록용 테마"
-      },
       "customCss": "사용자 정의 CSS",
       "autoSwitchOptions": {
         "startup": "시작 시",
@@ -578,13 +481,6 @@
     "keybindings": {
       "title": "키 바인딩",
       "description": "키보드 단축키 사용자 정의",
-      "searchPlaceholder": "키 바인딩 검색",
-      "command": "명령",
-      "keybinding": "키 바인딩",
-      "reset": "재설정",
-      "resetAll": "모두 재설정",
-      "edit": "편집",
-      "cancel": "취소",
       "save": "저장",
       "restoreDefaults": "기본값 복원",
       "debugOptions": "디버그 옵션",
@@ -758,7 +654,6 @@
     }
   },
   "common": {
-    "cancel": "취소",
     "ok": "확인"
   },
   "dialog": {
@@ -793,23 +688,7 @@
   },
   "store": {
     "editor": {
-      "anchorLinkCopied": "앵커 링크 복사됨",
       "tabNotFound": "탭을 찾을 수 없음",
-      "tocItemNotFound": "목차 항목을 찾을 수 없음",
-      "highlightStart": "[하이라이트 시작]",
-      "highlightEnd": "[하이라이트 끝]",
-      "typeAtToInsert": "{'@'} 입력하여 삽입",
-      "inputFootnoteDefinition": "각주 정의 입력...",
-      "inputYamlFrontMatter": "YAML 프론트 매터 입력...",
-      "inputLanguageIdentifier": "언어 식별자 입력...",
-      "inputMathematicalFormula": "수학 공식 입력...",
-      "fence": "펜스",
-      "indent": "들여쓰기",
-      "frontMatterDelimiter": "---",
-      "mathDelimiter": "$$",
-      "codeFence": "```",
-      "clickToAddImage": "이미지 추가하려면 클릭",
-      "loadImageFailed": "이미지 로드 실패",
       "errorLoadingTabTitle": "탭 로드 오류",
       "errorLoadingTabMessage": "파일 변경을 로드하는 동안 오류가 발생했습니다. 탭을 찾을 수 없습니다.",
       "mixedLineEndingsNormalized": "“{{name}}”에 혼합 줄 끝이 포함되어 있으며 {{lineEnding}}(으)로 자동 정규화되었습니다.",
@@ -824,163 +703,24 @@
     }
   },
   "quickInsert": {
-    "header": "헤더",
-    "paragraph": {
-      "title": "단락",
-      "subtitle": "텍스트 내용 입력"
-    },
-    "horizontalLine": {
-      "title": "수평선",
-      "subtitle": "---"
-    },
-    "frontMatter": {
-      "title": "프론트 매터",
-      "subtitle": "--- YAML ---"
-    },
-    "header1": {
-      "title": "헤더 1",
-      "subtitle": "# 제목"
-    },
-    "header2": {
-      "title": "헤더 2",
-      "subtitle": "## 제목"
-    },
-    "header3": {
-      "title": "헤더 3",
-      "subtitle": "### 제목"
-    },
-    "header4": {
-      "title": "헤더 4",
-      "subtitle": "#### 제목"
-    },
-    "header5": {
-      "title": "헤더 5",
-      "subtitle": "##### 제목"
-    },
-    "header6": {
-      "title": "헤더 6",
-      "subtitle": "###### 제목"
-    },
-    "tableBlock": {
-      "title": "표 블록",
-      "subtitle": "｜ 헤더 ｜ 헤더 ｜"
-    },
     "mathBlock": {
       "title": "수식 블록",
       "subtitle": "$$ LaTeX $$"
-    },
-    "htmlBlock": {
-      "title": "HTML 블록",
-      "subtitle": "<div> HTML </div>"
-    },
-    "codeBlock": {
-      "title": "코드 블록",
-      "subtitle": "``` 코드 ```"
-    },
-    "quoteBlock": {
-      "title": "인용 블록",
-      "subtitle": "> 인용 내용"
     },
     "orderList": {
       "title": "순서 목록",
       "subtitle": "1. 항목"
     },
-    "bulletList": {
-      "title": "글머리 기호 목록",
-      "subtitle": "- 목록 항목"
-    },
-    "taskList": {
-      "title": "작업 목록"
-    },
     "mermaidChart": {
       "title": "Mermaid 차트",
       "subtitle": "```mermaid"
-    },
-    "mathFormula": {
-      "title": "수학 공식",
-      "subtitle": "$$ 공식 $$"
-    },
-    "orderedList": {
-      "title": "순서 목록",
-      "subtitle": "1. 목록 항목"
-    },
-    "basicBlock": "기본 블록",
-    "advancedBlock": "고급 블록",
-    "listBlock": "목록 블록",
-    "todoList": {
-      "title": "작업 목록",
-      "subtitle": "- [ ] 작업 항목"
     }
   },
-  "frontMenu": {
-    "duplicate": "복제",
-    "turnInto": "변환",
-    "newParagraph": "새 단락",
-    "delete": "삭제",
-    "paragraph": "단락",
-    "table": "표",
-    "html": "HTML",
-    "mathblock": "수식 블록",
-    "pre": "코드 블록",
-    "frontMatter": "프론트 매터",
-    "ulTask": "작업 목록",
-    "ulBullet": "글머리 기호 목록",
-    "olOrder": "번호 목록",
-    "blockquote": "인용문",
-    "heading1": "제목 1",
-    "heading2": "제목 2",
-    "heading3": "제목 3",
-    "heading4": "제목 4",
-    "heading5": "제목 5",
-    "heading6": "제목 6",
-    "hr": "수평선"
-  },
   "editor": {
-    "image": {
-      "selector": {
-        "tab": {
-          "select": "선택",
-          "embedLink": "링크 삽입"
-        },
-        "select": {
-          "chooseButton": "이미지 선택",
-          "tip": "컴퓨터에서 이미지를 선택하세요."
-        },
-        "inputs": {
-          "alt": "대체 텍스트",
-          "src": "이미지 링크 또는 로컬 경로",
-          "title": "이미지 제목"
-        },
-        "embedButton": "이미지 삽입",
-        "hint": {
-          "prefix": "웹 이미지 또는 로컬 경로를 붙여넣기. 모드 전환",
-          "simple": "간단 모드",
-          "full": "전체 모드"
-        }
-      },
-      "toolbar": {
-        "edit": "이미지 편집",
-        "inline": "인라인 이미지",
-        "alignLeft": "왼쪽 정렬",
-        "alignCenter": "가운데 정렬",
-        "alignRight": "오른쪽 정렬",
-        "delete": "이미지 삭제"
-      }
-    },
-    "placeholders": {
-      "frontMatter": "YAML 프론트 매터 입력...",
-      "languageIdentifier": "언어 식별자 입력...",
-      "mathFormula": "수학 공식 입력..."
-    },
     "export": {
       "error": "내보내기 오류",
       "errorExporting": "파일 내보내기 오류",
       "failed": "내보내기 실패"
-    },
-    "insertTable": {
-      "title": "표 삽입",
-      "rows": "행",
-      "columns": "열"
     },
     "notifications": {
       "notificationNotFound": "알림을 찾을 수 없음"
@@ -988,45 +728,7 @@
     "print": {
       "error": "인쇄 오류",
       "failed": "인쇄 실패"
-    },
-    "sourceCode": {
-      "cursorNullComment": "커서 null 주석",
-      "imageStructureDeletedComment": "이미지 구조 삭제 주석"
-    },
-    "table": "표",
-    "resizeTable": "표 크기 조정",
-    "left": "왼쪽",
-    "alignLeft": "왼쪽 정렬",
-    "center": "가운데",
-    "alignCenter": "가운데 정렬",
-    "right": "오른쪽",
-    "alignRight": "오른쪽 정렬",
-    "delete": "삭제",
-    "deleteTable": "표 삭제",
-    "insertRowAbove": "위에 행 삽입",
-    "insertRowBelow": "아래에 행 삽입",
-    "removeRow": "행 제거",
-    "insertColumnLeft": "왼쪽에 열 삽입",
-    "insertColumnRight": "오른쪽에 열 삽입",
-    "removeColumn": "열 제거",
-    "copyContent": "내용 복사",
-    "emptyMathFormula": "< 빈 수학 공식 >",
-    "invalidMathFormula": "< 잘못된 수학 공식 >",
-    "loading": "로딩 중...",
-    "emptyHtmlBlock": "< 빈 HTML 블록 >",
-    "onlyTopBlockCanRenderIcon": "최상위 블록만 앞의 아이콘 버튼을 렌더링할 수 있습니다.",
-    "unhandledFunctionType": "처리되지 않은 함수 유형: {{functionType}}",
-    "highlight-start": "[하이라이트 시작]",
-    "highlight-end": "[하이라이트 끝]",
-    "type-at-to-insert": "{'@'}를 입력하여 삽입",
-    "input-footnote-definition": "각주 정의 입력",
-    "input-yaml-front-matter": "YAML 프론트 매터 입력",
-    "input-language-identifier": "언어 식별자 입력",
-    "input-mathematical-formula": "수학 공식 입력",
-    "fence": "펜스",
-    "indent": "들여쓰기",
-    "click-to-add-image": "클릭하여 이미지 추가",
-    "load-image-failed": "이미지 로드 실패"
+    }
   },
   "edit": {
     "undo": "실행 취소",

@@ -19,9 +19,7 @@
       "exportHtml": "HTMLとしてエクスポート",
       "exportPdf": "PDFとしてエクスポート",
       "print": "印刷",
-      "recent": "最近使用したファイル",
       "close": "閉じる",
-      "closeAll": "すべて閉じる",
       "closeTab": "タブを閉じる",
       "closeWindow": "ウィンドウを閉じる",
       "quit": "終了",
@@ -39,8 +37,6 @@
       "pasteAsPlainText": "プレーンテキストとして貼り付け",
       "selectAll": "すべて選択",
       "duplicate": "複製",
-      "createParagraph": "段落を作成",
-      "deleteParagraph": "段落を削除",
       "find": "検索",
       "replace": "置換",
       "findNext": "次を検索",
@@ -64,25 +60,20 @@
       "demoteHeading": "見出しレベルを下げる",
       "table": "表",
       "codeFences": "コードブロック",
-      "codeBlock": "コードブロック",
       "quoteBlock": "引用ブロック",
       "mathBlock": "数式ブロック",
       "htmlBlock": "HTMLブロック",
       "quote": "引用",
       "orderedList": "番号付きリスト",
       "bulletList": "箇条書きリスト",
-      "unorderedList": "順序なしリスト",
       "taskList": "タスクリスト",
       "looseListItem": "ルーズリストアイテム",
-      "paragraphItem": "段落アイテム",
       "horizontalRule": "水平線",
       "frontMatter": "フロントマター"
     },
     "window": {
       "title": "ウィンドウ",
-      "window": "ウィンドウ",
       "minimize": "最小化",
-      "close": "閉じる",
       "zoom": "ズーム",
       "zoomIn": "拡大",
       "zoomOut": "縮小",
@@ -98,20 +89,16 @@
       "reportBug": "バグを報告",
       "viewSource": "ソースコードを表示",
       "license": "ライセンス",
-      "checkForUpdates": "アップデートを確認",
-      "aboutMarkText": "MarkTextについて",
       "about": "について",
       "checkUpdates": "アップデートを確認"
     },
     "marktext": {
       "title": "MarkText",
-      "marktext": "MarkText",
       "about": "MarkTextについて",
       "checkUpdates": "アップデートを確認...",
       "preferences": "環境設定",
       "services": "サービス",
       "hide": "MarkTextを隠す",
-      "hideMarkText": "MarkTextを隠す",
       "hideOthers": "他を隠す",
       "showAll": "すべて表示",
       "quit": "MarkTextを終了"
@@ -127,8 +114,6 @@
       "typewriterMode": "タイプライターモード",
       "focus": "フォーカスモード",
       "focusMode": "フォーカスモード",
-      "showTabBar": "タブバーを表示",
-      "toc": "目次",
       "toggleTableOfContents": "目次の切り替え",
       "reloadImages": "画像を再読み込み",
       "togglePreview": "ブログプレビューの切り替え",
@@ -142,35 +127,18 @@
       "italic": "斜体",
       "underline": "下線",
       "strikethrough": "取り消し線",
-      "code": "インラインコード",
-      "codeBlock": "コードブロック",
-      "quote": "引用",
-      "unorderedList": "順序なしリスト",
-      "orderedList": "番号付きリスト",
-      "taskList": "タスクリスト",
-      "table": "表",
-      "link": "リンク",
       "image": "画像",
-      "heading1": "見出し1",
-      "heading2": "見出し2",
-      "heading3": "見出し3",
-      "heading4": "見出し4",
-      "heading5": "見出し5",
-      "heading6": "見出し6",
       "superscript": "上付き文字",
       "subscript": "下付き文字",
       "highlight": "ハイライト",
       "inlineCode": "インラインコード",
       "inlineMath": "インライン数式",
       "hyperlink": "ハイパーリンク",
-      "clearFormatting": "書式をクリア",
       "clearFormat": "書式をクリア"
     },
     "theme": {
       "theme": "テーマ (&T)",
-      "light": "ライト",
       "dark": "ダーク",
-      "auto": "自動",
       "cadmiumLight": "カドミウムライト",
       "graphiteLight": "グラファイトライト",
       "materialDark": "マテリアルダーク",
@@ -232,20 +200,14 @@
     },
     "tree": {
       "openedFiles": "開いているファイル",
-      "saveAll": "すべて保存",
-      "closeAll": "すべて閉じる",
       "collapseAll": "すべて折りたたむ",
       "emptyProject": "空のプロジェクト",
       "createFile": "ファイルを作成",
       "openFolder": "フォルダを開く"
     },
-    "toc": {
-      "title": "目次"
-    },
     "icons": {
       "files": "ファイル",
       "search": "検索",
-      "toc": "目次",
       "settings": "設定"
     }
   },
@@ -335,13 +297,6 @@
       }
     }
   },
-  "table": {
-    "resizeTable": "テーブルサイズ変更",
-    "alignLeft": "左揃え",
-    "alignCenter": "中央揃え",
-    "alignRight": "右揃え",
-    "deleteTable": "テーブル削除"
-  },
   "recent": {
     "noTabsOpen": "開いているタブがありません。",
     "newFile": "新しいファイル"
@@ -354,7 +309,6 @@
     "title": "環境設定",
     "search": {
       "placeholder": "設定を検索...",
-      "optionalValues": "オプション値",
       "categories": {
         "general": "一般",
         "editor": "エディター",
@@ -424,7 +378,6 @@
         "titleBarStyle": {
           "title": "タイトルバースタイル",
           "custom": "カスタム",
-          "titleBarStyle": "タイトルバースタイル",
           "native": "ネイティブ"
         },
         "requiresRestart": "再起動が必要",
@@ -501,45 +454,11 @@
     },
     "markdown": {
       "title": "Markdown",
-      "listItem": {
-        "title": "リストアイテム",
-        "preferLooseListItem": "ルーズリストアイテムを優先",
-        "bulletListMarker": "箇条書きマーカー",
-        "orderListDelimiter": "番号付きリスト区切り文字",
-        "listIndentation": {
-          "title": "リストインデント",
-          "dfm": "デフォルトフォーマットモード",
-          "tab": "タブ",
-          "oneSpace": "1つのスペース",
-          "twoSpaces": "2つのスペース",
-          "threeSpaces": "3つのスペース",
-          "fourSpaces": "4つのスペース"
-        }
-      },
-      "heading": {
-        "title": "見出し",
-        "preferHeadingStyle": "優先見出しスタイル"
-      },
-      "frontmatter": {
-        "title": "フロントマター",
-        "frontmatterType": "フロントマタータイプ"
-      },
       "extensions": {
         "title": "拡張機能",
         "superSubScript": "上付き/下付き文字",
         "footnote": "脚注",
-        "isHtmlEnabled": "HTML有効",
-        "isGitlabCompatibilityEnabled": "GitLab互換性",
-        "superscript": "上付き文字",
-        "subscript": "下付き文字",
-        "frontMatter": "フロントマター",
-        "math": "数式",
         "footnoteNotes": "脚注"
-      },
-      "math": {
-        "title": "数式",
-        "katex": "KaTeX",
-        "mathJax": "MathJax"
       },
       "compatibility": {
         "enableGitlab": "GitLab互換性を有効",
@@ -548,22 +467,6 @@
     },
     "theme": {
       "title": "テーマ",
-      "theme": "テーマ",
-      "autoSwitchTheme": {
-        "title": "自動テーマ切り替え",
-        "description": "システムに従ってテーマを自動切り替え",
-        "followSystem": "システムに従う",
-        "light": "ライト",
-        "dark": "ダーク"
-      },
-      "realTime": {
-        "title": "リアルタイム",
-        "description": "リアルタイムテーマ切り替え"
-      },
-      "codeBlockTheme": {
-        "title": "コードブロックテーマ",
-        "description": "コードブロックのテーマ"
-      },
       "customCss": "カスタムCSS",
       "autoSwitchOptions": {
         "startup": "起動時",
@@ -578,13 +481,6 @@
     "keybindings": {
       "title": "キーバインド",
       "description": "キーバインドをカスタマイズ",
-      "searchPlaceholder": "キーバインドを検索",
-      "command": "コマンド",
-      "keybinding": "キーバインド",
-      "reset": "リセット",
-      "resetAll": "すべてリセット",
-      "edit": "編集",
-      "cancel": "キャンセル",
       "save": "保存",
       "restoreDefaults": "デフォルトに復元",
       "debugOptions": "デバッグオプション",
@@ -758,7 +654,6 @@
     }
   },
   "common": {
-    "cancel": "キャンセル",
     "ok": "OK"
   },
   "dialog": {
@@ -793,23 +688,7 @@
   },
   "store": {
     "editor": {
-      "anchorLinkCopied": "アンカーリンクがコピーされました",
       "tabNotFound": "タブが見つかりません",
-      "tocItemNotFound": "目次アイテムが見つかりません",
-      "highlightStart": "[ハイライト開始]",
-      "highlightEnd": "[ハイライト終了]",
-      "typeAtToInsert": "{'@'} を入力して挿入",
-      "inputFootnoteDefinition": "脚注定義を入力...",
-      "inputYamlFrontMatter": "YAML フロントマターを入力...",
-      "inputLanguageIdentifier": "言語識別子を入力...",
-      "inputMathematicalFormula": "数式を入力...",
-      "fence": "フェンス",
-      "indent": "インデント",
-      "frontMatterDelimiter": "---",
-      "mathDelimiter": "$$",
-      "codeFence": "```",
-      "clickToAddImage": "画像を追加するにはクリック",
-      "loadImageFailed": "画像の読み込みに失敗しました",
       "errorLoadingTabTitle": "タブの読み込みエラー",
       "errorLoadingTabMessage": "ファイル変更の読み込み中にエラーが発生しました。タブが見つかりません。",
       "mixedLineEndingsNormalized": "「{{name}}」には混在した改行コードが含まれており、{{lineEnding}} に自動正規化されました。",
@@ -823,152 +702,11 @@
       "lineEndingAssertionError": "改行コードアサーションエラー"
     }
   },
-  "quickInsert": {
-    "basicBlock": "基本ブロック",
-    "header": "ヘッダー",
-    "advancedBlock": "高度なブロック",
-    "listBlock": "リストブロック",
-    "paragraph": {
-      "title": "段落",
-      "subtitle": "テキスト内容を入力"
-    },
-    "horizontalLine": {
-      "title": "水平線",
-      "subtitle": "---"
-    },
-    "frontMatter": {
-      "title": "フロントマター",
-      "subtitle": "--- YAML ---"
-    },
-    "header1": {
-      "title": "見出し1",
-      "subtitle": "# 見出し"
-    },
-    "header2": {
-      "title": "見出し2",
-      "subtitle": "## 見出し"
-    },
-    "header3": {
-      "title": "見出し3",
-      "subtitle": "### 見出し"
-    },
-    "header4": {
-      "title": "見出し4",
-      "subtitle": "#### 見出し"
-    },
-    "header5": {
-      "title": "見出し5",
-      "subtitle": "##### 見出し"
-    },
-    "header6": {
-      "title": "見出し6",
-      "subtitle": "###### 見出し"
-    },
-    "tableBlock": {
-      "title": "表ブロック",
-      "subtitle": "｜ ヘッダー ｜ ヘッダー ｜"
-    },
-    "mathFormula": {
-      "title": "数式",
-      "subtitle": "$$ 数式 $$"
-    },
-    "htmlBlock": {
-      "title": "HTMLブロック",
-      "subtitle": "<div> HTML </div>"
-    },
-    "codeBlock": {
-      "title": "コードブロック",
-      "subtitle": "``` コード ```"
-    },
-    "quoteBlock": {
-      "title": "引用ブロック",
-      "subtitle": "> 引用内容"
-    },
-    "orderedList": {
-      "title": "番号付きリスト",
-      "subtitle": "1. リスト項目"
-    },
-    "bulletList": {
-      "title": "箇条書きリスト",
-      "subtitle": "- リスト項目"
-    },
-    "todoList": {
-      "title": "タスクリスト",
-      "subtitle": "- [ ] タスク項目"
-    },
-    "taskList": {
-      "title": "タスクリスト"
-    }
-  },
-  "frontMenu": {
-    "duplicate": "複製",
-    "turnInto": "変換",
-    "newParagraph": "新しい段落",
-    "delete": "削除",
-    "paragraph": "段落",
-    "table": "表",
-    "html": "HTML",
-    "mathblock": "数式ブロック",
-    "pre": "コードブロック",
-    "frontMatter": "フロントマター",
-    "ulTask": "タスクリスト",
-    "ulBullet": "箇条書きリスト",
-    "olOrder": "番号付きリスト",
-    "blockquote": "引用",
-    "heading1": "見出し1",
-    "heading2": "見出し2",
-    "heading3": "見出し3",
-    "heading4": "見出し4",
-    "heading5": "見出し5",
-    "heading6": "見出し6",
-    "hr": "水平線"
-  },
   "editor": {
-    "image": {
-      "selector": {
-        "tab": {
-          "select": "選択",
-          "embedLink": "リンクを埋め込む"
-        },
-        "select": {
-          "chooseButton": "画像を選択",
-          "tip": "コンピュータから画像を選択します。"
-        },
-        "inputs": {
-          "alt": "代替テキスト",
-          "src": "画像リンクまたはローカルパス",
-          "title": "画像タイトル"
-        },
-        "embedButton": "画像を埋め込む",
-        "hint": {
-          "prefix": "Web画像またはローカルパスを貼り付け。モードを切替",
-          "simple": "シンプルモード",
-          "full": "フルモード"
-        }
-      },
-      "toolbar": {
-        "edit": "画像を編集",
-        "inline": "インライン画像",
-        "alignLeft": "左揃え",
-        "alignCenter": "中央揃え",
-        "alignRight": "右揃え",
-        "delete": "画像を削除"
-      }
-    },
-    "placeholders": {
-      "frontMatter": "YAML フロントマターを入力...",
-      "languageIdentifier": "言語識別子を入力...",
-      "mathFormula": "数式を入力..."
-    },
     "export": {
       "error": "エクスポートエラー",
       "errorExporting": "ファイルのエクスポート中にエラーが発生しました",
       "failed": "エクスポートに失敗しました"
-    },
-    "insertTable": {
-      "title": "表を挿入",
-      "rows": "行",
-      "columns": "列"
     },
     "notifications": {
       "notificationNotFound": "通知が見つかりません"
@@ -976,45 +714,7 @@
     "print": {
       "error": "印刷エラー",
       "failed": "印刷に失敗しました"
-    },
-    "sourceCode": {
-      "cursorNullComment": "カーソルnullコメント",
-      "imageStructureDeletedComment": "画像構造削除コメント"
-    },
-    "table": "表",
-    "resizeTable": "表のサイズ変更",
-    "left": "左",
-    "alignLeft": "左揃え",
-    "center": "中央",
-    "alignCenter": "中央揃え",
-    "right": "右",
-    "alignRight": "右揃え",
-    "delete": "削除",
-    "deleteTable": "表を削除",
-    "insertRowAbove": "上に行を挿入",
-    "insertRowBelow": "下に行を挿入",
-    "removeRow": "行を削除",
-    "insertColumnLeft": "左に列を挿入",
-    "insertColumnRight": "右に列を挿入",
-    "removeColumn": "列を削除",
-    "copyContent": "内容をコピー",
-    "emptyMathFormula": "< 空の数式 >",
-    "invalidMathFormula": "< 無効な数式 >",
-    "loading": "読み込み中...",
-    "emptyHtmlBlock": "< 空のHTMLブロック >",
-    "onlyTopBlockCanRenderIcon": "最上位ブロックのみが前のアイコンボタンをレンダリングできます。",
-    "unhandledFunctionType": "未処理の関数タイプ: {{functionType}}",
-    "highlight-start": "[ハイライト開始]",
-    "highlight-end": "[ハイライト終了]",
-    "type-at-to-insert": "{'@'}を入力して挿入",
-    "input-footnote-definition": "脚注定義を入力",
-    "input-yaml-front-matter": "YAMLフロントマターを入力",
-    "input-language-identifier": "言語識別子を入力",
-    "input-mathematical-formula": "数式を入力",
-    "fence": "フェンス",
-    "indent": "インデント",
-    "click-to-add-image": "クリックして画像を追加",
-    "load-image-failed": "画像の読み込みに失敗しました"
+    }
   },
   "edit": {
     "undo": "元に戻す",

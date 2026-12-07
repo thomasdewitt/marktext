@@ -19,9 +19,7 @@
       "exportHtml": "Als HTML exportieren",
       "exportPdf": "Als PDF exportieren",
       "print": "Drucken",
-      "recent": "Zuletzt verwendete Dateien",
       "close": "Schließen",
-      "closeAll": "Alle schließen",
       "closeTab": "Tab schließen",
       "closeWindow": "Fenster schließen",
       "quit": "Beenden",
@@ -39,8 +37,6 @@
       "pasteAsPlainText": "Als reinen Text einfügen",
       "selectAll": "Alles auswählen",
       "duplicate": "Duplizieren",
-      "createParagraph": "Absatz erstellen",
-      "deleteParagraph": "Absatz löschen",
       "find": "Suchen",
       "replace": "Ersetzen",
       "findNext": "Weitersuchen",
@@ -64,25 +60,20 @@
       "demoteHeading": "Überschrift herabstufen",
       "table": "Tabelle",
       "codeFences": "Code-Blöcke",
-      "codeBlock": "Code-Block",
       "quoteBlock": "Zitat-Block",
       "mathBlock": "Mathematik-Block",
       "htmlBlock": "HTML-Block",
       "quote": "Zitat",
       "orderedList": "Nummerierte Liste",
       "bulletList": "Aufzählungsliste",
-      "unorderedList": "Ungeordnete Liste",
       "taskList": "Aufgabenliste",
       "looseListItem": "Lockeres Listenelement",
-      "paragraphItem": "Absatzelement",
       "horizontalRule": "Horizontale Linie",
       "frontMatter": "Front Matter"
     },
     "window": {
       "title": "Fenster",
-      "window": "Fenster",
       "minimize": "Minimieren",
-      "close": "Schließen",
       "zoom": "Zoom",
       "zoomIn": "Vergrößern",
       "zoomOut": "Verkleinern",
@@ -98,20 +89,16 @@
       "reportBug": "Fehler melden",
       "viewSource": "Quellcode anzeigen",
       "license": "Lizenz",
-      "checkForUpdates": "Nach Updates suchen",
-      "aboutMarkText": "Über MarkText",
       "about": "Über",
       "checkUpdates": "Updates prüfen"
     },
     "marktext": {
       "title": "MarkText",
-      "marktext": "MarkText",
       "about": "Über MarkText",
       "checkUpdates": "Nach Updates suchen...",
       "preferences": "Einstellungen",
       "services": "Dienste",
       "hide": "MarkText ausblenden",
-      "hideMarkText": "MarkText ausblenden",
       "hideOthers": "Andere ausblenden",
       "showAll": "Alle anzeigen",
       "quit": "MarkText beenden"
@@ -127,8 +114,6 @@
       "typewriterMode": "Schreibmaschinen-Modus",
       "focus": "Fokus-Modus",
       "focusMode": "Fokus-Modus",
-      "showTabBar": "Tab-Leiste anzeigen",
-      "toc": "Inhaltsverzeichnis",
       "toggleTableOfContents": "Inhaltsverzeichnis umschalten",
       "reloadImages": "Bilder neu laden",
       "togglePreview": "Blog-Vorschau ein/aus",
@@ -142,35 +127,18 @@
       "italic": "Kursiv",
       "underline": "Unterstrichen",
       "strikethrough": "Durchgestrichen",
-      "code": "Inline-Code",
-      "codeBlock": "Code-Block",
-      "quote": "Zitat",
-      "unorderedList": "Ungeordnete Liste",
-      "orderedList": "Nummerierte Liste",
-      "taskList": "Aufgabenliste",
-      "table": "Tabelle",
-      "link": "Link",
       "image": "Bild",
-      "heading1": "Überschrift 1",
-      "heading2": "Überschrift 2",
-      "heading3": "Überschrift 3",
-      "heading4": "Überschrift 4",
-      "heading5": "Überschrift 5",
-      "heading6": "Überschrift 6",
       "superscript": "Hochgestellt",
       "subscript": "Tiefgestellt",
       "highlight": "Hervorhebung",
       "inlineCode": "Inline-Code",
       "inlineMath": "Inline-Mathematik",
       "hyperlink": "Hyperlink",
-      "clearFormatting": "Formatierung löschen",
       "clearFormat": "Format löschen"
     },
     "theme": {
       "theme": "Design (&T)",
-      "light": "Hell",
       "dark": "Dunkel",
-      "auto": "Automatisch",
       "cadmiumLight": "Cadmium Hell",
       "graphiteLight": "Graphit Hell",
       "materialDark": "Material Dunkel",
@@ -232,20 +200,14 @@
     },
     "tree": {
       "openedFiles": "Geöffnete Dateien",
-      "saveAll": "Alle speichern",
-      "closeAll": "Alle schließen",
       "collapseAll": "Alle einklappen",
       "emptyProject": "Leeres Projekt",
       "createFile": "Datei erstellen",
       "openFolder": "Ordner öffnen"
     },
-    "toc": {
-      "title": "Inhaltsverzeichnis"
-    },
     "icons": {
       "files": "Dateien",
       "search": "Suchen",
-      "toc": "Inhaltsverzeichnis",
       "settings": "Einstellungen"
     }
   },
@@ -335,13 +297,6 @@
       }
     }
   },
-  "table": {
-    "resizeTable": "Tabellengröße ändern",
-    "alignLeft": "Links ausrichten",
-    "alignCenter": "Zentriert ausrichten",
-    "alignRight": "Rechts ausrichten",
-    "deleteTable": "Tabelle löschen"
-  },
   "recent": {
     "noTabsOpen": "Sie haben keine Tabs geöffnet.",
     "newFile": "Neue Datei"
@@ -354,7 +309,6 @@
     "title": "Einstellungen",
     "search": {
       "placeholder": "In Einstellungen suchen...",
-      "optionalValues": "optionale Werte",
       "categories": {
         "general": "Allgemein",
         "editor": "Editor",
@@ -424,7 +378,6 @@
         "titleBarStyle": {
           "title": "Titelleistenstil",
           "custom": "Benutzerdefiniert",
-          "titleBarStyle": "Titelleistenstil",
           "native": "Nativ"
         },
         "requiresRestart": "Erfordert Neustart",
@@ -501,45 +454,11 @@
     },
     "markdown": {
       "title": "Markdown",
-      "listItem": {
-        "title": "Listenelement",
-        "preferLooseListItem": "Lockere Listenelemente bevorzugen",
-        "bulletListMarker": "Aufzählungszeichen",
-        "orderListDelimiter": "Nummerierte Liste Trennzeichen",
-        "listIndentation": {
-          "title": "Listeneinrückung",
-          "dfm": "Standard-Format-Modus",
-          "tab": "Tab",
-          "oneSpace": "Ein Leerzeichen",
-          "twoSpaces": "Zwei Leerzeichen",
-          "threeSpaces": "Drei Leerzeichen",
-          "fourSpaces": "Vier Leerzeichen"
-        }
-      },
-      "heading": {
-        "title": "Überschrift",
-        "preferHeadingStyle": "Bevorzugter Überschriftenstil"
-      },
-      "frontmatter": {
-        "title": "Front Matter",
-        "frontmatterType": "Front Matter Typ"
-      },
       "extensions": {
         "title": "Erweiterungen",
         "superSubScript": "Hoch-/Tiefgestellt",
         "footnote": "Fußnote",
-        "isHtmlEnabled": "HTML aktiviert",
-        "isGitlabCompatibilityEnabled": "GitLab-Kompatibilität",
-        "superscript": "Hochgestellt",
-        "subscript": "Tiefgestellt",
-        "frontMatter": "Front Matter",
-        "math": "Mathematik",
         "footnoteNotes": "Fußnoten"
-      },
-      "math": {
-        "title": "Mathematik",
-        "katex": "KaTeX",
-        "mathJax": "MathJax"
       },
       "compatibility": {
         "enableGitlab": "GitLab-Kompatibilität aktivieren",
@@ -548,22 +467,6 @@
     },
     "theme": {
       "title": "Design",
-      "theme": "Design",
-      "autoSwitchTheme": {
-        "title": "Automatischer Design-Wechsel",
-        "description": "Design automatisch entsprechend dem System wechseln",
-        "followSystem": "System folgen",
-        "light": "Hell",
-        "dark": "Dunkel"
-      },
-      "realTime": {
-        "title": "Echtzeit",
-        "description": "Design-Wechsel in Echtzeit"
-      },
-      "codeBlockTheme": {
-        "title": "Code-Block-Design",
-        "description": "Design für Code-Blöcke"
-      },
       "customCss": "Benutzerdefiniertes CSS",
       "autoSwitchOptions": {
         "startup": "Beim Start",
@@ -578,13 +481,6 @@
     "keybindings": {
       "title": "Tastenkürzel",
       "description": "Tastenkürzel anpassen",
-      "searchPlaceholder": "Tastenkürzel suchen",
-      "command": "Befehl",
-      "keybinding": "Tastenkürzel",
-      "reset": "Zurücksetzen",
-      "resetAll": "Alle zurücksetzen",
-      "edit": "Bearbeiten",
-      "cancel": "Abbrechen",
       "save": "Speichern",
       "restoreDefaults": "Standardwerte wiederherstellen",
       "debugOptions": "Debug-Optionen",
@@ -758,7 +654,6 @@
     }
   },
   "common": {
-    "cancel": "Abbrechen",
     "ok": "OK"
   },
   "dialog": {
@@ -793,23 +688,7 @@
   },
   "store": {
     "editor": {
-      "anchorLinkCopied": "Anker-Link kopiert",
       "tabNotFound": "Tab nicht gefunden",
-      "tocItemNotFound": "Inhaltsverzeichnis-Element nicht gefunden",
-      "highlightStart": "[Hervorhebung Start]",
-      "highlightEnd": "[Hervorhebung Ende]",
-      "typeAtToInsert": "{'@'} eingeben zum Einfügen",
-      "inputFootnoteDefinition": "Fußnotendefinition eingeben...",
-      "inputYamlFrontMatter": "YAML Front Matter eingeben...",
-      "inputLanguageIdentifier": "Sprachkennung eingeben...",
-      "inputMathematicalFormula": "Mathematische Formel eingeben...",
-      "fence": "Zaun",
-      "indent": "Einrückung",
-      "frontMatterDelimiter": "---",
-      "mathDelimiter": "$$",
-      "codeFence": "```",
-      "clickToAddImage": "Klicken um Bild hinzuzufügen",
-      "loadImageFailed": "Bild konnte nicht geladen werden",
       "errorLoadingTabTitle": "Fehler beim Laden des Tabs",
       "errorLoadingTabMessage": "Beim Laden der Dateiänderung ist ein Fehler aufgetreten, da der Tab nicht gefunden werden kann.",
       "mixedLineEndingsNormalized": "„{{name}}“ enthält gemischte Zeilenenden, die automatisch zu {{lineEnding}} normalisiert wurden.",
@@ -823,152 +702,11 @@
       "lineEndingAssertionError": "Zeilenendezeichen-Assertion-Fehler"
     }
   },
-  "quickInsert": {
-    "basicBlock": "Grundblock",
-    "header": "Kopfzeile",
-    "advancedBlock": "Erweiterter Block",
-    "listBlock": "Listenblock",
-    "paragraph": {
-      "title": "Absatz",
-      "subtitle": "Textinhalt eingeben"
-    },
-    "horizontalLine": {
-      "title": "Horizontale Linie",
-      "subtitle": "---"
-    },
-    "frontMatter": {
-      "title": "Front Matter",
-      "subtitle": "--- YAML ---"
-    },
-    "header1": {
-      "title": "Überschrift 1",
-      "subtitle": "# Überschrift"
-    },
-    "header2": {
-      "title": "Überschrift 2",
-      "subtitle": "## Überschrift"
-    },
-    "header3": {
-      "title": "Überschrift 3",
-      "subtitle": "### Überschrift"
-    },
-    "header4": {
-      "title": "Überschrift 4",
-      "subtitle": "#### Überschrift"
-    },
-    "header5": {
-      "title": "Überschrift 5",
-      "subtitle": "##### Überschrift"
-    },
-    "header6": {
-      "title": "Überschrift 6",
-      "subtitle": "###### Überschrift"
-    },
-    "tableBlock": {
-      "title": "Tabellenblock",
-      "subtitle": "｜ Kopfzeile ｜ Kopfzeile ｜"
-    },
-    "mathFormula": {
-      "title": "Mathematische Formel",
-      "subtitle": "$$ Formel $$"
-    },
-    "htmlBlock": {
-      "title": "HTML-Block",
-      "subtitle": "<div> HTML </div>"
-    },
-    "codeBlock": {
-      "title": "Code-Block",
-      "subtitle": "``` Code ```"
-    },
-    "quoteBlock": {
-      "title": "Zitat-Block",
-      "subtitle": "> Zitatinhalt"
-    },
-    "orderedList": {
-      "title": "Nummerierte Liste",
-      "subtitle": "1. Listenelement"
-    },
-    "bulletList": {
-      "title": "Aufzählungsliste",
-      "subtitle": "- Listenelement"
-    },
-    "todoList": {
-      "title": "Aufgabenliste",
-      "subtitle": "- [ ] Aufgabenelement"
-    },
-    "taskList": {
-      "title": "Aufgabenliste"
-    }
-  },
-  "frontMenu": {
-    "duplicate": "Duplizieren",
-    "turnInto": "Umwandeln in",
-    "newParagraph": "Neuer Absatz",
-    "delete": "Löschen",
-    "paragraph": "Absatz",
-    "table": "Tabelle",
-    "html": "HTML",
-    "mathblock": "Mathe-Block",
-    "pre": "Code-Block",
-    "frontMatter": "Front Matter",
-    "ulTask": "Aufgabenliste",
-    "ulBullet": "Aufzählungsliste",
-    "olOrder": "Nummerierte Liste",
-    "blockquote": "Blockzitat",
-    "heading1": "Überschrift 1",
-    "heading2": "Überschrift 2",
-    "heading3": "Überschrift 3",
-    "heading4": "Überschrift 4",
-    "heading5": "Überschrift 5",
-    "heading6": "Überschrift 6",
-    "hr": "Horizontale Linie"
-  },
   "editor": {
-    "image": {
-      "selector": {
-        "tab": {
-          "select": "Auswählen",
-          "embedLink": "Link einbetten"
-        },
-        "select": {
-          "chooseButton": "Bild wählen",
-          "tip": "Wählen Sie ein Bild von Ihrem Computer."
-        },
-        "inputs": {
-          "alt": "Alternativtext",
-          "src": "Bildlink oder lokaler Pfad",
-          "title": "Bildtitel"
-        },
-        "embedButton": "Bild einbetten",
-        "hint": {
-          "prefix": "Webbild oder lokalen Pfad einfügen. Modus wechseln",
-          "simple": "einfacher Modus",
-          "full": "vollständiger Modus"
-        }
-      },
-      "toolbar": {
-        "edit": "Bild bearbeiten",
-        "inline": "Inline-Bild",
-        "alignLeft": "Linksbündig",
-        "alignCenter": "Zentrieren",
-        "alignRight": "Rechtsbündig",
-        "delete": "Bild entfernen"
-      }
-    },
-    "placeholders": {
-      "frontMatter": "YAML Front Matter eingeben...",
-      "languageIdentifier": "Sprachbezeichner eingeben...",
-      "mathFormula": "Mathematische Formel eingeben..."
-    },
     "export": {
       "error": "Export-Fehler",
       "errorExporting": "Fehler beim Exportieren der Datei",
       "failed": "Export fehlgeschlagen"
-    },
-    "insertTable": {
-      "title": "Tabelle einfügen",
-      "rows": "Zeilen",
-      "columns": "Spalten"
     },
     "notifications": {
       "notificationNotFound": "Benachrichtigung nicht gefunden"
@@ -976,45 +714,7 @@
     "print": {
       "error": "Druckfehler",
       "failed": "Drucken fehlgeschlagen"
-    },
-    "sourceCode": {
-      "cursorNullComment": "Cursor-Null-Kommentar",
-      "imageStructureDeletedComment": "Bildstruktur-gelöscht-Kommentar"
-    },
-    "table": "Tabelle",
-    "resizeTable": "Tabellengröße ändern",
-    "left": "links",
-    "alignLeft": "Links ausrichten",
-    "center": "zentriert",
-    "alignCenter": "Zentriert ausrichten",
-    "right": "rechts",
-    "alignRight": "Rechts ausrichten",
-    "delete": "löschen",
-    "deleteTable": "Tabelle löschen",
-    "insertRowAbove": "Zeile oberhalb einfügen",
-    "insertRowBelow": "Zeile unterhalb einfügen",
-    "removeRow": "Zeile entfernen",
-    "insertColumnLeft": "Spalte links einfügen",
-    "insertColumnRight": "Spalte rechts einfügen",
-    "removeColumn": "Spalte entfernen",
-    "copyContent": "Inhalt kopieren",
-    "emptyMathFormula": "< Leere mathematische Formel >",
-    "invalidMathFormula": "< Ungültige mathematische Formel >",
-    "loading": "Lädt...",
-    "emptyHtmlBlock": "< Leerer HTML-Block >",
-    "onlyTopBlockCanRenderIcon": "Nur der oberste Block kann das vordere Symbol rendern.",
-    "unhandledFunctionType": "Unbehandelter Funktionstyp: {{functionType}}",
-    "highlight-start": "[Hervorhebung Start]",
-    "highlight-end": "[Hervorhebung Ende]",
-    "type-at-to-insert": "Geben Sie {'@'} ein, um einzufügen",
-    "input-footnote-definition": "Fußnotendefinition eingeben",
-    "input-yaml-front-matter": "YAML-Front-Matter eingeben",
-    "input-language-identifier": "Sprachkennung eingeben",
-    "input-mathematical-formula": "Mathematische Formel eingeben",
-    "fence": "Zaun",
-    "indent": "Einrückung",
-    "click-to-add-image": "Klicken Sie, um ein Bild hinzuzufügen",
-    "load-image-failed": "Bild laden fehlgeschlagen"
+    }
   },
   "edit": {
     "undo": "Rückgängig",

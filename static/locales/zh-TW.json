@@ -19,9 +19,7 @@
       "exportHtml": "匯出為 HTML",
       "exportPdf": "匯出為 PDF",
       "print": "列印",
-      "recent": "最近檔案",
       "close": "關閉",
-      "closeAll": "全部關閉",
       "closeTab": "關閉標籤頁",
       "closeWindow": "關閉視窗",
       "quit": "退出",
@@ -39,8 +37,6 @@
       "pasteAsPlainText": "貼上為純文字",
       "selectAll": "全選",
       "duplicate": "複製",
-      "createParagraph": "建立段落",
-      "deleteParagraph": "刪除段落",
       "find": "尋找",
       "replace": "取代",
       "findNext": "尋找下一個",
@@ -64,25 +60,20 @@
       "demoteHeading": "降低標題級別",
       "table": "表格",
       "codeFences": "程式碼圍欄",
-      "codeBlock": "程式碼區塊",
       "quoteBlock": "引用區塊",
       "mathBlock": "數學區塊",
       "htmlBlock": "HTML 區塊",
       "quote": "引用",
       "orderedList": "有序清單",
       "bulletList": "項目符號清單",
-      "unorderedList": "無序清單",
       "taskList": "任務清單",
       "looseListItem": "鬆散清單項目",
-      "paragraphItem": "段落項目",
       "horizontalRule": "水平線",
       "frontMatter": "前置資料"
     },
     "window": {
       "title": "視窗",
-      "window": "視窗",
       "minimize": "最小化",
-      "close": "關閉",
       "zoom": "縮放",
       "zoomIn": "放大",
       "zoomOut": "縮小",
@@ -98,20 +89,16 @@
       "reportBug": "回報錯誤",
       "viewSource": "檢視原始碼",
       "license": "授權條款",
-      "checkForUpdates": "檢查更新",
-      "aboutMarkText": "關於 MarkText",
       "about": "關於",
       "checkUpdates": "檢查更新"
     },
     "marktext": {
       "title": "關於",
-      "marktext": "MarkText",
       "about": "關於 MarkText",
       "checkUpdates": "檢查更新…",
       "preferences": "偏好設定",
       "services": "服務",
       "hide": "隱藏 MarkText",
-      "hideMarkText": "隱藏 MarkText",
       "hideOthers": "隱藏其他",
       "showAll": "顯示全部",
       "quit": "退出 MarkText"
@@ -127,8 +114,6 @@
       "typewriterMode": "打字機模式",
       "focus": "專注模式",
       "focusMode": "專注模式",
-      "showTabBar": "顯示標籤欄",
-      "toc": "目錄",
       "toggleTableOfContents": "切換目錄",
       "reloadImages": "重新載入圖片",
       "togglePreview": "切換部落格預覽",
@@ -142,35 +127,18 @@
       "italic": "斜體",
       "underline": "底線",
       "strikethrough": "刪除線",
-      "code": "行內程式碼",
-      "codeBlock": "程式碼區塊",
-      "quote": "引用",
-      "unorderedList": "無序清單",
-      "orderedList": "有序清單",
-      "taskList": "任務清單",
-      "table": "表格",
-      "link": "連結",
       "image": "圖片",
-      "heading1": "標題 1",
-      "heading2": "標題 2",
-      "heading3": "標題 3",
-      "heading4": "標題 4",
-      "heading5": "標題 5",
-      "heading6": "標題 6",
       "superscript": "上標",
       "subscript": "下標",
       "highlight": "螢光標記",
       "inlineCode": "行內程式碼",
       "inlineMath": "行內數學",
       "hyperlink": "超連結",
-      "clearFormatting": "清除格式",
       "clearFormat": "清除格式"
     },
     "theme": {
       "theme": "主題(&T)",
-      "light": "淺色",
       "dark": "深色",
-      "auto": "自動",
       "cadmiumLight": "鎘淺色",
       "graphiteLight": "石墨淺色",
       "materialDark": "Material 深色",
@@ -232,20 +200,14 @@
     },
     "tree": {
       "openedFiles": "已開啟的檔案",
-      "saveAll": "全部儲存",
-      "closeAll": "全部關閉",
       "collapseAll": "全部摺疊",
       "emptyProject": "空專案",
       "createFile": "建立檔案",
       "openFolder": "開啟資料夾"
     },
-    "toc": {
-      "title": "目錄"
-    },
     "icons": {
       "files": "檔案",
       "search": "搜尋",
-      "toc": "目錄",
       "settings": "設定"
     }
   },
@@ -335,13 +297,6 @@
       }
     }
   },
-  "table": {
-    "resizeTable": "調整表格大小",
-    "alignLeft": "靠左對齊",
-    "alignCenter": "置中對齊",
-    "alignRight": "靠右對齊",
-    "deleteTable": "刪除表格"
-  },
   "recent": {
     "noTabsOpen": "您沒有開啟的標籤頁。",
     "newFile": "新建檔案"
@@ -354,7 +309,6 @@
     "title": "偏好設定",
     "search": {
       "placeholder": "搜尋偏好設定…",
-      "optionalValues": "可選值",
       "categories": {
         "general": "一般",
         "editor": "編輯器",
@@ -424,7 +378,6 @@
         "titleBarStyle": {
           "title": "標題欄樣式",
           "custom": "自訂",
-          "titleBarStyle": "標題欄樣式",
           "native": "原生"
         },
         "requiresRestart": "需要重新啟動",
@@ -501,45 +454,11 @@
     },
     "markdown": {
       "title": "PicGo 設定",
-      "listItem": {
-        "title": "清單項目",
-        "preferLooseListItem": "偏好鬆散清單項目",
-        "bulletListMarker": "項目符號清單標記",
-        "orderListDelimiter": "有序清單分隔符",
-        "listIndentation": {
-          "title": "清單縮排",
-          "dfm": "預設格式模式",
-          "tab": "製表符",
-          "oneSpace": "一個空格",
-          "twoSpaces": "兩個空格",
-          "threeSpaces": "三個空格",
-          "fourSpaces": "四個空格"
-        }
-      },
-      "heading": {
-        "title": "標題",
-        "preferHeadingStyle": "偏好標題樣式"
-      },
-      "frontmatter": {
-        "title": "前置資料",
-        "frontmatterType": "前置資料類型"
-      },
       "extensions": {
         "title": "擴充功能",
         "superSubScript": "上標/下標",
         "footnote": "腳註",
-        "isHtmlEnabled": "HTML 已啟用",
-        "isGitlabCompatibilityEnabled": "GitLab 相容性",
-        "superscript": "上標",
-        "subscript": "下標",
-        "frontMatter": "前置資料",
-        "math": "數學",
         "footnoteNotes": "腳註備註"
-      },
-      "math": {
-        "title": "數學",
-        "katex": "KaTeX",
-        "mathJax": "MathJax"
       },
       "compatibility": {
         "enableGitlab": "啟用 GitLab 相容性",
@@ -548,22 +467,6 @@
     },
     "theme": {
       "title": "主題",
-      "theme": "主題",
-      "autoSwitchTheme": {
-        "title": "自動切換主題",
-        "description": "根據系統自動切換主題",
-        "followSystem": "跟隨系統",
-        "light": "淺色",
-        "dark": "深色"
-      },
-      "realTime": {
-        "title": "即時",
-        "description": "即時主題切換"
-      },
-      "codeBlockTheme": {
-        "title": "程式碼區塊主題",
-        "description": "程式碼區塊的主題"
-      },
       "customCss": "自訂 CSS",
       "autoSwitchOptions": {
         "startup": "啟動時",
@@ -578,13 +481,6 @@
     "keybindings": {
       "title": "按鍵綁定",
       "description": "自訂鍵盤快捷鍵",
-      "searchPlaceholder": "搜尋按鍵綁定",
-      "command": "命令",
-      "keybinding": "按鍵綁定",
-      "reset": "重設",
-      "resetAll": "全部重設",
-      "edit": "編輯",
-      "cancel": "取消",
       "save": "儲存",
       "restoreDefaults": "還原預設值",
       "debugOptions": "除錯選項",
@@ -758,7 +654,6 @@
     }
   },
   "common": {
-    "cancel": "取消",
     "ok": "確定"
   },
   "dialog": {
@@ -793,23 +688,7 @@
   },
   "store": {
     "editor": {
-      "anchorLinkCopied": "錨點連結已複製",
       "tabNotFound": "找不到標籤頁",
-      "tocItemNotFound": "找不到目錄項目",
-      "highlightStart": "[高亮開始]",
-      "highlightEnd": "[高亮結束]",
-      "typeAtToInsert": "輸入 {'@'} 來插入",
-      "inputFootnoteDefinition": "輸入腳註定義…",
-      "inputYamlFrontMatter": "輸入 YAML 前置資料…",
-      "inputLanguageIdentifier": "輸入語言識別符…",
-      "inputMathematicalFormula": "輸入數學公式…",
-      "fence": "圍欄",
-      "indent": "縮排",
-      "frontMatterDelimiter": "前置分隔符",
-      "mathDelimiter": "數學分隔符",
-      "codeFence": "程式碼柵欄",
-      "clickToAddImage": "點擊新增圖片",
-      "loadImageFailed": "圖片載入失敗",
       "errorLoadingTabTitle": "載入標籤頁發生錯誤",
       "errorLoadingTabMessage": "載入檔案變更時發生錯誤，因為找不到該標籤頁。",
       "mixedLineEndingsNormalized": "「{{name}}」含有混合換行字元，已自動正規化為 {{lineEnding}}。",
@@ -824,155 +703,16 @@
     }
   },
   "quickInsert": {
-    "header": "標題",
-    "paragraph": {
-      "title": "段落",
-      "subtitle": "輸入文字內容"
-    },
-    "horizontalLine": {
-      "title": "水平線",
-      "subtitle": "---"
-    },
-    "frontMatter": {
-      "title": "前置資料",
-      "subtitle": "--- YAML ---"
-    },
-    "header1": {
-      "title": "標題 1",
-      "subtitle": "# 標題"
-    },
-    "header2": {
-      "title": "標題 2",
-      "subtitle": "## 標題"
-    },
-    "header3": {
-      "title": "標題 3",
-      "subtitle": "### 標題"
-    },
-    "header4": {
-      "title": "標題 4",
-      "subtitle": "#### 標題"
-    },
-    "header5": {
-      "title": "標題 5",
-      "subtitle": "##### 標題"
-    },
-    "header6": {
-      "title": "標題 6",
-      "subtitle": "###### 標題"
-    },
-    "tableBlock": {
-      "title": "表格區塊",
-      "subtitle": "｜ 標題 ｜ 標題 ｜"
-    },
-    "mathFormula": {
-      "title": "數學公式",
-      "subtitle": "$$ 公式 $$"
-    },
-    "htmlBlock": {
-      "title": "HTML 區塊",
-      "subtitle": "<div> HTML </div>"
-    },
-    "codeBlock": {
-      "title": "程式碼區塊",
-      "subtitle": "``` 程式碼 ```"
-    },
-    "quoteBlock": {
-      "title": "引用區塊",
-      "subtitle": "> 引用內容"
-    },
-    "orderedList": {
-      "title": "有序清單",
-      "subtitle": "1. 列表項"
-    },
-    "bulletList": {
-      "title": "項目符號清單",
-      "subtitle": "- 列表項"
-    },
-    "todoList": {
-      "title": "待辦清單",
-      "subtitle": "- [x]"
-    },
     "sequenceDiagram": {
       "title": "序列圖",
       "subtitle": "使用 js-sequence 渲染序列圖。"
-    },
-    "taskList": {
-      "title": "任務清單"
-    },
-    "basicBlock": "基礎塊",
-    "advancedBlock": "高級塊",
-    "listBlock": "列表塊"
-  },
-  "frontMenu": {
-    "duplicate": "複製",
-    "turnInto": "轉換為",
-    "newParagraph": "新段落",
-    "delete": "刪除",
-    "paragraph": "段落",
-    "table": "表格",
-    "html": "HTML",
-    "mathblock": "數學區塊",
-    "pre": "程式碼區塊",
-    "frontMatter": "前置資料",
-    "ulTask": "任務清單",
-    "ulBullet": "項目符號清單",
-    "olOrder": "有序清單",
-    "blockquote": "引用區塊",
-    "heading1": "標題 1",
-    "heading2": "標題 2",
-    "heading3": "標題 3",
-    "heading4": "標題 4",
-    "heading5": "標題 5",
-    "heading6": "標題 6",
-    "hr": "水平線"
+    }
   },
   "editor": {
-    "image": {
-      "selector": {
-        "tab": {
-          "select": "選擇",
-          "embedLink": "插入連結"
-        },
-        "select": {
-          "chooseButton": "選擇圖片",
-          "tip": "從你的電腦選擇圖片。"
-        },
-        "inputs": {
-          "alt": "替代文字",
-          "src": "圖片連結或本機路徑",
-          "title": "圖片標題"
-        },
-        "embedButton": "嵌入圖片",
-        "hint": {
-          "prefix": "貼上網路圖片或本機路徑。切換模式",
-          "simple": "精簡模式",
-          "full": "完整模式"
-        }
-      },
-      "toolbar": {
-        "edit": "編輯圖片",
-        "inline": "行內圖片",
-        "alignLeft": "靠左對齊",
-        "alignCenter": "置中對齊",
-        "alignRight": "靠右對齊",
-        "delete": "刪除圖片"
-      }
-    },
-    "placeholders": {
-      "frontMatter": "輸入 YAML 前置資料…",
-      "languageIdentifier": "輸入語言識別碼…",
-      "mathFormula": "輸入數學公式…"
-    },
     "export": {
       "error": "匯出錯誤",
       "errorExporting": "匯出檔案時發生錯誤",
       "failed": "匯出失敗"
-    },
-    "insertTable": {
-      "title": "插入表格",
-      "rows": "列",
-      "columns": "欄"
     },
     "notifications": {
       "notificationNotFound": "找不到通知"
@@ -980,45 +720,7 @@
     "print": {
       "error": "列印錯誤",
       "failed": "列印失敗"
-    },
-    "sourceCode": {
-      "cursorNullComment": "游標空值註解",
-      "imageStructureDeletedComment": "圖片結構已刪除註解"
-    },
-    "table": "表格",
-    "resizeTable": "調整表格大小",
-    "left": "靠左對齊",
-    "alignLeft": "靠左對齊",
-    "center": "置中對齊",
-    "alignCenter": "置中對齊",
-    "right": "靠右對齊",
-    "alignRight": "靠右對齊",
-    "delete": "刪除",
-    "deleteTable": "刪除表格",
-    "insertRowAbove": "在上方插入列",
-    "insertRowBelow": "在下方插入列",
-    "removeRow": "刪除列",
-    "insertColumnLeft": "在左側插入欄",
-    "insertColumnRight": "在右側插入欄",
-    "removeColumn": "刪除欄",
-    "copyContent": "複製內容",
-    "emptyMathFormula": "< 空數學公式 >",
-    "invalidMathFormula": "< 無效數學公式 >",
-    "loading": "載入中…",
-    "emptyHtmlBlock": "< 空 HTML 區塊 >",
-    "onlyTopBlockCanRenderIcon": "只有最上層區塊可以渲染前置圖示按鈕。",
-    "unhandledFunctionType": "未處理的功能類型: {{functionType}}",
-    "highlight-start": "[高亮開始]",
-    "highlight-end": "[高亮結束]",
-    "type-at-to-insert": "輸入 {'@'} 來插入",
-    "input-footnote-definition": "輸入腳註定義",
-    "input-yaml-front-matter": "輸入 YAML 前置內容",
-    "input-language-identifier": "輸入語言識別符",
-    "input-mathematical-formula": "輸入數學公式",
-    "fence": "圍欄",
-    "indent": "縮排",
-    "click-to-add-image": "點擊新增圖片",
-    "load-image-failed": "圖片載入失敗"
+    }
   },
   "edit": {
     "undo": "復原",
