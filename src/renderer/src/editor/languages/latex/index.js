@@ -29,6 +29,7 @@ import { visibleDecorations } from '../decorationSet'
 import { HIDE_MARKS, revealChanged, revealHold, revealSelection, selectionEndIn } from '../reveal'
 import { latexLinks } from './links'
 import { wordKeys } from '../words'
+import { comments } from '../../comments'
 
 export { outline } from './outline'
 
@@ -132,4 +133,12 @@ const latexView = ViewPlugin.fromClass(
 )
 
 /** Everything the editor needs for a .tex file. */
-export const latex = () => [latexStructure, latexView, latexLinks, revealHold, formulaDoubleClick, wordKeys(hideableMarks)]
+export const latex = () => [
+  latexStructure,
+  latexView,
+  latexLinks,
+  revealHold,
+  formulaDoubleClick,
+  wordKeys(hideableMarks),
+  comments({ line: '%' })
+]

@@ -28,6 +28,7 @@ import { documentPath, images } from './images'
 import { indentListItem, outdentListItem } from './lists'
 import { insertNewline, insertSoftBreak } from './enter'
 import { tripleClick } from './tripleClick'
+import { comments } from '../../comments'
 import { markdownLinks } from './links'
 import { visibleDecorations } from '../decorationSet'
 import { revealChanged, revealHold } from '../reveal'
@@ -90,5 +91,6 @@ export const markdown = ({ pathname = null, superSubScript = true, footnote = tr
   markdownLinks,
   revealHold,
   formulaDoubleClick,
-  wordKeys(hideableMarks)
+  wordKeys(hideableMarks),
+  comments({ block: { open: '<!--', close: '-->' } })
 ]

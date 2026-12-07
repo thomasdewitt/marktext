@@ -62,7 +62,7 @@ LaTeX (papers). In his words, 2026-12-06:
 
 | Area | Files |
 | --- | --- |
-| Editor core | `src/renderer/src/editor/{index,theme,find,jump,positions,autoPair,selection}.js` |
+| Editor core | `src/renderer/src/editor/{index,theme,find,jump,positions,autoPair,selection,comments}.js` |
 | Language layers | `src/renderer/src/editor/languages/{markdown,latex}/`, listed in `languages/index.js`; `editor/widgets/` |
 | App integration: tabs, save, when to build, toolbar, menus | `components/editorWithTabs/textEditor.vue`, `store/latexBuilds.js` |
 | Preview: pane, window, sync glue | `components/preview/`, `components/pdfPreview/`, `src/main/preview/` |
