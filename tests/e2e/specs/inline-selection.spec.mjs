@@ -19,7 +19,7 @@ test('a triple click selects the paragraph, and typing replaces only that paragr
   assert.deepEqual(await t.caret(), {
     anchor: '|Second **bold** para.',
     focus: 'Second **bold** para.|',
-    selected: 'Second bold para.'
+    selected: 'Second **bold** para.'
   })
 
   await t.type('Q')

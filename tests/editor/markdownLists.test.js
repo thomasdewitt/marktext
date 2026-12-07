@@ -4,7 +4,8 @@
 
 import { describe, expect, it } from 'vitest'
 import { deleteMarkupBackward } from '@codemirror/lang-markdown'
-import { indentListItem, insertNewline, outdentListItem } from '@/editor/languages/markdown/lists'
+import { continueList, indentListItem, outdentListItem } from '@/editor/languages/markdown/lists'
+import { insertNewline } from '@/editor/languages/markdown/enter'
 import { mdState, run, withCaret } from './markdownHelpers'
 
 // The commands index.js binds to Enter and Backspace.
@@ -41,8 +42,8 @@ describe('Markdown layer: Enter and Backspace in lists and quotes', () => {
     expect(after(enter, '- one\n\n- two|')).toBe('- one\n\n- two\n\n- |')
   })
 
-  it('leaves Enter outside lists and quotes to the editor', () => {
-    expect(after(enter, 'plain|')).toBeNull()
+  it('leaves Enter outside lists and quotes to the paragraph rule (markdownEnter.test.js)', () => {
+    expect(after(continueList, 'plain|')).toBeNull()
   })
 
   it('takes the marker away on Backspace just after it, the text staying in the item above', () => {

@@ -11,7 +11,8 @@ import { describe, expect, it } from 'vitest'
 import { EditorSelection, EditorState } from '@codemirror/state'
 import { syntaxTree } from '@codemirror/language'
 import { commands, decorations, markdown } from '@/editor/languages/markdown'
-import { indentListItem, insertNewline, outdentListItem } from '@/editor/languages/markdown/lists'
+import { indentListItem, outdentListItem } from '@/editor/languages/markdown/lists'
+import { insertNewline, insertSoftBreak } from '@/editor/languages/markdown/enter'
 import { shownImages } from '@/editor/languages/markdown/images'
 import { randomMarkdown, rng } from '../fuzz/markdownGen.mjs'
 import { parsed } from './markdownHelpers'
@@ -26,7 +27,7 @@ const PIECES = [
   '\\', '\\eqref{a}', '<div>\n', '</div>\n', '<!-- ', ' -->', '    ', '  ', 'text ', 'x', 'α'
 ]
 
-const EXTRA_KEYS = { enter: insertNewline, tab: indentListItem, shiftTab: outdentListItem }
+const EXTRA_KEYS = { enter: insertNewline, shiftEnter: insertSoftBreak, tab: indentListItem, shiftTab: outdentListItem }
 const ACTIONS = { ...commands, ...EXTRA_KEYS }
 const ACTION_NAMES = Object.keys(ACTIONS)
 

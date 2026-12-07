@@ -221,14 +221,15 @@ const EMPTY_ITEM = /^([ \t>]*)(?:[-+*]|\d+[.)])(?: \[[ xX]\])?[ \t]*$/
 const continueMarkup = insertNewlineContinueMarkupCommand({ nonTightLists: false })
 
 /**
- * Enter: continue a list, task list or quote (lang-markdown's command), and
- * end a list on Enter in an empty item of it. The empty item becomes an empty
- * paragraph with blank lines around it, so that what is typed there is a
- * paragraph of its own rather than a line of the item above, and the items
- * after it (if any) a list of their own, numbered as they were. (An empty
- * item inside another item moves out a level instead, as lang-markdown does.)
+ * Enter in a list or a quote: continue the list, task list or quote
+ * (lang-markdown's command), and end a list on Enter in an empty item of it.
+ * The empty item becomes an empty paragraph with blank lines around it, so
+ * that what is typed there is a paragraph of its own rather than a line of the
+ * item above, and the items after it (if any) a list of their own, numbered as
+ * they were. (An empty item inside another item moves out a level instead, as
+ * lang-markdown does.) False outside lists and quotes.
  */
-export const insertNewline = (view) => {
+export const continueList = (view) => {
   const { state } = view
   const { main } = state.selection
   const line = state.doc.lineAt(main.head)

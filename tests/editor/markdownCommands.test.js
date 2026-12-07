@@ -77,16 +77,35 @@ describe('Markdown layer: inline formats', () => {
     expect(after(commands.link, 'see [the pa|per](https://x.org) now')).toBe('see the pa|per now')
   })
 
-  it('does not format inside code or math blocks, nor across blocks', () => {
+  it('does not format inside code or math blocks', () => {
     expect(after(commands.strong, '```\nco|de\n```')).toBeNull()
     expect(after(commands.strong, '$$\nx|\n$$')).toBeNull()
-    expect(after(commands.strong, '«one\n\ntwo|')).toBeNull()
+  })
+
+  it('formats the part of each block a selection crosses, and takes the format off again, as Muya did', () => {
+    const text = 'The quick «brown fox.\n\nSecond **bold** para.\n\nThird|.'
+    const on = after(commands.emphasis, text)
+    expect(on).toBe('The quick *«brown fox.*\n\n*Second **bold** para.*\n\n*Third|*.')
+    expect(after(commands.emphasis, on)).toBe('The quick «brown fox.\n\nSecond **bold** para.\n\nThird|.')
+  })
+
+  it('across blocks, formats what is not yet formatted, passing over code, and keeps list items and headings whole', () => {
+    expect(after(commands.strong, '«a\n\n**b**\n\nc|')).toBe('**«a**\n\n**b**\n\n**c|**')
+    expect(after(commands.strong, '«a\n\n```\ncode\n```\n\nc|')).toBe('**«a**\n\n```\ncode\n```\n\n**c|**')
+    expect(after(commands.emphasis, '- «one\n- [ ] two\n## three|')).toBe('- *«one*\n- [ ] *two*\n## *three|*')
+    expect(after(commands.emphasis, '# «One ##\n\nTwo\n===\n\n> three\n>\n> four|')).toBe(
+      '# *«One* ##\n\n*Two*\n===\n\n> *three*\n>\n> *four|*'
+    )
+    expect(after(commands.link, '«a\n\nb|')).toBeNull()
+    // A rule is no text to format.
+    expect(after(commands.strong, '«\n\n---\n\n|')).toBeNull()
   })
 
   it('clears every format but images from the selection, or from around the caret', () => {
     expect(after(commands.clearFormat, '«**a** *b* <u>c</u> [d](x) ![e](y.png)|')).toBe('«a b c d ![e](y.png)|')
     expect(after(commands.clearFormat, '***a|b*** c')).toBe('a|b c')
     expect(after(commands.clearFormat, 'plain| text')).toBeNull()
+    expect(after(commands.clearFormat, '«*a*\n\n**b** c|')).toBe('«a\n\nb c|')
   })
 
   it('reports the formats on at the selection', () => {
