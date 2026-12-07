@@ -112,7 +112,7 @@ LaTeX look like one editor:
 | Class | Meaning |
 | --- | --- |
 | `mt-source` (line) | a line shown as code: monospace, tinted background. Environments, display math, tables, raw HTML |
-| `mt-syntax` | markup that is not content: command names, braces, `**`, `$`. Dimmed; in Markdown the marks of inline spans and headings are hidden where the selection is not (`HIDE_MARKS` in `markdown/decorations.js`) |
+| `mt-syntax` | markup that is not content: command names, braces, `**`, `$`. Dimmed; the marks of inline spans and headings are hidden where the selection is not (`HIDE_MARKS` in `markdown/decorations.js` and `latex/index.js`) |
 | `mt-link` | a link's text |
 | `mt-h1` … `mt-h4` | heading text |
 | `mt-em`, `mt-strong`, `mt-mono`, `mt-underline` | emphasis, bold, verbatim, underline |

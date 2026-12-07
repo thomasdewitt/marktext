@@ -106,11 +106,13 @@ describe('LaTeX layer: prose and inline markup', () => {
     expect(marked(state, 'mt-comment')).toEqual(['% check this', '% a whole line'])
   })
 
-  it('dims other commands and braces, and \\\\, but leaves escaped characters as text', () => {
+  it('dims other commands and braces, and \\\\, and hides the backslash of an escaped character', () => {
     expect(decorated(latexState('a\\footnote{b} \\$5 \\& c\\\\'))).toEqual([
       ['\\footnote', 'mt-syntax'],
       ['{', 'mt-syntax'],
       ['}', 'mt-syntax'],
+      ['\\', 'hidden'],
+      ['\\', 'hidden'],
       ['\\\\', 'mt-syntax']
     ])
   })
@@ -203,7 +205,10 @@ describe('LaTeX layer: inline math', () => {
   })
 
   it('treats \\$ as a dollar sign, in prose and inside a formula', () => {
-    expect(decorated(latexState('costs \\$5, or $x = \\$y$', 0))).toEqual([['$x = \\$y$', 'widget x = \\$y']])
+    expect(decorated(latexState('costs \\$5, or $x = \\$y$', 0))).toEqual([
+      ['\\', 'hidden'],
+      ['$x = \\$y$', 'widget x = \\$y']
+    ])
   })
 
   it('shows a formula being typed, still open, as math to the end of the line', () => {
@@ -330,7 +335,9 @@ describe('LaTeX layer: decorations()', () => {
     const third = state.doc.line(3)
     expect(decorated(state, third.from + 2, third.from + 3)).toEqual([
       ['\\emph{', 'mt-syntax'],
+      ['\\emph{', 'hidden'],
       ['b', 'mt-em'],
+      ['}', 'hidden'],
       ['}', 'mt-syntax']
     ])
   })

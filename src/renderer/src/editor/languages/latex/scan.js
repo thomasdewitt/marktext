@@ -15,6 +15,12 @@
 //                                    0 for \part up to 4 for \subsubsection
 //   { from, to, math: { contentFrom, contentTo } }
 //                                    an inline formula, delimiters included
+//   { from, to, hide: [from, to] }   markup to hide while no end of the selection
+//                                    is in the second range, either edge included:
+//                                    the command and braces of \emph{...} and the
+//                                    like, a heading's (its line), \url's, \verb's,
+//                                    the backslash of \% and the like, and \href's
+//                                    braces (the whole link) and address (itself)
 //   { line: 'mt-source' }            the line is shown as code
 //
 // What it understands is what the editor shows; it is not a TeX parser. Brace
@@ -80,6 +86,8 @@ const REFERENCES = new Set(['ref', 'eqref', 'pageref', 'autoref', 'Autoref', 'cr
 const isReference = (name) => REFERENCES.has(name) || name.includes('cite')
 // Commands whose argument is read as is (a URL may hold % and #), shown monospace.
 const RAW_ARGUMENT = new Set(['url', 'href'])
+// The characters whose backslash makes them text: \# \$ \% \& \_ \{ \}.
+const ESCAPED = new Set([...'#$%&_{}'].map((c) => c.charCodeAt(0)))
 
 const BACKSLASH = 92
 const PERCENT = 37
@@ -150,11 +158,18 @@ export const scanLine = (text, start, out = null) => {
   let mathContent = 0
   // Display math opened on this line, for a line that otherwise stays prose.
   let displayFrom = -1
-  // Brace groups open in prose: { contentFrom, class } or { contentFrom, heading }.
+  // Brace groups open in prose: { openFrom, contentFrom } and a `class` or a
+  // `heading`; `hides` when the markup [openFrom, contentFrom) and the closing
+  // brace hide; `link`, where an \href starts, for the text of one.
   const groups = []
 
   const mark = (from, to, cls) => {
     if (out && to > from) out.push({ from, to, class: cls })
+  }
+
+  // Hide [from, to] while no end of the selection is in [spanFrom, spanTo].
+  const hide = (from, to, spanFrom, spanTo) => {
+    if (out && to > from) out.push({ from, to, hide: [spanFrom, spanTo] })
   }
 
   const openSource = (at) => {
@@ -166,6 +181,17 @@ export const scanLine = (text, start, out = null) => {
     if (group && out) {
       if (group.class) mark(group.contentFrom, at, group.class)
       else if (group.heading !== undefined) out.push({ from: group.contentFrom, to: at, heading: group.heading })
+      if (group.link !== undefined) {
+        // \href{address}{text}: the braces of the text hide with the link, the address with itself.
+        hide(group.link, group.openFrom, group.link, group.openFrom)
+        hide(group.openFrom, group.contentFrom, group.link, at + 1)
+        hide(at, at + 1, group.link, at + 1)
+      } else if (group.hides) {
+        // A heading's markup shows while the selection is on its line, as a Markdown heading's #s do.
+        const [spanFrom, spanTo] = group.heading !== undefined ? [0, n] : [group.openFrom, at + 1]
+        hide(group.openFrom, group.contentFrom, spanFrom, spanTo)
+        hide(at, at + 1, spanFrom, spanTo)
+      }
     }
     mark(at, at + 1, 'mt-syntax')
   }
@@ -178,7 +204,7 @@ export const scanLine = (text, start, out = null) => {
       return nameEnd
     }
     mark(at, open + 1, 'mt-syntax')
-    groups.push({ contentFrom: open + 1, ...group })
+    groups.push({ openFrom: at, contentFrom: open + 1, hides: true, ...group })
     return open + 1
   }
 
@@ -227,7 +253,8 @@ export const scanLine = (text, start, out = null) => {
     return close + 1
   }
 
-  const rawArgument = (at, nameEnd) => {
+  // \url{address} and \href{address}{text}: the address read as is, monospace.
+  const rawArgument = (at, nameEnd, name) => {
     const open = skipSpaces(text, nameEnd)
     const close = text.charCodeAt(open) === LBRACE ? text.indexOf('}', open) : -1
     if (close < 0) {
@@ -237,7 +264,17 @@ export const scanLine = (text, start, out = null) => {
     mark(at, open + 1, 'mt-syntax')
     mark(open + 1, close, 'mt-mono')
     mark(close, close + 1, 'mt-syntax')
-    return close + 1
+    if (name === 'url') {
+      hide(at, open + 1, at, close + 1)
+      hide(close, close + 1, at, close + 1)
+      return close + 1
+    }
+    // \href's text, in the brace group after the address, is the link.
+    const textOpen = skipSpaces(text, close + 1)
+    if (text.charCodeAt(textOpen) !== LBRACE) return close + 1
+    mark(textOpen, textOpen + 1, 'mt-syntax')
+    groups.push({ openFrom: textOpen, contentFrom: textOpen + 1, class: 'mt-link', link: at })
+    return textOpen + 1
   }
 
   // \verb|...| (any delimiter): the text between is verbatim.
@@ -252,6 +289,8 @@ export const scanLine = (text, start, out = null) => {
     mark(at, p + 1, 'mt-syntax')
     mark(p + 1, close, 'mt-mono')
     mark(close, close + 1, 'mt-syntax')
+    hide(at, p + 1, at, close + 1)
+    hide(close, close + 1, at, close + 1)
     return close + 1
   }
 
@@ -302,8 +341,12 @@ export const scanLine = (text, start, out = null) => {
       mark(at, at + 2, 'mt-syntax')
       return at + 2
     }
-    // An escaped character (\%, \$, \{) or a one-symbol command (\, \'): left as text.
-    if (!isLetter(c)) return at + 2
+    // An escaped character (\%, \$, \{), its backslash hidden as a Markdown
+    // escape's is, or a one-symbol command (\, \'): left as text.
+    if (!isLetter(c)) {
+      if (ESCAPED.has(c)) hide(at, at + 1, at, at + 2)
+      return at + 2
+    }
 
     let nameEnd = at + 2
     while (nameEnd < n && isLetter(text.charCodeAt(nameEnd))) nameEnd++
@@ -323,12 +366,13 @@ export const scanLine = (text, start, out = null) => {
     const top = groups[groups.length - 1]
     if (DECLARATION_STYLE[name] && top && !top.class && top.heading === undefined && onlySpacesBetween(top.contentFrom, at)) {
       top.class = DECLARATION_STYLE[name]
+      top.hides = true
       top.contentFrom = text.charCodeAt(nameEnd) === 32 ? nameEnd + 1 : nameEnd
       mark(at, nameEnd, 'mt-syntax')
       return nameEnd
     }
     if (isReference(name)) return reference(at, nameEnd)
-    if (RAW_ARGUMENT.has(name)) return rawArgument(at, nameEnd)
+    if (RAW_ARGUMENT.has(name)) return rawArgument(at, nameEnd, name)
     mark(at, nameEnd, 'mt-syntax')
     return nameEnd
   }
@@ -395,7 +439,7 @@ export const scanLine = (text, start, out = null) => {
           i = at + 1
         }
       } else if (c === LBRACE) {
-        groups.push({ contentFrom: at + 1 })
+        groups.push({ openFrom: at, contentFrom: at + 1 })
         mark(at, at + 1, 'mt-syntax')
         i = at + 1
       } else {

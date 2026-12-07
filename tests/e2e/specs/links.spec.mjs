@@ -15,7 +15,11 @@ const MOD = process.platform === 'darwin' ? 'Meta' : 'Control'
 
 let t
 let win
+let cache
 before(async () => {
+  // Opening a .tex builds it; the builds go to a throwaway cache.
+  cache = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'mt-links-e2e-'))
+  process.env.MARKTEXT_LATEX_CACHE = cache
   t = await startWith('')
   win = t.win
   await t.app.evaluate(({ shell }) => {
@@ -29,7 +33,10 @@ before(async () => {
     }
   })
 })
-after(() => t?.close())
+after(async () => {
+  await t?.close()
+  if (cache) fs.rmSync(cache, { recursive: true, force: true })
+})
 
 /** What the shell was asked to open since the last call. */
 const opened = () => t.app.evaluate(() => globalThis.mtOpened.splice(0))
