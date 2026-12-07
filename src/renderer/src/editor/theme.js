@@ -9,6 +9,7 @@
 //   mt-syntax            markup that is not content (\emph, braces, **, $)
 //   mt-h1 … mt-h4        heading text
 //   mt-em mt-strong mt-mono mt-underline mt-strike mt-highlight mt-sub mt-sup
+//   mt-link              a link's text
 //   mt-quote (a line)    a line of a block quote: a rule down its left side
 //   mt-hr (a line)       a horizontal rule: a line drawn behind its dimmed `---`
 //   mt-task              a task list item's checkbox (a widget: an input in a span)
@@ -74,6 +75,7 @@ export const theme = EditorView.theme({
   '.mt-em': { fontStyle: 'italic' },
   '.mt-strong': { fontWeight: '600', color: 'var(--editorColor80)' },
   '.mt-mono': { fontFamily: CODE_FONT, fontSize: '0.9em' },
+  '.mt-link': { color: 'var(--themeColor)' },
   '.mt-chip': {
     fontFamily: CODE_FONT,
     fontSize: '0.8em',

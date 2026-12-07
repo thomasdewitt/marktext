@@ -89,7 +89,8 @@ const inlineContainer = (tree, from, to) => {
 
 /**
  * Every stretch of a block that has a format: [{ from, to, contentFrom, contentTo }],
- * the format's markup being [from, contentFrom) and [contentTo, to).
+ * the format's markup being [from, contentFrom) and [contentTo, to); a link's
+ * or an image's also has its syntax node, `node`.
  */
 const formatSpans = (state, block, format) => {
   const spans = []
@@ -104,7 +105,7 @@ const formatSpans = (state, block, format) => {
       if (node.name === format.node) {
         if (node.name === 'Link' || node.name === 'Image') {
           const marks = node.getChildren('LinkMark')
-          spans.push({ from: node.from, to: node.to, contentFrom: marks[0].to, contentTo: marks.length > 1 ? marks[1].from : node.to })
+          spans.push({ from: node.from, to: node.to, contentFrom: marks[0].to, contentTo: marks.length > 1 ? marks[1].from : node.to, node: node.node })
         } else {
           spans.push({ from: node.from, to: node.to, contentFrom: node.firstChild.to, contentTo: node.lastChild.from })
         }
@@ -222,6 +223,21 @@ const toggleAcross = (state, tree, range, format) => {
   return { changes: set, range: range.anchor <= range.head ? EditorSelection.range(from, to) : EditorSelection.range(to, from) }
 }
 
+/**
+ * Where a link's target is written, which the caret goes to: the URL of
+ * [text](url), the label of [text][label], between the empty brackets of
+ * [text]() and [text][], and the text of [text], which is its own label.
+ */
+const linkTarget = (link) => {
+  const url = link.getChild('URL')
+  if (url) return { from: url.from, to: url.to }
+  const label = link.getChild('LinkLabel')
+  if (label) return { from: label.from + 1, to: label.to - 1 }
+  const marks = link.getChildren('LinkMark')
+  if (marks.length > 2) return { from: marks[2].to, to: marks[2].to }
+  return { from: marks[0].to, to: marks[1].from }
+}
+
 /** Toggle a format over one selection range; null when it does not apply there. */
 const toggleRange = (state, tree, range, format) => {
   let { from, to } = range
@@ -238,6 +254,13 @@ const toggleRange = (state, tree, range, format) => {
   const spans = block ? formatSpans(state, block, format) : []
 
   const around = spans.find((span) => covers(span, from, to))
+  // Link with the caret in a link selects its target, which the editor shows
+  // only while the caret is there (decorations.js); with the target selected,
+  // Link again takes the link away.
+  if (around && from === to && format.node === 'Link') {
+    const where = linkTarget(around.node)
+    return { range: EditorSelection.range(where.from, where.to) }
+  }
   if (around) {
     const changes = unwrapChanges([around])
     return from === to ? answer(state, changes, from, from) : answer(state, changes, from, to)

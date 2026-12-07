@@ -1,6 +1,7 @@
-// How the Markdown layer draws a document: markup dimmed, never hidden;
-// formats on their text; formulas and task boxes as widgets while the
-// selection is away; code, math, tables, HTML and front matter as source lines.
+// How the Markdown layer draws a document: markup dimmed (and hidden where
+// the selection is not: markdownHiddenMarks.test.js); formats on their text;
+// formulas and task boxes as widgets while the selection is away; code, math,
+// tables, HTML and front matter as source lines.
 
 import { describe, expect, it } from 'vitest'
 import { decorations } from '@/editor/languages/markdown'
@@ -126,7 +127,7 @@ describe('Markdown layer: decorations', () => {
       const expected = all
         .filter((spec) => (spec.line ? spec.from === from : spec.from < to && spec.to > from) || (spec.from === from && spec.to === from))
         .map((spec) => (spec.class ? { ...spec, from: Math.max(spec.from, from), to: Math.min(spec.to, to) } : spec))
-      const key = (spec) => `${spec.from} ${spec.to} ${spec.class ?? spec.line ?? spec.widget.constructor.name}`
+      const key = (spec) => `${spec.from} ${spec.to} ${spec.class ?? spec.line ?? (spec.hide ? 'hidden' : spec.widget.constructor.name)}`
       expect(part.map(key).sort(), `line ${line}`).toEqual(expected.map(key).sort())
     }
   })

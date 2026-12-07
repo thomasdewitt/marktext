@@ -25,25 +25,32 @@ const target = (text) => (text.startsWith('<') && text.endsWith('>') ? text.slic
 // The blocks a definition can be inside of.
 const CONTAINERS = new Set(['Document', 'Blockquote', 'BulletList', 'OrderedList', 'ListItem', 'FootnoteDefinition'])
 
-/** The target of the definition `[label]: target`, or null when the document has none. */
-const definedTarget = (state, label) => {
-  const key = labelKey(label)
-  let found = null
-  syntaxTree(state).iterate({
-    enter(node) {
-      if (found !== null) return false
-      if (node.name !== 'LinkReference') return CONTAINERS.has(node.name)
-      const labelNode = node.node.getChild('LinkLabel')
-      const url = node.node.getChild('URL')
-      // The first definition of a label is the one that counts.
-      if (labelNode && url && labelKey(state.sliceDoc(labelNode.from + 1, labelNode.to - 1)) === key) {
-        found = target(state.sliceDoc(url.from, url.to))
+// The definitions of a parse, by label key: the decorations ask for every
+// link on screen, so they are read once per tree.
+const definitionsOf = new WeakMap()
+
+/** The definitions `[label]: target` of the document, the first of a label counting. */
+const definitions = (state) => {
+  const tree = syntaxTree(state)
+  if (!definitionsOf.has(tree)) {
+    const found = new Map()
+    tree.iterate({
+      enter(node) {
+        if (node.name !== 'LinkReference') return CONTAINERS.has(node.name)
+        const labelNode = node.node.getChild('LinkLabel')
+        const url = node.node.getChild('URL')
+        const key = labelNode && labelKey(state.sliceDoc(labelNode.from + 1, labelNode.to - 1))
+        if (url && key && !found.has(key)) found.set(key, target(state.sliceDoc(url.from, url.to)))
+        return false
       }
-      return false
-    }
-  })
-  return found
+    })
+    definitionsOf.set(tree, found)
+  }
+  return definitionsOf.get(tree)
 }
+
+/** The target of the definition `[label]: target`, or null when the document has none. */
+const definedTarget = (state, label) => definitions(state).get(labelKey(label)) ?? null
 
 /** Each heading's text, without its marks, and the line it starts on. */
 const headings = (state) => {
@@ -91,18 +98,34 @@ const follow = (state, from, to, href) => {
   return { from, to, href }
 }
 
-/** The target of a `[…]…` link node, or null when it has none. */
-const linkTargetOf = (state, link) => {
-  const url = link.getChild('URL')
-  if (url) return target(state.sliceDoc(url.from, url.to))
-  const marks = link.getChildren('LinkMark')
-  // An inline link with an empty destination, `[text]()`.
-  if (marks.some((mark) => state.sliceDoc(mark.from, mark.to) === '(')) return null
+/** Whether a `[…]…` link node has a destination of its own: `[text](…)`. */
+const isInline = (state, link) =>
+  link.getChild('URL') !== null || link.getChildren('LinkMark').some((mark) => state.sliceDoc(mark.from, mark.to) === '(')
+
+/** The label of a reference link node: [text][label]; [text][] and [text] use the text. */
+const referenceLabel = (state, link) => {
   const label = link.getChild('LinkLabel')
   const labelText = label ? state.sliceDoc(label.from + 1, label.to - 1) : ''
-  // [text][label]; [text][] and [text] use the text as the label.
-  return definedTarget(state, labelText.trim() ? labelText : state.sliceDoc(marks[0].to, marks[1].from))
+  const marks = link.getChildren('LinkMark')
+  return labelText.trim() ? labelText : state.sliceDoc(marks[0].to, marks[1].from)
 }
+
+/** The target of a `[…]…` link node, or null when it has none. */
+const linkTargetOf = (state, link) => {
+  if (isInline(state, link)) {
+    const url = link.getChild('URL')
+    // `[text]()` has an empty destination.
+    return url ? target(state.sliceDoc(url.from, url.to)) : null
+  }
+  return definedTarget(state, referenceLabel(state, link))
+}
+
+/**
+ * Whether a `[…]…` node is a link in the export: one with a destination of
+ * its own, even an empty one, or a reference whose label is defined. (`[sic]`
+ * with no definition is text in brackets.)
+ */
+export const isLink = (state, link) => isInline(state, link) || definedTarget(state, referenceLabel(state, link)) !== null
 
 /**
  * The link at `pos`, from the character after it or the one before.

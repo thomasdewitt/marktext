@@ -46,17 +46,22 @@ const selection = () => t.view((view) => ({ anchor: view.state.selection.main.an
 
 const NOTE = 'See [the paper](https://example.org/paper) and https://bare.example.org now.\n\n[ref]: https://ref.example.org\n\nA [reference][REF] too.\n'
 
-test('a link opens from its text or its address, and the text and the caret stay as they were', async () => {
+test('a link opens from its text, or from its address while that is on screen, and the text and the caret stay as they were', async () => {
   await t.openDocument(NOTE)
   await t.caretAtEndOf('now.')
   const caret = await selection()
   await clickOn('the paper')
   await until(async () => (await t.app.evaluate(() => globalThis.mtOpened.length)) === 1, 'the link opened')
   assert.deepEqual(await opened(), [['external', 'https://example.org/paper']])
+  assert.deepEqual(await selection(), caret)
+  // The address is hidden until the caret is in it.
+  await t.caretAfter('example.org/pa')
+  await t.settle()
+  const inAddress = await selection()
   await clickOn('example.org/paper')
   await until(async () => (await t.app.evaluate(() => globalThis.mtOpened.length)) === 1, 'the link opened')
   assert.deepEqual(await opened(), [['external', 'https://example.org/paper']])
-  assert.deepEqual(await selection(), caret)
+  assert.deepEqual(await selection(), inAddress)
   assert.equal(await t.markdown(), NOTE)
   assert.equal(await t.isSaved(), true)
 })
