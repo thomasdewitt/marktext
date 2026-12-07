@@ -38,7 +38,7 @@ import { spawn } from 'child_process'
 import fs from 'fs/promises'
 import path from 'path'
 import { cacheRoot, useBuildDir } from './buildDir'
-import { parseLog } from './log'
+import { parseBibLog, parseLog } from './log'
 import { diskIo, engineOption, findRoot } from './project'
 import { putOnShow, shownPdfOf } from './shown'
 import { realPathOf, writeSourceCopy } from './sourceCopy'
@@ -110,6 +110,16 @@ const killTree = (child) => {
     process.kill(-child.pid, 'SIGKILL')
   } catch (error) {
     if (error.code !== 'ESRCH') throw error
+  }
+}
+
+// A file's text, or '' when there is no such file.
+const readText = async (file) => {
+  try {
+    return await fs.readFile(file, 'utf8')
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    return ''
   }
 }
 
@@ -308,13 +318,8 @@ export class LatexBuilder {
     )
     state.lastMs = Date.now() - started
 
-    let log = ''
-    try {
-      // TeX writes file names as the bytes they have on disk, which is UTF-8.
-      log = await fs.readFile(path.join(buildDir, `${name}.log`), 'utf8')
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error
-    }
+    // TeX writes file names as the bytes they have on disk, which is UTF-8.
+    const log = await readText(path.join(buildDir, `${name}.log`))
     const { errors, warnings } = parseLog(log, cwd)
     // An error in the copy of a file is an error in the file.
     for (const error of errors) if (error.file) error.file = realPathOf(error.file, root, buildDir)
@@ -323,8 +328,11 @@ export class LatexBuilder {
         if (!state.ownFigures.has(file)) await fs.rm(file, { force: true })
       }
     }
-    if (exitCode !== 0 && !errors.length) {
-      // latexmk failed for a reason the log does not hold (bibtex, a missing engine).
+    // What BibTeX objected to. latexmk counts it as a failed build, but TeX
+    // made a whole PDF, so it does not hold back the PDF beside the document.
+    const inBibliography = parseBibLog(await readText(path.join(buildDir, `${name}.blg`)), cwd)
+    if (exitCode !== 0 && !errors.length && !inBibliography.length) {
+      // latexmk failed for a reason the log does not hold (a missing engine).
       const said = lastWords(stderr)
       errors.push({ file: null, line: null, message: `latexmk exited with code ${exitCode}${said ? `: ${said}` : ''}` })
     }
@@ -335,6 +343,8 @@ export class LatexBuilder {
       // A latexmkrc that asks for DVI or PostScript, say.
       errors.push({ file: null, line: null, message: 'The build made no PDF. Does the latexmkrc of this folder ask for one ($pdf_mode)?' })
     }
+    const whole = errors.length === 0
+    errors.push(...inBibliography)
     const ok = errors.length === 0
 
     const shownPdf = shownPdfOf(buildDir, name)
@@ -353,7 +363,7 @@ export class LatexBuilder {
 
     const product = path.join(cwd, `${name}.pdf`)
     let productUpdated = false
-    if (ok && source.saved && builtAt !== null) {
+    if (whole && source.saved && builtAt !== null) {
       const productAt = await mtime(product)
       if (productAt === null || productAt < builtAt) {
         await copyInPlace(builtPdf, product, buildDir)

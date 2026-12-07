@@ -53,3 +53,20 @@ export const parseLog = (log, cwd) => {
   }
   return { errors, warnings }
 }
+
+/**
+ * The errors BibTeX wrote to its log (`.blg`): "Repeated entry---line 3192 of
+ * file sources.bib". Marked `bibliography`, because the PDF is whole without
+ * them (the entry is skipped) and is still the document's PDF.
+ *
+ * @param {string} blg
+ * @param {string} cwd The folder the bibliography files are named from.
+ * @returns {Array<{file: string, line: number, message: string, bibliography: true}>}
+ */
+export const parseBibLog = (blg, cwd) =>
+  [...blg.matchAll(/^(.+?)---line (\d+) of file (.+)$/gm)].map(([, message, line, file]) => ({
+    file: path.resolve(cwd, file.trim()),
+    line: Number(line),
+    message: `BibTeX: ${message.trim()}`,
+    bibliography: true
+  }))

@@ -60,7 +60,7 @@ Use `npm ci`, not `npm install`, so the lockfile's exact versions are what gets 
 - Paste is plain text.
 - Dragging an image file in inserts a reference to its existing path; nothing is copied or embedded.
 - `{`, `[`, `(` and `$` pair while typing, `_` only in Markdown, quotes never.
-- LaTeX builds leave nothing in the writing folder except the `.pdf`, and that only from an error-free build of the saved text. The PDF pane follows unsaved typing; a half-typed error keeps the last good page on show.
+- LaTeX builds leave nothing in the writing folder except the `.pdf`, and that only from an error-free build of the saved text. A mistake BibTeX reports (a repeated entry) is shown as an error at its line of the `.bib` but does not hold the `.pdf` back. The PDF pane follows unsaved typing; a half-typed error keeps the last good page on show.
 - A LaTeX build with newer text waiting is stopped after 10 seconds, or three times what the document's last build took (half a macro that loops must not hold up the fix). An `-eps-converted-to.pdf` that pdfTeX writes beside an EPS figure is removed after each build, so EPS figures are converted every time; one that was already in the folder before the document's first build is the writer's and is kept.
 - A file without a byte order mark whose bytes are not valid UTF-8 is read as Latin-1 and saved the same way, so its bytes come back as they were (older papers with inputenc's `latin1`). Nothing announces it.
 - After a file is reloaded from disk, undo goes on to the last thing typed; it does not bring back the text from before the reload.

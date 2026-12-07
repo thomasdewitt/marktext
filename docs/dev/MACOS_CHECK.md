@@ -22,5 +22,5 @@ The end-to-end suite (`npm run test:e2e`) opens windows on macOS (there is no he
 6. **Code font.** LaTeX source bands, `\texttt` and source mode are in Menlo (or DejaVu Sans Mono if installed), not Courier.
 7. **Word keys.** Option+Left/Right cross a bold word in one press; Option+Backspace after a bold word deletes the word and leaves no stray `**`; Cmd+Backspace still deletes to the line start.
 8. **Accented and differently-cased names.** A file named in Finder with an accent, `\input` by typing the name: an error jump or a PDF click into it uses the open tab and does not open a second one. Same for `\input{Chapter}` when the file is `chapter.tex`.
-9. **Quitting.** Cmd+Q during a long build, then `pgrep -l pdflatex` shows nothing. Closing the last window (the app stays running) leaves no build behind either.
+9. **Quitting.** Cmd+Q during a long build, then `pgrep -l pdflatex` shows nothing. Closing the last window (the app stays running) lets a running build finish, so that a save followed by Cmd+W still writes the PDF.
 10. **Sienna Dark** theme, and the thin scrollbar, look right.

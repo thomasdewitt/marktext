@@ -134,6 +134,18 @@ describe.skipIf(!hasTex)('the LaTeX build, cases from a review', () => {
     expect(left).toEqual([])
   }, 120000)
 
+  it('a mistake in the bibliography is placed in the .bib, and the PDF is still written', async () => {
+    const dir = await folder('bib', {
+      'main.tex': '\\documentclass{article}\n\\begin{document}\nSee \\cite{a}.\n\\bibliographystyle{plain}\n\\bibliography{refs}\n\\end{document}\n',
+      'refs.bib': '@article{a, author={A. Author}, title={T}, journal={J}, year=2020}\n@article{a, author={B. Author}, title={U}, journal={K}, year=2021}\n'
+    })
+    const result = await builder.build(path.join(dir, 'main.tex'))
+    expect(result.errors).toEqual([
+      { file: path.join(dir, 'refs.bib'), line: 2, message: 'BibTeX: Repeated entry', bibliography: true }
+    ])
+    expect(await listAll(dir)).toEqual(['main.pdf', 'main.tex', 'refs.bib'])
+  }, 60000)
+
   it('a font that cannot be found leaves no missfont.log in the writing folder', async () => {
     const dir = await folder('missfont', {
       'main.tex': '\\documentclass{article}\n\\begin{document}\n\\font\\x=mtnosuchfont10 \\x Hello.\n\\end{document}\n'
