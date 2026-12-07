@@ -73,8 +73,19 @@ describe('Markdown layer: inline formats', () => {
     expect(after(commands.link, 'see pa|per now')).toBe('see [paper](|) now')
     expect(after(commands.link, 'see | now')).toBe('see [|]() now')
     expect(after(commands.image, '«alt|')).toBe('![alt](|)')
-    // On a link, the link goes and its text stays.
-    expect(after(commands.link, 'see [the pa|per](https://x.org) now')).toBe('see the pa|per now')
+  })
+
+  it('on a link, Link selects its target, which is then on screen; Link on a selection in a link takes the link away', () => {
+    expect(after(commands.link, 'see [the pa|per](https://x.org) now')).toBe('see [the paper](«https://x.org|) now')
+    expect(after(commands.link, 'see [the paper](https://x|.org "T") now')).toBe('see [the paper](«https://x.org| "T") now')
+    expect(after(commands.link, 'see [te|xt][Label] now\n\n[label]: https://x.org')).toBe('see [text][«Label|] now\n\n[label]: https://x.org')
+    expect(after(commands.link, 'see [te|xt][] now')).toBe('see [text][|] now')
+    expect(after(commands.link, 'see [te|xt]() now')).toBe('see [text](|) now')
+    // [text] is its own label.
+    expect(after(commands.link, 'see [te|xt] now')).toBe('see [«text|] now')
+    // Pressed twice, the link goes and its text stays.
+    expect(after(commands.link, 'see [the paper](«https://x.org|) now')).toBe('see the paper| now')
+    expect(after(commands.link, 'see [the «pa|per](https://x.org) now')).toBe('see the «pa|per now')
   })
 
   it('does not format inside code or math blocks', () => {

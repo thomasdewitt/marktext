@@ -1,8 +1,9 @@
 // How a Markdown document looks: what to draw over a range of it.
 //
-// The source is never hidden. Markup (`#`, `*`, `[`, `](url)`, `>`, list
-// markers, HTML tags) is dimmed; what it means is shown on the text it applies
-// to: heading sizes, emphasis, code font, underline, highlight. Inline
+// Markup (`#`, `*`, `[`, `](url)`, `>`, list markers, HTML tags) is dimmed;
+// what it means is shown on the text it applies to: heading sizes, emphasis,
+// code font, links, underline, highlight. The markup of inline spans and of
+// headings is hidden where the selection is not (HIDE_MARKS, below). Inline
 // formulas are rendered by KaTeX while the selection is away from them, and a
 // task's `[ ]` is a checkbox. Blocks that are code or data rather than prose
 // (fenced and indented code, $$ display math, tables, HTML blocks, front
@@ -14,6 +15,19 @@
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
 import { inlineMath, mathSource, selectionTouches } from '../../widgets/math'
 import { TaskWidget } from './tasks'
+import { isLink } from './links'
+
+// Hide markup where the selection is not, rather than only dim it: the marks
+// of an inline span (** * ~~ ` ^ ~, the < > of an autolink, the HTML tags of
+// underline, highlight, sub- and superscript, an escape's backslash) while
+// neither end of the selection is inside or beside the span, and a heading's
+// #s while neither end is on its line. A link shows its [ ] while an end is
+// in or beside it, and its target, (url "title") or [label], only while an
+// end is in or beside the target, so that passing through the text of a link
+// does not reflow the paragraph around a long address. Lists, quotes, images,
+// footnotes, references and source blocks keep their markup on screen.
+// false: all markup stays on screen, dimmed.
+const HIDE_MARKS = true
 
 // How long one call may spend parsing the document up to the end of its range.
 // A longer parse is finished in the background and the view asks again.
@@ -68,6 +82,9 @@ const SPAN_CLASSES = {
   Subscript: 'mt-sub',
   Comment: 'mt-comment'
 }
+
+// The marks of each inline span, hidden with it.
+const SPAN_MARKS = new Set(['EmphasisMark', 'StrikethroughMark', 'CodeMark', 'SuperscriptMark', 'SubscriptMark'])
 
 // Markup, dimmed.
 const MARKUP = new Set([
@@ -160,6 +177,16 @@ export const tagPairs = (state, parent) => {
 }
 
 /**
+ * Whether an end of the selection, its anchor or its head, is in [from, to],
+ * either edge included: there the span's markup is shown.
+ */
+const endIn = (selection, from, to) =>
+  selection.ranges.some(({ anchor, head }) => (from <= head && head <= to) || (from <= anchor && anchor <= to))
+
+/** Whether the markup of a span over [from, to] is hidden. */
+const hides = (state, from, to) => HIDE_MARKS && !endIn(state.selection, from, to)
+
+/**
  * Collects decorations, clipped to whole lines [from, to]: marks are cut at
  * the edges, widgets and line classes outside are left out, so that ranges
  * which share no line never produce the same decoration twice.
@@ -180,6 +207,16 @@ class Output {
 
   widget(from, to, widget) {
     if (from >= this.from && to <= this.to) this.specs.push({ from, to, widget })
+  }
+
+  /** Hide [from, to], line by line: a decoration from a view plugin cannot hide a line break. */
+  hide(from, to) {
+    const doc = this.state.doc
+    const end = Math.min(to, this.to)
+    for (let at = Math.max(from, this.from); at < end; at = doc.lineAt(at).to + 1) {
+      const pieceTo = Math.min(end, doc.lineAt(at).to)
+      if (pieceTo > at) this.specs.push({ from: at, to: pieceTo, hide: true })
+    }
   }
 
   /** A class on every line [from, to] touches, within the range. */
@@ -207,11 +244,35 @@ const inline = (node, out) => {
   const { state } = out
   for (const { name, open, close } of tagPairs(state, node)) {
     out.mark(open.to, close.from, HTML_TAG_CLASSES[name])
+    if (hides(state, open.from, close.to)) {
+      out.hide(open.from, open.to)
+      out.hide(close.from, close.to)
+    }
   }
   for (let child = node.firstChild; child; child = child.nextSibling) {
     const name = child.name
     if (name in SPAN_CLASSES) {
       out.mark(child.from, child.to, SPAN_CLASSES[name])
+      if (hides(state, child.from, child.to)) {
+        for (let mark = child.firstChild; mark; mark = mark.nextSibling) {
+          if (SPAN_MARKS.has(mark.name)) out.hide(mark.from, mark.to)
+        }
+      }
+      inline(child, out)
+    } else if (name === 'Link' && isLink(state, child)) {
+      // [text](target "title"), [text][label]: the text is the link.
+      const [open, close] = child.getChildren('LinkMark')
+      out.mark(open.to, close.from, 'mt-link')
+      if (hides(state, child.from, child.to)) {
+        out.hide(child.from, open.to)
+        out.hide(close.from, close.to)
+      }
+      if (hides(state, close.to, child.to)) out.hide(close.to, child.to)
+      inline(child, out)
+    } else if (name === 'Autolink') {
+      if (hides(state, child.from, child.to)) {
+        for (const mark of child.getChildren('LinkMark')) out.hide(mark.from, mark.to)
+      }
       inline(child, out)
     } else if (MARKUP.has(name)) {
       out.mark(child.from, child.to, 'mt-syntax')
@@ -219,6 +280,7 @@ const inline = (node, out) => {
       if (URL_IS_MARKUP_IN.has(node.name)) out.mark(child.from, child.to, 'mt-syntax')
     } else if (name === 'Escape') {
       out.mark(child.from, child.from + 1, 'mt-syntax')
+      if (hides(state, child.from, child.to)) out.hide(child.from, child.from + 1)
     } else if (CHIPS.has(name)) {
       out.mark(child.from, child.to, 'mt-chip')
     } else if (name === 'InlineMath') {
@@ -242,14 +304,35 @@ const inline = (node, out) => {
 }
 
 /**
+ * Hide the #s of an ATX heading, and the spaces between them and its text,
+ * while neither end of the selection is on its line.
+ */
+const atxMarks = (heading, out) => {
+  const { state } = out
+  const line = state.doc.lineAt(heading.from)
+  if (!hides(state, line.from, line.to)) return
+  const marks = heading.getChildren('HeaderMark')
+  const opening = marks[0]
+  const afterOpening = state.sliceDoc(opening.to, heading.to)
+  const textFrom = opening.to + afterOpening.length - afterOpening.trimStart().length
+  out.hide(opening.from, textFrom)
+  if (marks.length > 1) {
+    const closing = marks[marks.length - 1]
+    const textTo = heading.from + state.sliceDoc(heading.from, closing.from).trimEnd().length
+    out.hide(Math.max(textTo, textFrom), closing.to)
+  }
+}
+
+/**
  * What to draw over the lines that [from, to] touches.
  *
  * @param {import('@codemirror/state').EditorState} state A state with the `markdown()` extension.
  * @param {number} from
  * @param {number} to
- * @returns {Array<{from: number, to: number, class?: string, widget?: import('@codemirror/view').WidgetType, line?: string}>}
- *   Marks (`class`), replacing widgets (`widget`) and line classes (`line`,
- *   with `from` the line's start and `to` equal to it), in no particular order.
+ * @returns {Array<{from: number, to: number, class?: string, widget?: import('@codemirror/view').WidgetType, line?: string, hide?: true}>}
+ *   Marks (`class`), replacing widgets (`widget`), line classes (`line`, with
+ *   `from` the line's start and `to` equal to it) and hidden text (`hide`, each
+ *   within one line), in no particular order.
  */
 export const decorations = (state, from, to) => {
   const out = new Output(state, state.doc.lineAt(from).from, state.doc.lineAt(to).to)
@@ -266,6 +349,7 @@ export const decorations = (state, from, to) => {
       }
       if (INLINE_BLOCKS.has(name)) {
         if (name in HEADING_CLASSES) out.mark(ref.from, ref.to, HEADING_CLASSES[name])
+        if (name.startsWith('ATXHeading')) atxMarks(ref.node, out)
         inline(ref.node, out)
         return false
       }

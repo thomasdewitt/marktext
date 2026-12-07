@@ -43,13 +43,15 @@ export const withCaret = (state) => {
 
 /**
  * The decorations over the whole document, sorted, as [source text, what]
- * pairs: ['**', 'mt-syntax'], ['$x$', 'widget x'], ['[ ]', 'task'], [2, 'line mt-source'].
+ * pairs: ['**', 'mt-syntax'], ['**', 'hidden'], ['$x$', 'widget x'], ['[ ]', 'task'],
+ * [2, 'line mt-source'].
  */
 export const decorated = (state, from = 0, to = state.doc.length) =>
   decorations(state, from, to)
     .sort((a, b) => a.from - b.from || b.to - a.to)
     .map((spec) => {
       if (spec.line) return [state.doc.lineAt(spec.from).number, `line ${spec.line}`]
+      if (spec.hide) return [state.sliceDoc(spec.from, spec.to), 'hidden']
       if (spec.widget && 'tex' in spec.widget) return [state.sliceDoc(spec.from, spec.to), `widget ${spec.widget.tex}`]
       if (spec.widget) return [state.sliceDoc(spec.from, spec.to), spec.widget.checked ? 'task done' : 'task']
       return [state.sliceDoc(spec.from, spec.to), spec.class]

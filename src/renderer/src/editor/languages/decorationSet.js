@@ -1,10 +1,11 @@
 // What the language layers share: turning the decorations a layer describes
-// ({ from, to, class | widget | line }) into CodeMirror's, for the lines on screen.
+// ({ from, to, class | widget | line | hide }) into CodeMirror's, for the lines on screen.
 
 import { Decoration } from '@codemirror/view'
 
 // Decorations are made once per class and reused.
 const marks = new Map()
+const hidden = Decoration.replace({})
 const lineClasses = new Map()
 const markFor = (cls) => {
   if (!marks.has(cls)) marks.set(cls, Decoration.mark({ class: cls }))
@@ -20,6 +21,7 @@ export const toDecorationSet = (specs) =>
   Decoration.set(
     specs.map((spec) => {
       if (spec.widget) return Decoration.replace({ widget: spec.widget }).range(spec.from, spec.to)
+      if (spec.hide) return hidden.range(spec.from, spec.to)
       if (spec.line) return lineFor(spec.line).range(spec.from)
       return markFor(spec.class).range(spec.from, spec.to)
     }),
