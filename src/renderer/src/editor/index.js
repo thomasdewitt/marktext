@@ -11,6 +11,7 @@ import { indentUnit } from '@codemirror/language'
 import { Decoration, EditorView, drawSelection, keymap } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, selectAll, undo } from '@codemirror/commands'
 import { find, findExtension, findState, findStep, replace } from './find'
+import { lineKeys } from './lineKeys'
 import { theme } from './theme'
 import { toOffset, toPosition } from './positions'
 
@@ -61,6 +62,45 @@ const measureAgain = (view) =>
     }
   })
 
+// After a scroll into text it has not drawn before, CodeMirror draws lines,
+// measures them, and moves the viewport by what it learned, up to five times.
+// Lines here change height a good deal once drawn (markup hides, formulas
+// render), and a fast scroll through a long paper can need more rounds than
+// that (seen under Electron 44 with a 117 KB .tex). CodeMirror then stops
+// with its viewport ahead of the lines it has drawn: a stretch of the page
+// stays blank until the next scroll, and a click there throws inside its
+// mouse handler. So after each scroll the measuring goes on, a frame at a
+// time, until the viewport holds still; and a click that comes before it has
+// is dropped, not passed on to throw.
+const settleKey = {}
+const settle = (view, round = 0) => {
+  let settled = false
+  // CodeMirror reads a request only once the viewport has stopped moving.
+  view.requestMeasure({ key: settleKey, read: () => (settled = true) })
+  requestAnimationFrame(() => {
+    if (!settled && round < 30) settle(view, round + 1)
+  })
+}
+const settledScroll = [
+  EditorView.domEventObservers({
+    scroll(_event, view) {
+      // After CodeMirror's own measurement for this scroll, which would cancel the request.
+      queueMicrotask(() => settle(view))
+    }
+  }),
+  EditorView.domEventHandlers({
+    mousedown(event, view) {
+      try {
+        view.posAndSideAtCoords({ x: event.clientX, y: event.clientY }, false)
+        return false
+      } catch (error) {
+        settle(view)
+        return true
+      }
+    }
+  })
+]
+
 export const tabWidth = (size) => [EditorState.tabSize.of(size), indentUnit.of(' '.repeat(size))]
 
 /**
@@ -90,6 +130,8 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
         history(),
         drawSelection(),
         EditorView.lineWrapping,
+        lineKeys,
+        settledScroll,
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         theme,
         flashField,
