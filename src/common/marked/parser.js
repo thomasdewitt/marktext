@@ -75,6 +75,18 @@ Parser.prototype.parseText = function () {
 }
 
 /**
+ * A figure's caption, inside an HTML block, is rendered as Markdown text:
+ * math, `code`, emphasis and links in it come out as they would in a
+ * paragraph. The rest of the block is left as written.
+ */
+
+const FIGCAPTION = /(<figcaption\b[^>]*>)([\s\S]*?)(<\/figcaption\s*>)/gi
+
+Parser.prototype.renderCaptions = function (html) {
+  return html.replace(FIGCAPTION, (_, open, body, close) => open + this.inline.output(body) + close)
+}
+
+/**
  * Parse Current Token
  */
 
@@ -208,8 +220,7 @@ Parser.prototype.tok = function () {
       return this.renderer.listitem(body, checked)
     }
     case 'html': {
-      // TODO parse inline content if parameter markdown=1
-      return this.renderer.html(this.token.text)
+      return this.renderer.html(this.renderCaptions(this.token.text))
     }
     case 'paragraph': {
       return this.renderer.paragraph(this.inline.output(this.token.text))
