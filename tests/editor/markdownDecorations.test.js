@@ -141,4 +141,11 @@ describe('Markdown layer: decorations', () => {
       expect(part.map(key).sort(), `line ${line}`).toEqual(expected.map(key).sort())
     }
   })
+
+  it('draws the blank line after text as a small gap, not further ones, nor in code, nor under the caret', () => {
+    const text = 'One\n\nTwo\n\n\nThree\n\n```\ncode\n\nmore\n```\n\nEnd\n\n'
+    expect(linesWith(mdState(text, { caret: 0 }), 'mt-gap')).toEqual([2, 4, 7, 13, 15])
+    // The caret on a gap shows it as a full line, to type on.
+    expect(linesWith(mdState(text, { caret: text.indexOf('Two') - 1 }), 'mt-gap')).toEqual([4, 7, 13, 15])
+  })
 })

@@ -11,6 +11,7 @@
 //   mt-em mt-strong mt-mono mt-underline mt-strike mt-highlight mt-sub mt-sup
 //   mt-link              a link's text
 //   mt-quote (a line)    a line of a block quote: a rule down its left side
+//   mt-gap (a line)      the blank line after a paragraph, drawn as a small gap
 //   mt-hr (a line)       a horizontal rule: a line drawn behind its dimmed `---`
 //   mt-task              a task list item's checkbox (a widget: an input in a span)
 //   mt-image             an image shown below its source line (a widget: an img in a div)
@@ -59,6 +60,11 @@ export const theme = EditorView.theme({
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--editorColor)' },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': {
     background: 'var(--selectionColor)'
+  },
+
+  // With the leading of the lines around it, about 1em between paragraphs.
+  '.mt-gap': {
+    lineHeight: 0.4
   },
 
   '.mt-source': {

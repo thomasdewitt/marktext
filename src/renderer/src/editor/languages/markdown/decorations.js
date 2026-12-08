@@ -330,9 +330,34 @@ const atxMarks = (heading, out) => {
 export const decorations = (state, from, to) => {
   const specs = describe(state, from, to)
   const selection = revealSelection(state)
-  return specs.filter(
-    (spec) => !spec.hide || (HIDE_MARKS && !selectionEndIn(selection, spec.reveal[0], spec.reveal[1]))
-  )
+  return specs
+    .filter((spec) => !spec.hide || (HIDE_MARKS && !selectionEndIn(selection, spec.reveal[0], spec.reveal[1])))
+    .concat(gaps(state, from, to))
+}
+
+/**
+ * The blank line that separates a paragraph (or any block) from what follows
+ * is drawn as a small gap, not a full empty row, so blocks are spaced as on a
+ * page: `mt-gap` on the first blank line after a line of text, outside code
+ * and other source blocks, while the selection is not on it. Further blank
+ * lines keep their full height.
+ */
+const gaps = (state, from, to) => {
+  const { doc, selection } = state
+  const tree = syntaxTree(state)
+  const out = []
+  const last = doc.lineAt(to).number
+  for (let number = Math.max(2, doc.lineAt(from).number); number <= last; number++) {
+    const line = doc.line(number)
+    if (line.text.trim() !== '' || doc.line(number - 1).text.trim() === '') continue
+    if (selection.ranges.some((range) => range.from <= line.to && range.to >= line.from)) continue
+    let inSource = false
+    for (let node = tree.resolveInner(line.from, 1); node && !inSource; node = node.parent) {
+      inSource = SOURCE_BLOCKS.has(node.name)
+    }
+    if (!inSource) out.push({ from: line.from, to: line.from, line: 'mt-gap' })
+  }
+  return out
 }
 
 /**
