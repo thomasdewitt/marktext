@@ -2,7 +2,7 @@
   <div class="recent-files-projects">
     <div class="centered-group">
       {{ t('recent.noTabsOpen') }}
-      <button class="button-primary" data-testid="new-document-empty" @click="askForNewDocument">{{ t('recent.newFile') }}</button>
+      <button class="button-primary" data-testid="new-document-empty" @click="askForNewDocument()">{{ t('recent.newFile') }}</button>
     </div>
   </div>
 </template>

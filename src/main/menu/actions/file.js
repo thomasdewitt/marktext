@@ -1,10 +1,12 @@
 import { linkTarget } from '../../filesystem/linkTarget'
 import { rename as fsRename } from 'fs-extra'
+import { readFile } from 'fs/promises'
 import path from 'path'
 import { BrowserWindow, app, dialog, shell, ipcMain } from 'electron'
 import log from 'electron-log'
 import { isDirectory, isFile, exists } from 'common/filesystem'
 import { DOCUMENT_EXTENSIONS, LATEX_EXTENSIONS, MARKDOWN_EXTENSIONS, isDocumentFile } from 'common/filesystem/paths'
+import { findTemplate, templatePath } from 'common/templates'
 import { checkUpdates, userSetting } from './marktext'
 import { showTabBar } from './view'
 import { COMMANDS } from '../../commands'
@@ -561,24 +563,36 @@ ipcMain.on('mt::ask-for-open-project-in-sidebar', async (e) => {
   }
 })
 
+const MARKDOWN_FILTER = { name: 'Markdown', extensions: ['md'] }
+const LATEX_FILTER = { name: 'LaTeX', extensions: ['tex'] }
+
 // The tab bar's "+": a new Markdown or LaTeX document wherever the writer
-// chooses, made empty and opened. `dirname` is where the dialog starts. A
-// file that is already there is opened as it is, never emptied.
-ipcMain.on('mt::new-document-dialog', async (e, dirname) => {
+// chooses, made empty and opened. `dirname` is where the dialog starts. With a
+// template (`templateId`, see common/templates.js) the dialog offers only the
+// template's format, the file is given the template's extension whatever was
+// typed, and it starts as the template. A file that is already there is opened
+// as it is, never emptied or overwritten.
+ipcMain.on('mt::new-document-dialog', async (e, dirname, templateId) => {
   const win = BrowserWindow.fromWebContents(e.sender)
+  const template = templateId ? findTemplate(templateId) : null
+  if (templateId && !template) {
+    log.error(`mt::new-document-dialog: no template "${templateId}".`)
+    return
+  }
   const start = dirname && isDirectory(dirname) ? dirname : app.getPath('documents')
-  const { filePath, canceled } = await dialog.showSaveDialog(win, {
-    defaultPath: path.join(start, 'Untitled.md'),
-    filters: [
-      { name: 'Markdown', extensions: ['md'] },
-      { name: 'LaTeX', extensions: ['tex'] }
-    ],
+  const { filePath: chosen, canceled } = await dialog.showSaveDialog(win, {
+    defaultPath: path.join(start, template ? template.filename : 'Untitled.md'),
+    filters: template ? [LATEX_FILTER] : [MARKDOWN_FILTER, LATEX_FILTER],
     properties: ['createDirectory', 'showOverwriteConfirmation']
   })
-  if (canceled || !filePath) return
+  if (canceled || !chosen) return
+  const filePath = template ? templatePath(chosen, template) : chosen
   if (!isFile(filePath)) {
     try {
-      await writeFile(filePath, '')
+      const content = template
+        ? await readFile(path.join(global.__static, 'templates', template.file), 'utf8')
+        : ''
+      await writeFile(filePath, content)
     } catch (error) {
       log.error(`mt::new-document-dialog: cannot create "${filePath}".`, error)
       dialog.showErrorBox(t('dialog.newDocumentFailed'), `${filePath}\n\n${error.message}`)
@@ -587,6 +601,12 @@ ipcMain.on('mt::new-document-dialog', async (e, dirname) => {
   }
   openFileOrFolder(win, filePath)
 })
+
+// File > New from Template: the renderer knows the folder the dialog should
+// start in, so it is asked to open the dialog.
+export const newDocumentFromTemplate = (win, templateId) => {
+  safeSend(win, 'mt::ask-new-document', templateId)
+}
 
 // A link followed in the editor. `data.href` is the target as written in the document.
 ipcMain.on('mt::format-link-click', (e, { data, dirname }) => {

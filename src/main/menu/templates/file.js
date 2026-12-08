@@ -3,6 +3,7 @@ import * as actions from '../actions/file'
 import { userSetting } from '../actions/marktext'
 import { isOsx } from '../../config'
 import { t } from '../../i18n'
+import { TEMPLATES } from 'common/templates'
 
 export default function (keybindings, userPreference, recentlyUsedFiles) {
   const { autoSave } = userPreference.getAll()
@@ -22,6 +23,15 @@ export default function (keybindings, userPreference, recentlyUsedFiles) {
         click(menuItem, browserWindow) {
           actions.newEditorWindow()
         }
+      },
+      {
+        label: t('menu.file.newFromTemplate'),
+        submenu: TEMPLATES.map((template) => ({
+          label: t(template.labelKey) + '…',
+          click(menuItem, browserWindow) {
+            actions.newDocumentFromTemplate(browserWindow, template.id)
+          }
+        }))
       },
       {
         type: 'separator'

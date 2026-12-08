@@ -23,6 +23,7 @@ import { useMainStore } from '.'
 import { useNavigatorStore } from './navigator'
 import { i18n } from '../i18n'
 import { createIpcRegistry } from '../util/ipcSubscriptions'
+import { askForNewDocument } from '../util/newDocument'
 import {
   pairedPagePath,
   rememberSaved,
@@ -684,6 +685,11 @@ export const useEditorStore = defineStore('editor', {
           this.NEW_UNTITLED_TAB({ markdown, selected })
         }
       )
+
+      // File > New from Template
+      ipc.subscribe('mt::ask-new-document', (_, templateId) => {
+        askForNewDocument(templateId)
+      })
     },
 
     LISTEN_FOR_CLOSE_TAB() {

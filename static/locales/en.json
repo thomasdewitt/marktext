@@ -5,6 +5,7 @@
       "new": "New",
       "newTab": "New Tab",
       "newWindow": "New Window",
+      "newFromTemplate": "New from Template",
       "open": "Open",
       "openFile": "Open File...",
       "openFolder": "Open Folder...",
@@ -811,5 +812,8 @@
   },
   "tabs": {
     "newDocument": "New Markdown or LaTeX file…"
+  },
+  "templates": {
+    "refereeReport": "Referee Report"
   }
 }

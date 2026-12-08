@@ -9,6 +9,9 @@ import {
   getCOPY_PATH,
   getSHOW_IN_FOLDER
 } from './menuItems'
+import { TEMPLATES } from 'common/templates'
+import { t } from '../../i18n'
+import { askForNewDocument } from '@/util/newDocument'
 
 export const showContextMenu = (event, tab) => {
   const menu = new RemoteMenu()
@@ -36,4 +39,16 @@ export const showContextMenu = (event, tab) => {
     menu.append(menuItem)
   })
   menu.popup([{ window: win, x: event.clientX, y: event.clientY }])
+}
+
+// A right-click on the tab bar's "+": the templates a new document can start from.
+export const showNewDocumentMenu = (event) => {
+  const menu = new RemoteMenu()
+  for (const template of TEMPLATES) {
+    menu.append(new RemoteMenuItem({
+      label: t(template.labelKey) + '…',
+      click: () => askForNewDocument(template.id)
+    }))
+  }
+  menu.popup([{ window: getCurrentWindow(), x: event.clientX, y: event.clientY }])
 }

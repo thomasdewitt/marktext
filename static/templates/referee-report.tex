@@ -1,0 +1,168 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[backend=biber, style=apa, natbib=true]{biblatex}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{xstring}
+
+\geometry{letterpaper, margin=1in}
+\addbibresource{sources.bib}
+\setcounter{secnumdepth}{0}
+
+% ---------------------------------------------------------------- manuscript info
+\newcommand{\mstitle}{Manuscript title}
+% \newcommand{\msround}{First round}
+% \newcommand{\msreferee}{Name}
+
+% ---------------------------------------------------------------- quoting the manuscript
+% \begin{quote}[L37] ... \end{quote}   (the line tag is optional; it goes in the
+% left margin beside the quote's first line, same as \item[L37])
+\definecolor{quotebar}{gray}{0.6}
+\definecolor{quoteback}{gray}{0.965}
+\makeatletter
+% if a quote opens an \item, pull it up level with the item label
+\newcommand{\quotebefore}{%
+  \if@inlabel\leavevmode\par\vspace*{-\dimexpr\baselineskip+\parskip+2pt\relax}%
+  \else\par\vspace{\dimexpr6pt-\parskip\relax}\fi\noindent}
+% 11pt = the box's left padding; 10pt = gap from text block, as for \item tags
+\newcommand{\review@quotetag}[1]{%
+  \leavevmode\llap{\li{#1}\hskip\dimexpr\review@qoffset+11pt+10pt\relax}}
+\RenewTColorBox{quote}{o}{%
+  enhanced, breakable, sharp corners, frame hidden, boxrule=0pt, boxsep=0pt,
+  colback=quoteback, borderline west={1.5pt}{0pt}{quotebar},
+  left=11pt, right=11pt, top=4pt, bottom=4pt,
+  code={\edef\review@qoffset{\the\@totalleftmargin}},
+  before={\quotebefore}, after={\par\vspace{\dimexpr6pt-\parskip\relax}},
+  fontupper=\itshape,
+  IfValueT={#1}{before upper={\review@quotetag{#1}}},
+}
+\makeatother
+
+% \mq[L37]{text}  ->  same as the quote environment, less typing
+\NewDocumentCommand{\mq}{o +m}{%
+  \IfValueTF{#1}{\begin{quote}[#1]#2\end{quote}}{\begin{quote}#2\end{quote}}}
+
+% \li{77-78}, \li{L77-78}, \li{37, 86-88}  ->  line-reference tag "L77–78", "L37, L86–88"
+% Anything else is printed as given in the same tag: \li{Fig. 4}, \li{Table 2}.
+% \li[...] works the same as \li{...}.
+\newtcbox{\linetag}{on line, boxsep=0pt, left=2.5pt, right=2.5pt, top=1.5pt, bottom=1pt,
+  arc=1.5pt, boxrule=0pt, colback=black!8, fontupper=\small\sffamily\upshape\frenchspacing}
+\ExplSyntaxOn
+\tl_new:N \l__review_line_tl
+\cs_new_protected:Npn \__review_set_line:n #1
+  {
+    \tl_set:Nn \l__review_line_tl {#1}
+    \regex_match:nnT { \A [\s\d,\-Ll]* \Z } {#1}
+      {
+        \regex_replace_all:nnN { [Ll] (\d) } { \1 } \l__review_line_tl
+        \regex_replace_all:nnN { (\A|[^\d\-]) (\d) } { \1 L\2 } \l__review_line_tl
+      }
+    \tl_replace_all:Nnn \l__review_line_tl { -- } { - }
+    \tl_replace_all:Nnn \l__review_line_tl { - } { \textendash }
+  }
+\cs_new_protected:Npn \__review_li:n #1
+  { \__review_set_line:n {#1} \linetag{\l__review_line_tl} }
+\NewDocumentCommand{\li}{o}
+  { \IfValueTF {#1} { \__review_li:n {#1} } { \__review_li:n } }
+\ExplSyntaxOff
+
+% \item[L91] in the comment lists keeps the G1/S1/T1 label and puts the line tag
+% in the left page margin, outside the comment text. Plain \item works as usual.
+\makeatletter
+\gdef\review@pending{}
+\NewDocumentCommand{\review@item}{o}{%
+  \IfValueTF{#1}%
+    {\ifnum\@listdepth=\review@depth\relax\gdef\review@pending{#1}\review@olditem
+     \else\review@olditem[#1]\fi}%
+    {\review@olditem}}
+\protected\def\review@gutter{%
+  \ifx\review@pending\@empty\else
+    \llap{\expandafter\li\expandafter{\review@pending}%
+      \hskip\dimexpr\@totalleftmargin+10pt-\labelsep\relax}%
+    \gdef\review@pending{}%
+  \fi}
+\newcommand{\review@listsetup}{%
+  \edef\review@depth{\the\@listdepth}%
+  \ifx\item\review@item\else\let\review@olditem\item\fi
+  \let\item\review@item}
+\makeatother
+
+% \replace{old}{new}  ->  "old" -> "new"
+\newcommand{\replace}[2]{``#1''\,$\rightarrow$\,``#2''}
+
+% ---------------------------------------------------------------- comment lists
+% G1, S1, T1 labels; \label{} inside an item and \ref{} gives "G1" etc.
+% A plain enumerate inside one of these numbers itself G1.1, G1.2, ... and also
+% takes \item[L91] margin tags.
+\setlist[enumerate]{itemsep=0.6em, topsep=0.4em}
+\makeatletter
+% #1 = letter, #2 = parent counter; only applies inside the parent list
+\newcommand{\review@sublists}[2]{%
+  \setlist[enumerate]{label=#1\arabic{#2}.\arabic*\review@gutter, ref=#1\arabic{#2}.\arabic*,
+    leftmargin=2.8em, itemsep=0.3em, topsep=0.3em, before=\review@listsetup}}
+\newlist{general}{enumerate}{1}
+\setlist[general]{label=\textbf{G\arabic*.}\review@gutter, ref=G\arabic*, leftmargin=2.4em,
+  before={\review@listsetup\review@sublists{G}{generali}}}
+\newlist{specific}{enumerate}{1}
+\setlist[specific]{label=\textbf{S\arabic*.}\review@gutter, ref=S\arabic*, leftmargin=2.4em,
+  before={\review@listsetup\review@sublists{S}{specifici}}}
+\newlist{technical}{enumerate}{1}
+\setlist[technical]{label=\textbf{T\arabic*.}\review@gutter, ref=T\arabic*, leftmargin=2.4em,
+  itemsep=0.2em, before={\review@listsetup\review@sublists{T}{technicali}}}
+\makeatother
+
+\begin{document}
+
+% ---------------------------------------------------------------- commands
+% Header: \mstitle is always shown; uncomment \msround and \msreferee above to show
+% the round (top right) and the referee's name (under the title).
+%
+% Quoting the manuscript
+%   \begin{quote}[L37] ... \end{quote}  shaded quote box; the optional line tag goes
+%                                       in the left margin beside its first line
+%   \mq[L37]{...}                       the same, less typing
+%
+% Line references
+%   \li{77-78}, \li{L77-78}   -> tag "L77--78"
+%   \li{37, 86-88}            -> tag "L37, L86--88"
+%   \li{Fig. 4}               -> anything else is printed as given, in the same tag
+%   \li[...] works the same as \li{...}
+%
+% Comment lists: general (G1, G2, ...), specific (S1, ...), technical (T1, ...)
+%   \item[L91]          keeps the G1 label and puts an L91 tag in the left margin
+%   \label{x}, \ref{x}  inside an item; \ref gives "G1"
+%   a plain enumerate inside an item numbers G1.1, G1.2, ... and takes \item[L91] too
+%
+% \replace{old}{new}  -> ``old'' -> ``new''
+
+\noindent{\large\bfseries Referee report}\ifdefined\msround\hfill{\small\msround}\fi\\[2pt]
+\textit{\mstitle}\ifdefined\msreferee\\[2pt]{\small\msreferee}\fi
+\par\vspace{4pt}\hrule\vspace{12pt}
+
+\subsection*{General comments}
+\begin{general}
+  \item
+\end{general}
+
+\subsection*{Specific comments}
+\begin{specific}
+  \item
+\end{specific}
+
+\subsection*{Technical corrections}
+\begin{technical}
+  \item
+\end{technical}
+
+\printbibliography
+
+\end{document}

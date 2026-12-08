@@ -20,7 +20,13 @@
         </li>
       </ul>
     </div>
-    <div class="new-file" data-testid="new-document" :title="t('tabs.newDocument')" @click.stop="newFile()">
+    <div
+      class="new-file"
+      data-testid="new-document"
+      :title="t('tabs.newDocument')"
+      @click.stop="newFile()"
+      @contextmenu.prevent.stop="showNewDocumentMenu($event)"
+    >
       <svg class="icon" aria-hidden="true">
         <use xlink:href="#icon-plus"></use>
       </svg>
@@ -36,7 +42,7 @@ import { askForNewDocument } from '@/util/newDocument'
 import { storeToRefs } from 'pinia'
 import autoScroll from 'dom-autoscroller'
 import dragula from 'dragula'
-import { showContextMenu } from '../../contextMenu/tabs'
+import { showContextMenu, showNewDocumentMenu } from '../../contextMenu/tabs'
 import bus from '../../bus'
 
 const editorStore = useEditorStore()
