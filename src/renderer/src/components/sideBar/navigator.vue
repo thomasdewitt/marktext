@@ -7,8 +7,9 @@
       <button
         v-if="projectTree"
         class="nav-action"
+        data-testid="new-dated-note"
         :title="t('contextMenu.sideBar.newFile')"
-        @click.stop="startCreateBesideCurrentFile"
+        @click.stop="editorStore.NEW_UNTITLED_TAB({})"
       >
         <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
       </button>
@@ -322,16 +323,6 @@ const createPlaceholder = computed(() =>
 
 const startCreate = (dirname, type) => {
   projectStore.START_CREATE({ dirname, type })
-}
-
-// "New file" from the header creates next to the file being edited when that
-// file is in the project, and at the top of the project otherwise.
-const startCreateBesideCurrentFile = () => {
-  const root = tree.value.project.pathname
-  const current = currentFile.value?.pathname
-  const dir = current ? window.path.dirname(window.path.normalize(current)) : ''
-  const inProject = dir === root || dir.startsWith(root + window.path.sep)
-  startCreate(inProject ? dir : root, 'file')
 }
 
 // Unfold the directory a new entry is being created in.

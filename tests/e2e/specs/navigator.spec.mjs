@@ -138,9 +138,35 @@ test('collapse folds everything; unfold opens one more level per click', async (
   await until(async () => (await rowLabels()).includes('Lists'), 'second level unfolded')
 })
 
-test('the + button creates a file next to the current one and opens it', async () => {
+// What the sidebar's "New File" context-menu item does (a native menu a spec cannot click).
+const startNamedFile = () =>
+  t.store('project', (s) => s.START_CREATE({ dirname: s.projectTree.pathname, type: 'file' }))
+
+test('the + button opens a note named for today, saved into the open folder', async () => {
+  const today = await win.evaluate(() => {
+    const d = new Date()
+    return `${d.getMonth() + 1}-${d.getDate()}-${String(d.getFullYear()).slice(2)}`
+  })
+  await t.store('project', (s) => s.CHANGE_ACTIVE_ITEM({}))
+  await win.locator('[data-testid=new-dated-note]').click()
+  await until(() => t.store('editor', (s) => s.currentFile.pathname === '' && s.currentFile.filename === today), 'dated tab opened')
+  await until(
+    () => win.evaluate(() => !!document.activeElement?.closest('.text-editor')),
+    'editor focused on the new note'
+  )
+  await win.keyboard.type('a line for today')
+  await t.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('mt::editor-ask-file-save'))
+  const saved = path.join(t.workspace, `${today}.md`)
+  await until(() => fs.existsSync(saved), 'saved without a dialog')
+  assert.match(fs.readFileSync(saved, 'utf8'), /a line for today/)
+  await until(() => t.store('editor', (s) => s.currentFile.pathname !== ''), 'tab now names its file')
+  await t.store('editor', (s) => s.CLOSE_TAB(s.currentFile))
+  await t.settle()
+})
+
+test('a file named in the tree is created next to the others and opened', async () => {
   await win.locator('[data-action=collapse]').click()
-  await win.locator('.nav-action').first().click()
+  await startNamedFile()
   await win.locator('.nav-input').fill('fresh note')
   await win.keyboard.press('Enter')
   await until(() => t.store('editor', (s) => s.currentFile.filename === 'fresh note.md'), 'new file opened')
@@ -158,7 +184,7 @@ test('creating a file under a name that exists leaves the existing file alone', 
   const target = path.join(t.workspace, '10-6-25.md')
   const original = fs.readFileSync(target, 'utf8')
   assert.ok(original.length > 0)
-  await win.locator('.nav-action').first().click()
+  await startNamedFile()
   await win.locator('.nav-input').fill('10-6-25')
   await win.keyboard.press('Enter')
   await win.waitForTimeout(400)
