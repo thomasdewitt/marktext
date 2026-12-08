@@ -147,5 +147,7 @@ describe('Markdown layer: decorations', () => {
     expect(linesWith(mdState(text, { caret: 0 }), 'mt-gap')).toEqual([2, 4, 7, 13, 15])
     // The caret on a gap shows it as a full line, to type on.
     expect(linesWith(mdState(text, { caret: text.indexOf('Two') - 1 }), 'mt-gap')).toEqual([4, 7, 13, 15])
+    // A selection across paragraphs leaves the gaps alone.
+    expect(linesWith(mdState(text, { caret: [0, text.indexOf('End')], bar: false }), 'mt-gap')).toEqual([2, 4, 7, 13, 15])
   })
 })

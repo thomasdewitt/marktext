@@ -45,6 +45,22 @@ const flashField = StateField.define({
 })
 
 /** How wide a tab character is drawn, and how many spaces the Tab key indents by. */
+// After setState CodeMirror starts from fresh line height estimates, and its
+// first measurement lets those estimates overwrite the heights it has just
+// read from lines whose height differs from a plain line's (the gap after a
+// paragraph, a heading): the editor then places clicks and the caret by the
+// estimates until the text height changes. One more measurement of the
+// content, once that first one is done, puts the real heights back.
+// (mustMeasureContent is CodeMirror's own flag for this, not public API.)
+const measureAgain = (view) =>
+  view.requestMeasure({
+    read() {},
+    write() {
+      view.viewState.mustMeasureContent = true
+      view.requestMeasure()
+    }
+  })
+
 export const tabWidth = (size) => [EditorState.tabSize.of(size), indentUnit.of(' '.repeat(size))]
 
 /**
@@ -133,6 +149,7 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
      */
     open(nextText, nextLanguage = null) {
       view.setState(makeState(nextText, nextLanguage))
+      measureAgain(view)
     },
 
     /** The document as it is now: text, selection, undo history and scroll position. */
@@ -146,6 +163,7 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
     /** Show a document again as a `snapshot()` left it. */
     restore({ state, scroll }) {
       view.setState(state)
+      measureAgain(view)
       view.dispatch({ effects: scroll })
     },
 

@@ -339,18 +339,22 @@ export const decorations = (state, from, to) => {
  * The blank line that separates a paragraph (or any block) from what follows
  * is drawn as a small gap, not a full empty row, so blocks are spaced as on a
  * page: `mt-gap` on the first blank line after a line of text, outside code
- * and other source blocks, while the selection is not on it. Further blank
- * lines keep their full height.
+ * and other source blocks, while no caret is on it (a selection running
+ * through it leaves it a gap, so that the text does not move under a drag).
+ * Further blank lines keep their full height.
  */
 const gaps = (state, from, to) => {
-  const { doc, selection } = state
+  const { doc } = state
+  // As the markup does, the gaps follow the selection only once a click or
+  // drag is over (../reveal.js), so the text does not move under the pointer.
+  const selection = revealSelection(state)
   const tree = syntaxTree(state)
   const out = []
   const last = doc.lineAt(to).number
   for (let number = Math.max(2, doc.lineAt(from).number); number <= last; number++) {
     const line = doc.line(number)
     if (line.text.trim() !== '' || doc.line(number - 1).text.trim() === '') continue
-    if (selection.ranges.some((range) => range.from <= line.to && range.to >= line.from)) continue
+    if (selection.ranges.some((range) => range.empty && range.head >= line.from && range.head <= line.to)) continue
     let inSource = false
     for (let node = tree.resolveInner(line.from, 1); node && !inSource; node = node.parent) {
       inSource = SOURCE_BLOCKS.has(node.name)
