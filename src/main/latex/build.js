@@ -158,6 +158,15 @@ const convertedFiguresIn = async (cwd) => {
 const convertedFiguresOf = (log, cwd) =>
   [...log.matchAll(/Output file: <([^>\n]+-eps-converted-to\.pdf)>/g)].map(([, written]) => path.resolve(cwd, written))
 
+// The .aux files of the build folder that the log has an error in.
+const staleAuxFiles = (errors, buildDir) => [
+  ...new Set(
+    errors
+      .map((error) => error.file)
+      .filter((file) => file && file.endsWith('.aux') && !path.relative(buildDir, file).startsWith('..'))
+  )
+]
+
 // What latexmk said last, for when the log holds no error: the lines that
 // say what went wrong (a missing program, a failed bibliography run).
 const lastWords = (stderr) => {
@@ -299,28 +308,35 @@ export class LatexBuilder {
     // round. latexmk only knows the files the last run read, and would see
     // nothing to do, so it is told to run (-g).
     if (source.regrouped) args.unshift('-g')
-    const { code: exitCode, stderr } = await this.spawn(
-      args,
-      cwd,
-      {
-        ...this.env,
-        // TeX Live's default openout_any=p refuses writes to an absolute path
-        // outside TEXMFOUTPUT, and an older latexmk (TeX Live 2021, say) runs
-        // bibtex on the absolute path of the build folder.
-        TEXMFOUTPUT: buildDir,
-        // kpathsea writes the fonts it could not make to missfont.log in the
-        // folder TeX runs in, the writing folder, unless told another file.
-        MISSFONT_LOG: path.join(buildDir, 'missfont.log'),
-        // The copy first, then wherever TeX would have looked.
-        TEXINPUTS: `${source.dir}${path.delimiter}${this.env.TEXINPUTS || ''}`
-      },
-      state
-    )
+    const env = {
+      ...this.env,
+      // TeX Live's default openout_any=p refuses writes to an absolute path
+      // outside TEXMFOUTPUT, and an older latexmk (TeX Live 2021, say) runs
+      // bibtex on the absolute path of the build folder.
+      TEXMFOUTPUT: buildDir,
+      // kpathsea writes the fonts it could not make to missfont.log in the
+      // folder TeX runs in, the writing folder, unless told another file.
+      MISSFONT_LOG: path.join(buildDir, 'missfont.log'),
+      // The copy first, then wherever TeX would have looked.
+      TEXINPUTS: `${source.dir}${path.delimiter}${this.env.TEXINPUTS || ''}`
+    }
+    let { code: exitCode, stderr } = await this.spawn(args, cwd, env, state)
+    // TeX writes file names as the bytes they have on disk, which is UTF-8.
+    let log = await readText(path.join(buildDir, `${name}.log`))
+    let { errors, warnings } = parseLog(log, cwd)
+    // An error inside an .aux of the build folder comes from what an earlier
+    // run wrote there, half a \label{ typed a moment ago, say. TeX reads the
+    // .aux before it writes a new one, so every run would stop at it again:
+    // it is removed, and the document built once more.
+    const staleAux = staleAuxFiles(errors, buildDir)
+    if (staleAux.length) {
+      for (const file of staleAux) await fs.rm(file, { force: true })
+      ;({ code: exitCode, stderr } = await this.spawn(args.includes('-g') ? args : ['-g', ...args], cwd, env, state))
+      log = await readText(path.join(buildDir, `${name}.log`))
+      ;({ errors, warnings } = parseLog(log, cwd))
+    }
     state.lastMs = Date.now() - started
 
-    // TeX writes file names as the bytes they have on disk, which is UTF-8.
-    const log = await readText(path.join(buildDir, `${name}.log`))
-    const { errors, warnings } = parseLog(log, cwd)
     // An error in the copy of a file is an error in the file.
     for (const error of errors) if (error.file) error.file = realPathOf(error.file, root, buildDir)
     if (state.ownFigures) {

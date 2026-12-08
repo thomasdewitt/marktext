@@ -228,6 +228,27 @@ describe.skipIf(!hasTex)('LatexBuilder, with the real latexmk', () => {
     await fs.writeFile(path.join(source, 'sections', 'two.tex'), TWO)
   }, 60000)
 
+  it('gets past an .aux that an earlier run left broken', async () => {
+    const main = path.join(source, 'main.tex')
+    const good = await builder.build(main)
+    expect(good.ok).toBe(true)
+    // What a half-typed \label{ at the end of a line once wrote: TeX loops on
+    // it while reading the .aux, before it can write a new one.
+    const aux = path.join(good.buildDir, 'main.aux')
+    await fs.appendFile(aux, '\\newlabel{\\end  }{{1}{1}}\n')
+    await fs.writeFile(main, MAIN.replace('Clouds have edges', 'Clouds have ragged edges'))
+
+    const result = await builder.build(main)
+
+    expect(result.errors).toEqual([])
+    expect(result).toMatchObject({ ok: true, saved: true, productUpdated: true })
+    expect(pdfText(result.product)).toContain('Clouds have ragged edges')
+    expect(await fs.readFile(aux, 'utf8')).not.toContain('\\newlabel{\\end')
+
+    await fs.writeFile(main, MAIN)
+    expect(await builder.build(main)).toMatchObject({ ok: true })
+  }, 60000)
+
   it('compiles unsaved text without touching the document’s files', async () => {
     const main = path.join(source, 'main.tex')
     const two = path.join(source, 'sections', 'two.tex')
