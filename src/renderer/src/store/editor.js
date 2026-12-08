@@ -1,4 +1,3 @@
-import dayjs from 'dayjs'
 import log from 'electron-log'
 import bus from '../bus'
 import { hasKeys, deepClone } from '../util'
@@ -7,7 +6,8 @@ import {
   createDocumentState,
   getOptionsFromState,
   getSingleFileState,
-  getBlankFileState
+  getBlankFileState,
+  nextDatedName
 } from './help'
 import notice from '../services/notification'
 import {
@@ -930,68 +930,28 @@ export const useEditorStore = defineStore('editor', {
       const projectStore = useProjectStore()
       const { defaultEncoding, endOfLine } = preferencesStore
 
-      // Check if today's date file exists in project folder
-      const todayFilename = dayjs().format('M-D-YY')
+      // Today's note, named M-D-YY, or "M-D-YY 2", "M-D-YY 3", ... when the open folder
+      // (or an unsaved tab) already has that name. It is saved into the open
+      // folder at once.
       const projectPath = projectStore.projectTree?.pathname
-
-      let shouldCreateUntitled = false
-
+      const taken = new Set(this.tabs.filter((tab) => tab.pathname === '').map((tab) => tab.filename))
       if (projectPath) {
         try {
-          const files = await window.fileUtils.readdir?.(projectPath) || []
-          const todayFileExists = files.some(file => {
-            const basename = window.path.basename(file, '.md')
-            return basename === todayFilename || basename.startsWith(todayFilename + ' ')
-          })
-
-          if (todayFileExists) {
-            // Find the actual file
-            const existingFile = files.find(file => {
-              const basename = window.path.basename(file, '.md')
-              return basename === todayFilename || basename.startsWith(todayFilename + ' ')
-            })
-
-            if (existingFile) {
-              const fullPath = window.path.join(projectPath, existingFile)
-
-              // Show dialog
-              const result = await window.electron.ipcRenderer.invoke('mt::show-message-box', {
-                type: 'question',
-                buttons: ['Open Today\'s File', 'Create New Untitled'],
-                defaultId: 0,
-                message: `A file for today (${todayFilename}) already exists.`,
-                detail: 'Would you like to open the existing file or create a new untitled file?'
-              })
-
-              if (result.response === 0) {
-                // Open existing file
-                window.electron.ipcRenderer.send('mt::open-file', fullPath, {})
-                return
-              } else {
-                // Create untitled
-                shouldCreateUntitled = true
-              }
-            }
+          for (const file of await window.fileUtils.readdir(projectPath)) {
+            taken.add(file.replace(/\.\w+$/, ''))
           }
         } catch (err) {
-          log.error('Error checking for today\'s file:', err)
+          log.error('Cannot list the open folder for today\'s note:', err)
         }
       }
-
-      let fileState
-      if (shouldCreateUntitled) {
-        // Create Untitled file
-        fileState = deepClone(getBlankFileState(this.tabs, defaultEncoding, endOfLine, markdownString))
-        fileState.filename = 'Untitled'
-      } else {
-        fileState = getBlankFileState(this.tabs, defaultEncoding, endOfLine, markdownString)
-      }
+      const fileState = getBlankFileState(this.tabs, defaultEncoding, endOfLine, markdownString)
+      fileState.filename = nextDatedName(taken)
 
       if (selected) {
         this.UPDATE_CURRENT_FILE(fileState)
 
         // Auto-save daily files immediately if we have a project path
-        if (!shouldCreateUntitled && projectPath) {
+        if (projectPath) {
           // Defer save to ensure the file and editor are fully initialized
           setTimeout(() => {
             sendFileToMain('mt::response-file-save', fileState, getOptionsFromState(fileState), projectPath)

@@ -21,16 +21,23 @@ describe('store/help document state helpers', () => {
     const base = dayjs().format('M-D-YY')
     const tabs = [
       { pathname: '', filename: base },
-      { pathname: '', filename: `${base} (2)` },
+      { pathname: '', filename: `${base} 2` },
       { pathname: '/saved/path.md', filename: base }
     ]
 
     const file = help.getBlankFileState(tabs, 'utf16le', 'crlf', null)
 
-    expect(file.filename).toBe(`${base} (3)`)
+    expect(file.filename).toBe(`${base} 3`)
     expect(file.encoding.encoding).toBe('utf16le')
     expect(file.adjustLineEndingOnSave).toBe(true)
     expect(file.markdown).toBe('')
+  })
+
+  it("numbers today's note after a space when the name is taken", () => {
+    expect(help.nextDatedName(new Set(), '12-7-26')).toBe('12-7-26')
+    expect(help.nextDatedName(new Set(['12-7-26']), '12-7-26')).toBe('12-7-26 2')
+    expect(help.nextDatedName(new Set(['12-7-26', '12-7-26 2', '12-7-26 blog']), '12-7-26')).toBe('12-7-26 3')
+    expect(help.nextDatedName(new Set(['12-7-26 blog', '12-6-26']), '12-7-26')).toBe('12-7-26')
   })
 
   it('extracts save options from file state', () => {

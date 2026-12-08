@@ -16,6 +16,21 @@ describe('searchUtils', () => {
     expect(parseDateFromFilename('2-30-24.md')).toBeNull()
     expect(parseDateFromFilename('2-29-24.md')).toMatchObject({ time: expect.any(Number) })
     expect(parseDateFromFilename('2-29-23.md')).toBeNull()
+    expect(parseDateFromFilename('12-6-26-2.md')).toEqual(parseDateFromFilename('12-6-26.md'))
+    expect(parseDateFromFilename('12-6-26_draft.md')).toEqual(parseDateFromFilename('12-6-26.md'))
+    expect(parseDateFromFilename('12-6-26 blog.md')).toEqual(parseDateFromFilename('12-6-26.md'))
+    expect(parseDateFromFilename('12-6-26.tex')).toEqual(parseDateFromFilename('12-6-26.md'))
+    expect(parseDateFromFilename('12-6-2026.md')).toBeNull()
+    expect(parseDateFromFilename('12-6-265.md')).toBeNull()
+  })
+
+  it('puts a numbered note right under the bare note of its date', () => {
+    const results = ['12-6-26-10.md', '12-7-26.md', '12-6-26-2.md', 'Recipes.md', '12-6-26.md', '11-27-26.md']
+      .map((name) => ({ filePath: `/notes/${name}`, matches: [] }))
+    results.sort((a, b) => compareSearchResults(a, b, path))
+    expect(results.map((item) => path.basename(item.filePath))).toEqual(
+      ['Recipes.md', '12-7-26.md', '12-6-26.md', '12-6-26-2.md', '12-6-26-10.md', '11-27-26.md']
+    )
   })
 
   it('sorts dated filenames by newest first', () => {

@@ -197,6 +197,13 @@ describe('treeCtrl mutations', () => {
       expect(batch.folders[0].files.map((f) => f.name)).toEqual(['old.md'])
     })
 
+    it('lists a numbered note right under the bare note of its date', () => {
+      const tree = createTree()
+      const names = ['12-6-26-2.md', 'Recipes.md', '12-7-26.md', '12-6-26.md', '11-27-26.md']
+      treeCtrl.addFiles(tree, names.map((name) => file(`/notes/${name}`)))
+      expect(tree.files.map((f) => f.name)).toEqual(['Recipes.md', '12-7-26.md', '12-6-26.md', '12-6-26-2.md', '11-27-26.md'])
+    })
+
     it('skips names already listed, in the tree or earlier in the batch', () => {
       const tree = createTree()
       treeCtrl.addFile(tree, file('/notes/a.md'))

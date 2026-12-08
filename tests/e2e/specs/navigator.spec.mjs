@@ -147,20 +147,29 @@ test('the + button opens a note named for today, saved into the open folder', as
     const d = new Date()
     return `${d.getMonth() + 1}-${d.getDate()}-${String(d.getFullYear()).slice(2)}`
   })
-  await t.store('project', (s) => s.CHANGE_ACTIVE_ITEM({}))
-  await win.locator('[data-testid=new-dated-note]').click()
-  await until(() => t.store('editor', (s) => s.currentFile.pathname === '' && s.currentFile.filename === today), 'dated tab opened')
-  await until(
-    () => win.evaluate(() => !!document.activeElement?.closest('.text-editor')),
-    'editor focused on the new note'
-  )
+  const newNote = async (name) => {
+    await win.locator('[data-testid=new-dated-note]').click()
+    const saved = path.join(t.workspace, `${name}.md`)
+    // It is saved at once, under the name it opens with.
+    await until(() => fs.existsSync(saved), `${name}.md saved without a dialog`)
+    await until(() => t.store('editor', (s) => s.currentFile.pathname), 'tab names its file')
+    assert.equal(await t.store('editor', (s) => s.currentFile.filename), `${name}.md`)
+    await until(
+      () => win.evaluate(() => !!document.activeElement?.closest('.text-editor')),
+      'editor focused on the new note'
+    )
+    return saved
+  }
+  const first = await newNote(today)
   await win.keyboard.type('a line for today')
   await t.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('mt::editor-ask-file-save'))
-  const saved = path.join(t.workspace, `${today}.md`)
-  await until(() => fs.existsSync(saved), 'saved without a dialog')
-  assert.match(fs.readFileSync(saved, 'utf8'), /a line for today/)
-  await until(() => t.store('editor', (s) => s.currentFile.pathname !== ''), 'tab now names its file')
-  await t.store('editor', (s) => s.CLOSE_TAB(s.currentFile))
+  await until(() => fs.readFileSync(first, 'utf8').includes('a line for today'), 'typed line saved')
+  // A second note the same day takes the next number and leaves the first alone.
+  await newNote(`${today} 2`)
+  assert.match(fs.readFileSync(first, 'utf8'), /a line for today/)
+  for (const name of [`${today} 2.md`, `${today}.md`]) {
+    await t.store('editor', (s, name) => s.CLOSE_TAB(s.tabs.find((tab) => tab.filename === name)), name)
+  }
   await t.settle()
 })
 

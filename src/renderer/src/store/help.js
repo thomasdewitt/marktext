@@ -80,22 +80,18 @@ export const getFileStateFromData = (data) => {
   })
 }
 
-const buildDateFilename = (tabs) => {
-  const existing = new Set(
-    tabs.filter((tab) => tab && tab.pathname === '' && tab.filename).map((tab) => tab.filename)
-  )
-
-  const baseName = dayjs().format('M-D-YY')
-  let candidate = baseName
-  let counter = 2
-
-  while (existing.has(candidate)) {
-    candidate = `${baseName} (${counter})`
-    counter += 1
+// Today's note name, M-D-YY, or "M-D-YY 2", "M-D-YY 3", ... when that is taken. `taken`
+// holds names without their extension.
+export const nextDatedName = (taken, today = dayjs().format('M-D-YY')) => {
+  let candidate = today
+  for (let counter = 2; taken.has(candidate); counter += 1) {
+    candidate = `${today} ${counter}`
   }
-
   return candidate
 }
+
+const buildDateFilename = (tabs) =>
+  nextDatedName(new Set(tabs.filter((tab) => tab && tab.pathname === '' && tab.filename).map((tab) => tab.filename)))
 
 export const getBlankFileState = (
   tabs,

@@ -1,6 +1,6 @@
 import { getUniqueId } from '../util'
 import { PATH_SEPARATOR } from '../config'
-import { parseDateFromFilename } from '../components/sideBar/searchUtils'
+import { compareNamesOfOneDate, parseDateFromFilename } from '../components/sideBar/searchUtils'
 
 // Order of files in a folder: undated names first (alphabetically), then
 // dated notes, newest first. `a` and `b` are `{ name, date }`.
@@ -9,6 +9,7 @@ const compareSortKeys = (a, b) => {
     if (a.date.time !== b.date.time) {
       return b.date.time - a.date.time
     }
+    return compareNamesOfOneDate(a.name, b.name)
   } else if (a.date) {
     return 1
   } else if (b.date) {

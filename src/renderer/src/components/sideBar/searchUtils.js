@@ -1,4 +1,6 @@
-const DATE_FILENAME_REG = /^(\d{1,2})-(\d{1,2})-(\d{2})(?:\s+([^.]+))?(?:\.md)?$/i
+// M-D-YY, then optionally anything after a space, "-" or "_" ("12-6-26 blog",
+// "12-6-26-2"), then optionally an extension.
+const DATE_FILENAME_REG = /^(\d{1,2})-(\d{1,2})-(\d{2})(?:[\s_-]+([^.]+))?(?:\.\w+)?$/i
 
 export const escapeRegExp = (text = '') => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -9,6 +11,12 @@ export const parseDateFromFilename = (name) => {
   const date = new Date(Date.UTC(2000 + year, month - 1, day))
   return date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? { time: date.getTime() } : null
 }
+
+// Names of the same date: the bare date first, then the rest in numeric order
+// ("12-6-26", "12-6-26-2", "12-6-26-10"). Compared without the extension, since
+// "." sorts after "-".
+export const compareNamesOfOneDate = (a, b) =>
+  a.replace(/\.\w+$/, '').localeCompare(b.replace(/\.\w+$/, ''), undefined, { sensitivity: 'base', numeric: true })
 
 export const compareSearchResults = (a, b, pathApi) => {
   const aName = pathApi.basename(a.filePath)
@@ -21,7 +29,7 @@ export const compareSearchResults = (a, b, pathApi) => {
     if (aDate.time !== bDate.time) {
       return bDate.time - aDate.time
     }
-    return aName.localeCompare(bName, undefined, { sensitivity: 'base', numeric: true })
+    return compareNamesOfOneDate(aName, bName)
   } else if (aDate) {
     return 1
   } else if (bDate) {
