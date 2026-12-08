@@ -17,6 +17,18 @@ describe('marked inline and extension features', () => {
     expect(html).toContain('role="doc-backlink"')
   })
 
+  it('ends a footnote definition at the next definition line, with no blank line between', () => {
+    const md = 'A[^1] B[^named] C[^3].\n\n[^1]:\n    First note.\n\n    Its second paragraph.\n[^named]: Second note.\n\n[^3]: Third note.'
+    const html = marked(md, { footnote: true })
+
+    expect(html.match(/<sup>[^<]*<\/sup>/g)).toEqual(['<sup>1</sup>', '<sup>2</sup>', '<sup>3</sup>'])
+    const items = html.match(/<li id="fn[^"]*" role="doc-endnote">[\s\S]*?<\/li>/g)
+    expect(items).toHaveLength(3)
+    expect(items[0]).toContain('Its second paragraph.')
+    expect(items[0]).not.toContain('Second note.')
+    expect(items[1]).toContain('Second note.')
+  })
+
   it('uses custom emoji renderer when provided', () => {
     const html = marked('Hi :rocket:', {
       emojiRenderer: (emoji) => `<emoji>${emoji}</emoji>`

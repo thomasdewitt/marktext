@@ -126,6 +126,9 @@ const Footnotes = {
       line.moveBase(found[0].length)
       return null
     },
+    // A definition at the start of a line ends the paragraph before it, as on
+    // GitHub, so that definitions with no blank line between them stay apart.
+    endLeaf: (cx, line) => line.indent === 0 && FOOTNOTE_DEFINITION.test(line.text),
     before: 'LinkReference'
   }],
   parseInline: [{

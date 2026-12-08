@@ -63,6 +63,15 @@ describe('Markdown parser', () => {
     expect(named(doc, 'FootnoteDefinition', { footnote: false })).toEqual([])
   })
 
+  it('starts a new footnote at a definition line right after a paragraph, as GitHub does', () => {
+    const doc = 'A[^a] B[^b].\n\n[^a]:\n    First note\n    goes on.\n[^b]: Second note.\n\nAfter.'
+    expect(named(doc, 'FootnoteDefinition')).toEqual(['[^a]:\n    First note\n    goes on.', '[^b]: Second note.'])
+    expect(named(doc, 'FootnoteReference')).toEqual(['[^a]', '[^b]'])
+    // The same after a top-level paragraph, and an indented line still continues one.
+    expect(named('Text.\n[^a]: Note.', 'FootnoteDefinition')).toEqual(['[^a]: Note.'])
+    expect(named('[^a]: Note\n    [^b]: not a definition', 'FootnoteDefinition')).toHaveLength(1)
+  })
+
   it('reads \\eqref and \\ref with their keys', () => {
     expect(named('see \\eqref{eq:flux} and \\ref{fig1}', 'EqRefLabel')).toEqual(['eq:flux', 'fig1'])
     expect(named('see \\eqref{a b}', 'EqRef')).toEqual([])
