@@ -74,6 +74,19 @@ const openWindow = (accessor, editor, preview) => {
   const link = { win, preview, loaded: false, waiting: [] }
   links.set(editor.id, link)
 
+  // Electron 44 defines <webview> on a readystatechange event that the first
+  // page of a new window can miss, and the blog page then never loads there.
+  // A reload always defines it, so the page is reloaded once when it was
+  // missed; messages wait for the reloaded page (mt::preview-window-current).
+  win.webContents.once('did-finish-load', async () => {
+    const defined = await win.webContents
+      .executeJavaScript("typeof customElements.get('webview') === 'function'")
+      .catch(() => true)
+    if (defined || win.isDestroyed()) return
+    log.warn('Preview window: <webview> was not defined on the first load; reloading')
+    link.loaded = false
+    win.webContents.reload()
+  })
   win.webContents.on('did-fail-load', (_event, code, description, url) => {
     log.error(`Preview window: did-fail-load ${code} ${description} @ ${url}`)
   })

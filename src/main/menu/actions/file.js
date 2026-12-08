@@ -538,11 +538,22 @@ ipcMain.on('mt::response-file-move-to', async (e, { id, pathname }) => {
   }
 })
 
+// Where the open dialogs start: the folder last chosen in one of them. Since
+// Electron 43 a dialog without a defaultPath starts in Downloads every time,
+// instead of where the system last left it.
+let lastOpenedFrom
+const startFolder = () => (lastOpenedFrom ? { defaultPath: lastOpenedFrom } : {})
+const rememberFolder = (filePaths) => {
+  if (filePaths && filePaths[0]) lastOpenedFrom = path.dirname(filePaths[0])
+}
+
 ipcMain.on('mt::ask-for-open-project-in-sidebar', async (e) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   const { filePaths } = await dialog.showOpenDialog(win, {
+    ...startFolder(),
     properties: ['openDirectory', 'createDirectory']
   })
+  rememberFolder(filePaths)
 
   if (filePaths && filePaths[0]) {
     const resolvedPath = normalizeAndResolvePath(filePaths[0])
@@ -633,6 +644,7 @@ export const printDocument = (win) => {
 
 export const openFile = async (win) => {
   const { filePaths } = await dialog.showOpenDialog(win, {
+    ...startFolder(),
     properties: ['openFile', 'multiSelections'],
     filters: [
       { name: 'Documents', extensions: DOCUMENT_EXTENSIONS },
@@ -640,6 +652,7 @@ export const openFile = async (win) => {
       { name: 'LaTeX', extensions: LATEX_EXTENSIONS }
     ]
   })
+  rememberFolder(filePaths)
 
   if (Array.isArray(filePaths) && filePaths.length > 0) {
     ipcMain.emit('app-open-files-by-id', win.id, filePaths)
@@ -648,8 +661,10 @@ export const openFile = async (win) => {
 
 export const openFolder = async (win) => {
   const { filePaths } = await dialog.showOpenDialog(win, {
+    ...startFolder(),
     properties: ['openDirectory', 'createDirectory']
   })
+  rememberFolder(filePaths)
 
   if (filePaths && filePaths[0]) {
     openFileOrFolder(win, filePaths[0])

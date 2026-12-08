@@ -7,6 +7,7 @@ import { initialize as remoteInitializeServer } from '@electron/remote/main'
 
 import cli from './cli'
 import setupExceptionHandler, { initExceptionLogger } from './exceptionHandler'
+import './clipboard'
 import setupEnvironment from './app/env'
 import { getLogLevel } from './utils'
 import Accessor from './app/accessor'

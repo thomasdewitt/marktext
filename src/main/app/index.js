@@ -465,9 +465,11 @@ class App {
           }
           try {
             // Write screenshot image into screenshot folder.
-            const image = clipboard.readImage()
-            const bufferImage = image.toPNG()
-            await fsPromises.writeFile(screenshotFileName, bufferImage)
+            const items = await clipboard.read()
+            const png = items.find((item) => item.types.includes('image/png'))
+            if (!png) throw new Error('screencapture left no picture on the clipboard')
+            const blob = await png.getType('image/png')
+            await fsPromises.writeFile(screenshotFileName, Buffer.from(await blob.arrayBuffer()))
           } catch (err) {
             log.error(err)
           }

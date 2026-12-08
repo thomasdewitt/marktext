@@ -9,7 +9,7 @@ let clipboard
 beforeEach(() => {
   clipboard = { text: 'old' }
   globalThis.window = {
-    electron: { clipboard: { writeText: (text) => (clipboard.text = text), readText: () => clipboard.text } }
+    electron: { clipboard: { writeText: (text) => (clipboard.text = text), readText: async () => clipboard.text } }
   }
 })
 afterEach(() => {
@@ -43,17 +43,17 @@ describe('Copy as Markdown', () => {
 })
 
 describe('Paste as Plain Text', () => {
-  it('puts the clipboard text in place of the selection, the caret after it', () => {
+  it('puts the clipboard text in place of the selection, the caret after it', async () => {
     clipboard.text = '<b>x</b>\n- y'
     const view = viewOf('one two', [[4, 7]])
-    expect(pasteAsPlainText(view)).toBe(true)
+    expect(await pasteAsPlainText(view)).toBe(true)
     expect(withCaret(view.state)).toBe('one <b>x</b>\n- y|')
   })
 
-  it('does nothing when the clipboard has no text', () => {
+  it('does nothing when the clipboard has no text', async () => {
     clipboard.text = ''
     const view = viewOf('one', [[3, 3]])
-    expect(pasteAsPlainText(view)).toBe(false)
+    expect(await pasteAsPlainText(view)).toBe(false)
     expect(view.state.doc.toString()).toBe('one')
   })
 })

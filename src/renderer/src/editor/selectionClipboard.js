@@ -21,10 +21,10 @@ export const copyAsMarkdown = (view) => {
 
 /**
  * Put the clipboard's text in place of the selection.
- * @returns {boolean} False when the clipboard has no text.
+ * @returns {Promise<boolean>} False when the clipboard has no text.
  */
-export const pasteAsPlainText = (view) => {
-  const text = window.electron.clipboard.readText()
+export const pasteAsPlainText = async (view) => {
+  const text = await window.electron.clipboard.readText()
   if (!text) return false
   view.dispatch(view.state.replaceSelection(text), { userEvent: 'input.paste', scrollIntoView: true })
   view.focus()

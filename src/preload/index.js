@@ -1,4 +1,4 @@
-import { contextBridge, shell, clipboard, webUtils } from 'electron'
+import { contextBridge, ipcRenderer, shell, webUtils } from 'electron'
 import fs from 'fs-extra'
 import { isFile, isDirectory, ensureDirSync } from 'common/filesystem'
 import { electronAPI } from '@electron-toolkit/preload'
@@ -20,7 +20,11 @@ const i18nUtils = {
 
 const customElectronAPI = {
   shell,
-  clipboard,
+  // Kept by the main process (src/main/clipboard.js); both return promises.
+  clipboard: {
+    writeText: (text) => ipcRenderer.invoke('mt::clipboard-write-text', text),
+    readText: () => ipcRenderer.invoke('mt::clipboard-read-text')
+  },
   webUtils
 }
 

@@ -58,7 +58,7 @@ const frontGuest = () =>
       Promise.race([contents.executeJavaScript(source).catch(() => null), new Promise((resolve) => setTimeout(() => resolve(null), 2000))])
     for (const host of webContents.getAllWebContents()) {
       if (host.getType() === 'webview' || host.isDestroyed()) continue
-      const id = await ask(host, '(() => { const el = document.querySelector(".blog-preview-page webview:not(.behind)"); return el ? el.getWebContentsId() : null })()')
+      const id = await ask(host, '(() => { const el = document.querySelector(".blog-preview-page webview:not(.behind)"); return el && typeof el.getWebContentsId === "function" ? el.getWebContentsId() : null })()')
       if (id !== null && webContents.fromId(id)) return id
     }
     return null
