@@ -16,6 +16,8 @@
 //   mt-task              a task list item's checkbox (a widget: an input in a span)
 //   mt-image             an image shown below its source line (a widget: an img in a div)
 //   mt-chip              a citation or cross-reference key
+//   mt-unmatched         on a footnote's chip: its reference and definition do not
+//                        match (a wavy underline; the tooltip says how)
 //   mt-comment
 //   mt-math              a rendered inline formula (a widget)
 //   mt-tex               the TeX of a formula shown as source: one being
@@ -105,6 +107,11 @@ export const theme = EditorView.theme({
     backgroundColor: 'var(--themeColor10)',
     borderRadius: '3px',
     padding: '1px 3px'
+  },
+  '.mt-unmatched': {
+    textDecoration: 'underline wavy',
+    textDecorationColor: 'var(--deleteColor, #ff6969)',
+    textUnderlineOffset: '2px'
   },
   '.mt-underline': { textDecoration: 'underline', textDecorationColor: 'var(--editorColor40)' },
   '.mt-strike': { textDecoration: 'line-through', color: 'var(--editorColor50)' },

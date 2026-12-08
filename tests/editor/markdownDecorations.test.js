@@ -88,6 +88,30 @@ describe('Markdown layer: decorations', () => {
     expect(marked(state, 'mt-syntax')).toEqual(['[^', ']', '\\eqref{', '}', '[^', ']:'])
   })
 
+  it('marks a footnote whose reference and definition do not match, saying how', () => {
+    const doc = 'A[^ok] B[^lost] C[^twice].\n\n[^ok]: Fine.\n[^unused]: Nobody points here.\n\n[^twice]: One.\n\n[^twice]: Two.\n\n```\n[^code]\n```'
+    const state = mdState(doc, { caret: 0 })
+    const unmatched = decorations(state, 0, doc.length)
+      .filter((spec) => spec.class === 'mt-chip mt-unmatched')
+      .sort((a, b) => a.from - b.from)
+      .map((spec) => [state.sliceDoc(spec.from, spec.to), spec.title])
+    expect(unmatched).toEqual([
+      ['lost', 'This footnote has no text: no [^lost]: defines it.'],
+      ['unused', 'Nothing refers to this footnote: no [^unused] in the text.'],
+      ['twice', '[^twice]: is defined 2 times; the export uses only one.'],
+      ['twice', '[^twice]: is defined 2 times; the export uses only one.']
+    ])
+    // A matched footnote is a plain chip; [^code] inside code is not a footnote.
+    expect(marked(state, 'mt-chip')).toEqual(['ok', 'twice', 'ok'])
+  })
+
+  it('counts a reference inside another footnote, and matches labels exactly, as the export does', () => {
+    const doc = 'A[^a].\n\n[^a]: See also[^b].\n\n[^b]: More.\n\nC[^Case].\n\n[^case]: Lower.'
+    const state = mdState(doc, { caret: 0 })
+    const unmatched = decorations(state, 0, doc.length).filter((spec) => spec.class === 'mt-chip mt-unmatched')
+    expect(unmatched.map((spec) => state.sliceDoc(spec.from, spec.to)).sort()).toEqual(['Case', 'case'])
+  })
+
   it('draws task boxes as checkboxes, except where the caret touches one', () => {
     const doc = '- [ ] to do\n- [x] done'
     expect(decorated(mdState(doc, { caret: 0 }))).toEqual([['-', 'mt-syntax'], ['[ ]', 'task'], ['-', 'mt-syntax'], ['[x]', 'task done']])

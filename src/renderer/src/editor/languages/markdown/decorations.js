@@ -10,10 +10,15 @@
 // math, tables, HTML blocks, front matter) are source lines, styled as code
 // and not looked into.
 //
+// A footnote whose reference and definition do not match, [^a] with no
+// [^a]: or [^a]: with no [^a], is marked as such (mt-unmatched, with a
+// tooltip): the export would print the reference's raw label, or a note that
+// nothing points to.
+//
 // Everything is read from the syntax tree (syntax.js); nothing here keeps
-// state of its own.
+// state of its own beyond a cache of the footnote labels of each tree.
 
-import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
+import { ensureSyntaxTree, syntaxTree, syntaxTreeAvailable } from '@codemirror/language'
 import { inlineMath, mathSource } from '../../widgets/math'
 import { HIDE_MARKS, revealSelection, selectionEndIn } from '../reveal'
 import { TaskWidget } from './tasks'
@@ -113,6 +118,55 @@ const URL_IS_MARKUP_IN = new Set(['Link', 'Image', 'LinkReference'])
 // Keys shown as chips: [^note], \eqref{key}.
 const CHIPS = new Set(['FootnoteLabel', 'EqRefLabel'])
 
+// The footnote labels of a whole document, by syntax tree: how many times
+// each is defined ([^a]:) and which are referred to ([^a]), or null while
+// the tree does not reach the end of the document yet (the background parse
+// is not forced: the view draws again when it is done).
+const footnoteLabels = new WeakMap()
+const footnotesOf = (state) => {
+  if (!syntaxTreeAvailable(state, state.doc.length)) return null
+  const tree = syntaxTree(state)
+  if (!footnoteLabels.has(tree)) {
+    const defined = new Map()
+    const referred = new Set()
+    tree.iterate({
+      enter(ref) {
+        if (SOURCE_BLOCKS.has(ref.name)) return false
+        if (ref.name !== 'FootnoteLabel') return undefined
+        const label = state.sliceDoc(ref.from, ref.to)
+        if (ref.node.parent.name === 'FootnoteDefinition') defined.set(label, (defined.get(label) ?? 0) + 1)
+        else referred.add(label)
+        return false
+      }
+    })
+    footnoteLabels.set(tree, { defined, referred })
+  }
+  return footnoteLabels.get(tree)
+}
+
+// What is wrong with a FootnoteLabel node, said for its tooltip, or null.
+const footnoteProblem = (state, label) => {
+  const footnotes = footnotesOf(state)
+  if (!footnotes) return null
+  const text = state.sliceDoc(label.from, label.to)
+  const count = footnotes.defined.get(text) ?? 0
+  if (label.parent.name === 'FootnoteDefinition') {
+    if (count > 1) return `[^${text}]: is defined ${count} times; the export uses only one.`
+    if (!footnotes.referred.has(text)) return `Nothing refers to this footnote: no [^${text}] in the text.`
+  } else if (count === 0) {
+    return `This footnote has no text: no [^${text}]: defines it.`
+  }
+  return null
+}
+
+// A key shown as a chip, marked as unmatched when it is a footnote's and the
+// footnote's reference and definition do not match.
+const chip = (state, node, out) => {
+  const problem = node.name === 'FootnoteLabel' ? footnoteProblem(state, node) : null
+  if (problem) out.mark(node.from, node.to, 'mt-chip mt-unmatched', problem)
+  else out.mark(node.from, node.to, 'mt-chip')
+}
+
 // HTML tags that Muya writes for formats Markdown has no syntax for, and the
 // few others that mean the same as a Markdown format. The text between an
 // opening tag and its closing tag gets the class.
@@ -190,10 +244,10 @@ class Output {
     this.specs = []
   }
 
-  mark(from, to, cls) {
+  mark(from, to, cls, title) {
     from = Math.max(from, this.from)
     to = Math.min(to, this.to)
-    if (to > from) this.specs.push({ from, to, class: cls })
+    if (to > from) this.specs.push(title ? { from, to, class: cls, title } : { from, to, class: cls })
   }
 
   widget(from, to, widget) {
@@ -275,7 +329,7 @@ const inline = (node, out) => {
       out.mark(child.from, child.from + 1, 'mt-syntax')
       out.hide(child.from, child.from + 1, [child.from, child.to], [child.from, child.to])
     } else if (CHIPS.has(name)) {
-      out.mark(child.from, child.to, 'mt-chip')
+      chip(state, child, out)
     } else if (name === 'InlineMath') {
       const formula = { from: child.from, to: child.to, contentFrom: child.from + 1, contentTo: child.to - 1 }
       // A formula across a line break stays source: a widget cannot replace a line break.
@@ -322,8 +376,8 @@ const atxMarks = (heading, out) => {
  * @param {import('@codemirror/state').EditorState} state A state with the `markdown()` extension.
  * @param {number} from
  * @param {number} to
- * @returns {Array<{from: number, to: number, class?: string, widget?: import('@codemirror/view').WidgetType, line?: string, hide?: true}>}
- *   Marks (`class`), replacing widgets (`widget`), line classes (`line`, with
+ * @returns {Array<{from: number, to: number, class?: string, title?: string, widget?: import('@codemirror/view').WidgetType, line?: string, hide?: true}>}
+ *   Marks (`class`, with a tooltip `title` on some), replacing widgets (`widget`), line classes (`line`, with
  *   `from` the line's start and `to` equal to it) and hidden text (`hide`, each
  *   within one line), in no particular order.
  */
@@ -400,7 +454,7 @@ const describe = (state, from, to) => {
       } else if (MARKUP.has(name)) {
         out.mark(ref.from, ref.to, 'mt-syntax')
       } else if (CHIPS.has(name)) {
-        out.mark(ref.from, ref.to, 'mt-chip')
+        chip(state, ref.node, out)
       }
       return undefined
     },
