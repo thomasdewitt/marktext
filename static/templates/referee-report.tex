@@ -13,6 +13,7 @@
 \usepackage{enumitem}
 \usepackage[most]{tcolorbox}
 \usepackage{xstring}
+\usepackage{needspace}
 
 \geometry{letterpaper, margin=1in}
 \addbibresource{sources.bib}
@@ -31,7 +32,7 @@
 \makeatletter
 % if a quote opens an \item, pull it up level with the item label
 \newcommand{\quotebefore}{%
-  \if@inlabel\leavevmode\par\vspace*{-\dimexpr\baselineskip+\parskip+2pt\relax}%
+  \if@inlabel\Needspace{3\baselineskip}\leavevmode\par\nobreak\vspace*{-\dimexpr\baselineskip+\parskip+2pt\relax}%
   \else\par\vspace{\dimexpr6pt-\parskip\relax}\fi\noindent}
 % 11pt = the box's left padding; 10pt = gap from text block, as for \item tags
 \newcommand{\review@quotetag}[1]{%
