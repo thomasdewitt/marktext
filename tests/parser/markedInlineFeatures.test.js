@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import marked from '../../src/common/marked'
+import marked, { Renderer } from '../../src/common/marked'
 
 describe('marked inline and extension features', () => {
   it('renders front matter blocks with dedicated markup', () => {
@@ -78,6 +78,17 @@ describe('marked inline and extension features', () => {
     const html = marked('[text](<foo>)')
 
     expect(html).toContain('<a href="foo">text</a>')
+  })
+
+  it('opens no formula at a $ right after another $, as the editor reads it', () => {
+    const renderer = new Renderer()
+    renderer.inlineMath = (math, display) => `[${display ? 'D' : 'M'}:${math}]`
+    const inline = (text) => marked(text, { math: true, renderer }).trim()
+
+    expect(inline('$$$$are from liquid $q_l$ and ice $q_i$ here')).toBe('<p>$$$$are from liquid [M:q_l] and ice [M:q_i] here</p>')
+    expect(inline('a $$$x$ b')).toBe('<p>a $$$x$ b</p>')
+    expect(inline('costs \\$$x$ here')).toBe('<p>costs $[M:x] here</p>')
+    expect(inline('a $x^2$ and $$y$$ b')).toBe('<p>a [M:x^2] and [D:y] b</p>')
   })
 
   it('renders a link immediately following inline math', () => {

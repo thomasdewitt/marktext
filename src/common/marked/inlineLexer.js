@@ -63,6 +63,9 @@ InlineLexer.prototype.output = function (src) {
   let cap
   let prevCapZero
   let lastChar = ''
+  // How much was left right after the last escape (\$ and the like): an
+  // escaped $ does not stop a formula opening just after it.
+  let afterEscape = -1
 
   while (src) {
     // escape
@@ -70,6 +73,7 @@ InlineLexer.prototype.output = function (src) {
     if (cap) {
       src = src.substring(cap[0].length)
       lastChar = cap[0].charAt(cap[0].length - 1)
+      afterEscape = src.length
       out += escape(cap[1])
       continue
     }
@@ -200,8 +204,9 @@ InlineLexer.prototype.output = function (src) {
       continue
     }
 
-    // math
-    if (math) {
+    // math. A $ right after another $ opens nothing: in `$$$$x $y$` the
+    // formula is `$y$`, not `$x $` (the editor's rule too, see syntax.js).
+    if (math && (lastChar !== '$' || afterEscape === src.length)) {
       // single-line display math `$$...$$` must be tried before inline math
       cap = this.rules.displayMath.exec(src)
       if (cap) {

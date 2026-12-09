@@ -103,6 +103,10 @@ describe('Markdown layer: Enter', () => {
     expect(enter('a ***bold*|** b')).toBe('a ***bold***\n\n| b')
   })
 
+  it('breaks at the caret after a run of $, which opens no formula', () => {
+    expect(enter('$$$$|are from liquid $q_l$ and ice $q_i$')).toBe('$$$$\n\n|are from liquid $q_l$ and ice $q_i$')
+  })
+
   it('leaves Enter in a table cell, and with a selection, to the rules without formats', () => {
     expect(enter('| a | b |\n| --- | --- |\n| **c|d** | e |')).toBeNull()
     expect(enter('some **«bo|ld** here')).toBe('some **\n\n|ld** here')

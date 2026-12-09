@@ -48,6 +48,13 @@ describe('Markdown parser', () => {
     expect(named('a $\\$ b', 'InlineMath')).toEqual([])
     expect(named('a \\$x$ b', 'InlineMath')).toEqual([])
     expect(named('a $$x+y$$ b', 'InlineDisplayMath')).toEqual(['$$x+y$$'])
+    // A $ right after another $ opens nothing, so a run of $ opens no formula
+    // with its last one; an escaped $ does not count.
+    expect(named('$$$$are from liquid $q_l$ and ice $q_i$ here', 'InlineMath')).toEqual(['$q_l$', '$q_i$'])
+    expect(named('a $$$x$ b', 'InlineMath')).toEqual([])
+    expect(named('a $$$x$$$ b', 'InlineDisplayMath')).toEqual([])
+    expect(named('costs \\$$x$ here', 'InlineMath')).toEqual(['$x$'])
+    expect(named('a \\\\$$x$ b', 'InlineMath')).toEqual([])
     // Code wins over math.
     expect(named('`$x$`', 'InlineMath')).toEqual([])
   })

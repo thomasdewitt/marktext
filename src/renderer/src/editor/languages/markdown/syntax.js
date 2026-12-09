@@ -2,7 +2,8 @@
 // @codemirror/lang-markdown), plus what MarkText's files hold beyond that,
 // read the way the export reads it (src/common/marked/):
 //
-//   $…$            InlineMath          the next $ closes it, if no $ follows that one
+//   $…$            InlineMath          the next $ closes it, if no $ follows that one;
+//                                      a $ right after another $ opens nothing
 //   $$…$$          InlineDisplayMath   on one line inside a paragraph
 //   $$ … $$        DisplayMath         a block between two lines that are just $$
 //   [^label]       FootnoteReference
@@ -148,12 +149,21 @@ const Footnotes = {
   }]
 }
 
+// A $ right after an unescaped $ opens no formula: in `$$$$x $y$` the formula
+// is `$y$`, not `$x $`. The export has the same rule (common/marked/inlineLexer.js).
+const afterDollar = (cx, pos) => {
+  if (pos <= cx.offset || cx.char(pos - 1) !== DOLLAR) return false
+  let slashes = 0
+  while (pos - 2 - slashes >= cx.offset && cx.char(pos - 2 - slashes) === BACKSLASH) slashes++
+  return slashes % 2 === 0
+}
+
 const InlineMath = {
   defineNodes: [{ name: 'InlineMath' }, { name: 'InlineDisplayMath' }, { name: 'InlineMathMark' }],
   parseInline: [{
     name: 'InlineMath',
     parse(cx, next, pos) {
-      if (next !== DOLLAR) return -1
+      if (next !== DOLLAR || afterDollar(cx, pos)) return -1
       const text = cx.slice(pos, cx.end)
       if (text.charCodeAt(1) === DOLLAR) {
         // $$…$$ inside a paragraph: TeX up to the next $$, with no $ in it.
