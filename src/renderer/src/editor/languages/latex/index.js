@@ -17,6 +17,10 @@
 //
 // Cmd/Ctrl+click on \url or \href follows the link (links.js).
 //
+// The body of a minted or lstlisting environment is coloured by its language,
+// and brackets are matched at the caret in source lines, formulas and verbatim
+// bodies (code.js).
+//
 // Nothing here changes the document. `decorations` works out what a range
 // looks like from the editor state alone; the view plugin asks it for the
 // lines on screen after each edit, scroll or caret move.
@@ -30,6 +34,9 @@ import { HIDE_MARKS, revealChanged, revealHold, revealSelection, selectionEndIn 
 import { latexLinks } from './links'
 import { wordKeys } from '../words'
 import { comments } from '../../comments'
+import { bracketMatching } from '../brackets'
+import { codeLanguageLoadedIn, codeLanguages } from '../code'
+import { bracketRegion, codeColours } from './code'
 
 export { outline } from './outline'
 
@@ -49,9 +56,9 @@ const HEADING_CLASSES = ['mt-h1', 'mt-h2', 'mt-h3', 'mt-h4']
 export const decorations = (state, from, to) => {
   const specs = describe(state, from, to)
   const selection = revealSelection(state)
-  return specs.filter(
-    (spec) => !spec.hide || (HIDE_MARKS && !selectionEndIn(selection, spec.reveal[0], spec.reveal[1]))
-  )
+  return specs
+    .filter((spec) => !spec.hide || (HIDE_MARKS && !selectionEndIn(selection, spec.reveal[0], spec.reveal[1])))
+    .concat(codeColours(state, state.field(latexStructure), from, to))
 }
 
 /**
@@ -123,8 +130,15 @@ const latexView = ViewPlugin.fromClass(
     }
 
     update(update) {
-      // The selection decides which formulas and markup show their source.
-      if (update.docChanged || update.viewportChanged || update.selectionSet || revealChanged(update)) {
+      // The selection decides which formulas and markup show their source;
+      // code is coloured once its language has loaded.
+      if (
+        update.docChanged ||
+        update.viewportChanged ||
+        update.selectionSet ||
+        revealChanged(update) ||
+        codeLanguageLoadedIn(update)
+      ) {
         this.decorations = visibleDecorations(update.view, decorations)
       }
     }
@@ -132,10 +146,14 @@ const latexView = ViewPlugin.fromClass(
   { decorations: (plugin) => plugin.decorations }
 )
 
+const latexBrackets = bracketMatching((state, at) => bracketRegion(state, state.field(latexStructure), at))
+
 /** Everything the editor needs for a .tex file. */
 export const latex = () => [
   latexStructure,
   latexView,
+  codeLanguages,
+  latexBrackets,
   latexLinks,
   revealHold,
   formulaDoubleClick,

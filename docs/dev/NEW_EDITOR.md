@@ -120,6 +120,8 @@ LaTeX look like one editor:
 | `mt-comment` | a comment |
 | `mt-math` | an inline math widget |
 | `mt-tex` | the TeX of a formula shown as source (being edited, not renderable, or display math inside a paragraph) |
+| `mt-code-keyword`, `-string`, `-comment`, `-number`, `-name` | code in a named language: a Markdown fence tagged `python`, a minted or lstlisting body. Prism's tokens (`languages/code.js`; Prism was already there for the HTML export); a theme sets `--mtCodeKeyword` and the like, or takes the light defaults |
+| `mt-bracket`, `mt-bracket-unmatched` | the bracket beside the caret and its partner, in code and math only, never prose (`languages/brackets.js`; each layer's `bracketRegion` says where). In math `[0, 1)` is a pair and `\left.` / `\right.` pair with anything |
 
 Everything not marked is prose, in the reading font.
 

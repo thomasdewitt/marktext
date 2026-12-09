@@ -15,6 +15,10 @@
 // tooltip): the export would print the reference's raw label, or a note that
 // nothing points to.
 //
+// Fenced code tagged with a language Prism knows (```python) is coloured by
+// it (../code.js). Brackets in code and math are matched at the caret
+// (`bracketRegion`, ../brackets.js).
+//
 // Everything is read from the syntax tree (syntax.js); nothing here keeps
 // state of its own beyond a cache of the footnote labels of each tree.
 
@@ -23,6 +27,7 @@ import { inlineMath, mathSource } from '../../widgets/math'
 import { HIDE_MARKS, revealSelection, selectionEndIn } from '../reveal'
 import { TaskWidget } from './tasks'
 import { isLink } from './links'
+import { codeLanguage, codeTokens } from '../code'
 
 // Markup is hidden where the selection is not, rather than only dimmed: the marks
 // of an inline span (** * ~~ ` ^ ~, the < > of an autolink, the HTML tags of
@@ -290,6 +295,37 @@ class Output {
   }
 }
 
+/** The colours of a fence's code, by the language its info string names. */
+const codeColours = (node, out) => {
+  const info = node.getChild('CodeInfo')
+  const code = node.getChild('CodeText')
+  if (!info || !code || code.to <= out.from || code.from >= out.to) return
+  const lang = codeLanguage(out.state.sliceDoc(info.from, info.to))
+  if (!lang) return
+  for (const token of codeTokens(out.state.sliceDoc(code.from, code.to), lang)) {
+    out.mark(code.from + token.from, code.from + token.to, token.class)
+  }
+}
+
+// Where brackets are matched: code (no escapes) and math (TeX).
+const BRACKET_REGIONS = {
+  CodeText: {},
+  InlineMath: { tex: true, interval: true },
+  DisplayMath: { tex: true, interval: true }
+}
+
+/**
+ * The code or math the character at `at` is in, for ../brackets.js:
+ * { from, to, tex?, interval? }, or null in prose.
+ */
+export const bracketRegion = (state, at) => {
+  for (let node = syntaxTree(state).resolveInner(at, 1); node; node = node.parent) {
+    const region = BRACKET_REGIONS[node.name]
+    if (region) return { from: node.from, to: node.to, ...region }
+  }
+  return null
+}
+
 /** The inline content of a leaf block, and everything inside it. */
 const inline = (node, out) => {
   const { state } = out
@@ -437,6 +473,7 @@ const describe = (state, from, to) => {
       const name = ref.name
       if (SOURCE_BLOCKS.has(name)) {
         out.lines(ref.from, ref.to, 'mt-source')
+        if (name === 'FencedCode') codeColours(ref.node, out)
         return false
       }
       if (INLINE_BLOCKS.has(name)) {

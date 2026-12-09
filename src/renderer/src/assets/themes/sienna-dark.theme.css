@@ -30,6 +30,10 @@
   --iconColor: rgba(236, 228, 213, .56);
   --codeBgColor: rgba(244, 239, 229, .10);
   --codeBlockBgColor: #211b16;
+  --mtCodeKeyword: #e07b53;
+  --mtCodeString: #a3b56b;
+  --mtCodeNumber: #d6a85a;
+  --mtCodeName: #8fb3c9;
   --footnoteBgColor: rgba(244, 239, 229, .05);
   --inputBgColor: rgba(0, 0, 0, .28);
   --focusColor: var(--themeColor);

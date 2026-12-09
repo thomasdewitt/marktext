@@ -17,13 +17,15 @@
 // break (tripleClick.js). The formatting and paragraph commands for the menus
 // are in commands.js. Cmd/Ctrl+click follows a link (links.js). Moving and
 // deleting by word take hidden marks with the word beside them (../words.js).
+// Fenced code tagged with a language is coloured, and brackets in code and
+// math are matched at the caret (../code.js, ../brackets.js).
 
 import { Prec } from '@codemirror/state'
 import { ViewPlugin, keymap } from '@codemirror/view'
 import { LanguageSupport, syntaxTree } from '@codemirror/language'
 import { deleteMarkupBackward } from '@codemirror/lang-markdown'
 import { markdownSyntax } from './syntax'
-import { decorations, hideableMarks } from './decorations'
+import { bracketRegion, decorations, hideableMarks } from './decorations'
 import { documentPath, images } from './images'
 import { indentListItem, outdentListItem } from './lists'
 import { insertNewline, insertSoftBreak } from './enter'
@@ -34,6 +36,8 @@ import { visibleDecorations } from '../decorationSet'
 import { revealChanged, revealHold } from '../reveal'
 import { wordKeys } from '../words'
 import { formulaDoubleClick } from '../../widgets/math'
+import { bracketMatching } from '../brackets'
+import { codeLanguageLoadedIn, codeLanguages } from '../code'
 
 export { decorations } from './decorations'
 export { outline } from './outline'
@@ -47,13 +51,15 @@ const markdownView = ViewPlugin.fromClass(
 
     update(update) {
       // The selection decides which formulas and task boxes show their
-      // source; the tree grows as the background parse goes on.
+      // source; the tree grows as the background parse goes on; code is
+      // coloured once its language has loaded.
       if (
         update.docChanged ||
         update.viewportChanged ||
         update.selectionSet ||
         revealChanged(update) ||
-        syntaxTree(update.startState) !== syntaxTree(update.state)
+        syntaxTree(update.startState) !== syntaxTree(update.state) ||
+        codeLanguageLoadedIn(update)
       ) {
         this.decorations = visibleDecorations(update.view, decorations)
       }
@@ -61,6 +67,8 @@ const markdownView = ViewPlugin.fromClass(
   },
   { decorations: (plugin) => plugin.decorations }
 )
+
+const markdownBrackets = bracketMatching(bracketRegion)
 
 const markdownKeys = Prec.high(
   keymap.of([
@@ -85,6 +93,8 @@ export const markdown = ({ pathname = null, superSubScript = true, footnote = tr
   new LanguageSupport(markdownSyntax({ superSubScript, footnote })),
   documentPath.of(pathname),
   markdownView,
+  codeLanguages,
+  markdownBrackets,
   images,
   markdownKeys,
   tripleClick,

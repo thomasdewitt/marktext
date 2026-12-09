@@ -24,8 +24,15 @@
 //                        edited, one that cannot be rendered, display math
 //                        inside a paragraph
 //   mt-flash             the line or word a jump landed on, for a moment
+//   mt-code-keyword mt-code-string mt-code-comment mt-code-number mt-code-name
+//                        code in a named language (languages/code.js)
+//   mt-bracket           a bracket beside the caret and its partner, in code
+//                        and math (languages/brackets.js)
+//   mt-bracket-unmatched one with no partner, or the wrong one
 //
-// Colours come from the app theme's CSS variables. Fonts and sizes come from
+// Colours come from the app theme's CSS variables; a theme sets the colours of
+// code with --mtCodeKeyword, --mtCodeString, --mtCodeNumber, --mtCodeName and
+// --mtCodeComment, or takes the defaults here, which are for a light page. Fonts and sizes come from
 // variables the component holding the editor sets from the preferences:
 // --mtProseFont, --mtCodeFont, --mtFontSize, --mtCodeFontSize, --mtLineHeight,
 // and --mtColumnWidth for the text column when the theme's --editorAreaWidth is
@@ -139,6 +146,13 @@ export const theme = EditorView.theme({
   '.mt-image img': { display: 'block', maxWidth: '100%', borderRadius: '2px' },
   '.mt-math': { cursor: 'text' },
   '.mt-tex': { fontFamily: CODE_FONT, fontSize: CODE_SIZE, color: 'var(--editorColor80)' },
+  '.mt-code-keyword': { color: 'var(--mtCodeKeyword, #a626a4)' },
+  '.mt-code-string': { color: 'var(--mtCodeString, #50a14f)' },
+  '.mt-code-number': { color: 'var(--mtCodeNumber, #986801)' },
+  '.mt-code-name': { color: 'var(--mtCodeName, #4078f2)' },
+  '.mt-code-comment': { color: 'var(--mtCodeComment, var(--editorColor50))', fontStyle: 'italic' },
+  '.mt-bracket': { backgroundColor: 'var(--themeColor20)', outline: '1px solid var(--themeColor40)', borderRadius: '1px' },
+  '.mt-bracket-unmatched': { backgroundColor: 'rgba(229, 72, 77, 0.3)', borderRadius: '1px' },
   '.mt-flash': { animation: 'mt-flash 1.4s ease-out', borderRadius: '2px' },
   // Matches of the find bar's search, and the one selected.
   '.cm-searchMatch': { backgroundColor: 'rgba(255, 196, 0, 0.3)' },
