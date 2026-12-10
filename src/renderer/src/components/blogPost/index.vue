@@ -405,14 +405,19 @@ const answerPickAgain = () => {
   showOpenDialog(note)
 }
 
+// The button in a window with no tabs open (components/recent).
+const openFromEmptyWindow = () => showOpenDialog()
+
 onMounted(() => {
   ipc.subscribe('mt::show-blog-post-dialog', () => showOpenDialog())
   bus.on('blog-post:ask', ask)
+  bus.on('blog-post:open', openFromEmptyWindow)
 })
 
 onBeforeUnmount(() => {
   ipc.tearDown()
   bus.off('blog-post:ask', ask)
+  bus.off('blog-post:open', openFromEmptyWindow)
 })
 </script>
 

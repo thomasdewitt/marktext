@@ -102,3 +102,14 @@ test('with no tab open, "New File" asks the save dialog too', async () => {
     await empty.close()
   }
 })
+
+test('with no tab open, "Open Blog Post..." shows the File menu\'s dialog', async () => {
+  const empty = await startApp({ files: { 'notes.md': 'Some words.\n' } })
+  try {
+    await empty.win.locator('[data-testid="open-blog-post-empty"]').click()
+    await empty.win.locator('[data-testid="blog-create-note"]').waitFor({ state: 'visible' })
+    assert.deepEqual(empty.errors(), [])
+  } finally {
+    await empty.close()
+  }
+})
