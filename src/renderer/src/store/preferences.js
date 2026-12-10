@@ -37,8 +37,7 @@ export const usePreferencesStore = defineStore('preferences', {
     footnote: false,
     isGitlabCompatibilityEnabled: false,
 
-    theme: 'light',
-    autoSwitchTheme: 2,
+    appearance: 'system',
     customCss: '',
 
     // Default values that are overwritten with the entries below.

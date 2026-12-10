@@ -1,42 +1,8 @@
 import { t } from '../../i18n'
 
-export const themes = [
-  {
-    name: 'light'
-  },
-  {
-    name: 'dark'
-  },
-  {
-    name: 'graphite'
-  },
-  {
-    name: 'material-dark'
-  },
-  {
-    name: 'sienna-dark'
-  },
-  {
-    name: 'sienna-light'
-  },
-  {
-    name: 'ulysses'
-  },
-  {
-    name: 'one-dark'
-  }
-]
-
-export const getAutoSwitchThemeOptions = () => [
-  {
-    label: t('preferences.theme.autoSwitchOptions.startup'),
-    value: 0
-  },
-  /* {
-  label: 'Only at runtime',
-  value: 1
-}, */ {
-    label: t('preferences.theme.autoSwitchOptions.never'),
-    value: 2
-  }
+// The same choices as the Theme menu (src/main/menu/templates/theme.js).
+export const getAppearanceOptions = () => [
+  { label: t('menu.theme.system'), value: 'system' },
+  { label: t('menu.theme.siennaLight'), value: 'light' },
+  { label: t('menu.theme.siennaDark'), value: 'dark' }
 ]

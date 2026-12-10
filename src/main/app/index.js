@@ -10,9 +10,8 @@ import parseArgs from '../cli/parser'
 import { normalizeAndResolvePath } from '../filesystem'
 import { normalizeMarkdownPath } from '../filesystem/markdown'
 import { registerKeyboardListeners } from '../keyboard'
-import { selectTheme } from '../menu/actions/theme'
 import { dockMenu } from '../menu/templates'
-import { WindowType } from '../windows/base'
+import { WindowType, windowBackgroundColor } from '../windows/base'
 import EditorWindow from '../windows/editor'
 import SettingWindow from '../windows/setting'
 import { setLanguage } from '../i18n'
@@ -169,7 +168,7 @@ class App {
       }
     }
 
-    const { startUpAction, defaultDirectoryToOpen, autoSwitchTheme, theme } = preferences.getAll()
+    const { startUpAction, defaultDirectoryToOpen, appearance } = preferences.getAll()
 
     if (startUpAction === 'folder' && defaultDirectoryToOpen) {
       const info = normalizeMarkdownPath(defaultDirectoryToOpen)
@@ -178,16 +177,10 @@ class App {
       }
     }
 
-    // Set initial native theme for theme in preferences.
-    const isDarkTheme = /dark/i.test(theme)
-    if (autoSwitchTheme === 0 && isDarkTheme !== nativeTheme.shouldUseDarkColors) {
-      selectTheme(nativeTheme.shouldUseDarkColors ? 'dark' : 'light')
-      nativeTheme.themeSource = nativeTheme.shouldUseDarkColors ? 'dark' : 'light'
-    } else {
-      nativeTheme.themeSource = isDarkTheme ? 'dark' : 'light'
-    }
+    // "system", "light" or "dark". The windows' colours follow from it through
+    // prefers-color-scheme (src/renderer/src/util/theme.js).
+    nativeTheme.themeSource = appearance
 
-    let isDarkMode = nativeTheme.shouldUseDarkColors
     // Register a single native-theme listener for the lifetime of the app.
     // We can be re-entered on macOS dock-reactivate; guard against installing
     // a duplicate listener instead of nuking every other module's listener
@@ -196,16 +189,13 @@ class App {
     if (!this._broadcastListenerAttached) {
       this._broadcastListenerAttached = true
       ipcMain.on('broadcast-preferences-changed', (change) => {
-        // Set Chromium's color for native elements after theme change.
-        if (change.theme) {
-          const isDarkTheme = /dark/i.test(change.theme)
-          if (isDarkMode !== isDarkTheme) {
-            isDarkMode = isDarkTheme
-            nativeTheme.themeSource = isDarkTheme ? 'dark' : 'light'
-          } else if (nativeTheme.themeSource === 'system') {
-            // Need to set dark or light theme because we set `system` to get the current system theme.
-            nativeTheme.themeSource = isDarkMode ? 'dark' : 'light'
-          }
+        if (change.appearance) {
+          nativeTheme.themeSource = change.appearance
+        }
+      })
+      nativeTheme.on('updated', () => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          win.setBackgroundColor(windowBackgroundColor())
         }
       })
     }

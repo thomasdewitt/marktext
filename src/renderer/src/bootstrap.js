@@ -14,7 +14,6 @@ const parseUrlArgs = () => {
   const codeFontSize = params.get('cfs')
   const debug = params.get('debug') === '1'
   const hideScrollbar = params.get('hsb') === '1'
-  const theme = params.get('theme')
   const titleBarStyle = params.get('tbs')
   const userDataPath = params.get('udp')
   const windowId = Number(params.get('wid'))
@@ -33,7 +32,6 @@ const parseUrlArgs = () => {
       codeFontFamily,
       codeFontSize,
       hideScrollbar,
-      theme,
       titleBarStyle
     }
   }

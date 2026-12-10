@@ -89,3 +89,41 @@ describe('Preference IPC and setItem', () => {
     expect(prefs.getItem('autoSave')).toBe(false)
   })
 })
+
+describe('Preferences saved by an older version', () => {
+  let prefsDir
+
+  beforeEach(() => {
+    vi.resetModules()
+    ipcMainEmitter.removeAllListeners()
+    prefsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-prefs-'))
+    global.__static = path.resolve(__dirname, '../../static')
+  })
+
+  afterEach(() => {
+    fs.rmSync(prefsDir, { recursive: true, force: true })
+    delete global.__static
+  })
+
+  it('that name a removed theme follow the system', async () => {
+    const defaults = JSON.parse(fs.readFileSync(path.join(global.__static, 'preference.json'), 'utf8'))
+    const saved = { ...defaults, theme: 'one-dark', autoSwitchTheme: 0 }
+    delete saved.appearance
+    storeBacking.value = saved
+    fs.writeFileSync(path.join(prefsDir, 'preferences.json'), JSON.stringify(saved))
+
+    const { default: Preference } = await import('../../src/main/preferences/index.js')
+    const prefs = new Preference({ preferencesPath: prefsDir })
+
+    expect(prefs.getItem('appearance')).toBe('system')
+    expect(prefs.getAll()).not.toHaveProperty('theme')
+    expect(prefs.getAll()).not.toHaveProperty('autoSwitchTheme')
+  })
+
+  it('start new users on following the system, whatever the system is now', async () => {
+    storeBacking.value = {}
+    const { default: Preference } = await import('../../src/main/preferences/index.js')
+    const prefs = new Preference({ preferencesPath: prefsDir })
+    expect(prefs.getItem('appearance')).toBe('system')
+  })
+})

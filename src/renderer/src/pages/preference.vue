@@ -10,20 +10,19 @@
 </template>
 
 <script setup>
-import { computed, watch, onMounted, nextTick } from 'vue'
+import { computed, onMounted, nextTick } from 'vue'
 import { usePreferencesStore } from '@/store/preferences'
 import { storeToRefs } from 'pinia'
 import TitleBar from '@/prefComponents/common/titlebar'
 import SideBar from '@/prefComponents/sideBar'
 import { addThemeStyle } from '@/util/theme'
-import { DEFAULT_STYLE } from '@/config'
 import { isOsx } from '@/util'
 
 // Store
 const preferencesStore = usePreferencesStore()
 
 // Computed properties
-const { theme, titleBarStyle } = storeToRefs(preferencesStore)
+const { titleBarStyle } = storeToRefs(preferencesStore)
 
 const showCustomTitleBar = computed(() => {
   // 在macOS上总是显示自定义标题栏以提供关闭按钮
@@ -33,18 +32,10 @@ const showCustomTitleBar = computed(() => {
   return titleBarStyle.value === 'custom'
 })
 
-// Watchers
-watch(theme, (newValue, oldValue) => {
-  if (newValue !== oldValue) {
-    addThemeStyle(newValue)
-  }
-})
-
 // Lifecycle
 onMounted(() => {
   nextTick(() => {
-    const state = global.marktext.initialState || DEFAULT_STYLE
-    addThemeStyle(state.theme)
+    addThemeStyle()
 
     preferencesStore.ASK_FOR_USER_PREFERENCE()
   })

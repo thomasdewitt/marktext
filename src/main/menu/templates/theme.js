@@ -1,75 +1,27 @@
 import * as actions from '../actions/theme'
 import { t } from '../../i18n'
 
+// Follow the system's light or dark setting (Sienna Light or Sienna Dark), or
+// keep to one of them.
+export const APPEARANCES = [
+  { value: 'system', label: 'menu.theme.system' },
+  { value: 'light', label: 'menu.theme.siennaLight' },
+  { value: 'dark', label: 'menu.theme.siennaDark' }
+]
+
 export default function (userPreference) {
-  const { theme } = userPreference.getAll()
+  const { appearance } = userPreference.getAll()
   return {
     label: t('menu.theme.theme'),
     id: 'themeMenu',
-    submenu: [{
-      label: t('menu.theme.cadmiumLight'),
+    submenu: APPEARANCES.map(({ value, label }) => ({
+      label: t(label),
       type: 'radio',
-      id: 'light',
-      checked: theme === 'light',
-      click (menuItem, browserWindow) {
-        actions.selectTheme('light')
+      id: `appearance-${value}`,
+      checked: appearance === value,
+      click () {
+        actions.selectAppearance(value)
       }
-    }, {
-      label: t('menu.theme.dark'),
-      type: 'radio',
-      id: 'dark',
-      checked: theme === 'dark',
-      click (menuItem, browserWindow) {
-        actions.selectTheme('dark')
-      }
-    }, {
-      label: t('menu.theme.graphiteLight'),
-      type: 'radio',
-      id: 'graphite',
-      checked: theme === 'graphite',
-      click (menuItem, browserWindow) {
-        actions.selectTheme('graphite')
-      }
-    }, {
-      label: t('menu.theme.materialDark'),
-      type: 'radio',
-      id: 'material-dark',
-      checked: theme === 'material-dark',
-      click (menuItem, browserWindow) {
-        actions.selectTheme('material-dark')
-      }
-    }, {
-      label: t('menu.theme.siennaDark'),
-      type: 'radio',
-      id: 'sienna-dark',
-      checked: theme === 'sienna-dark',
-      click (menuItem, browserWindow) {
-        actions.selectTheme('sienna-dark')
-      }
-    }, {
-      label: t('menu.theme.siennaLight'),
-      type: 'radio',
-      id: 'sienna-light',
-      checked: theme === 'sienna-light',
-      click (menuItem, browserWindow) {
-        actions.selectTheme('sienna-light')
-      }
-    }, {
-      label: t('menu.theme.oneDark'),
-      type: 'radio',
-      id: 'one-dark',
-      checked: theme === 'one-dark',
-      click (menuItem, browserWindow) {
-        actions.selectTheme('one-dark')
-      }
-    }, {
-      label: t('menu.theme.ulyssesLight'),
-      type: 'radio',
-      id: 'ulysses',
-      checked: theme === 'ulysses',
-      click (menuItem, browserWindow) {
-        actions.selectTheme('ulysses')
-      }
-    }]
+    }))
   }
 }

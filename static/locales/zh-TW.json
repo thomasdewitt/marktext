@@ -138,14 +138,9 @@
     },
     "theme": {
       "theme": "主題(&T)",
-      "dark": "深色",
-      "cadmiumLight": "鎘淺色",
-      "graphiteLight": "石墨淺色",
-      "materialDark": "Material 深色",
-      "oneDark": "One Dark",
-      "ulyssesLight": "Ulysses 淺色",
-      "siennaDark": "Sienna Dark",
-      "siennaLight": "Sienna Light"
+      "system": "跟隨系統",
+      "siennaLight": "Sienna Light",
+      "siennaDark": "Sienna Dark"
     }
   },
   "contextMenu": {
@@ -346,8 +341,7 @@
         "superSubScript": "啟用 Pandoc 的 Markdown 擴充功能上標和下標",
         "footnote": "啟用 Pandoc 的 Markdown 擴充功能腳註",
         "isGitlabCompatibilityEnabled": "啟用 GitLab 相容模式",
-        "theme": "選擇 MarkText 中使用的主題",
-        "autoSwitchTheme": "根據系統自動調整應用程式主題",
+        "appearance": "跟隨系統的淺色或深色設定，或一律使用 Sienna Light 或 Sienna Dark",
         "customCss": "套用到當前主題的自訂 CSS",
         "tabBarVisibility": "是否顯示標籤頁",
         "sourceCodeModeEnabled": "是否預設啟用原始碼模式",
@@ -466,16 +460,8 @@
     },
     "theme": {
       "title": "主題",
-      "customCss": "自訂 CSS",
-      "autoSwitchOptions": {
-        "startup": "啟動時",
-        "never": "永不"
-      },
-      "autoSwitch": "自動切換主題",
-      "importCustomThemes": "匯入自訂主題",
-      "importTheme": "匯入主題",
-      "openFolder": "開啟資料夾",
-      "openThemesFolder": "開啟主題資料夾"
+      "appearance": "外觀",
+      "customCss": "自訂 CSS"
     },
     "keybindings": {
       "title": "按鍵綁定",

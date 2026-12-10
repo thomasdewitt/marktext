@@ -10,9 +10,5 @@ export const DEFAULT_CODE_FONT_FAMILY =
 export const DEFAULT_STYLE = Object.freeze({
   codeFontFamily: DEFAULT_CODE_FONT_FAMILY,
   codeFontSize: '14px',
-  hideScrollbar: false,
-  theme: 'light'
+  hideScrollbar: false
 })
-
-export const railscastsThemes = Object.freeze(['dark', 'material-dark', 'sienna-dark'])
-export const oneDarkThemes = Object.freeze(['one-dark'])

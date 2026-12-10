@@ -138,14 +138,9 @@
     },
     "theme": {
       "theme": "&Tema",
-      "dark": "Escuro",
-      "cadmiumLight": "Cádmio Claro",
-      "graphiteLight": "Grafite Claro",
-      "materialDark": "Material Escuro",
-      "oneDark": "One Dark",
-      "ulyssesLight": "Ulysses Claro",
-      "siennaDark": "Sienna Dark",
-      "siennaLight": "Sienna Light"
+      "system": "Seguir o sistema",
+      "siennaLight": "Sienna Light",
+      "siennaDark": "Sienna Dark"
     }
   },
   "contextMenu": {
@@ -346,8 +341,7 @@
         "superSubScript": "Habilitar extensão markdown do pandoc para sobrescrito e subscrito",
         "footnote": "Habilitar extensão markdown do pandoc para nota de rodapé",
         "isGitlabCompatibilityEnabled": "Habilitar modo de compatibilidade GitLab",
-        "theme": "Selecionar o tema usado no MarkText",
-        "autoSwitchTheme": "Ajustar automaticamente o tema da aplicação de acordo com o sistema",
+        "appearance": "Seguir a configuração clara ou escura do sistema, ou usar sempre Sienna Light ou Sienna Dark",
         "customCss": "CSS personalizado para aplicar ao tema atual",
         "tabBarVisibility": "Se as abas são mostradas",
         "sourceCodeModeEnabled": "Se o modo código fonte está habilitado por padrão",
@@ -466,16 +460,8 @@
     },
     "theme": {
       "title": "Tema",
-      "customCss": "CSS Personalizado",
-      "autoSwitchOptions": {
-        "startup": "Na inicialização",
-        "never": "Nunca"
-      },
-      "autoSwitch": "Alternar tema automaticamente",
-      "importCustomThemes": "Importar temas personalizados",
-      "importTheme": "Importar Tema",
-      "openFolder": "Abrir Pasta",
-      "openThemesFolder": "Abrir pasta de temas"
+      "appearance": "Aparência",
+      "customCss": "CSS Personalizado"
     },
     "keybindings": {
       "title": "Atalhos de Teclado",

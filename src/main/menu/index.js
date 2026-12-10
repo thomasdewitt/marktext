@@ -323,9 +323,9 @@ class AppMenu {
   }
 
   /**
-   * Update all theme entries from editor menus to the selected one.
+   * Check the Theme menu's entry for the chosen appearance in every editor menu.
    */
-  updateThemeMenu = (theme) => {
+  updateAppearanceMenu = (appearance) => {
     this.windowMenus.forEach((value) => {
       const { menu, type } = value
       if (type !== MenuType.EDITOR) {
@@ -337,11 +337,8 @@ class AppMenu {
         return
       }
 
-      themeMenus.submenu.items.forEach((item) => (item.checked = false))
       themeMenus.submenu.items.forEach((item) => {
-        if (item.id && item.id === theme) {
-          item.checked = true
-        }
+        item.checked = item.id === `appearance-${appearance}`
       })
     })
   }
@@ -449,8 +446,8 @@ class AppMenu {
     })
 
     ipcMain.on('broadcast-preferences-changed', async (prefs) => {
-      if (prefs.theme !== undefined) {
-        this.updateThemeMenu(prefs.theme)
+      if (prefs.appearance !== undefined) {
+        this.updateAppearanceMenu(prefs.appearance)
       }
       if (prefs.autoSave !== undefined) {
         this.updateAutoSaveMenu(prefs.autoSave)

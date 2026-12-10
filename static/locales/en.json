@@ -141,14 +141,9 @@
     },
     "theme": {
       "theme": "&Theme",
-      "dark": "Dark",
-      "cadmiumLight": "Cadmium Light",
-      "graphiteLight": "Graphite Light",
-      "materialDark": "Material Dark",
-      "oneDark": "One Dark",
-      "ulyssesLight": "Ulysses Light",
-      "siennaDark": "Sienna Dark",
-      "siennaLight": "Sienna Light"
+      "system": "Follow System",
+      "siennaLight": "Sienna Light",
+      "siennaDark": "Sienna Dark"
     }
   },
   "contextMenu": {
@@ -408,8 +403,7 @@
         "superSubScript": "Enable pandoc's markdown extension superscript and subscript",
         "footnote": "Enable pandoc's markdown extension footnote",
         "isGitlabCompatibilityEnabled": "Enable GitLab compatibility mode",
-        "theme": "Select the theme used in MarkText",
-        "autoSwitchTheme": "Automatically adjust application theme according system",
+        "appearance": "Follow the system's light or dark setting, or always use Sienna Light or Sienna Dark",
         "customCss": "Custom CSS to apply to the current theme",
         "tabBarVisibility": "Whether the tabs are shown",
         "sourceCodeModeEnabled": "Whether the source-code mode is enabled by default",
@@ -523,16 +517,8 @@
     },
     "theme": {
       "title": "Theme",
-      "customCss": "Custom CSS",
-      "autoSwitchOptions": {
-        "startup": "At startup",
-        "never": "Never"
-      },
-      "autoSwitch": "Auto switch theme",
-      "importCustomThemes": "Import custom themes",
-      "importTheme": "Import Theme",
-      "openFolder": "Open Folder",
-      "openThemesFolder": "Open themes folder"
+      "appearance": "Appearance",
+      "customCss": "Custom CSS"
     },
     "keybindings": {
       "title": "Keybindings",

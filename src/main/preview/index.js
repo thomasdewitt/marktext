@@ -23,7 +23,7 @@ import { BrowserWindow, ipcMain } from 'electron'
 import { enable as remoteEnable } from '@electron/remote/main'
 import log from 'electron-log'
 import windowStateKeeper from 'electron-window-state'
-import BaseWindow from '../windows/base'
+import BaseWindow, { windowBackgroundColor } from '../windows/base'
 import { ensureWindowPosition } from '../windows/utils'
 import { editorWinOptions, isLinux, isOsx } from '../config'
 
@@ -56,7 +56,7 @@ const openWindow = (accessor, editor, preview) => {
     minWidth: 260,
     minHeight: 200,
     title: titleOf(preview),
-    backgroundColor: base._getPreferredBackgroundColor(preferences.getItem('theme')),
+    backgroundColor: windowBackgroundColor(),
     // Framed as the editor window is: the system's frame only when the user
     // chose native title bars, otherwise none and the page draws a title
     // strip (macOS keeps its window buttons, inset).

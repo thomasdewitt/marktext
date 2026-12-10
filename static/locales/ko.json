@@ -138,14 +138,9 @@
     },
     "theme": {
       "theme": "&테마",
-      "dark": "어둡게",
-      "cadmiumLight": "카드뮴 라이트",
-      "graphiteLight": "그래파이트 라이트",
-      "materialDark": "머티리얼 다크",
-      "oneDark": "원 다크",
-      "ulyssesLight": "율리시스 라이트",
-      "siennaDark": "Sienna Dark",
-      "siennaLight": "Sienna Light"
+      "system": "시스템 설정 따르기",
+      "siennaLight": "Sienna Light",
+      "siennaDark": "Sienna Dark"
     }
   },
   "contextMenu": {
@@ -346,8 +341,7 @@
         "superSubScript": "Pandoc의 마크다운 확장 위첨자와 아래첨자 활성화",
         "footnote": "Pandoc의 마크다운 확장 각주 활성화",
         "isGitlabCompatibilityEnabled": "GitLab 호환 모드 활성화",
-        "theme": "MarkText에서 사용할 테마 선택",
-        "autoSwitchTheme": "시스템에 따라 애플리케이션 테마 자동 조정",
+        "appearance": "시스템의 라이트/다크 설정을 따르거나 항상 Sienna Light 또는 Sienna Dark 사용",
         "customCss": "현재 테마에 적용할 사용자 정의 CSS",
         "tabBarVisibility": "탭이 표시되는지 여부",
         "sourceCodeModeEnabled": "소스 코드 모드가 기본적으로 활성화되어 있는지 여부",
@@ -466,16 +460,8 @@
     },
     "theme": {
       "title": "테마",
-      "customCss": "사용자 정의 CSS",
-      "autoSwitchOptions": {
-        "startup": "시작 시",
-        "never": "안 함"
-      },
-      "autoSwitch": "테마 자동 전환",
-      "importCustomThemes": "사용자 정의 테마 가져오기",
-      "importTheme": "테마 가져오기",
-      "openFolder": "폴더 열기",
-      "openThemesFolder": "테마 폴더 열기"
+      "appearance": "모양",
+      "customCss": "사용자 정의 CSS"
     },
     "keybindings": {
       "title": "키 바인딩",

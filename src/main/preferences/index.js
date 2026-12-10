@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import EventEmitter from 'events'
 import Store from 'electron-store'
-import { app, BrowserWindow, ipcMain, nativeTheme } from 'electron'
+import { app, BrowserWindow, ipcMain } from 'electron'
 import log from 'electron-log'
 import { isWindows } from '../config'
 import { hasSameKeys } from '../utils'
@@ -40,11 +40,6 @@ class Preference extends EventEmitter {
     let defaultSettings = null
     try {
       defaultSettings = JSON.parse(fs.readFileSync(this.staticPath, { encoding: 'utf8' }) || '{}')
-
-      // Set best theme on first application start.
-      if (nativeTheme.shouldUseDarkColors) {
-        defaultSettings.theme = 'dark'
-      }
 
       // Set system language on first application start
       if (!this.hasPreferencesFile) {

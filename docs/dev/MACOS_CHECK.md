@@ -23,4 +23,4 @@ The end-to-end suite (`npm run test:e2e`) opens windows on macOS (there is no he
 7. **Word keys.** Option+Left/Right cross a bold word in one press; Option+Backspace after a bold word deletes the word and leaves no stray `**`; Cmd+Backspace still deletes to the line start.
 8. **Accented and differently-cased names.** A file named in Finder with an accent, `\input` by typing the name: an error jump or a PDF click into it uses the open tab and does not open a second one. Same for `\input{Chapter}` when the file is `chapter.tex`.
 9. **Quitting.** Cmd+Q during a long build, then `pgrep -l pdflatex` shows nothing. Closing the last window (the app stays running) lets a running build finish, so that a save followed by Cmd+W still writes the PDF.
-10. **Sienna Dark** theme, and the thin scrollbar, look right.
+10. **Sienna Light and Sienna Dark**, and the thin scrollbar, look right; switching System Settings › Appearance changes every open window, the preview window too.

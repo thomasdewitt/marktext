@@ -2,7 +2,7 @@ import path from 'path'
 import { BrowserWindow, ipcMain } from 'electron'
 import { enable as remoteEnable } from '@electron/remote/main'
 import { electronLocalshortcut } from '@hfelix/electron-localshortcut'
-import BaseWindow, { WindowLifecycle, WindowType } from './base'
+import BaseWindow, { WindowLifecycle, WindowType, windowBackgroundColor } from './base'
 import { centerWindowOptions } from './utils'
 import { TITLE_BAR_HEIGHT, preferencesWinOptions, isLinux, isOsx } from '../config'
 import log from 'electron-log'
@@ -34,7 +34,7 @@ class SettingWindow extends BaseWindow {
     winOptions.resizable = true
 
     // Enable native or custom/frameless window and titlebar
-    const { titleBarStyle, theme } = preferences.getAll()
+    const { titleBarStyle } = preferences.getAll()
     if (!isOsx) {
       winOptions.titleBarStyle = 'default'
       if (titleBarStyle === 'native') {
@@ -42,7 +42,7 @@ class SettingWindow extends BaseWindow {
       }
     }
 
-    winOptions.backgroundColor = this._getPreferredBackgroundColor(theme)
+    winOptions.backgroundColor = windowBackgroundColor()
     const win = (this.browserWindow = new BrowserWindow(winOptions))
     // macOS can deliver a last `blur` after the window is gone.
     const send = (...args) => {

@@ -513,48 +513,23 @@ const commands = [
     id: 'window.change-theme',
     subcommands: [
       {
-        id: 'window.change-theme-light',
-        description: 'Cadmium Light',
-        value: 'light'
-      },
-      {
-        id: 'window.change-theme-dark',
-        description: 'Dark',
-        value: 'dark'
-      },
-      {
-        id: 'window.change-theme-graphite',
-        description: 'Graphite',
-        value: 'graphite'
-      },
-      {
-        id: 'window.change-theme-material-dark',
-        description: 'Material Dark',
-        value: 'material-dark'
-      },
-      {
-        id: 'window.change-theme-sienna-dark',
-        description: 'Sienna Dark',
-        value: 'sienna-dark'
+        id: 'window.change-theme-system',
+        description: 'Follow System',
+        value: 'system'
       },
       {
         id: 'window.change-theme-sienna-light',
         description: 'Sienna Light',
-        value: 'sienna-light'
+        value: 'light'
       },
       {
-        id: 'window.change-theme-one-dark',
-        description: 'One Dark',
-        value: 'one-dark'
-      },
-      {
-        id: 'window.change-theme-ulysses',
-        description: 'Ulysses',
-        value: 'ulysses'
+        id: 'window.change-theme-sienna-dark',
+        description: 'Sienna Dark',
+        value: 'dark'
       }
     ],
-    executeSubcommand: async (_, theme) => {
-      window.electron.ipcRenderer.send('mt::set-user-preference', { theme })
+    executeSubcommand: async (_, appearance) => {
+      window.electron.ipcRenderer.send('mt::set-user-preference', { appearance })
     }
   },
 
@@ -674,16 +649,11 @@ if (isOsx) {
   })
 }
 
-// The names the Theme menu shows.
+// The names the Theme menu shows (src/main/menu/templates/theme.js).
 export const THEME_DESCRIPTION_KEYS = {
-  light: 'menu.theme.cadmiumLight',
-  dark: 'menu.theme.dark',
-  graphite: 'menu.theme.graphiteLight',
-  'material-dark': 'menu.theme.materialDark',
-  'one-dark': 'menu.theme.oneDark',
-  'sienna-dark': 'menu.theme.siennaDark',
-  'sienna-light': 'menu.theme.siennaLight',
-  ulysses: 'menu.theme.ulyssesLight'
+  system: 'menu.theme.system',
+  light: 'menu.theme.siennaLight',
+  dark: 'menu.theme.siennaDark'
 }
 
 /**

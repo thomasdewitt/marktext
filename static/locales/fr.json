@@ -138,14 +138,9 @@
     },
     "theme": {
       "theme": "Thème (&T)",
-      "dark": "Sombre",
-      "cadmiumLight": "Cadmium clair",
-      "graphiteLight": "Graphite clair",
-      "materialDark": "Material sombre",
-      "oneDark": "One Dark",
-      "ulyssesLight": "Ulysses clair",
-      "siennaDark": "Sienna Dark",
-      "siennaLight": "Sienna Light"
+      "system": "Suivre le système",
+      "siennaLight": "Sienna Light",
+      "siennaDark": "Sienna Dark"
     }
   },
   "contextMenu": {
@@ -346,8 +341,7 @@
         "superSubScript": "Activer l'extension markdown de pandoc pour exposant et indice",
         "footnote": "Activer l'extension markdown de pandoc pour note de bas de page",
         "isGitlabCompatibilityEnabled": "Activer le mode de compatibilité GitLab",
-        "theme": "Sélectionner le thème utilisé dans MarkText",
-        "autoSwitchTheme": "Ajuster automatiquement le thème de l'application selon le système",
+        "appearance": "Suivre le réglage clair ou sombre du système, ou toujours utiliser Sienna Light ou Sienna Dark",
         "customCss": "CSS personnalisé à appliquer au thème actuel",
         "tabBarVisibility": "Les onglets sont-ils affichés",
         "sourceCodeModeEnabled": "Le mode code source est-il activé par défaut",
@@ -466,16 +460,8 @@
     },
     "theme": {
       "title": "Thème",
-      "customCss": "CSS personnalisé",
-      "autoSwitchOptions": {
-        "startup": "Au démarrage",
-        "never": "Jamais"
-      },
-      "autoSwitch": "Changement automatique de thème",
-      "importCustomThemes": "Importer des thèmes personnalisés",
-      "importTheme": "Importer un thème",
-      "openFolder": "Ouvrir le dossier",
-      "openThemesFolder": "Ouvrir le dossier des thèmes"
+      "appearance": "Apparence",
+      "customCss": "CSS personnalisé"
     },
     "keybindings": {
       "title": "Raccourcis clavier",

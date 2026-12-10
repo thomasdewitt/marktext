@@ -43,9 +43,9 @@ Preferences can be controlled and modified in the settings window or via the `pr
 
 #### Theme
 
-| Key   | Type   | Default | Description                                                           |
-| ----- | ------ | ------- | --------------------------------------------------------------------- |
-| theme | String | light   | `dark`, `graphite`, `material-dark`, `one-dark`, `sienna-dark`, `sienna-light`, `light` or `ulysses` |
+| Key        | Type   | Default  | Description                                                                                                  |
+| ---------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------ |
+| appearance | String | `system` | `system` follows the system's light or dark setting (Sienna Light or Sienna Dark); `light` or `dark` keeps to one |
 
 #### Editable via file
 

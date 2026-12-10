@@ -1,4 +1,5 @@
 import EventEmitter from 'events'
+import { nativeTheme } from 'electron'
 import { isLinux } from '../config'
 import path from 'path'
 
@@ -72,8 +73,7 @@ class BaseWindow extends EventEmitter {
     // NOTE: Only send absolutely necessary values. Full settings are delay loaded.
     const { type } = this
     const { debug, paths } = env
-    const { codeFontFamily, codeFontSize, hideScrollbar, theme, titleBarStyle } =
-      userPreference.getAll()
+    const { codeFontFamily, codeFontSize, hideScrollbar, titleBarStyle } = userPreference.getAll()
 
     /* eslint-disable */
     const baseUrl =
@@ -92,7 +92,6 @@ class BaseWindow extends EventEmitter {
     url.searchParams.set('cff', codeFontFamily)
     url.searchParams.set('cfs', codeFontSize)
     url.searchParams.set('hsb', hideScrollbar ? '1' : '0')
-    url.searchParams.set('theme', theme)
     url.searchParams.set('tbs', titleBarStyle)
 
     return url
@@ -102,30 +101,11 @@ class BaseWindow extends EventEmitter {
     return this._buildUrlWithSettings(windowId, env, userPreference).toString()
   }
 
-  _getPreferredBackgroundColor(theme) {
-    // Hardcode the theme background color and show the window direct for the fastet window ready time.
-    // Later with custom themes we need the background color (e.g. from meta information) and wait
-    // that the window is loaded and then pass theme data to the renderer.
-    switch (theme) {
-      case 'dark':
-        return '#282828'
-      case 'material-dark':
-        return '#34393f'
-      case 'sienna-dark':
-        return '#18130f'
-      case 'sienna-light':
-        return '#f4efe5'
-      case 'ulysses':
-        return '#f3f3f3'
-      case 'graphite':
-        return '#f7f7f7'
-      case 'one-dark':
-        return '#282c34'
-      case 'light':
-      default:
-        return '#ffffff'
-    }
-  }
 }
+
+// The page colour of Sienna Dark or Sienna Light, whichever the windows show
+// now, for a window to start with before its page has drawn (and for the
+// strip a resize uncovers).
+export const windowBackgroundColor = () => (nativeTheme.shouldUseDarkColors ? '#18130f' : '#f4efe5')
 
 export default BaseWindow

@@ -23,13 +23,14 @@ describe('command descriptions', () => {
     expect(missing).toEqual([])
   })
 
-  it('name every theme the Theme menu offers', () => {
+  it('name every choice the Theme menu offers, as the menu does', () => {
     const source = fs.readFileSync(path.resolve(__dirname, '../../src/renderer/src/commands/index.js'), 'utf8')
     const table = /THEME_DESCRIPTION_KEYS = \{([^}]*)\}/.exec(source)[1]
-    const keys = [...table.matchAll(/'([\w.]+)'\s*(?:,|$)/gm)].map((match) => match[1])
+    const palette = [...table.matchAll(/(\w+): '([\w.]+)'/g)].map((match) => [match[1], match[2]])
     const menu = fs.readFileSync(path.resolve(__dirname, '../../src/main/menu/templates/theme.js'), 'utf8')
-    const themes = [...menu.matchAll(/selectTheme\('([\w-]+)'\)/g)].map((match) => match[1])
-    expect(keys.length).toBe(themes.length)
-    expect(keys.filter((key) => typeof lookup(key) !== 'string')).toEqual([])
+    const offered = [...menu.matchAll(/\{ value: '(\w+)', label: '([\w.]+)' \}/g)].map((match) => [match[1], match[2]])
+    expect(offered.map(([value]) => value)).toEqual(['system', 'light', 'dark'])
+    expect(palette).toEqual(offered)
+    expect(offered.filter(([, key]) => typeof lookup(key) !== 'string')).toEqual([])
   })
 })

@@ -138,14 +138,9 @@
     },
     "theme": {
       "theme": "主题(&T)",
-      "dark": "深色",
-      "cadmiumLight": "Cadmium Light",
-      "graphiteLight": "Graphite Light",
-      "materialDark": "Material Dark",
-      "oneDark": "One Dark",
-      "ulyssesLight": "Ulysses Light",
-      "siennaDark": "Sienna Dark",
-      "siennaLight": "Sienna Light"
+      "system": "跟随系统",
+      "siennaLight": "Sienna Light",
+      "siennaDark": "Sienna Dark"
     }
   },
   "contextMenu": {
@@ -346,8 +341,7 @@
         "superSubScript": "启用 Pandoc 的 Markdown 扩展上标和下标",
         "footnote": "启用 Pandoc 的 Markdown 扩展脚注",
         "isGitlabCompatibilityEnabled": "启用 GitLab 兼容模式",
-        "theme": "选择 MarkText 中使用的主题",
-        "autoSwitchTheme": "根据系统自动调整应用程序主题",
+        "appearance": "跟随系统的浅色或深色设置，或始终使用 Sienna Light 或 Sienna Dark",
         "customCss": "应用到当前主题的自定义 CSS",
         "tabBarVisibility": "是否显示标签页",
         "sourceCodeModeEnabled": "是否默认启用源代码模式",
@@ -461,16 +455,8 @@
     },
     "theme": {
       "title": "主题",
-      "customCss": "自定义 CSS",
-      "autoSwitchOptions": {
-        "startup": "启动时",
-        "never": "从不"
-      },
-      "autoSwitch": "自动切换主题",
-      "importCustomThemes": "导入自定义主题",
-      "importTheme": "导入主题",
-      "openFolder": "打开文件夹",
-      "openThemesFolder": "打开主题文件夹"
+      "appearance": "外观",
+      "customCss": "自定义 CSS"
     },
     "keybindings": {
       "title": "快捷键",

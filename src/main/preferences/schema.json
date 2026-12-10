@@ -183,18 +183,13 @@
     "type": "boolean",
     "default": false
   },
-  "theme": {
-    "description": "Theme--Select the theme used in MarkText",
-    "type": "string",
-    "default": "light"
-  },
-  "autoSwitchTheme": {
-    "description": "Theme--Automatically adjust application theme according system.",
-    "default": 2,
+  "appearance": {
+    "description": "Theme--Follow the system's light or dark setting, or always use Sienna Light or Sienna Dark.",
+    "default": "system",
     "enum": [
-      0,
-      1,
-      2
+      "system",
+      "light",
+      "dark"
     ]
   },
   "customCss": {

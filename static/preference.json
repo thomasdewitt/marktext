@@ -29,8 +29,7 @@
   "footnote": false,
   "isGitlabCompatibilityEnabled": false,
 
-  "theme": "light",
-  "autoSwitchTheme": 2,
+  "appearance": "system",
   "customCss": "",
   "tabBarVisibility": false,
   "sourceCodeModeEnabled": false,

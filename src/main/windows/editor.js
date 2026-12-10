@@ -4,7 +4,7 @@ import { enable as remoteEnable } from '@electron/remote/main'
 import log from 'electron-log'
 import windowStateKeeper from 'electron-window-state'
 import { isChildOfDirectory, isSamePathSync } from 'common/filesystem/paths'
-import BaseWindow, { WindowLifecycle, WindowType } from './base'
+import BaseWindow, { WindowLifecycle, WindowType, windowBackgroundColor } from './base'
 import { ensureWindowPosition, zoomIn, zoomOut } from './utils'
 import { TITLE_BAR_HEIGHT, editorWinOptions, isLinux, isOsx } from '../config'
 import { showEditorContextMenu } from '../contextMenu/editor'
@@ -53,7 +53,7 @@ class EditorWindow extends BaseWindow {
       winOptions.icon = path.join(process.cwd(), 'static', 'logo-96px.png')
     }
 
-    const { titleBarStyle, theme, tabBarVisibility, sourceCodeModeEnabled } = preferences.getAll()
+    const { titleBarStyle, tabBarVisibility, sourceCodeModeEnabled } = preferences.getAll()
     // A window opened for a file shows the file alone. One opened for nothing
     // in particular shows the sidebar, to pick a file from (and opening a
     // folder always shows it: see `mt::open-directory`).
@@ -67,7 +67,7 @@ class EditorWindow extends BaseWindow {
       }
     }
 
-    winOptions.backgroundColor = this._getPreferredBackgroundColor(theme)
+    winOptions.backgroundColor = windowBackgroundColor()
 
     const win = (this.browserWindow = new BrowserWindow(winOptions))
     // macOS can deliver a last `blur` after the window is gone.

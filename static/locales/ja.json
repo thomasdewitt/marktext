@@ -138,14 +138,9 @@
     },
     "theme": {
       "theme": "テーマ (&T)",
-      "dark": "ダーク",
-      "cadmiumLight": "カドミウムライト",
-      "graphiteLight": "グラファイトライト",
-      "materialDark": "マテリアルダーク",
-      "oneDark": "ワンダーク",
-      "ulyssesLight": "ユリシーズライト",
-      "siennaDark": "Sienna Dark",
-      "siennaLight": "Sienna Light"
+      "system": "システムに合わせる",
+      "siennaLight": "Sienna Light",
+      "siennaDark": "Sienna Dark"
     }
   },
   "contextMenu": {
@@ -346,8 +341,7 @@
         "superSubScript": "Pandocのmarkdown拡張上付き文字と下付き文字を有効にする",
         "footnote": "Pandocのmarkdown拡張脚注を有効にする",
         "isGitlabCompatibilityEnabled": "GitLab互換モードを有効にする",
-        "theme": "MarkTextで使用するテーマを選択",
-        "autoSwitchTheme": "システムに応じてアプリケーションテーマを自動調整",
+        "appearance": "システムのライト／ダーク設定に合わせるか、常に Sienna Light か Sienna Dark を使う",
         "customCss": "現在のテーマに適用するカスタムCSS",
         "tabBarVisibility": "タブが表示されているかどうか",
         "sourceCodeModeEnabled": "ソースコードモードがデフォルトで有効かどうか",
@@ -466,16 +460,8 @@
     },
     "theme": {
       "title": "テーマ",
-      "customCss": "カスタムCSS",
-      "autoSwitchOptions": {
-        "startup": "起動時",
-        "never": "なし"
-      },
-      "autoSwitch": "自動テーマ切り替え",
-      "importCustomThemes": "カスタムテーマをインポート",
-      "importTheme": "テーマをインポート",
-      "openFolder": "フォルダを開く",
-      "openThemesFolder": "テーマフォルダを開く"
+      "appearance": "外観",
+      "customCss": "カスタムCSS"
     },
     "keybindings": {
       "title": "キーバインド",

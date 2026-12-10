@@ -1,62 +1,25 @@
-import {
-  THEME_STYLE_ID,
-  COMMON_STYLE_ID,
-  DEFAULT_CODE_FONT_FAMILY,
-  oneDarkThemes,
-  railscastsThemes
-} from '../config'
-import { dark, graphite, materialDark, oneDark, siennaDark, siennaLight, ulysses } from './themeColor'
+import { THEME_STYLE_ID, COMMON_STYLE_ID, DEFAULT_CODE_FONT_FAMILY } from '../config'
+import siennaLight from '../assets/themes/sienna-light.theme.css?inline'
+import siennaDark from '../assets/themes/sienna-dark.theme.css?inline'
+import darkPrism from '../assets/themes/prismjs/dark.theme.css?inline'
 
-const patchTheme = (css) => {
-  return `@media not print {\n${css}\n}`
-}
+// The colours follow the system's light or dark setting: Sienna Light or
+// Sienna Dark. Electron answers prefers-color-scheme from nativeTheme, so the
+// Appearance preference (src/main/app) decides it when it is not "system",
+// and every window changes over by itself when the setting does. Neither
+// applies to printing, which keeps the plain light look.
+const themeCss = () =>
+  `@media screen and (prefers-color-scheme: light) {\n${siennaLight}\n}\n` +
+  `@media screen and (prefers-color-scheme: dark) {\n${siennaDark}\n${darkPrism}\n}\n`
 
-export const addThemeStyle = (theme) => {
-  const isCmRailscasts = railscastsThemes.includes(theme)
-  const isCmOneDark = oneDarkThemes.includes(theme)
-  const isDarkTheme = isCmOneDark || isCmRailscasts
+export const addThemeStyle = () => {
   let themeStyleEle = document.querySelector(`#${THEME_STYLE_ID}`)
   if (!themeStyleEle) {
     themeStyleEle = document.createElement('style')
     themeStyleEle.id = THEME_STYLE_ID
     document.head.appendChild(themeStyleEle)
   }
-
-  switch (theme) {
-    case 'light':
-      themeStyleEle.innerHTML = ''
-      break
-    case 'dark':
-      themeStyleEle.innerHTML = patchTheme(dark())
-      break
-    case 'material-dark':
-      themeStyleEle.innerHTML = patchTheme(materialDark())
-      break
-    case 'sienna-dark':
-      themeStyleEle.innerHTML = patchTheme(siennaDark())
-      break
-    case 'sienna-light':
-      themeStyleEle.innerHTML = patchTheme(siennaLight())
-      break
-    case 'ulysses':
-      themeStyleEle.innerHTML = patchTheme(ulysses())
-      break
-    case 'graphite':
-      themeStyleEle.innerHTML = patchTheme(graphite())
-      break
-    case 'one-dark':
-      themeStyleEle.innerHTML = patchTheme(oneDark())
-      break
-    default:
-      break
-  }
-
-  // workaround: use dark icons
-  document.body.classList.remove('dark')
-  if (isDarkTheme) {
-    document.body.classList.add('dark')
-  }
-
+  themeStyleEle.innerHTML = themeCss()
 }
 
 export const addCommonStyle = (options) => {
@@ -100,7 +63,6 @@ export const addCustomStyle = (options) => {
 
 // Append common sheet and theme at the end of head - order is important.
 export const addStyles = (options) => {
-  const { theme } = options
-  addThemeStyle(theme)
+  addThemeStyle()
   addCommonStyle(options)
 }

@@ -138,14 +138,9 @@
     },
     "theme": {
       "theme": "Design (&T)",
-      "dark": "Dunkel",
-      "cadmiumLight": "Cadmium Hell",
-      "graphiteLight": "Graphit Hell",
-      "materialDark": "Material Dunkel",
-      "oneDark": "One Dark",
-      "ulyssesLight": "Ulysses Hell",
-      "siennaDark": "Sienna Dark",
-      "siennaLight": "Sienna Light"
+      "system": "Systemeinstellung folgen",
+      "siennaLight": "Sienna Light",
+      "siennaDark": "Sienna Dark"
     }
   },
   "contextMenu": {
@@ -346,8 +341,7 @@
         "superSubScript": "Pandocs Markdown-Erweiterung für hoch- und tiefgestellte Zeichen aktivieren",
         "footnote": "Pandocs Markdown-Erweiterung für Fußnoten aktivieren",
         "isGitlabCompatibilityEnabled": "GitLab-Kompatibilitätsmodus aktivieren",
-        "theme": "Das in MarkText verwendete Theme auswählen",
-        "autoSwitchTheme": "Anwendungs-Theme automatisch an das System anpassen",
+        "appearance": "Der hellen oder dunklen Systemeinstellung folgen oder immer Sienna Light oder Sienna Dark verwenden",
         "customCss": "Benutzerdefiniertes CSS für das aktuelle Theme",
         "tabBarVisibility": "Ob die Tabs angezeigt werden",
         "sourceCodeModeEnabled": "Ob der Quellcode-Modus standardmäßig aktiviert ist",
@@ -466,16 +460,8 @@
     },
     "theme": {
       "title": "Design",
-      "customCss": "Benutzerdefiniertes CSS",
-      "autoSwitchOptions": {
-        "startup": "Beim Start",
-        "never": "Niemals"
-      },
-      "autoSwitch": "Automatischer Design-Wechsel",
-      "importCustomThemes": "Benutzerdefinierte Designs importieren",
-      "importTheme": "Design importieren",
-      "openFolder": "Ordner öffnen",
-      "openThemesFolder": "Design-Ordner öffnen"
+      "appearance": "Erscheinungsbild",
+      "customCss": "Benutzerdefiniertes CSS"
     },
     "keybindings": {
       "title": "Tastenkürzel",

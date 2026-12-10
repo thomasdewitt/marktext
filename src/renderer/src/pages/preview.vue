@@ -53,7 +53,7 @@ const report = (message) => window.electron.ipcRenderer.send('mt::preview-window
 const closeWindow = () => window.close()
 
 onMounted(async () => {
-  addThemeStyle(initialState.theme)
+  addThemeStyle()
   ipc.subscribe('mt::preview-show', (_event, shown) => {
     preview.value = shown
   })

@@ -34,7 +34,7 @@ import { dispatchIpcLocally } from '@/util/ipcSubscriptions'
 import { computed, watch, nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
 import { useMainStore } from '@/store'
 import { storeToRefs } from 'pinia'
-import { addStyles, addThemeStyle, addCustomStyle } from '@/util/theme'
+import { addStyles, addCustomStyle } from '@/util/theme'
 import Recent from '@/components/recent'
 import EditorWithTabs from '@/components/editorWithTabs'
 import TitleBar from '@/components/titleBar'
@@ -71,7 +71,7 @@ const timer = ref(null)
 // States from Pini
 const { windowActive, platform, init } = storeToRefs(mainStore)
 const { showTabBar } = storeToRefs(layoutStore)
-const { theme, customCss, zoom } = storeToRefs(preferencesStore)
+const { customCss, zoom } = storeToRefs(preferencesStore)
 const { projectTree } = storeToRefs(projectStore)
 const { currentFile } = storeToRefs(editorStore)
 
@@ -86,12 +86,6 @@ const hasCurrentFile = computed(() => {
 })
 
 // Watchers
-watch(theme, (value, oldValue) => {
-  if (value !== oldValue) {
-    addThemeStyle(value)
-  }
-})
-
 watch(customCss, (value, oldValue) => {
   if (value !== oldValue) {
     addCustomStyle({
