@@ -82,6 +82,7 @@ before(async () => {
         '---\nblog_html: ../site/thought-cloud/paired-post/index.html\n---\n# Paired post\n\nFirst paragraph.\n\nSecond paragraph.\n',
       [PAGE]: sitePage(marked('<p>First paragraph.</p>\n<p>Second paragraph.</p>\n')),
       'blog/fresh.md': '# Fresh post\n\nBrand new text.\n',
+      'blog/plain/index.md': '# Plain note\n\nNever published.\n',
       'site/thought-cloud/older-post/index.html':
         '<html>\n<head>\n    <link rel="stylesheet" href="../post.css?v=9.9">\n    <script defer src="../only-on-the-site.js?v=4"></script>\n</head>\n<body></body>\n</html>'
     }
@@ -199,13 +200,13 @@ test('Create new .md makes an empty note, which a new page then pairs with', asy
   await win.waitForTimeout(400)
   assert.equal(t.readFile('blog/fresh.md'), freshBefore)
 
-  // A new note is empty and starts with no page, even though fresh.md had one.
+  // A new note is empty and is offered a new page beside it, not fresh.md's page.
   const note = path.join(t.workspace, 'blog/new-post.md')
   await saveDialogAnswers(note)
   await win.locator('[data-testid="blog-create-note"]').click()
   await until(async () => (await notePath()) === note, 'new note chosen')
   assert.equal(t.readFile('blog/new-post.md'), '')
-  assert.equal(await pageField(), '')
+  assert.equal(await pageField(), path.join(t.workspace, 'blog/new-post.html'))
 
   const page = path.join(t.workspace, 'site/thought-cloud/new-post/index.html')
   fs.mkdirSync(path.dirname(page), { recursive: true })
@@ -230,6 +231,27 @@ test('Create new .md makes an empty note, which a new page then pairs with', asy
   const html = fs.readFileSync(page, 'utf8')
   assert.match(bodyOf(html), /Its first words\./)
   assert.ok(html.includes('<h1 class="article-title">New post</h1>'), html.match(/<h1[^>]*>.*<\/h1>/)?.[0])
+})
+
+test('a note that names no page is offered one beside it, which Open builds', async () => {
+  const note = path.join(t.workspace, 'blog/plain/index.md')
+  const page = path.join(t.workspace, 'blog/plain/index.html')
+  await openNote('blog/plain/index.md')
+  await t.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0].webContents.send('mt::show-blog-post-dialog'))
+  await win.locator('[data-testid="blog-page-new"]').waitFor({ state: 'visible' })
+  assert.equal(await win.locator('.blog-post-dialogs .path').nth(1).getAttribute('title'), page)
+  assert.ok(!fs.existsSync(page), 'nothing written before Open')
+
+  await win.locator('[data-testid="blog-open-confirm"]').click()
+  await until(
+    () => t.store('editor', (s, p) => s.currentFile && s.currentFile.pathname === p && s.currentFile.blogPost, note),
+    'note paired'
+  )
+  assert.equal(t.readFile('blog/plain/index.md'), '---\nblog_html: index.html\n---\n\n# Plain note\n\nNever published.\n')
+  const html = fs.readFileSync(page, 'utf8')
+  assert.match(bodyOf(html), /Never published\./)
+  assert.ok(html.includes('<h1 class="article-title">Plain note</h1>'))
 })
 
 test('an iframe keeps its data-max-height in the page', async () => {

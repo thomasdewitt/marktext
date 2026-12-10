@@ -45,6 +45,11 @@
             class="path"
             :title="htmlPath"
           >{{ htmlPath || t('blogPost.dialog.noneChosen') }}</span>
+          <span
+            v-if="pageIsNew"
+            class="new-page"
+            data-testid="blog-page-new"
+          >{{ t('blogPost.dialog.newPage') }}</span>
           <button
             class="button small"
             data-testid="blog-choose-page"
@@ -242,6 +247,9 @@ const ipc = createIpcRegistry()
 const showOpen = ref(false)
 const mdPath = ref('')
 const htmlPath = ref('')
+// The page shown is the one proposed for a note that names none, and nothing
+// is there yet: Open builds it.
+const pageIsNew = ref(false)
 const openError = ref('')
 const busy = ref(false)
 
@@ -261,6 +269,7 @@ const fail = (err) => {
 const setNote = async (pathname) => {
   mdPath.value = pathname
   htmlPath.value = ''
+  pageIsNew.value = false
   openError.value = ''
   const tab = tabOf(pathname)
   if (tab && tab.blogPost) {
@@ -269,7 +278,14 @@ const setNote = async (pathname) => {
   }
   try {
     // An open tab's text may be ahead of the file; the file is what pairs.
-    htmlPath.value = (await readNote(pathname)).htmlPath || ''
+    // A note that names no page is offered the one beside it.
+    const note = await readNote(pathname)
+    if (note.htmlPath) {
+      htmlPath.value = note.htmlPath
+    } else {
+      htmlPath.value = note.proposed.htmlPath
+      pageIsNew.value = !note.proposed.exists
+    }
   } catch (err) {
     fail(err)
   }
@@ -282,6 +298,7 @@ const showOpenDialog = async (presetNote) => {
   const note = presetNote || (current && current.pathname) || ''
   mdPath.value = ''
   htmlPath.value = ''
+  pageIsNew.value = false
   showOpen.value = true
   if (note) await setNote(note)
 }
@@ -297,6 +314,7 @@ const choosePage = async () => {
   const picked = await choosePath('html', folderOf(htmlPath.value) || folderOf(mdPath.value))
   if (picked) {
     htmlPath.value = picked
+    pageIsNew.value = false
     openError.value = ''
   }
 }
@@ -327,6 +345,7 @@ const createNewPage = async () => {
   try {
     await createPage(mdPath.value, picked, usePreferencesStore())
     htmlPath.value = picked
+    pageIsNew.value = false
   } catch (err) {
     fail(err)
   } finally {
@@ -342,6 +361,10 @@ const confirmOpen = async () => {
   }
   busy.value = true
   try {
+    if (pageIsNew.value) {
+      await createPage(mdPath.value, htmlPath.value, usePreferencesStore(), { onlyIfMissing: true })
+      pageIsNew.value = false
+    }
     await pairNote(mdPath.value, htmlPath.value)
     // Opens the note, or selects its tab. A tab that was already open reloads
     // from disk (the watcher sees the new key), and either way the store pairs
@@ -442,6 +465,12 @@ onBeforeUnmount(() => {
   direction: rtl; /* keep the file name visible when the path is long */
   text-align: left;
   color: var(--editorColor80);
+}
+.new-page {
+  flex: none;
+  font-size: 12px;
+  color: var(--editorColor50);
+  white-space: nowrap;
 }
 .status {
   margin: 8px 0 12px;

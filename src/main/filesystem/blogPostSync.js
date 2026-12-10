@@ -83,7 +83,12 @@ export const syncPage = async ({ htmlPath, body, title, oldTitle, mode }) => {
  * asset lines of the newest sibling post and its body already marked, so the
  * first save finds it in sync.
  */
-export const createPage = async ({ htmlPath, page }) => {
+export const createPage = async ({ htmlPath, page, onlyIfMissing = false }) => {
+  // A page proposed for a note (see readNote) is built only while nothing is
+  // there; one picked in the save dialog may replace what is.
+  if (onlyIfMissing && (await readIfExists(htmlPath)) !== null) {
+    throw new Error(`${htmlPath} appeared since it was proposed; choose it to pair with it.`)
+  }
   const withAssets = applyPostAssets(page, await findSiblingPostAssets(htmlPath))
   await atomicWriteFile(htmlPath, markBody(withAssets), '.html')
 }
@@ -101,12 +106,25 @@ export const createNote = async (mdPath) => {
 }
 
 /**
- * The note at `mdPath` with its text and, if it names one, its page.
- * @returns {Promise<{ markdown: string, htmlPath: string|null }>}
+ * The page proposed for a note that names none: beside it, with its name
+ * (a post's `index.md` gets `index.html`).
+ */
+export const proposedPagePath = (mdPath) =>
+  path.join(path.dirname(mdPath), `${path.basename(mdPath, path.extname(mdPath))}.html`)
+
+/**
+ * The note at `mdPath` with its text and, if it names one, its page. A note
+ * that names no page comes with the proposed one, and whether a file is
+ * already there.
+ * @returns {Promise<{ markdown: string, htmlPath: string|null,
+ *   proposed: { htmlPath: string, exists: boolean }|null }>}
  */
 export const readNote = async (mdPath) => {
   const { markdown } = await loadMarkdownFile(mdPath, 'lf')
-  return { markdown, htmlPath: resolveBlogHtml(mdPath, markdown) }
+  const htmlPath = resolveBlogHtml(mdPath, markdown)
+  if (htmlPath) return { markdown, htmlPath, proposed: null }
+  const proposed = proposedPagePath(mdPath)
+  return { markdown, htmlPath, proposed: { htmlPath: proposed, exists: (await readIfExists(proposed)) !== null } }
 }
 
 /**

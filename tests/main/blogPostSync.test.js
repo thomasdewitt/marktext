@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   createPage,
   pairNote,
+  proposedPagePath,
   readNote,
   relativeBlogHtml,
   resolveBlogHtml,
@@ -120,6 +121,43 @@ describe('createPage', () => {
   })
 })
 
+describe('a note that names no page', () => {
+  let dir
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-blog-'))
+  })
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }))
+
+  it('is offered the page beside it, with its name', async () => {
+    const mdPath = path.join(dir, 'index.md')
+    fs.writeFileSync(mdPath, '# T\n\nBody\n')
+    expect(await readNote(mdPath)).toEqual({
+      markdown: '# T\n\nBody\n',
+      htmlPath: null,
+      proposed: { htmlPath: path.join(dir, 'index.html'), exists: false }
+    })
+    expect(proposedPagePath(path.join(dir, 'Some notes.markdown'))).toBe(path.join(dir, 'Some notes.html'))
+  })
+
+  it('says when a file is already where its page would be', async () => {
+    const mdPath = path.join(dir, 'post.md')
+    fs.writeFileSync(mdPath, 'Body\n')
+    fs.writeFileSync(path.join(dir, 'post.html'), page('<p>old</p>'))
+    expect((await readNote(mdPath)).proposed).toEqual({ htmlPath: path.join(dir, 'post.html'), exists: true })
+  })
+
+  it('gets its proposed page built, but never over a file that appeared meanwhile', async () => {
+    const htmlPath = path.join(dir, 'index.html')
+    const built = buildBlogPostHtml({ title: 'T', date: '2026-01-01', slug: 't', body: '<p>b</p>' })
+    await createPage({ htmlPath, page: built, onlyIfMissing: true })
+    expect(fs.readFileSync(htmlPath, 'utf8')).toContain(`${beginMarker('<p>b</p>')}<p>b</p>${BODY_END}`)
+
+    fs.writeFileSync(htmlPath, 'a page written by hand')
+    await expect(createPage({ htmlPath, page: built, onlyIfMissing: true })).rejects.toThrow(/appeared/)
+    expect(fs.readFileSync(htmlPath, 'utf8')).toBe('a page written by hand')
+  })
+})
+
 describe('pairing a note', () => {
   let dir
   beforeEach(() => {
@@ -140,7 +178,8 @@ describe('pairing a note', () => {
     )
     expect(await readNote(mdPath)).toEqual({
       markdown: '---\ntitle: T\nblog_html: "../site/my post/index.html"\n---\nBody\n',
-      htmlPath
+      htmlPath,
+      proposed: null
     })
     expect(await pairNote({ mdPath, htmlPath })).toBe(false)
   })

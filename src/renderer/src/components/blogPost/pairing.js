@@ -152,9 +152,13 @@ export const readNote = (mdPath) => invoke('mt::blog-post-read-note', mdPath)
 
 export const pairNote = (mdPath, htmlPath) => invoke('mt::blog-post-pair', { mdPath, htmlPath })
 
-/** Build a new page from the note the way "Export as Blog Post" does, and write it. */
-export const createPage = async (mdPath, htmlPath, preferences) => {
+/**
+ * Build a new page from the note the way "Export as Blog Post" does, and write
+ * it. With `onlyIfMissing`, a file already at `htmlPath` is left alone and
+ * this fails.
+ */
+export const createPage = async (mdPath, htmlPath, preferences, { onlyIfMissing = false } = {}) => {
   const { markdown } = await readNote(mdPath)
   const page = await exporter(markdown, preferences).generateBlogPost()
-  await invoke('mt::blog-post-create', { htmlPath, page })
+  await invoke('mt::blog-post-create', { htmlPath, page, onlyIfMissing })
 }

@@ -323,6 +323,7 @@
       "note": "Note (.md)",
       "page": "Blog page (.html)",
       "noneChosen": "None chosen",
+      "newPage": "new, built on Open",
       "choose": "Choose...",
       "createNote": "Create new .md...",
       "createPage": "Create new .html...",
