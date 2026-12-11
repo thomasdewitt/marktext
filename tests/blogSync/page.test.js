@@ -36,6 +36,14 @@ describe('readPage', () => {
     expect(shown(page.text)).toBe('note¤ and ¤ end')
   })
 
+  it('leaves out a footnote\'s links back to its citations', () => {
+    const page = readPage(elementsOf(
+      '<section class="footnotes"><ol><li id="fn1"><p>The note.</p>' +
+      '<a href="#fnref1" class="footnote-back">↩︎<sup>1</sup></a> <a href="#fnref2" class="footnote-back">↩︎<sup>2</sup></a></li></ol></section>'
+    ))
+    expect(shown(page.text)).toBe('The note.')
+  })
+
   it('separates blocks, and leaves out scripts and frames', () => {
     const page = readPage(elementsOf('<h2>Title</h2><p>one<br>two</p><script>x()</script><iframe src="p.html"></iframe><ul><li>a</li><li>b</li></ul>'))
     expect(page.text.split(/\s+/).filter(Boolean)).toEqual(['Title', 'one', 'two', 'a', 'b'])

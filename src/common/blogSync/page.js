@@ -64,6 +64,9 @@ export const readPage = (elements) => {
       return
     }
     if (node.nodeType !== ELEMENT || IGNORED.test(node.tagName) || hasClass(node, 'katex-mathml')) return
+    // A footnote's links back to its citations (↩︎, numbered when it is cited
+    // more than once) are not in the note.
+    if (hasClass(node, 'footnote-back')) return
     if (isGenerated(node)) {
       add(PLACEHOLDER, node)
       return

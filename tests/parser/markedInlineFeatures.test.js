@@ -17,6 +17,23 @@ describe('marked inline and extension features', () => {
     expect(html).toContain('role="doc-backlink"')
   })
 
+  it('gives each citation of a footnote its own id, and the footnote a link back to each', () => {
+    const html = marked('First[^a] and again[^a], then[^b].\n\n# Heading[^a]\n\n[^a]: Cited three times.\n\n[^b]: Cited once.', { footnote: true })
+
+    const refIds = [...html.matchAll(/class="footnote-ref" id="(fnref\d+)"/g)].map((m) => m[1])
+    expect(refIds).toHaveLength(4)
+    expect(new Set(refIds).size).toBe(4)
+    const [a1, a2, b, a3] = refIds
+
+    const itemA = html.match(/<li id="fn\d+" role="doc-endnote"><p>Cited three times\.[\s\S]*?<\/li>/)[0]
+    const backA = [...itemA.matchAll(/<a href="#(fnref\d+)" class="footnote-back" role="doc-backlink">↩︎<sup>(\d)<\/sup><\/a>/g)]
+    expect(backA.map((m) => m[1])).toEqual([a1, a2, a3])
+    expect(backA.map((m) => m[2])).toEqual(['1', '2', '3'])
+
+    const itemB = html.match(/<li id="fn\d+" role="doc-endnote"><p>Cited once\.[\s\S]*?<\/li>/)[0]
+    expect(itemB).toContain(`<a href="#${b}" class="footnote-back" role="doc-backlink">↩︎</a></li>`)
+  })
+
   it('ends a footnote definition at the next definition line, with no blank line between', () => {
     const md = 'A[^1] B[^named] C[^3].\n\n[^1]:\n    First note.\n\n    Its second paragraph.\n[^named]: Second note.\n\n[^3]: Third note.'
     const html = marked(md, { footnote: true })

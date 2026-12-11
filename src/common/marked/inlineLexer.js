@@ -1,4 +1,5 @@
 import Renderer from './renderer'
+import TextRenderer from './textRenderer'
 import { normal, breaks, gfm, pedantic } from './inlineRules'
 import defaultOptions from './options'
 import { escape, findClosingBracket, getUniqueId, rtrim } from './utils'
@@ -87,11 +88,21 @@ InlineLexer.prototype.output = function (src) {
         const identifier = cap[1]
 
         const footnoteInfo = this.footnotes[identifier] || {}
+        // Each citation of a footnote gets an id of its own, and the footnote
+        // a link back to each (footnoteInfo.references, in order). The plain
+        // text pass over a heading renders the same citations again, so it
+        // records none and uses the first.
+        let referenceId = footnoteInfo.footnoteIdentifierId
+        if (!(this.renderer instanceof TextRenderer)) {
+          referenceId = getUniqueId()
+          if (!footnoteInfo.references) footnoteInfo.references = []
+          footnoteInfo.references.push(referenceId)
+        }
         if (footnoteInfo.footnoteIdentifierId === undefined) {
-          footnoteInfo.footnoteIdentifierId = getUniqueId()
+          footnoteInfo.footnoteIdentifierId = referenceId ?? getUniqueId()
         }
 
-        out += this.renderer.footnoteIdentifier(identifier, footnoteInfo)
+        out += this.renderer.footnoteIdentifier(identifier, footnoteInfo, referenceId ?? footnoteInfo.footnoteIdentifierId)
       }
     }
 
