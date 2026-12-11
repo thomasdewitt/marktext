@@ -18,7 +18,7 @@
           <span
             class="path"
             :title="mdPath"
-          >{{ mdPath || t('blogPost.dialog.noneChosen') }}</span>
+          ><bdi>{{ mdPath || t('blogPost.dialog.noneChosen') }}</bdi></span>
           <button
             class="button small"
             data-testid="blog-choose-note"
@@ -44,7 +44,7 @@
           <span
             class="path"
             :title="htmlPath"
-          >{{ htmlPath || t('blogPost.dialog.noneChosen') }}</span>
+          ><bdi>{{ htmlPath || t('blogPost.dialog.noneChosen') }}</bdi></span>
           <span
             v-if="pageIsNew"
             class="new-page"
@@ -462,7 +462,10 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  direction: rtl; /* keep the file name visible when the path is long */
+  /* Cut a long path at its start, keeping the file name visible. The <bdi>
+     inside keeps the path itself left to right; without it the leading /
+     of an absolute path is shown at the end. */
+  direction: rtl;
   text-align: left;
   color: var(--editorColor80);
 }

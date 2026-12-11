@@ -243,6 +243,20 @@ test('a note that names no page is offered one beside it, which Open builds', as
   assert.equal(await win.locator('.blog-post-dialogs .path').nth(1).getAttribute('title'), page)
   assert.ok(!fs.existsSync(page), 'nothing written before Open')
 
+  // The box cuts a long path at its start, but the path still reads left to
+  // right: the leading / is drawn before the file name, not after it.
+  const slashFirst = await win.locator('.blog-post-dialogs .path').nth(1).evaluate((box) => {
+    const text = box.querySelector('bdi')?.firstChild || box.firstChild
+    const range = document.createRange()
+    range.setStart(text, 0)
+    range.setEnd(text, 1)
+    const slash = range.getBoundingClientRect().left
+    range.setStart(text, text.length - 1)
+    range.setEnd(text, text.length)
+    return slash < range.getBoundingClientRect().left
+  })
+  assert.ok(slashFirst, 'the path reads left to right')
+
   await win.locator('[data-testid="blog-open-confirm"]').click()
   await until(
     () => t.store('editor', (s, p) => s.currentFile && s.currentFile.pathname === p && s.currentFile.blogPost, note),
