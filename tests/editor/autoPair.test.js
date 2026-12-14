@@ -52,6 +52,15 @@ describe('typing markers and brackets', () => {
     expect(type('5$')).toBe('5$|')
   })
 
+  it('does not pair a `$` typed right after another `$`', () => {
+    // A $ right after a $ opens no formula, so the closing `$$` of `$$y_1$$`
+    // once left a third `$` behind it.
+    expect(type('$$y_1$$')).toBe('$$y_1$$|')
+    expect(type('$x^2$ and $$y_1$$ z')).toBe('$x^2$ and $$y_1$$ z|')
+    // An escaped `\$` opens nothing, so a `$` after it still pairs.
+    expect(type('$', { before: '\\$' })).toBe('\\$$|$')
+  })
+
   it('does not pair in front of existing text', () => {
     expect(type('$', { after: 'E=mc^2' })).toBe('$|E=mc^2')
     expect(type('_', { after: 'word' })).toBe('_|word')

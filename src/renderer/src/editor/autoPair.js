@@ -22,6 +22,14 @@ const isClosingUnderscoreRun = (text, end) => {
   return before >= 0 && !/[\s([{]/.test(text[before])
 }
 
+// Whether `text[pos]` follows a `$` that is not escaped by an odd run of `\`.
+const followsUnescapedDollar = (text, pos) => {
+  if (text[pos - 1] !== '$') return false
+  let slashes = 0
+  while (text[pos - 2 - slashes] === '\\') slashes++
+  return slashes % 2 === 0
+}
+
 /**
  * The closing character to put after the caret for the character just typed
  * (`text[offset - 1]`), or '' when it should not be paired.
@@ -61,8 +69,9 @@ export const closingCharToInsert = (text, offset, { brackets, markers, isLiteral
     return ''
   }
   if (inputChar === '$') {
-    // No pair right after a word or number (`5$`).
-    return isBeforeText || /[a-z0-9]/i.test(preInputChar) ? '' : '$'
+    // No pair right after a word or number (`5$`), nor right after another `$`,
+    // which opens nothing there (the parser's rule): it closes `$$y$$` or makes `$$$$`.
+    return isBeforeText || /[a-z0-9]/i.test(preInputChar) || followsUnescapedDollar(text, offset - 1) ? '' : '$'
   }
   if (inputChar === '_') {
     // No pair inside or after a word (`snake_case`), where the `_` closes or is literal.
