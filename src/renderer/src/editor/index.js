@@ -12,6 +12,7 @@ import { Decoration, EditorView, drawSelection, keymap } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, selectAll, undo } from '@codemirror/commands'
 import { find, findExtension, findState, findStep, markMatches, replace } from './find'
 import { lineKeys } from './lineKeys'
+import { pointerWhileTyping } from './pointerWhileTyping'
 import { theme } from './theme'
 import { toOffset, toPosition } from './positions'
 
@@ -131,6 +132,7 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
         drawSelection(),
         EditorView.lineWrapping,
         lineKeys,
+        pointerWhileTyping,
         settledScroll,
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         theme,

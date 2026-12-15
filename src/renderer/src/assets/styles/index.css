@@ -384,3 +384,9 @@ button.button-primary:not(.custom):focus,
 .el-tabs__active-bar {
   background-color: var(--themeColor);
 }
+
+/* The pointer while typing (editor/pointerWhileTyping.js). */
+html.mt-pointer-hidden,
+html.mt-pointer-hidden * {
+  cursor: none !important;
+}
