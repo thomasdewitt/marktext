@@ -40,23 +40,8 @@ describe('store/help document state helpers', () => {
     expect(help.nextDatedName(new Set(['12-7-26 blog', '12-6-26']), '12-7-26')).toBe('12-7-26')
   })
 
-  it('extracts save options from file state', () => {
-    const options = help.getOptionsFromState({
-      encoding: { encoding: 'utf8', isBom: false },
-      lineEnding: 'lf',
-      adjustLineEndingOnSave: false,
-      ignored: true
-    })
-
-    expect(options).toEqual({
-      encoding: { encoding: 'utf8', isBom: false },
-      lineEnding: 'lf',
-      adjustLineEndingOnSave: false
-    })
-  })
-
-  it('builds single file and document states with toc defaults', () => {
-    const fileState = help.getFileStateFromData({
+  it('builds document states with toc defaults', () => {
+    const fileState = help.createDocumentState({
       markdown: '# A',
       filename: 'a.md',
       pathname: '/tmp/a.md',
@@ -79,18 +64,18 @@ describe('store/help document state helpers', () => {
     expect(doc.tocList).toEqual([{ content: 'B', lvl: 1 }])
   })
 
-  it('keeps explicit id when provided to getSingleFileState', () => {
-    const state = help.getSingleFileState({
-      id: 'fixed-id',
-      markdown: '',
-      filename: 'x.md',
-      pathname: '/tmp/x.md',
-      options: {
+  it('keeps an explicit id', () => {
+    const state = help.createDocumentState(
+      {
+        markdown: '',
+        filename: 'x.md',
+        pathname: '/tmp/x.md',
         encoding: { encoding: 'utf8', isBom: false },
         lineEnding: 'lf',
         adjustLineEndingOnSave: false
-      }
-    })
+      },
+      'fixed-id'
+    )
 
     expect(state.id).toBe('fixed-id')
   })

@@ -327,7 +327,8 @@ describe('editor store', () => {
 
     expect(tab.pathname).toBe('/project/notes/b.md')
     expect(tab.filename).toBe('b.md')
-    expect(tab.isSaved).toBe(true)
+    // Its unsaved text is still unsaved: only the name changed.
+    expect(tab.isSaved).toBe(false)
     expect(store.currentFile.pathname).toBe('/project/notes/b.md')
   })
 

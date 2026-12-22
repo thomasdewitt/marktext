@@ -5,8 +5,8 @@ Thomas's one writing tool: Markdown (research journal, math-heavy blog posts) an
 ## Layout
 
 - `src/renderer/src/editor/`: the editor, one CodeMirror 6 view for every kind of file. The buffer is the file, byte for byte: nothing is parsed into a tree and written back, so a save writes what was typed. The formatted look is decorations over the source, made by a language layer in `languages/` (`markdown/`, `latex/`; `languages/index.js` lists what a layer provides). `theme.js` holds the classes both layers use.
-- `src/renderer/src/`: the app around the editor (Vue 3, Pinia stores in `store/`). `components/editorWithTabs/textEditor.vue` mounts the editor and connects it to tabs, menus, search and the preview. The sidebar is `components/sideBar/`: `navigator.vue` draws one tree of folders, files and headings from the pure model in `navigatorModel.js`. `components/preview/` is the output view of a document (the PDF of a `.tex`, the page of a blog post): hidden, docked, or in its own window.
-- `src/main/`: Electron main process (windows, menus, file watcher, saving). `latex/` builds a `.tex` with latexmk into a cache folder (`~/.cache/marktext/latex`, macOS `~/Library/Caches/marktext/latex`) and answers SyncTeX questions; `preview/` is the preview window.
+- `src/renderer/src/`: the app around the editor (Vue 3, Pinia stores in `store/`). `store/editor.js` holds the open tabs; what happens to a tab's document is in `store/documents/`, by subject (saving, changes on disk, the blog page, the PDF). `components/editorWithTabs/textEditor.vue` mounts the editor and connects it to tabs, menus, search and the preview. The sidebar is `components/sideBar/`: `navigator.vue` draws one tree of folders, files and headings from the pure model in `navigatorModel.js`. `components/preview/` is the output view of a document (the PDF of a `.tex`, the page of a blog post): hidden, docked, or in its own window.
+- `src/main/`: Electron main process (windows, menus, file watcher, saving). `filesystem/saveDocuments.js` writes, renames and moves documents and asks about unsaved ones. `latex/` builds a `.tex` with latexmk into a cache folder (`~/.cache/marktext/latex`, macOS `~/Library/Caches/marktext/latex`) and answers SyncTeX questions; `preview/` is the preview window.
 - `src/common/`: code with no Electron in it, used by main, renderer and tests: `latex/syncMatch.js` and `blogSync/` (which character of the source a click in the output means, and the reverse), `marked/` (the Markdown-to-HTML parser the export uses).
 - `src/renderer/src/export/`: HTML and PDF export, and the blog page written beside a paired note.
 - `static/locales/*.json`: translations, shared by main and renderer. The `.min.json` files are generated (`npm run minify-locales`) and not tracked.
@@ -38,6 +38,12 @@ Things that have cost time in specs:
 - Playwright's `keyboard.press('Control+z')` and other accelerators do not reach the app's menu shortcuts. Send them with `webContents.sendInputEvent`, or send what the menu item sends (`webContents.send('mt::editor-edit-action', 'undo')`); see `tests/e2e/specs/inline.helpers.mjs` and `shell.spec.mjs`.
 - After a click that opens or switches a file, the editor takes the keyboard focus a moment later. Wait for it before typing into anything else.
 - The file watcher reports changes about a second late (it waits for writes to settle).
+
+## Rules the code relies on
+
+- **When a tab is saved.** Everything that changes what a save would write goes through `markUnsaved` (`store/documents/saving.js`), which raises the tab's `revision`. A save carries the revision it was made from, and only its answer, `mt::tab-saved`, sets `isSaved`, when the revision is still the tab's. Apart from a document just read from disk, nothing else sets it true: the mark decides whether closing asks, so a wrong one loses text silently.
+- **Closing.** Every tab goes through `CLOSE_TABS`, which drops all that is kept for one (timers, the page's unsaved text, the watch on its file). Anything new kept by tab id is dropped there too.
+- **Writing.** The main process's writes of one file, and its renames of it (title bar, Move To), happen in the order asked for (`filesystem/inTurn.js`). A rename in the sidebar is made by the renderer, which then tells the main process (`mt::window-tab-moved`). `writeMarkdownFile` writes exactly the path it is given; whoever picks a new file's name gives it its extension.
 
 ## Building and installing
 

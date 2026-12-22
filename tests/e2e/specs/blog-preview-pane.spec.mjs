@@ -5,7 +5,7 @@
 // a file next to it reloads the page too. (Sync on a page the exporter
 // rendered, math and footnotes included: blog-sync.spec.mjs.)
 //
-// The pairing itself is teammate work (store/editor.js); here a tab gets its
+// The pairing itself is teammate work (store/documents/blogPost.js); here a tab gets its
 // `blogPost` through the store, as that code will set it.
 
 import { test, after, before } from 'node:test'

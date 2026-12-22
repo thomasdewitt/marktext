@@ -47,20 +47,17 @@ export const normalizeMarkdownPath = (pathname) => {
 }
 
 /**
- * Write the content into a file.
+ * Write the content into a file, at exactly the path given: whoever picks a
+ * new file's name gives it its extension (see saveDocuments.js).
  *
  * @param {string} pathname The path to the file.
  * @param {string} content The buffer to save.
  * @param {IMarkdownDocumentOptions} options The markdown document options
  */
-export const writeMarkdownFile = (pathname, content, options) => {
-  const extension = path.extname(pathname) || '.md'
-
+export const writeMarkdownFile = (pathname, content, options) =>
   // Atomic write-to-temp + rename; survives a crash or power loss without
-  // truncating the prior on-disk content (fixes the long-standing TODO
-  // about safeSaveDocuments).
-  return atomicWriteFile(pathname, encodeDocument(content, options), extension)
-}
+  // truncating the prior on-disk content.
+  atomicWriteFile(pathname, encodeDocument(content, options))
 
 /**
  * The bytes a save writes for a buffer: its line endings and encoding as the

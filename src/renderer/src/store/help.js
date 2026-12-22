@@ -8,18 +8,21 @@ import { i18n } from '../i18n'
  * @type {IDocumentState} Internel markdown document
  */
 export const defaultFileState = {
-  // Indicates whether there are unsaved changes.
+  // Whether the document is on disk as it is here.
   isSaved: true,
+  // Goes up with every change to what a save would write, so that the news of
+  // a finished save can tell whether it wrote the latest (documents/saving.js).
+  revision: 0,
   // Full path to the file or empty. If the value is empty the file doesn't exist on disk.
   pathname: '',
   // The blog page this note is paired with: null, or { htmlPath, held, revision }
-  // (see the BLOG_POST_* actions in editor.js).
+  // (see documents/blogPost.js).
   blogPost: null,
   // For a LaTeX file, how its last build went:
   //   { building, pdf, revision, ok, errors, warnings, failure }
   // `pdf` is the PDF to show (in the build folder), `revision` counts the
   // builds that changed it, `failure` is set when no build could run.
-  // null until the first build starts (see the LATEX_* actions in editor.js).
+  // null until the first build starts (see documents/latex.js).
   latex: null,
   filename: 'Untitled-1',
   markdown: '',
@@ -47,37 +50,6 @@ export const defaultFileState = {
   // The headings the editor reported for this document, or null until the
   // editor has shown it once.
   tocList: null
-}
-
-export const getOptionsFromState = (file) => {
-  const { encoding, lineEnding, adjustLineEndingOnSave } = file
-  return { encoding, lineEnding, adjustLineEndingOnSave }
-}
-
-export const getFileStateFromData = (data) => {
-  const fileState = JSON.parse(JSON.stringify(defaultFileState))
-  const {
-    markdown,
-    filename,
-    pathname,
-    encoding,
-    lineEnding,
-    adjustLineEndingOnSave
-  } = data
-  const id = getUniqueId()
-
-  assertLineEnding(adjustLineEndingOnSave, lineEnding)
-
-  return Object.assign(fileState, {
-    id,
-    markdown,
-    filename,
-    pathname,
-    encoding,
-    lineEnding,
-    adjustLineEndingOnSave,
-    tocList: Array.isArray(data.tocList) ? data.tocList : null
-  })
 }
 
 // Today's note name, M-D-YY, or "M-D-YY 2", "M-D-YY 3", ... when that is taken. `taken`
@@ -114,31 +86,6 @@ export const getBlankFileState = (
     id,
     filename: buildDateFilename(tabs),
     markdown
-  })
-}
-
-export const getSingleFileState = ({
-  id = getUniqueId(),
-  markdown,
-  filename,
-  pathname,
-  options
-}) => {
-  // TODO(refactor:renderer/editor): Replace this function with `createDocumentState`.
-
-  const fileState = deepClone(defaultFileState)
-  const { encoding, lineEnding, adjustLineEndingOnSave } = options
-
-  assertLineEnding(adjustLineEndingOnSave, lineEnding)
-
-  return Object.assign(fileState, {
-    id,
-    markdown,
-    filename,
-    pathname,
-    encoding,
-    lineEnding,
-    adjustLineEndingOnSave
   })
 }
 

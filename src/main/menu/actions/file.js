@@ -1,10 +1,9 @@
 import { linkTarget } from '../../filesystem/linkTarget'
-import { rename as fsRename } from 'fs-extra'
 import { readFile } from 'fs/promises'
 import path from 'path'
 import { BrowserWindow, app, dialog, shell, ipcMain } from 'electron'
 import log from 'electron-log'
-import { isDirectory, isFile, exists } from 'common/filesystem'
+import { isDirectory, isFile } from 'common/filesystem'
 import { DOCUMENT_EXTENSIONS, LATEX_EXTENSIONS, MARKDOWN_EXTENSIONS, isDocumentFile } from 'common/filesystem/paths'
 import { findTemplate, templatePath } from 'common/templates'
 import { checkUpdates, userSetting } from './marktext'
@@ -12,38 +11,12 @@ import { showTabBar } from './view'
 import { COMMANDS } from '../../commands'
 import { EXTENSION_HASN } from '../../config'
 import { normalizeAndResolvePath, writeFile } from '../../filesystem'
-import { writeMarkdownFile } from '../../filesystem/markdown'
-import { getPath, getRecommendTitleFromMarkdownString } from '../../utils'
+import '../../filesystem/saveDocuments'
+import { getPath } from '../../utils'
+import { safeSend } from '../../utils/safeSend'
 import { t } from '../../i18n'
 import { applyPostAssets, findSiblingPostAssets } from '../../filesystem/blogPostAssets'
-import { readBlogHtml } from 'common/blogPostFrontMatter'
 import { createNote, createPage, pairNote, readNote, syncPage } from '../../filesystem/blogPostSync'
-
-// TODO(refactor): "save" and "save as" should be moved to the editor window (editor.js) and
-// the renderer should communicate only with the editor window for file relevant stuff.
-// E.g. "mt::save-tabs" --> "mt::window-save-tabs$wid:<windowId>"
-
-// IPC sends from save handlers can land after the user has already closed
-// the window; guard webContents.send to avoid throwing on a destroyed
-// BrowserWindow.
-const safeSend = (win, ...args) => {
-  if (win && !win.isDestroyed() && win.webContents && !win.webContents.isDestroyed()) {
-    win.webContents.send(...args)
-  }
-}
-
-// The recommend title comes from the first markdown heading (see
-// getRecommendTitleFromMarkdownString) and is completely unsanitized: it may
-// contain path separators like "/" or "\" which would make path.join() escape
-// the project folder into arbitrary (auto-created) subdirectories. Reduce it to
-// a single, safe filename component.
-const sanitizeRecommendFilename = (name) => {
-  const cleaned = String(name || '')
-    .replace(/[/\\]+/g, '-') // no path separators
-    .replace(/^\.+/, '') // no leading dots (hidden/relative paths)
-    .trim()
-  return cleaned || 'Untitled'
-}
 
 const getExportExtensionFilter = (type) => {
   if (type === 'pdf') {
@@ -141,293 +114,12 @@ const handleResponseForPrint = async (e) => {
   })
 }
 
-// A note was just written. If it is paired with a blog page (it has
-// `blog_html` in its front matter), the renderer renders the body from
-// exactly this text and asks for the page to be updated (mt::blog-post-sync
-// below). Working from the written text rather than the editor's state means
-// it also works in source-code mode and for every save route (save, save
-// all, auto-save, save before close).
-const notifyBlogPostNoteSaved = (win, id, pathname, markdown) => {
-  // The text goes along only when it names a page; null tells the renderer
-  // the note is not (or no longer) paired.
-  safeSend(win, 'mt::blog-post-note-saved', {
-    id,
-    pathname,
-    markdown: readBlogHtml(markdown) ? markdown : null
-  })
-}
-
-// Exported for testing; production callers go through the ipcMain handlers
-// registered below.
-export const handleResponseForSave = async (e, id, filename, pathname, markdown, options, defaultPath) => {
-  const win = BrowserWindow.fromWebContents(e.sender)
-  let recommendFilename = getRecommendTitleFromMarkdownString(markdown)
-  if (!recommendFilename) {
-    recommendFilename = filename || 'Untitled'
-  }
-
-  // If the file doesn't exist on disk add it to the recently used documents later
-  // and execute file from filesystem watcher for a short time. The file may exists
-  // on disk nevertheless but is already tracked by MarkText.
-  const alreadyTracked = !!pathname
-
-  let filePath = pathname
-
-  if (!filePath) {
-    const safeName = sanitizeRecommendFilename(recommendFilename)
-
-    // Auto-save to the open project folder without a dialog, but ONLY when doing
-    // so won't silently clobber an existing file. If the target already exists,
-    // fall through to the save dialog so the user can confirm or pick another
-    // name instead of destroying the prior file's content with no prompt.
-    let autoSavePath = null
-    if (defaultPath && await exists(defaultPath)) {
-      const candidate = path.join(defaultPath, `${safeName}.md`)
-      if (!(await exists(candidate))) {
-        autoSavePath = candidate
-      }
-    }
-
-    if (autoSavePath) {
-      filePath = autoSavePath
-    } else {
-      const { filePath: dialogPath, canceled } = await dialog.showSaveDialog(win, {
-        defaultPath: path.join(defaultPath || getPath('documents'), `${safeName}.md`)
-      })
-
-      if (dialogPath && !canceled) {
-        filePath = dialogPath
-      }
-    }
-  }
-
-  // Save dialog canceled by user - no error.
-  if (!filePath) {
-    return Promise.resolve()
-  }
-
-  filePath = path.resolve(filePath)
-  const extension = path.extname(filePath) || '.md'
-  filePath = !filePath.endsWith(extension) ? (filePath += extension) : filePath
-
-  return writeMarkdownFile(filePath, markdown, options)
-    .then(() => {
-      notifyBlogPostNoteSaved(win, id, filePath, markdown)
-      if (!alreadyTracked) {
-        // This tab wasn't tracking a file before
-        ipcMain.emit('window-add-file-path', win.id, filePath)
-        ipcMain.emit('menu-add-recently-used', filePath)
-
-        const filename = path.basename(filePath)
-        safeSend(win, 'mt::set-pathname', { id, pathname: filePath, filename })
-
-        // Tell watcher to ignore change event
-        ipcMain.emit('window-file-saved', win.id, filePath)
-      } else {
-        // File was already being tracked
-        ipcMain.emit('window-file-saved', win.id, filePath)
-        safeSend(win, 'mt::tab-saved', id)
-      }
-      return id
-    })
-    .catch((err) => {
-      log.error('Error while saving:', err)
-      safeSend(win, 'mt::tab-save-failure', id, err.message)
-    })
-}
-
-const showUnsavedFilesMessage = async (win, files) => {
-  const { response } = await dialog.showMessageBox(win, {
-    type: 'warning',
-    buttons: [t('dialog.save'), t('dialog.dontSave'), t('dialog.cancel')],
-    defaultId: 0,
-    message: t('dialog.saveChanges', {
-      count: files.length,
-      type: files.length === 1 ? t('dialog.file') : t('dialog.files'),
-      files: files.map((f) => f.filename).join('\n')
-    }),
-    detail: t('dialog.changesWillBeLost'),
-    cancelId: 2,
-    noLink: true
-  })
-
-  switch (response) {
-    case 0:
-      return { needSave: true }
-    case 1:
-      return { needSave: false }
-    default:
-      return null
-  }
-}
-
 const removePrintServiceFromWindow = (win) => {
   // remove print service content and restore GUI
   win.webContents.send('mt::print-service-clearup')
 }
 
 // --- events -----------------------------------
-
-ipcMain.on('mt::save-and-close-tabs', async (e, unsavedFiles) => {
-  const win = BrowserWindow.fromWebContents(e.sender)
-  const userResult = await showUnsavedFilesMessage(win, unsavedFiles)
-  if (!userResult) {
-    return
-  }
-
-  const { needSave } = userResult
-  if (needSave) {
-    try {
-      const arr = await Promise.all(
-        unsavedFiles.map((file) =>
-          handleResponseForSave(
-            e,
-            file.id,
-            file.filename,
-            file.pathname,
-            file.markdown,
-            file.options,
-            file.defaultPath
-          )
-        )
-      )
-      const tabIds = arr.filter((id) => id != null)
-      safeSend(win, 'mt::force-close-tabs-by-id', tabIds)
-    } catch (err) {
-      log.error('Error while save all:', err)
-    }
-  } else {
-    const tabIds = unsavedFiles.map((f) => f.id)
-    safeSend(win, 'mt::force-close-tabs-by-id', tabIds)
-  }
-})
-
-ipcMain.on(
-  'mt::response-file-save-as',
-  async (e, id, filename, pathname, markdown, options, defaultPath) => {
-    const win = BrowserWindow.fromWebContents(e.sender)
-    let recommendFilename = getRecommendTitleFromMarkdownString(markdown)
-    if (!recommendFilename) {
-      recommendFilename = filename || 'Untitled'
-    }
-
-    // If the file doesn't exist on disk add it to the recently used documents later
-    // and execute file from filesystem watcher for a short time. The file may exists
-    // on disk nevertheless but is already tracked by MarkText.
-    const alreadyTracked = !!pathname
-
-    let { filePath, canceled } = await dialog.showSaveDialog(win, {
-      defaultPath:
-        pathname || path.join(defaultPath || getPath('documents'), `${recommendFilename}.md`)
-    })
-
-    if (filePath && !canceled) {
-      filePath = path.resolve(filePath)
-
-      // `writeMarkdownFile` appends `.md` on disk when the chosen name has no
-      // extension. Mirror that here so the tab pathname, filesystem watcher,
-      // and recently-used entry all point at the file that is actually written
-      // instead of the extension-less name the save dialog returned.
-      if (!path.extname(filePath)) {
-        filePath = `${filePath}.md`
-      }
-
-      writeMarkdownFile(filePath, markdown, options)
-        .then(() => {
-          notifyBlogPostNoteSaved(win, id, filePath, markdown)
-          if (!alreadyTracked) {
-            ipcMain.emit('window-add-file-path', win.id, filePath)
-            ipcMain.emit('menu-add-recently-used', filePath)
-
-            const filename = path.basename(filePath)
-            safeSend(win, 'mt::set-pathname', { id, pathname: filePath, filename })
-
-            // Tell watcher to ignore change event
-            ipcMain.emit('window-file-saved', win.id, filePath)
-          } else if (pathname !== filePath) {
-            // Update window file list and watcher.
-            ipcMain.emit('window-change-file-path', win.id, filePath, pathname)
-
-            const filename = path.basename(filePath)
-            safeSend(win, 'mt::set-pathname', { id, pathname: filePath, filename })
-
-            // Tell watcher to ignore change event for the new path
-            ipcMain.emit('window-file-saved', win.id, filePath)
-          } else {
-            ipcMain.emit('window-file-saved', win.id, filePath)
-            safeSend(win, 'mt::tab-saved', id)
-          }
-        })
-        .catch((err) => {
-          log.error('Error while save as:', err)
-          safeSend(win, 'mt::tab-save-failure', id, err.message)
-        })
-    }
-  }
-)
-
-ipcMain.on('mt::close-window-confirm', async (e, unsavedFiles) => {
-  const win = BrowserWindow.fromWebContents(e.sender)
-  const userResult = await showUnsavedFilesMessage(win, unsavedFiles)
-  if (!userResult) {
-    return
-  }
-
-  const { needSave } = userResult
-  if (!needSave) {
-    ipcMain.emit('window-close-by-id', win.id)
-    return
-  }
-
-  // handleResponseForSave resolves to the tab id on success and to
-  // undefined on either a save error (caught and reported via
-  // mt::tab-save-failure) or a canceled save-as dialog. We must
-  // distinguish "all saved" from "some failed/canceled" — otherwise
-  // we'd close the window and silently lose the unsaved edits.
-  let saveResults = []
-  try {
-    saveResults = await Promise.all(
-      unsavedFiles.map((file) =>
-        handleResponseForSave(
-          e,
-          file.id,
-          file.filename,
-          file.pathname,
-          file.markdown,
-          file.options,
-          file.defaultPath
-        )
-      )
-    )
-  } catch (err) {
-    log.error('Error while saving before quit:', err)
-  }
-
-  const allSaved =
-    saveResults.length === unsavedFiles.length &&
-    saveResults.every((id) => id != null)
-  if (allSaved) {
-    ipcMain.emit('window-close-by-id', win.id)
-    return
-  }
-
-  if (win.isDestroyed()) {
-    return
-  }
-  const { response } = await dialog.showMessageBox(win, {
-    type: 'error',
-    buttons: [t('dialog.close'), t('dialog.keepOpen')],
-    defaultId: 1,
-    cancelId: 1,
-    message: t('dialog.saveFailure'),
-    noLink: true
-  })
-  if (win.id && response === 0) {
-    ipcMain.emit('window-close-by-id', win.id)
-  }
-})
-
-ipcMain.on('mt::response-file-save', handleResponseForSave)
 
 ipcMain.on('mt::response-export', handleResponseForExport)
 
@@ -474,69 +166,6 @@ ipcMain.on('mt::window::drop', async (e, fileList) => {
     if (isDocumentFile(file)) {
       openFileOrFolder(win, file)
     }
-  }
-})
-
-ipcMain.on('mt::rename', async (e, { id, pathname, newPathname }) => {
-  if (pathname === newPathname) return
-  const win = BrowserWindow.fromWebContents(e.sender)
-
-  const doRename = () => {
-    fsRename(pathname, newPathname, (err) => {
-      if (err) {
-        log.error(`mt::rename: Cannot rename "${pathname}" to "${newPathname}".\n${err.stack}`)
-        return
-      }
-
-      ipcMain.emit('window-change-file-path', win.id, newPathname, pathname)
-      e.sender.send('mt::set-pathname', {
-        id,
-        pathname: newPathname,
-        filename: path.basename(newPathname)
-      })
-    })
-  }
-
-  if (!(await exists(newPathname))) {
-    doRename()
-  } else {
-    const { response } = await dialog.showMessageBox(win, {
-      type: 'warning',
-      buttons: [t('dialog.replace'), t('dialog.cancel')],
-      defaultId: 1,
-      message: t('dialog.fileExists', { filename: path.basename(newPathname) }),
-      cancelId: 1,
-      noLink: true
-    })
-
-    if (response === 0) {
-      doRename()
-    }
-  }
-})
-
-ipcMain.on('mt::response-file-move-to', async (e, { id, pathname }) => {
-  const win = BrowserWindow.fromWebContents(e.sender)
-  const { filePath, canceled } = await dialog.showSaveDialog(win, {
-    buttonLabel: 'Move to',
-    nameFieldLabel: 'Filename:',
-    defaultPath: pathname
-  })
-
-  if (filePath && !canceled) {
-    fsRename(pathname, filePath, (err) => {
-      if (err) {
-        log.error(`mt::rename: Cannot rename "${pathname}" to "${filePath}".\n${err.stack}`)
-        return
-      }
-
-      ipcMain.emit('window-change-file-path', win.id, filePath, pathname)
-      e.sender.send('mt::set-pathname', {
-        id,
-        pathname: filePath,
-        filename: path.basename(filePath)
-      })
-    })
   }
 })
 

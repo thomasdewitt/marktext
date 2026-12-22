@@ -100,8 +100,26 @@ vi.mock('../../src/main/config', () => ({
   URL_REG: /^https?:/
 }))
 
-describe('handleResponseForSave', () => {
-  let handleResponseForSave
+// A request as the renderer sends it (see src/main/filesystem/saveDocuments.js).
+const request = (fields) => ({
+  id: 'tab-1',
+  revision: 3,
+  filename: 'a.md',
+  pathname: '',
+  markdown: '# A',
+  options: {},
+  defaultPath: '',
+  ...fields
+})
+const flush = () => new Promise((resolve) => setImmediate(resolve))
+const handlerOf = (channel) => {
+  const call = ipcOnMock.mock.calls.find(([name]) => name === channel)
+  if (!call) throw new Error(`${channel} handler was not registered`)
+  return call[1]
+}
+
+describe('mt::response-file-save', () => {
+  let save
 
   beforeEach(async () => {
     vi.resetModules()
@@ -116,38 +134,28 @@ describe('handleResponseForSave', () => {
     webIsDestroyed.mockReturnValue(false)
     recommendTitleMock.mockReset().mockReturnValue('Untitled')
 
-    ;({ handleResponseForSave } = await import('../../src/main/menu/actions/file'))
+    await import('../../src/main/filesystem/saveDocuments')
+    save = (fields) => handlerOf('mt::response-file-save')({ sender: {} }, request(fields))
   })
 
   it('writes to the existing pathname when one is provided', async () => {
     writeMarkdownFileMock.mockResolvedValue(undefined)
-    const e = { sender: {} }
-
-    const result = await handleResponseForSave(
-      e,
-      'tab-1',
-      'a.md',
-      '/tmp/project/a.md',
-      '# A',
-      { encoding: 'utf8' },
-      '/tmp/project'
-    )
+    await save({ pathname: '/tmp/project/a.md', options: { encoding: 'utf8' }, defaultPath: '/tmp/project' })
 
     expect(writeMarkdownFileMock).toHaveBeenCalledWith(
       '/tmp/project/a.md',
       '# A',
       { encoding: 'utf8' }
     )
-    expect(result).toBe('tab-1')
-    expect(webContentsSend).toHaveBeenCalledWith('mt::tab-saved', 'tab-1')
+    // The revision goes back with the news, so the renderer knows what was saved.
+    expect(webContentsSend).toHaveBeenCalledWith('mt::tab-saved', { id: 'tab-1', revision: 3 })
+    expect(webContentsSend).not.toHaveBeenCalledWith('mt::set-pathname', expect.anything())
   })
 
   it('falls through to dialog when no pathname and no defaultPath', async () => {
     showSaveDialogMock.mockResolvedValue({ filePath: '/tmp/picked.md', canceled: false })
     writeMarkdownFileMock.mockResolvedValue(undefined)
-    const e = { sender: {} }
-
-    await handleResponseForSave(e, 'tab-1', 'a.md', null, '# A', {}, null)
+    await save()
 
     expect(showSaveDialogMock).toHaveBeenCalled()
     expect(writeMarkdownFileMock).toHaveBeenCalledWith('/tmp/picked.md', '# A', {})
@@ -155,15 +163,20 @@ describe('handleResponseForSave', () => {
       'mt::set-pathname',
       expect.objectContaining({ pathname: '/tmp/picked.md', filename: 'picked.md' })
     )
+    expect(webContentsSend).toHaveBeenCalledWith('mt::tab-saved', { id: 'tab-1', revision: 3 })
+  })
+
+  it('writes to a file without an extension at the name it has', async () => {
+    writeMarkdownFileMock.mockResolvedValue(undefined)
+    await save({ pathname: '/tmp/README' })
+    expect(writeMarkdownFileMock).toHaveBeenCalledWith('/tmp/README', '# A', {})
   })
 
   it('uses defaultPath/project folder for autosave when the target file is free', async () => {
     // Directory exists, but the target file does NOT yet exist -> safe to autosave.
     existsMock.mockImplementation(async (p) => p === '/tmp/projectroot')
     writeMarkdownFileMock.mockResolvedValue(undefined)
-    const e = { sender: {} }
-
-    await handleResponseForSave(e, 'tab-1', 'a.md', null, '# A', {}, '/tmp/projectroot')
+    await save({ defaultPath: '/tmp/projectroot' })
 
     expect(showSaveDialogMock).not.toHaveBeenCalled()
     expect(writeMarkdownFileMock).toHaveBeenCalledWith(
@@ -178,9 +191,7 @@ describe('handleResponseForSave', () => {
     // The autosave shortcut must be skipped so the user is prompted.
     existsMock.mockResolvedValue(true)
     showSaveDialogMock.mockResolvedValue({ filePath: undefined, canceled: true })
-    const e = { sender: {} }
-
-    await handleResponseForSave(e, 'tab-1', 'a.md', null, '# A', {}, '/tmp/projectroot')
+    await save({ defaultPath: '/tmp/projectroot' })
 
     // Save dialog was shown (prefilled with the project folder + recommend name)...
     expect(showSaveDialogMock).toHaveBeenCalledWith(
@@ -199,9 +210,7 @@ describe('handleResponseForSave', () => {
     recommendTitleMock.mockReturnValue('foo/bar')
     existsMock.mockImplementation(async (p) => p === '/tmp/projectroot')
     writeMarkdownFileMock.mockResolvedValue(undefined)
-    const e = { sender: {} }
-
-    await handleResponseForSave(e, 'tab-1', 'a.md', null, '# foo/bar\ntext', {}, '/tmp/projectroot')
+    await save({ markdown: '# foo/bar\ntext', defaultPath: '/tmp/projectroot' })
 
     expect(writeMarkdownFileMock).toHaveBeenCalledWith(
       path.join('/tmp/projectroot', 'foo-bar.md'),
@@ -212,9 +221,7 @@ describe('handleResponseForSave', () => {
 
   it('returns silently when the save dialog is canceled', async () => {
     showSaveDialogMock.mockResolvedValue({ filePath: undefined, canceled: true })
-    const e = { sender: {} }
-
-    await handleResponseForSave(e, 'tab-1', 'a.md', null, '# A', {}, null)
+    await save()
 
     expect(writeMarkdownFileMock).not.toHaveBeenCalled()
     expect(webContentsSend).not.toHaveBeenCalled()
@@ -222,9 +229,7 @@ describe('handleResponseForSave', () => {
 
   it('reports tab-save-failure via safeSend when the write rejects', async () => {
     writeMarkdownFileMock.mockRejectedValue(new Error('EACCES'))
-    const e = { sender: {} }
-
-    await handleResponseForSave(e, 'tab-1', 'a.md', '/tmp/a.md', '# A', {}, '/tmp/project')
+    await save({ pathname: '/tmp/a.md' })
 
     expect(webContentsSend).toHaveBeenCalledWith('mt::tab-save-failure', 'tab-1', 'EACCES')
   })
@@ -232,9 +237,7 @@ describe('handleResponseForSave', () => {
   it('does not call webContents.send when the window is destroyed mid-save', async () => {
     writeMarkdownFileMock.mockResolvedValue(undefined)
     winIsDestroyed.mockReturnValue(true)
-    const e = { sender: {} }
-
-    await handleResponseForSave(e, 'tab-1', 'a.md', '/tmp/a.md', '# A', {}, '/tmp/project')
+    await save({ pathname: '/tmp/a.md' })
 
     expect(webContentsSend).not.toHaveBeenCalled()
   })
@@ -242,22 +245,13 @@ describe('handleResponseForSave', () => {
   it('appends .md when the picked filename has no extension', async () => {
     showSaveDialogMock.mockResolvedValue({ filePath: '/tmp/notes', canceled: false })
     writeMarkdownFileMock.mockResolvedValue(undefined)
-    const e = { sender: {} }
-
-    await handleResponseForSave(e, 'tab-1', null, null, '# A', {}, null)
+    await save({ filename: null })
 
     expect(writeMarkdownFileMock).toHaveBeenCalledWith('/tmp/notes.md', '# A', {})
   })
 })
 
 describe('mt::response-file-save-as', () => {
-  const flush = () => new Promise((resolve) => setImmediate(resolve))
-  const getHandler = () => {
-    const call = ipcOnMock.mock.calls.find((c) => c[0] === 'mt::response-file-save-as')
-    if (!call) throw new Error('mt::response-file-save-as handler was not registered')
-    return call[1]
-  }
-
   beforeEach(async () => {
     vi.resetModules()
     ipcOnMock.mockReset()
@@ -268,7 +262,7 @@ describe('mt::response-file-save-as', () => {
     winIsDestroyed.mockReturnValue(false)
     webIsDestroyed.mockReturnValue(false)
     recommendTitleMock.mockReset().mockReturnValue('Untitled')
-    await import('../../src/main/menu/actions/file')
+    await import('../../src/main/filesystem/saveDocuments')
   })
 
   it('tracks the .md path (not the extension-less name) for an untitled Save As', async () => {
@@ -277,10 +271,10 @@ describe('mt::response-file-save-as', () => {
     // notes.md — never the extension-less "notes" that the dialog returned.
     showSaveDialogMock.mockResolvedValue({ filePath: '/tmp/notes', canceled: false })
     writeMarkdownFileMock.mockResolvedValue(undefined)
-    const handler = getHandler()
+    const handler = handlerOf('mt::response-file-save-as')
 
     // pathname is null -> untitled tab (alreadyTracked === false).
-    handler({ sender: {} }, 'tab-1', 'Untitled', null, '# A', {}, null)
+    handler({ sender: {} }, request({ filename: 'Untitled' }))
     await flush()
 
     expect(writeMarkdownFileMock).toHaveBeenCalledWith('/tmp/notes.md', '# A', {})
@@ -301,9 +295,9 @@ describe('mt::response-file-save-as', () => {
   it('leaves an explicit extension untouched', async () => {
     showSaveDialogMock.mockResolvedValue({ filePath: '/tmp/notes.txt', canceled: false })
     writeMarkdownFileMock.mockResolvedValue(undefined)
-    const handler = getHandler()
+    const handler = handlerOf('mt::response-file-save-as')
 
-    handler({ sender: {} }, 'tab-1', 'Untitled', null, '# A', {}, null)
+    handler({ sender: {} }, request({ filename: 'Untitled' }))
     await flush()
 
     expect(writeMarkdownFileMock).toHaveBeenCalledWith('/tmp/notes.txt', '# A', {})
@@ -316,12 +310,6 @@ describe('mt::response-file-save-as', () => {
 })
 
 describe('mt::close-window-confirm', () => {
-  const getHandler = () => {
-    const call = ipcOnMock.mock.calls.find((c) => c[0] === 'mt::close-window-confirm')
-    if (!call) throw new Error('mt::close-window-confirm handler was not registered')
-    return call[1]
-  }
-
   beforeEach(async () => {
     vi.resetModules()
     ipcOnMock.mockReset()
@@ -334,13 +322,13 @@ describe('mt::close-window-confirm', () => {
     winIsDestroyed.mockReturnValue(false)
     webIsDestroyed.mockReturnValue(false)
     // Import for side effects; this registers the ipcMain.on handlers.
-    await import('../../src/main/menu/actions/file')
+    await import('../../src/main/filesystem/saveDocuments')
   })
 
   it('closes the window when every save succeeds', async () => {
     showMessageBoxMock.mockResolvedValue({ response: 0 }) // user picked "Save"
     writeMarkdownFileMock.mockResolvedValue(undefined)
-    const handler = getHandler()
+    const handler = handlerOf('mt::close-window-confirm')
 
     await handler({ sender: {} }, [
       { id: 't1', filename: 'a.md', pathname: '/tmp/a.md', markdown: 'A', options: {} },
@@ -351,6 +339,26 @@ describe('mt::close-window-confirm', () => {
     expect(ipcEmitMock).toHaveBeenCalledWith('window-close-by-id', 42)
   })
 
+  it('gives two new documents with the same heading a file each', async () => {
+    showMessageBoxMock.mockResolvedValue({ response: 0 })
+    showSaveDialogMock.mockResolvedValue({ filePath: '/tmp/root/Notes 2.md', canceled: false })
+    recommendTitleMock.mockReturnValue('Notes')
+    const onDisk = new Set(['/tmp/root'])
+    existsMock.mockImplementation(async (p) => onDisk.has(p))
+    writeMarkdownFileMock.mockImplementation(async (p) => {
+      onDisk.add(p)
+    })
+
+    await handlerOf('mt::close-window-confirm')({ sender: {} }, [
+      request({ id: 't1', markdown: '# Notes\nfirst', defaultPath: '/tmp/root' }),
+      request({ id: 't2', markdown: '# Notes\nsecond', defaultPath: '/tmp/root' })
+    ])
+
+    // The second finds the name taken, and asks.
+    expect(writeMarkdownFileMock.mock.calls.map(([p]) => p)).toEqual(['/tmp/root/Notes.md', '/tmp/root/Notes 2.md'])
+    expect(ipcEmitMock).toHaveBeenCalledWith('window-close-by-id', 42)
+  })
+
   it('does NOT close the window when a save fails and the user keeps the window open', async () => {
     showMessageBoxMock
       .mockResolvedValueOnce({ response: 0 }) // user picked "Save"
@@ -358,7 +366,7 @@ describe('mt::close-window-confirm', () => {
     writeMarkdownFileMock
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error('EACCES'))
-    const handler = getHandler()
+    const handler = handlerOf('mt::close-window-confirm')
 
     await handler({ sender: {} }, [
       { id: 't1', filename: 'a.md', pathname: '/tmp/a.md', markdown: 'A', options: {} },
@@ -379,7 +387,7 @@ describe('mt::close-window-confirm', () => {
       .mockResolvedValueOnce({ response: 0 }) // user picked "Save"
       .mockResolvedValueOnce({ response: 0 }) // user picked "Close" after failure
     writeMarkdownFileMock.mockRejectedValue(new Error('EACCES'))
-    const handler = getHandler()
+    const handler = handlerOf('mt::close-window-confirm')
 
     await handler({ sender: {} }, [
       { id: 't1', filename: 'a.md', pathname: '/tmp/a.md', markdown: 'A', options: {} }
@@ -391,7 +399,7 @@ describe('mt::close-window-confirm', () => {
 
   it('does nothing when the user cancels the unsaved-files dialog', async () => {
     showMessageBoxMock.mockResolvedValue({ response: 2 }) // user picked "Cancel"
-    const handler = getHandler()
+    const handler = handlerOf('mt::close-window-confirm')
 
     await handler({ sender: {} }, [
       { id: 't1', filename: 'a.md', pathname: '/tmp/a.md', markdown: 'A', options: {} }
@@ -404,7 +412,7 @@ describe('mt::close-window-confirm', () => {
 
   it('closes immediately when the user picks "Don\'t Save"', async () => {
     showMessageBoxMock.mockResolvedValue({ response: 1 }) // "Don't Save"
-    const handler = getHandler()
+    const handler = handlerOf('mt::close-window-confirm')
 
     await handler({ sender: {} }, [
       { id: 't1', filename: 'a.md', pathname: '/tmp/a.md', markdown: 'A', options: {} }

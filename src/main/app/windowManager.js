@@ -369,6 +369,15 @@ class WindowManager extends EventEmitter {
       }
     })
 
+    // A file open in a tab was renamed or moved by the renderer (the sidebar).
+    ipcMain.on('mt::window-tab-moved', (e, { from, to }) => {
+      const win = BrowserWindow.fromWebContents(e.sender)
+      const editor = this.get(win.id)
+      if (editor) {
+        editor.changeOpenedFilePath(to, from)
+      }
+    })
+
     ipcMain.on('mt::window-toggle-always-on-top', (e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       const flag = !win.isAlwaysOnTop()

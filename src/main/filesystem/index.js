@@ -3,6 +3,7 @@ import fsPromises from 'fs/promises'
 import { constants as fsConstants } from 'fs'
 import path from 'path'
 import { isDirectory, isFile, isSymbolicLink } from 'common/filesystem'
+import { inTurn } from './inTurn'
 
 /**
  * Normalize the path into an absolute path and resolves the link target if needed.
@@ -40,7 +41,8 @@ export const writeFile = (pathname, content, extension, options = 'utf-8') => {
  *
  * Use this instead of `writeFile` for user-authored content (markdown
  * documents) so a crash or power loss mid-write can't truncate the
- * existing file on disk.
+ * existing file on disk. Writes of the same file happen in the order they were
+ * asked for.
  *
  * @param {string} pathname Absolute path to write.
  * @param {Buffer|string} content
@@ -51,8 +53,11 @@ export const atomicWriteFile = async (pathname, content, extension) => {
   if (!pathname) {
     throw new Error('[ERROR] Cannot save file without path.')
   }
-  pathname = !extension || pathname.endsWith(extension) ? pathname : `${pathname}${extension}`
+  const target = !extension || pathname.endsWith(extension) ? pathname : `${pathname}${extension}`
+  return inTurn(path.resolve(target), () => replaceFile(target, content))
+}
 
+const replaceFile = async (pathname, content) => {
   // A direct write to a read-only file would have failed with EACCES,
   // but rename only needs write permission on the parent directory — so
   // without an explicit check, we'd silently replace a read-only file

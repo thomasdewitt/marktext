@@ -227,7 +227,7 @@
 <script setup>
 // File > Open Blog Post… pairs a note with a blog page; the second dialog
 // asks what to do when a save would overwrite something it should not (see
-// BLOG_POST_SYNC in store/editor.js). Pairing itself is just the `blog_html`
+// BLOG_POST_SYNC in store/documents/blogPost.js). Pairing itself is just the `blog_html`
 // key in the note's front matter: confirming writes the key and opens the
 // note, and the editor store does the rest when the note is opened.
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'

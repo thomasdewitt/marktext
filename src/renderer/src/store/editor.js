@@ -1,14 +1,7 @@
 import log from 'electron-log'
 import bus from '../bus'
-import { hasKeys, deepClone } from '../util'
-import { EMPTY_LATEX_BUILD, LIVE_BUILD_DELAY_MS, afterBuild, tabsOfBuild, tabsToBuild, unsavedInputs } from './latexBuilds'
-import {
-  createDocumentState,
-  getOptionsFromState,
-  getSingleFileState,
-  getBlankFileState,
-  nextDatedName
-} from './help'
+import { hasKeys } from '../util'
+import { createDocumentState, getBlankFileState, nextDatedName } from './help'
 import notice from '../services/notification'
 import {
   FileEncodingCommand,
@@ -22,27 +15,18 @@ import { useLayoutStore } from './layout'
 import { useMainStore } from '.'
 import { useNavigatorStore } from './navigator'
 import { i18n } from '../i18n'
-import { createIpcRegistry } from '../util/ipcSubscriptions'
 import { askForNewDocument } from '../util/newDocument'
-import {
-  pairedPagePath,
-  rememberSaved,
-  savedMarkdown,
-  forgetTab as forgetBlogPostTab,
-  pageLabel,
-  showUnsavedSoon,
-  syncWithPage
-} from '../components/blogPost/pairing'
+import { forgetTab as forgetBlogPostTab } from '../components/blogPost/pairing'
+import { ipc } from './documents/ipc'
+import { blogPostActions } from './documents/blogPost'
+import { cancelLiveBuild, latexActions } from './documents/latex'
+import { notificationActions } from './documents/notifications'
+import { onDiskActions } from './documents/onDisk'
+import { cancelAutoSave, markUnsaved, savingActions } from './documents/saving'
 
-const ipc = createIpcRegistry()
-
-const autoSaveTimers = new Map()
-// By tab id: the timer of a LaTeX build waiting for the typing to pause.
-const liveBuildTimers = new Map()
-
-// Hand a file to the main process to save (`channel` is Save or Save As).
-const sendFileToMain = (channel, { id, filename, pathname, markdown }, options, defaultPath) =>
-  window.electron.ipcRenderer.send(channel, id, filename, pathname, markdown, deepClone(options), defaultPath)
+// The open documents. Here are the tabs: opening, showing, ordering and closing
+// them, and the news of the editor and the menus about the one in front. The
+// rest of what happens to a document is in documents/, by subject.
 
 // Whether two heading lists show the same outline. This runs on every
 // keystroke, so it compares the few fields directly (a generic deep-equal
@@ -67,120 +51,35 @@ export const useEditorStore = defineStore('editor', {
   }),
 
   actions: {
-    /**
-     * Push a tab specific notification on stack that never disappears.
-     */
-    pushTabNotification(data) {
-      const defaultAction = () => {}
-      const { tabId, msg } = data
-      const action = data.action || defaultAction
-      const showConfirm = data.showConfirm || false
-      const style = data.style || 'info'
-      // Whether only one notification should exist.
-      const exclusiveType = data.exclusiveType || ''
+    ...notificationActions,
+    ...savingActions,
+    ...onDiskActions,
+    ...blogPostActions,
+    ...latexActions,
 
-      const tab = this.tabs.find((t) => t.id === tabId)
-      if (!tab) {
-        log.error(i18n.global.t('store.editor.tabNotFound'))
-        return
-      }
-
-      const { notifications } = tab
-
-      // Remove the old notification if only one should exist.
-      if (exclusiveType) {
-        const index = notifications.findIndex((n) => n.exclusiveType === exclusiveType)
-        if (index >= 0) {
-          // Reorder current notification
-          notifications.splice(index, 1)
-        }
-      }
-
-      // Push new notification on stack.
-      notifications.push({
-        msg,
-        showConfirm,
-        style,
-        exclusiveType,
-        action
-      })
-    },
-
-    clearTabNotifications(tabId, exclusiveType) {
-      const tab = this.tabs.find((t) => t.id === tabId)
-      if (!tab || !Array.isArray(tab.notifications) || !exclusiveType) {
-        return
-      }
-
-      tab.notifications = tab.notifications.filter((n) => n.exclusiveType !== exclusiveType)
-    },
-
-    loadChange(change) {
-      const { tabs, currentFile } = this
-      const { data, pathname } = change
-      const {
-        isMixedLineEndings,
-        lineEnding,
-        adjustLineEndingOnSave,
-        encoding,
-        markdown,
-        filename
-      } = data
-      const options = { encoding, lineEnding, adjustLineEndingOnSave }
-      // Create a new document and update few entires later.
-      const newFileState = getSingleFileState({ markdown, filename, pathname, options })
-
-      const tab = tabs.find((t) => window.fileUtils.isSamePathSync(t.pathname, pathname))
-      if (!tab) {
-        // The tab may be closed in the meanwhile.
-        log.error('loadChange: Cannot find tab in tab list.')
-        notice.notify({
-          title: i18n.global.t('store.editor.errorLoadingTabTitle'),
-          message: i18n.global.t('store.editor.errorLoadingTabMessage'),
-          type: 'error',
-          time: 20000,
-          showConfirm: false
-        })
-        return
-      }
-
-      // Backup few entries that we need to restore later.
-      const oldId = tab.id
-      const oldNotifications = tab.notifications
-      const oldBlogPost = tab.blogPost
-      const oldLatex = tab.latex
-
-      // Update file content and restore some entries.
-      Object.assign(tab, newFileState)
-      tab.id = oldId
-      tab.notifications = oldNotifications
-      tab.blogPost = oldBlogPost
-      tab.latex = oldLatex
-      // The reloaded text may name another page, or none (e.g. after pairing
-      // from the Open Blog Post dialog wrote the key into the file).
-      this.BLOG_POST_ATTACH(tab)
-
-      // A LaTeX file changed by another program is built like a saved one.
-      this.BUILD_LATEX(tab)
-
-      if (isMixedLineEndings) {
-        this.pushTabNotification({
-          tabId: tab.id,
-          msg: i18n.global.t('store.editor.mixedLineEndingsNormalized', {
-            name: filename,
-            lineEnding: lineEnding.toUpperCase()
-          }),
-          showConfirm: false,
-          style: 'info',
-          exclusiveType: ''
-        })
-      }
-
-      // Reload the editor if the tab is currently opened.
-      if (pathname === currentFile.pathname) {
-        this.currentFile = tab
-        bus.emit('file-changed', { id: tab.id, markdown })
-      }
+    /** Start listening to the main process, once per window. */
+    LISTEN() {
+      this.LISTEN_SCREEN_SHOT()
+      this.LISTEN_FOR_CLOSE()
+      this.LISTEN_FOR_MOVE_TO()
+      this.LISTEN_FOR_SAVE()
+      this.LISTEN_FOR_SET_PATHNAME()
+      this.LISTEN_FOR_LATEX_BUILDS()
+      this.LISTEN_FOR_BOOTSTRAP_WINDOW()
+      this.LISTEN_FOR_RENAME()
+      this.LISTEN_FOR_SET_LINE_ENDING()
+      this.LISTEN_FOR_SET_ENCODING()
+      this.LISTEN_FOR_NEW_TAB()
+      this.LISTEN_FOR_CLOSE_TAB()
+      this.LISTEN_FOR_TAB_CYCLE()
+      this.LISTEN_FOR_SWITCH_TABS()
+      this.LISTEN_FOR_PRINT_SERVICE_CLEARUP()
+      this.LISTEN_FOR_EXPORT_SUCCESS()
+      this.LISTEN_FOR_FILE_CHANGE()
+      this.LISTEN_FOR_BLOG_POST()
+      this.LISTEN_WINDOW_ZOOM()
+      this.LISTEN_FOR_RELOAD_IMAGES()
+      this.LISTEN_FOR_CONTEXT_MENU()
     },
 
     LISTEN_SCREEN_SHOT() {
@@ -190,8 +89,7 @@ export const useEditorStore = defineStore('editor', {
     },
 
     SEARCH(searchMatches) {
-      // Muya hands back the one object it keeps and changes in place. Store a
-      // fresh one each time, so the find bar's counter follows every search
+      // A fresh object each time, so the find bar's counter follows every search
       // and every step to the next match.
       const { value, matches, index } = searchMatches
       this.currentFile.searchMatches = { value, matches, index }
@@ -203,385 +101,6 @@ export const useEditorStore = defineStore('editor', {
       if (lineEnding) {
         const { windowId } = global.marktext.env
         window.electron.ipcRenderer.send('mt::update-line-ending-menu', windowId, lineEnding)
-      }
-    },
-
-    // The Save and Save As menu items ask for the current file; answer with it.
-    LISTEN_FOR_SAVE() {
-      const projectStore = useProjectStore()
-      const answer = (channel) => () => {
-        if (!this.currentFile.id) return
-        sendFileToMain(channel, this.currentFile, getOptionsFromState(this.currentFile), getRootFolderFromState(projectStore))
-      }
-      ipc.subscribe('mt::editor-ask-file-save', answer('mt::response-file-save'))
-      ipc.subscribe('mt::editor-ask-file-save-as', answer('mt::response-file-save-as'))
-    },
-
-    LISTEN_FOR_SET_PATHNAME() {
-      ipc.subscribe('mt::set-pathname', (_, fileInfo) => {
-        const { tabs } = this
-        const { pathname, id } = fileInfo
-        const tab = tabs.find((f) => f.id === id)
-        if (!tab) {
-          log.error('[ERROR] Cannot change file path from unknown tab.')
-          return
-        }
-
-        // If a tab with the same file path already exists we need to close the tab.
-        // The existing tab is overwritten by this tab.
-        const existingTab = tabs.find(
-          (t) => t.id !== id && window.fileUtils.isSamePathSync(t.pathname, pathname)
-        )
-        if (existingTab) {
-          this.CLOSE_TAB(existingTab)
-        }
-
-        // SET_PATHNAME
-        const { filename } = fileInfo
-        if (id === this.currentFile.id && pathname) {
-          window.DIRNAME = window.path.dirname(pathname)
-        }
-        if (tab) {
-          Object.assign(tab, { filename, pathname, isSaved: true })
-          this.BUILD_LATEX(tab)
-        }
-      })
-
-      ipc.subscribe('mt::latex-build-started', (_, { tabId }) => {
-        const asked = this.tabs.find((f) => f.id === tabId)
-        if (!asked) return
-        for (const tab of tabsOfBuild(this.tabs, tabId, asked.latex && asked.latex.root)) {
-          tab.latex = { ...EMPTY_LATEX_BUILD, ...tab.latex, building: true }
-        }
-      })
-
-      ipc.subscribe('mt::latex-built', (_, { tabId, pathname, ...result }) => {
-        // A build asked for before a Save As or a rename is of another file.
-        const asked = this.tabs.find((f) => f.id === tabId)
-        if (asked && asked.pathname !== pathname) return
-        for (const tab of tabsOfBuild(this.tabs, tabId, result.root)) {
-          tab.latex = afterBuild(tab.latex, result)
-        }
-      })
-
-      ipc.subscribe('mt::tab-saved', (_, tabId) => {
-        const tab = this.tabs.find((f) => f.id === tabId)
-        if (tab) {
-          tab.isSaved = true
-          this.BUILD_LATEX(tab)
-        }
-      })
-
-      ipc.subscribe('mt::tab-save-failure', (_, tabId, msg) => {
-        const tab = this.tabs.find((t) => t.id === tabId)
-        if (!tab) {
-          notice.notify({
-            title: i18n.global.t('dialog.saveFailure'),
-            message: msg,
-            type: 'error',
-            time: 20000,
-            showConfirm: false
-          })
-          return
-        }
-
-        tab.isSaved = false
-        this.pushTabNotification({
-          tabId,
-          msg: i18n.global.t('store.editor.errorWhileSaving', { msg }),
-          style: 'crit'
-        })
-      })
-    },
-
-    // --- blog-post pairing -------------------------------------------------
-    //
-    // A note with `blog_html` in its front matter is paired with that page:
-    // every save of the note rewrites the page's article body (and only
-    // that). `tab.blogPost` is { htmlPath, held, revision }: `held` is true
-    // while a question about the page is unanswered or after choosing to
-    // hold, and then saves leave the page alone; `revision` goes up by one
-    // after every write of the page, and whenever the preview has the note's
-    // unsaved text to show, for the preview pane to reload on.
-
-    /** Pair `tab` with the page its text names, or unpair it if none. */
-    BLOG_POST_ATTACH(tab) {
-      if (!tab) return
-      const htmlPath = pairedPagePath(tab.pathname, tab.markdown)
-      if (!htmlPath) {
-        if (tab.blogPost) this.clearTabNotifications(tab.id, 'blog_post')
-        tab.blogPost = null
-        forgetBlogPostTab(tab.id)
-        return
-      }
-      rememberSaved(tab.id, tab.markdown)
-      if (tab.blogPost && tab.blogPost.htmlPath === htmlPath) return
-      tab.blogPost = { htmlPath, held: false, revision: 0 }
-      // Look once on open: has the page's body been edited since MarkText
-      // last wrote it?
-      this.BLOG_POST_SYNC(tab.id, 'check')
-    },
-
-    LISTEN_FOR_BLOG_POST() {
-      // The main process wrote a note that names a page (any save route).
-      // `markdown` is null when the saved text names no page.
-      ipc.subscribe('mt::blog-post-note-saved', (_, { id, pathname, markdown }) => {
-        const tab = this.tabs.find((t) => t.id === id)
-        if (!tab) return
-        const htmlPath = markdown === null ? null : pairedPagePath(pathname, markdown)
-        if (!htmlPath) {
-          // The key was taken out of the note: it is no longer paired.
-          if (tab.blogPost) {
-            this.clearTabNotifications(id, 'blog_post')
-            tab.blogPost = null
-            forgetBlogPostTab(id)
-          }
-          return
-        }
-        rememberSaved(id, markdown)
-        if (!tab.blogPost || tab.blogPost.htmlPath !== htmlPath) {
-          tab.blogPost = { htmlPath, held: false, revision: 0 }
-        }
-        if (!tab.blogPost.held) {
-          this.BLOG_POST_SYNC(id, 'save')
-        }
-      })
-    },
-
-    /**
-     * Check or update the tab's page from the note as last saved.
-     * mode: 'check' | 'save' | 'overwrite' (see main/filesystem/blogPostSync.js).
-     */
-    async BLOG_POST_SYNC(tabId, mode) {
-      const tab = this.tabs.find((t) => t.id === tabId)
-      if (!tab || !tab.blogPost) return
-      const { htmlPath } = tab.blogPost
-      let result
-      try {
-        result = await syncWithPage(tabId, {
-          htmlPath,
-          markdown: savedMarkdown(tabId),
-          mode,
-          preferences: usePreferencesStore()
-        })
-      } catch (err) {
-        log.error('Blog post sync failed:', err)
-        result = { status: 'error', reason: err.message }
-      }
-
-      // The tab may have been closed or re-paired while the page was read.
-      if (!tab.blogPost || tab.blogPost.htmlPath !== htmlPath) return
-
-      const { t } = i18n.global
-      const page = pageLabel(htmlPath)
-      switch (result.status) {
-        case 'written':
-          tab.blogPost.revision++
-        // fall through
-        case 'ok':
-        case 'unchanged':
-          if (mode !== 'check') tab.blogPost.held = false
-          if (!tab.blogPost.held) this.clearTabNotifications(tabId, 'blog_post')
-          return
-        case 'drift':
-        case 'unmarked':
-        case 'missing':
-        case 'refused':
-        case 'error':
-          tab.blogPost.held = true
-          this.pushTabNotification({
-            tabId,
-            msg: t('blogPost.heldNotice', { page }),
-            style: result.status === 'drift' || result.status === 'unmarked' ? 'warn' : 'crit',
-            exclusiveType: 'blog_post'
-          })
-          bus.emit('blog-post:ask', {
-            tabId,
-            kind: result.status,
-            htmlPath,
-            mdPath: tab.pathname,
-            diff: result.diff || null,
-            reason: result.reason || ''
-          })
-          return
-        default:
-          log.error(`BLOG_POST_SYNC: unknown status "${result.status}"`)
-      }
-    },
-
-    /** Hold saves to the page (true), or resume them (false: check and write now). */
-    BLOG_POST_HOLD(tabId, held) {
-      const tab = this.tabs.find((t) => t.id === tabId)
-      if (!tab || !tab.blogPost) return
-      if (held) {
-        tab.blogPost.held = true
-        const htmlPath = tab.blogPost.htmlPath
-        const page = pageLabel(htmlPath)
-        this.pushTabNotification({
-          tabId,
-          msg: i18n.global.t('blogPost.heldNotice', { page }),
-          style: 'warn',
-          exclusiveType: 'blog_post'
-        })
-      } else {
-        this.BLOG_POST_SYNC(tabId, 'save')
-      }
-    },
-
-    /** A moment after an edit, the preview shows the page with the note's unsaved text (see pairing.js). */
-    BLOG_POST_SHOW_SOON(tab) {
-      if (!tab.blogPost || tab.blogPost.held) return
-      const { id } = tab
-      const { htmlPath } = tab.blogPost
-      const paired = () => {
-        const now = this.tabs.find((t) => t.id === id)
-        return now && now.blogPost && now.blogPost.htmlPath === htmlPath && !now.blogPost.held ? now : null
-      }
-      showUnsavedSoon(id, {
-        htmlPath,
-        markdownOf: () => (paired() ? paired().markdown : null),
-        preferences: usePreferencesStore(),
-        onShown: () => {
-          if (paired()) paired().blogPost.revision++
-        }
-      })
-    },
-
-    LISTEN_FOR_CLOSE() {
-      const projectStore = useProjectStore()
-      ipc.subscribe('mt::ask-for-close', () => {
-        const unsavedFiles = this.tabs
-          .filter((file) => !file.isSaved)
-          .map((file) => {
-            const { id, filename, pathname, markdown } = file
-            const options = getOptionsFromState(file)
-            return {
-              id,
-              filename,
-              pathname,
-              markdown,
-              options,
-              defaultPath: getRootFolderFromState(projectStore)
-            }
-          })
-
-        if (unsavedFiles.length) {
-          window.electron.ipcRenderer.send('mt::close-window-confirm', deepClone(unsavedFiles))
-        } else {
-          window.electron.ipcRenderer.send('mt::close-window')
-        }
-      })
-    },
-
-    LISTEN_FOR_SAVE_CLOSE() {
-      ipc.subscribe('mt::force-close-tabs-by-id', (_, tabIdList) => {
-        if (Array.isArray(tabIdList) && tabIdList.length) {
-          this.CLOSE_TABS(tabIdList)
-        }
-      })
-    },
-
-    LISTEN_FOR_MOVE_TO() {
-      const projectStore = useProjectStore()
-      ipc.subscribe('mt::editor-move-file', () => {
-        const { id, pathname } = this.currentFile
-        if (!id) return
-        if (!pathname) {
-          // if current file is a newly created file, just save it!
-          sendFileToMain('mt::response-file-save', this.currentFile, getOptionsFromState(this.currentFile), getRootFolderFromState(projectStore))
-        } else {
-          // if not, move to a new(maybe) folder
-          window.electron.ipcRenderer.send('mt::response-file-move-to', { id, pathname })
-        }
-      })
-    },
-
-    LISTEN_FOR_RENAME() {
-      ipc.subscribe('mt::editor-rename-file', () => {
-        this.RESPONSE_FOR_RENAME()
-      })
-    },
-
-    RESPONSE_FOR_RENAME() {
-      const projectStore = useProjectStore()
-      const { id, pathname } = this.currentFile
-      if (!id) return
-      if (!pathname) {
-        // if current file is a newly created file, just save it!
-        sendFileToMain('mt::response-file-save', this.currentFile, getOptionsFromState(this.currentFile), getRootFolderFromState(projectStore))
-      } else {
-        bus.emit('rename')
-      }
-    },
-
-    // ask for main process to rename this file to a new name `newFilename`
-    RENAME(newFilename) {
-      const { id, pathname, filename } = this.currentFile
-      if (typeof filename === 'string' && filename !== newFilename) {
-        const newPathname = window.path.join(window.path.dirname(pathname), newFilename)
-        window.electron.ipcRenderer.send('mt::rename', {
-          id,
-          pathname,
-          newPathname
-        })
-      }
-    },
-
-    RENAME_IF_NEEDED({ src, dest }) {
-      if (!src || !dest) {
-        return
-      }
-
-      const normalizedSrc = window.path.normalize(src)
-      const normalizedDest = window.path.normalize(dest)
-      const sep = window.path.sep
-      const srcPrefix = normalizedSrc.endsWith(sep) ? normalizedSrc : normalizedSrc + sep
-
-      // Map an old path to its new path when it is the renamed entry itself
-      // (a file rename) or lives inside the renamed directory (a directory
-      // rename). Returns null for unrelated paths. This keeps open tabs of
-      // files inside a renamed folder pointing at their real on-disk location,
-      // so saving no longer resurrects the old directory.
-      const remap = (pathname) => {
-        if (!pathname) {
-          return null
-        }
-        const normalized = window.path.normalize(pathname)
-        if (window.fileUtils.isSamePathSync(normalized, normalizedSrc)) {
-          return normalizedDest
-        }
-        if (normalized.startsWith(srcPrefix)) {
-          return normalizedDest + sep + normalized.slice(srcPrefix.length)
-        }
-        return null
-      }
-
-      for (const tab of this.tabs) {
-        const newPathname = remap(tab.pathname)
-        if (!newPathname) {
-          continue
-        }
-        const isExactRename = window.fileUtils.isSamePathSync(
-          window.path.normalize(tab.pathname),
-          normalizedSrc
-        )
-        tab.filename = window.path.basename(newPathname)
-        tab.pathname = newPathname
-        // Only a direct file rename is a "no content change" event; descendant
-        // tabs of a renamed directory must keep their unsaved state so pending
-        // edits are still written (to the new path) on save.
-        if (isExactRename) {
-          tab.isSaved = true
-        }
-      }
-
-      if (this.currentFile) {
-        const newCurrentPathname = remap(this.currentFile.pathname || '')
-        if (newCurrentPathname) {
-          this.currentFile.filename = window.path.basename(newCurrentPathname)
-          this.currentFile.pathname = newCurrentPathname
-          window.DIRNAME = window.path.dirname(newCurrentPathname)
-        }
       }
     },
 
@@ -698,6 +217,10 @@ export const useEditorStore = defineStore('editor', {
         if (!hasKeys(file)) return
         this.CLOSE_TAB(file)
       })
+      // The answer to the question about a tab's unsaved changes.
+      ipc.subscribe('mt::force-close-tabs-by-id', (_, tabIds) => {
+        this.CLOSE_TABS(tabIds)
+      })
     },
 
     LISTEN_FOR_TAB_CYCLE() {
@@ -723,57 +246,50 @@ export const useEditorStore = defineStore('editor', {
       }
     },
 
+    /** Close a tab without asking about unsaved changes. */
     FORCE_CLOSE_TAB(file) {
-      const { tabs, currentFile } = this
-      const index = tabs.findIndex((t) => t.id === file.id)
-      if (index > -1) {
-        tabs.splice(index, 1)
-      }
+      this.CLOSE_TABS([file.id])
+    },
 
-      if (file.id && autoSaveTimers.has(file.id)) {
-        const timer = autoSaveTimers.get(file.id)
-        clearTimeout(timer)
-        autoSaveTimers.delete(file.id)
-      }
-      forgetBlogPostTab(file.id)
-      clearTimeout(liveBuildTimers.get(file.id))
-      liveBuildTimers.delete(file.id)
-      // Its unsaved text is gone: the PDF of the document it belonged to is
-      // built again from what is left.
-      if (!file.isSaved && file.latex && file.latex.root) {
-        const sibling = this.tabs.find((tab) => tab.latex && tab.latex.root === file.latex.root)
-        if (sibling) this.BUILD_LATEX(sibling)
-      }
+    /**
+     * Close tabs without asking: every tab goes by this road, so nothing kept
+     * for one outlives it. When the tab in front goes, the next one that stays
+     * comes to the front, or else the one before it.
+     */
+    CLOSE_TABS(tabIds) {
+      const closing = this.tabs.filter((tab) => tabIds.includes(tab.id))
+      if (!closing.length) return
+      const stays = (tab) => !tabIds.includes(tab.id)
+      const isFrontClosing = tabIds.includes(this.currentFile.id)
+      const front = this.tabs.findIndex((tab) => tab.id === this.currentFile.id)
+      const next = this.tabs.slice(front).find(stays) || this.tabs.slice(0, front).findLast(stays)
 
-      if (file.id === currentFile.id) {
-        const fileState = this.tabs[index] || this.tabs[index - 1] || this.tabs[0] || {}
-        this.currentFile = fileState
-        if (typeof fileState.markdown === 'string') {
-          const { id, markdown, pathname } = fileState
-          window.DIRNAME = pathname ? window.path.dirname(pathname) : ''
-          bus.emit('file-changed', { id, markdown })
-        } else {
-          window.DIRNAME = ''
+      this.tabs = this.tabs.filter(stays)
+      for (const tab of closing) {
+        cancelAutoSave(tab.id)
+        cancelLiveBuild(tab.id)
+        forgetBlogPostTab(tab.id)
+        if (tab.pathname) {
+          // The navigator showed this file's headings from the tab; from now on
+          // it has to read them from disk again.
+          useNavigatorStore().forgetHeadings(tab.pathname)
+          window.electron.ipcRenderer.send('mt::window-tab-closed', tab.pathname)
         }
       }
 
-      this.listToc = Array.isArray(this.currentFile.tocList) ? this.currentFile.tocList : []
+      // Unsaved text of a LaTeX document that is gone: the PDF is built again
+      // from what is left, once per document.
+      const roots = new Set(closing.filter((tab) => !tab.isSaved && tab.latex && tab.latex.root).map((tab) => tab.latex.root))
+      for (const root of roots) this.BUILD_LATEX(this.tabs.find((tab) => tab.latex && tab.latex.root === root))
 
-      const { pathname } = file
-      if (pathname) {
-        // The navigator showed this file's headings from the tab; from now on
-        // it has to read them from disk again.
-        useNavigatorStore().forgetHeadings(pathname)
-        window.electron.ipcRenderer.send('mt::window-tab-closed', pathname)
+      if (!isFrontClosing) return
+      if (next) {
+        this.UPDATE_CURRENT_FILE(next)
+      } else {
+        this.currentFile = {}
+        this.listToc = []
+        window.DIRNAME = ''
       }
-    },
-
-    CLOSE_UNSAVED_TAB(file) {
-      const { id, pathname, filename, markdown } = file
-      const options = getOptionsFromState(file)
-      window.electron.ipcRenderer.send('mt::save-and-close-tabs', [
-        { id, pathname, filename, markdown, options: deepClone(options) }
-      ])
     },
 
     CLOSE_OTHER_TABS(file) {
@@ -796,43 +312,6 @@ export const useEditorStore = defineStore('editor', {
       this.tabs.slice().forEach((tab) => {
         this.CLOSE_TAB(tab)
       })
-    },
-
-    CLOSE_TABS(tabIdList) {
-      if (!tabIdList || tabIdList.length === 0) return
-
-      let tabIndex = 0
-      tabIdList.forEach((id) => {
-        const index = this.tabs.findIndex((f) => f.id === id)
-        if (index === -1) return
-
-        const { pathname } = this.tabs[index]
-
-        if (pathname) {
-          useNavigatorStore().forgetHeadings(pathname)
-          window.electron.ipcRenderer.send('mt::window-tab-closed', pathname)
-        }
-
-        this.tabs.splice(index, 1)
-        if (this.currentFile.id === id) {
-          this.currentFile = {}
-          window.DIRNAME = ''
-          if (tabIdList.length === 1) {
-            tabIndex = index
-          }
-        }
-      })
-
-      if (!this.currentFile.id && this.tabs.length > 0) {
-        this.currentFile = this.tabs[tabIndex] || this.tabs[tabIndex - 1] || this.tabs[0] || {}
-        if (typeof this.currentFile.markdown === 'string') {
-          const { id, markdown, pathname } = this.currentFile
-          window.DIRNAME = pathname ? window.path.dirname(pathname) : ''
-          bus.emit('file-changed', { id, markdown })
-        }
-      }
-
-      this.listToc = Array.isArray(this.currentFile.tocList) ? this.currentFile.tocList : []
     },
 
     EXCHANGE_TABS_BY_ID(tabIDs) {
@@ -960,7 +439,9 @@ export const useEditorStore = defineStore('editor', {
         if (projectPath) {
           // Defer save to ensure the file and editor are fully initialized
           setTimeout(() => {
-            sendFileToMain('mt::response-file-save', fileState, getOptionsFromState(fileState), projectPath)
+            // Unless the tab was closed, or the note saved, by then.
+            const tab = this.tabs.find((t) => t.id === fileState.id)
+            if (tab && !tab.pathname) this.SAVE(tab, projectPath)
           }, 500)
         }
       } else {
@@ -1007,7 +488,6 @@ export const useEditorStore = defineStore('editor', {
         this.SHOW_TAB_VIEW(false)
       }
 
-      const { isMixedLineEndings } = markdownDocument
       const docState = createDocumentState(Object.assign(markdownDocument, options))
       if (selected) {
         this.UPDATE_CURRENT_FILE(docState)
@@ -1022,16 +502,7 @@ export const useEditorStore = defineStore('editor', {
       // This costs nothing when the build folder is up to date.
       this.BUILD_LATEX(this.tabs.find((t) => t.id === docState.id))
 
-      if (isMixedLineEndings) {
-        const { filename, lineEnding } = markdownDocument
-        this.pushTabNotification({
-          tabId: docState.id,
-          msg: i18n.global.t('store.editor.mixedLineEndingsNormalized', {
-            name: filename,
-            lineEnding: lineEnding.toUpperCase()
-          })
-        })
-      }
+      if (markdownDocument.isMixedLineEndings) this.NOTE_MIXED_LINE_ENDINGS(docState)
     },
 
     SHOW_TAB_VIEW(always) {
@@ -1041,14 +512,6 @@ export const useEditorStore = defineStore('editor', {
         layoutStore.SET_LAYOUT({ showTabBar: true })
         layoutStore.DISPATCH_LAYOUT_MENU_ITEMS()
       }
-    },
-
-    SET_SAVE_STATUS_WHEN_REMOVE({ pathname }) {
-      this.tabs.forEach((f) => {
-        if (f.pathname === pathname) {
-          f.isSaved = false
-        }
-      })
     },
 
     /**
@@ -1073,73 +536,11 @@ export const useEditorStore = defineStore('editor', {
       }
 
       if (changed) {
-        tab.isSaved = false
+        markUnsaved(tab)
         this.BUILD_LATEX_SOON(tab)
         this.BLOG_POST_SHOW_SOON(tab)
-        if (tab.pathname && usePreferencesStore().autoSave) {
-          this.HANDLE_AUTO_SAVE({
-            id: tab.id,
-            filename: tab.filename,
-            pathname: tab.pathname,
-            markdown,
-            options: getOptionsFromState(tab)
-          })
-        }
+        if (tab.pathname && usePreferencesStore().autoSave) this.AUTO_SAVE_SOON(tab)
       }
-    },
-
-    /**
-     * Build the LaTeX document a tab's text goes into, from what the editor
-     * holds now (see latexBuilds.js). Nothing happens for a tab that no
-     * LaTeX document reads.
-     */
-    BUILD_LATEX(tab) {
-      if (!tab) return
-      clearTimeout(liveBuildTimers.get(tab.id))
-      liveBuildTimers.delete(tab.id)
-      const targets = tabsToBuild(this.tabs, tab)
-      if (!targets.length) return
-      const unsaved = unsavedInputs(this.tabs)
-      for (const target of targets) {
-        window.electron.ipcRenderer.invoke('mt::latex-build', { tabId: target.id, pathname: target.pathname, unsaved })
-      }
-    },
-
-    /** The same a moment after the last edit, so that the PDF follows the typing. */
-    BUILD_LATEX_SOON(tab) {
-      if (!tabsToBuild(this.tabs, tab).length) return
-      const { id } = tab
-      clearTimeout(liveBuildTimers.get(id))
-      liveBuildTimers.set(
-        id,
-        setTimeout(() => this.BUILD_LATEX(this.tabs.find((t) => t.id === id)), LIVE_BUILD_DELAY_MS)
-      )
-    },
-
-    HANDLE_AUTO_SAVE({ id, filename, pathname, markdown, options }) {
-      if (!id || !pathname) {
-        throw new Error('HANDLE_AUTO_SAVE: Invalid tab.')
-      }
-
-      const preferencesStore = usePreferencesStore()
-      const projectStore = useProjectStore()
-      const { autoSaveDelay } = preferencesStore
-
-      if (autoSaveTimers.has(id)) {
-        const timer = autoSaveTimers.get(id)
-        clearTimeout(timer)
-        autoSaveTimers.delete(id)
-      }
-
-      const timer = setTimeout(() => {
-        autoSaveTimers.delete(id)
-
-        const tab = this.tabs.find((t) => t.id === id)
-        if (tab && !tab.isSaved) {
-          sendFileToMain('mt::response-file-save', { id, filename, pathname, markdown }, options, getRootFolderFromState(projectStore))
-        }
-      }, autoSaveDelay)
-      autoSaveTimers.set(id, timer)
     },
 
     /** The counts of the selected text of the tab in front, or null with nothing selected. */
@@ -1219,9 +620,8 @@ export const useEditorStore = defineStore('editor', {
         if (lineEnding !== oldLineEnding) {
           this.currentFile.lineEnding = lineEnding
           this.currentFile.adjustLineEndingOnSave = lineEnding !== 'lf'
-          // The new line ending only exists in memory until the next save, so
-          // flag the file dirty rather than clobbering the existing save state.
-          this.currentFile.isSaved = false
+          // The new line ending only exists in memory until the next save.
+          markUnsaved(this.currentFile)
           this.UPDATE_LINE_ENDING_MENU()
         }
       })
@@ -1234,77 +634,7 @@ export const useEditorStore = defineStore('editor', {
           this.currentFile.encoding.encoding = encodingName
           this.currentFile.encoding.isBom = false
           // The new encoding only exists in memory until the next save.
-          this.currentFile.isSaved = false
-        }
-      })
-    },
-
-    LISTEN_FOR_FILE_CHANGE() {
-      const preferencesStore = usePreferencesStore()
-      ipc.subscribe('mt::update-file', (_, { type, change }) => {
-        const { tabs, currentFile } = this
-        const { pathname } = change
-        const tab = tabs.find((t) => window.fileUtils.isSamePathSync(t.pathname, pathname))
-        if (tab) {
-          const { id, isSaved, filename } = tab
-          switch (type) {
-            case 'unlink': {
-              tab.isSaved = false
-              this.pushTabNotification({
-                tabId: id,
-                msg: i18n.global.t('store.editor.fileRemovedOnDisk', { name: filename }),
-                style: 'warn',
-                showConfirm: false,
-                exclusiveType: 'file_changed'
-              })
-              break
-            }
-            case 'add':
-            case 'change': {
-              const { autoSave } = preferencesStore
-              const isCurrentTab =
-                currentFile.id === id ||
-                window.fileUtils.isSamePathSync(currentFile.pathname || '', pathname)
-
-              if (isCurrentTab && isSaved) {
-                this.clearTabNotifications(id, 'file_changed')
-                this.loadChange(change)
-                return
-              }
-
-              if (autoSave) {
-                if (autoSaveTimers.has(id)) {
-                  const timer = autoSaveTimers.get(id)
-                  clearTimeout(timer)
-                  autoSaveTimers.delete(id)
-                }
-
-                if (isSaved) {
-                  this.clearTabNotifications(id, 'file_changed')
-                  this.loadChange(change)
-                  return
-                }
-              }
-
-              tab.isSaved = false
-              this.pushTabNotification({
-                tabId: id,
-                msg: i18n.global.t('store.editor.fileChangedOnDisk', { name: filename }),
-                showConfirm: true,
-                exclusiveType: 'file_changed',
-                action: (status) => {
-                  if (status) {
-                    this.loadChange(change)
-                  }
-                }
-              })
-              break
-            }
-            default:
-              log.error(`LISTEN_FOR_FILE_CHANGE: Invalid type "${type}"`)
-          }
-        } else {
-          log.error(`LISTEN_FOR_FILE_CHANGE: Cannot find tab for path "${pathname}".`)
+          markUnsaved(this.currentFile)
         }
       })
     },
@@ -1348,29 +678,3 @@ export const useEditorStore = defineStore('editor', {
     }
   }
 })
-
-// ----------------------------------------------------------------------------
-
-/**
- * Return the opened root folder or an empty string.
- *
- * @param {object} projectStore The project store instance.
- */
-const getRootFolderFromState = (projectStore) => {
-  if (projectStore && projectStore.activeItem && projectStore.activeItem.pathname) {
-    const { activeItem } = projectStore
-    if (activeItem.isDirectory) {
-      return activeItem.pathname
-    }
-    if (activeItem.isFile) {
-      return window.path.dirname(activeItem.pathname)
-    }
-  }
-
-  const openedFolder = projectStore?.projectTree
-  if (openedFolder && openedFolder.pathname) {
-    return openedFolder.pathname
-  }
-
-  return ''
-}
