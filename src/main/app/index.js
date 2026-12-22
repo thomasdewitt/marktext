@@ -94,8 +94,8 @@ class App {
       // macOS only
       // On OS X it's common to re-create a window in the app when the
       // dock icon is clicked and there are no other windows open.
-      if (this._windowManager.windowCount === 0) {
-        this.ready()
+      if (app.isReady() && this._windowManager.windowCount === 0) {
+        this._openFirstWindow()
       }
     })
 
@@ -142,6 +142,7 @@ class App {
     return path.join(screenshotFolderPath, fileName)
   }
 
+  /** Once, when Electron is ready: what lives as long as the app does, and the first window. */
   ready = () => {
     const { _args: args, _openFilesCache } = this
     const { preferences } = this._accessor
@@ -170,37 +171,22 @@ class App {
       }
     }
 
-    const { startUpAction, defaultDirectoryToOpen, appearance } = preferences.getAll()
-
-    if (startUpAction === 'folder' && defaultDirectoryToOpen) {
-      const info = normalizeMarkdownPath(defaultDirectoryToOpen)
-      if (info) {
-        _openFilesCache.unshift(info)
-      }
-    }
+    const { appearance } = preferences.getAll()
 
     // "system", "light" or "dark". The windows' colours follow from it through
     // prefers-color-scheme (src/renderer/src/util/theme.js).
     nativeTheme.themeSource = appearance
 
-    // Register a single native-theme listener for the lifetime of the app.
-    // We can be re-entered on macOS dock-reactivate; guard against installing
-    // a duplicate listener instead of nuking every other module's listener
-    // on the same channel (menu/index.js and windowManager.js both register
-    // here too).
-    if (!this._broadcastListenerAttached) {
-      this._broadcastListenerAttached = true
-      ipcMain.on('broadcast-preferences-changed', (change) => {
-        if (change.appearance) {
-          nativeTheme.themeSource = change.appearance
-        }
-      })
-      nativeTheme.on('updated', () => {
-        for (const win of BrowserWindow.getAllWindows()) {
-          win.setBackgroundColor(windowBackgroundColor())
-        }
-      })
-    }
+    ipcMain.on('broadcast-preferences-changed', (change) => {
+      if (change.appearance) {
+        nativeTheme.themeSource = change.appearance
+      }
+    })
+    nativeTheme.on('updated', () => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        win.setBackgroundColor(windowBackgroundColor())
+      }
+    })
 
     if (isOsx) {
       app.dock.setMenu(dockMenu)
@@ -224,6 +210,24 @@ class App {
           ]
         }
       ])
+    }
+
+    this._openFirstWindow()
+  }
+
+  /**
+   * Open a window where there is none, for the files waiting to be opened and
+   * the folder the preferences ask for: at the start, and on macOS when the
+   * Dock icon is clicked after the last window was closed.
+   */
+  _openFirstWindow() {
+    const { _openFilesCache } = this
+    const { startUpAction, defaultDirectoryToOpen } = this._accessor.preferences.getAll()
+    if (startUpAction === 'folder' && defaultDirectoryToOpen) {
+      const info = normalizeMarkdownPath(defaultDirectoryToOpen)
+      if (info) {
+        _openFilesCache.unshift(info)
+      }
     }
 
     if (_openFilesCache.length) {

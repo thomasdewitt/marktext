@@ -32,7 +32,9 @@ class LineEndingCommand {
   }
 
   run = async () => {
-    const { lineEnding } = this._editorState.currentFile
+    const { id, lineEnding } = this._editorState.currentFile
+    // Nothing to choose for: the palette stays closed.
+    if (!id) throw new Error(null)
     if (lineEnding === 'crlf') {
       this.subcommandSelectedIndex = 0
       this.subcommands[0].description = `${crlfDescription} - current`

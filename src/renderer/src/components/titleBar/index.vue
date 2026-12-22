@@ -194,20 +194,13 @@ const onPointerLeave = () => {
 window.addEventListener('mousemove', onPointerMove, { passive: true })
 document.documentElement.addEventListener('mouseleave', onPointerLeave)
 
+// The window's name, for the task switcher and the Dock.
 watch(
-  () => props.filename,
-  (value) => {
-    // Set filename when hover on dock
-    const hasOpenFolder = props.project && props.project.name
-    let title = ''
-    if (value) {
-      title = hasOpenFolder ? `${value} - ${props.project.name}` : `${value} - MarkText`
-    } else {
-      title = hasOpenFolder ? props.project.name : 'MarkText'
-    }
-
-    document.title = title
-  }
+  () => [props.filename, props.project?.name],
+  ([filename, folder]) => {
+    document.title = filename ? `${filename} - ${folder || 'MarkText'}` : folder || 'MarkText'
+  },
+  { immediate: true }
 )
 
 const handleWordClick = () => {

@@ -268,10 +268,7 @@ class AppMenu {
 
       const { menu: newMenu } = this._buildEditorMenu(recentUsedDocuments)
 
-      // all other menu items are set automatically
-      updateMenuItem(oldMenu, newMenu, 'sourceCodeModeMenuItem')
-      updateMenuItem(oldMenu, newMenu, 'sideBarMenuItem')
-      updateMenuItem(oldMenu, newMenu, 'tabBarMenuItem')
+      keepState(oldMenu, newMenu)
 
       // update window menu
       value.menu = newMenu
@@ -454,26 +451,21 @@ class AppMenu {
   }
 }
 
-const updateMenuItem = (oldMenus, newMenus, id) => {
-  const oldItem = oldMenus.getMenuItemById(id)
-  const newItem = newMenus.getMenuItemById(id)
-  newItem.checked = oldItem.checked
-}
-
-// ----------------------------------------------
-
-// HACKY: We have one application menu per window and switch the menu when
-// switching windows, so we can access and change the menu items via Electron.
-
 /**
- * Return the menu from the application menu.
- *
- * @param {string} menuId Menu ID
- * @returns {Electron.Menu} Returns the menu or null.
+ * Give the items of a rebuilt menu the ticks, and the greyed-out state, that
+ * those of the old one have now. The menu is rebuilt while its window is in
+ * use (every file opened changes Open Recent), and the window only tells it of
+ * changes.
  */
-export const getMenuItemById = (menuId) => {
-  const menus = Menu.getApplicationMenu()
-  return menus.getMenuItemById(menuId)
+const keepState = (oldMenu, newMenu) => {
+  for (const item of newMenu.items) {
+    if (item.submenu) keepState(oldMenu, item.submenu)
+    const old = item.id && oldMenu.getMenuItemById(item.id)
+    if (!old) continue
+    item.enabled = old.enabled
+    // Assigning `checked` to a radio item checks it whatever the value.
+    if (item.type === 'checkbox' || (item.type === 'radio' && old.checked)) item.checked = old.checked
+  }
 }
 
 export default AppMenu

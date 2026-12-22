@@ -65,7 +65,7 @@ const openWindow = (accessor, editor, preview) => {
     // The same renderer as the editor's (Node, the webview tag for a blog page).
     webPreferences: editorWinOptions.webPreferences
   }
-  if (isLinux) options.icon = path.join(process.cwd(), 'static', 'logo-96px.png')
+  if (isLinux) options.icon = path.join(global.__static, 'logo-96px.png')
   const win = new BrowserWindow(options)
   state.manage(win)
   win.removeMenu()

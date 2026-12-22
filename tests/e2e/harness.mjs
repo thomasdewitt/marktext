@@ -379,7 +379,8 @@ export const startApp = async ({
       const gone = await Promise.race([exited, new Promise((resolve) => (timer = setTimeout(resolve, 10000, false)))])
       clearTimeout(timer)
       if (!gone) child.kill('SIGKILL')
-      await app.close().catch(() => {})
+      // Playwright now and then waits for good for an app that has already exited.
+      await Promise.race([app.close().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 3000))])
       // Throwaway copies; left behind, every run adds to what Spotlight indexes.
       const mainLog = gone ? '' : readMainLog(userData)
       if (!process.env.MT_E2E_KEEP) {

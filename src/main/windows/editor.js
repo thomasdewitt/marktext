@@ -52,7 +52,7 @@ class EditorWindow extends BaseWindow {
     const { x, y, width, height } = ensureWindowPosition(mainWindowState)
     const winOptions = Object.assign({ x, y, width, height }, editorWinOptions, options)
     if (isLinux) {
-      winOptions.icon = path.join(process.cwd(), 'static', 'logo-96px.png')
+      winOptions.icon = path.join(global.__static, 'logo-96px.png')
     }
 
     const { titleBarStyle, tabBarVisibility, sourceCodeModeEnabled } = preferences.getAll()

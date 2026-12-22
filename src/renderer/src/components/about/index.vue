@@ -44,7 +44,6 @@ const store = useMainStore()
 
 const showDialog = () => {
   showAboutDialog.value = true
-  bus.emit('editor-blur')
 }
 
 onMounted(() => {

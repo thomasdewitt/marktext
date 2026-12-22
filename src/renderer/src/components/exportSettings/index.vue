@@ -342,7 +342,6 @@ const showDialog = (type) => {
   }
 
   showExportSettingsDialog.value = true
-  bus.emit('editor-blur')
 
   if (!themesLoaded.value) {
     themesLoaded.value = true

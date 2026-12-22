@@ -19,11 +19,13 @@ class FileEncodingCommand {
   }
 
   run = async () => {
+    // Nothing to choose for: the palette stays closed.
+    if (!this._editorState.currentFile.id) throw new Error(null)
     this.subcommands = []
     this.subcommandSelectedIndex = -1
 
     // Load encoding from current tab to highlight it.
-    const encodingObj = this._getCurrentEncoding()
+    const encodingObj = this._editorState.currentFile.encoding
     const { encoding, isBom } = encodingObj
 
     // NOTE: We support UTF-BOM encodings but don't allow to set them.
@@ -68,15 +70,6 @@ class FileEncodingCommand {
 
   unload = () => {
     this.subcommands = []
-  }
-
-  _getCurrentEncoding = () => {
-    const { _editorState } = this
-    const { currentFile } = _editorState
-    if (currentFile) {
-      return currentFile.encoding
-    }
-    return {}
   }
 }
 

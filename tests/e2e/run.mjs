@@ -36,7 +36,14 @@ const jobs =
   Number(process.env.MT_E2E_JOBS) ||
   Math.max(1, Math.min(8, Math.floor(os.availableParallelism() / 2), Math.floor(os.totalmem() / 2 ** 31)))
 specs.sort((a, b) => fs.statSync(path.join(REPO, b)).size - fs.statSync(path.join(REPO, a)).size)
-const nodeArgs = ['--test', `--test-concurrency=${jobs}`, '--test-timeout=180000', ...specs]
+const nodeArgs = [
+  '--test',
+  // Playwright can keep a socket to an app that has exited, and with it the spec's process.
+  '--test-force-exit',
+  `--test-concurrency=${jobs}`,
+  '--test-timeout=180000',
+  ...specs
+]
 const headless = process.platform === 'linux' && !process.env.DISPLAY
 const result = headless
   ? run('xvfb-run', ['-a', '-s', '-screen 0 1440x900x24', process.execPath, ...nodeArgs])
