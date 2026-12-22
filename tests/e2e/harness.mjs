@@ -413,7 +413,7 @@ export const startApp = async ({
       // Throwaway copies; left behind, every run adds to what Spotlight indexes.
       const mainLog = gone ? '' : readMainLog(userData)
       if (!process.env.MT_E2E_KEEP) {
-        for (const dir of [path.dirname(workspace), userData]) fs.rmSync(dir, { recursive: true, force: true })
+        for (const dir of [path.dirname(workspace), userData]) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
       }
       if (!gone) throw new Error(`The app did not exit and was killed. Its main-process log:\n${mainLog}`)
     }
