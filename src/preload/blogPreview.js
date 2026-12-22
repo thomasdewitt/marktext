@@ -3,7 +3,7 @@
 //
 // It runs sandboxed and in an isolated world, so the page's own scripts can
 // see neither it nor Electron. Its one channel is to the window that hosts
-// the webview: `sendToHost` out, `reveal` in. Nothing it does is written
+// the webview: `sendToHost` out, `reveal`, `restore` and `patch` in. Nothing it does is written
 // anywhere; the mark and the kept scroll place live only in the loaded page.
 //
 // Sync with the note works on the article's text as the reader sees it
@@ -15,6 +15,7 @@ import { ipcRenderer } from 'electron'
 import { bodyElements, contextAtIndex, indexAtPoint, pointAtIndex, readPage } from '../common/blogSync/page'
 import { pageIndexOfContext } from '../common/blogSync/match'
 import { PLACEHOLDER } from '../common/latex/syncMatch'
+import { pagePatcher } from './patchPage'
 
 const isMac = process.platform === 'darwin'
 
@@ -202,6 +203,28 @@ ipcRenderer.on('reveal', (_event, target) => {
   const found = target && target.context ? pageIndexOfContext(page, target.context) : null
   if (found) markPlace(page, found.index)
   ipcRenderer.sendToHost('revealed', { found: Boolean(found) })
+})
+
+// --- A newer version of the page, without a reload -----------------------------
+
+// The page as parsed, before its deferred scripts run.
+let patcher = null
+document.addEventListener('readystatechange', () => {
+  if (document.readyState === 'interactive') patcher = pagePatcher(document)
+})
+
+// Answers `patched` with whether the page now shows what `url` holds; if not,
+// the host loads it again. The browser keeps the reader's place meanwhile
+// (scroll anchoring).
+ipcRenderer.on('patch', async (_event, { id, url }) => {
+  let done = false
+  try {
+    const response = await fetch(url)
+    done = Boolean(patcher) && response.ok && patcher.patch(await response.text())
+  } catch (error) {
+    console.warn('Blog preview: the page is loaded again:', error)
+  }
+  ipcRenderer.sendToHost('patched', { id, done })
 })
 
 // --- Keeping the place across reloads -----------------------------------------

@@ -34,6 +34,11 @@ describe('marked inline and extension features', () => {
     expect(itemB).toContain(`<a href="#${b}" class="footnote-back" role="doc-backlink">↩︎</a></li>`)
   })
 
+  it('gives a text the same ids each time it is rendered', () => {
+    const md = 'One[^a] and two[^b].\n\n[^a]: First.\n\n[^b]: Second.'
+    expect(marked(md, { footnote: true })).toBe(marked(md, { footnote: true }))
+  })
+
   it('ends a footnote definition at the next definition line, with no blank line between', () => {
     const md = 'A[^1] B[^named] C[^3].\n\n[^1]:\n    First note.\n\n    Its second paragraph.\n[^named]: Second note.\n\n[^3]: Third note.'
     const html = marked(md, { footnote: true })

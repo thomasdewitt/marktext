@@ -62,6 +62,12 @@ export const inputsOf = async ({ root, buildDir }) => {
   }
 }
 
+// What tells one state of a file from another; null when it is not there.
+const stateOf = async (file) => {
+  const stat = await fs.promises.stat(file).catch(() => null)
+  return stat && `${stat.ino} ${stat.size} ${stat.mtimeMs}`
+}
+
 const withoutExtension = (file) => file.slice(0, file.length - path.extname(file).length)
 
 /** Watches the inputs of one document and calls `onChange(files)` when some of them changed. */
@@ -71,6 +77,9 @@ export class InputWatch {
     this.found = new Set()
     this.missing = new Set()
     this.dirs = new Map() // folder → its FSWatcher
+    // The files as last seen. macOS also reports changes made shortly before
+    // a watch began, so what an event says is checked against this.
+    this.states = new Map()
     this.changed = new Set()
     this.timer = null
   }
@@ -95,6 +104,7 @@ export class InputWatch {
     for (const file of fresh) {
       const stat = await fs.promises.stat(file).catch(() => null)
       if (stat && stat.mtimeMs > builtFrom) this.note(file)
+      else if (!this.states.has(file)) this.states.set(file, await stateOf(file))
     }
   }
 
@@ -116,14 +126,24 @@ export class InputWatch {
     if (!this.found.has(file) && !this.missing.has(file) && !this.missing.has(withoutExtension(file))) return
     this.changed.add(file)
     clearTimeout(this.timer)
-    this.timer = setTimeout(() => {
-      const files = [...this.changed]
-      this.changed.clear()
-      this.onChange(files)
-    }, QUIET_MS)
+    this.timer = setTimeout(() => this.tell(), QUIET_MS)
+  }
+
+  async tell() {
+    const noted = [...this.changed]
+    this.changed.clear()
+    const files = []
+    for (const file of noted) {
+      const state = await stateOf(file)
+      if (state === (this.states.get(file) ?? null)) continue
+      this.states.set(file, state)
+      files.push(file)
+    }
+    if (files.length && !this.closed) this.onChange(files)
   }
 
   close() {
+    this.closed = true
     clearTimeout(this.timer)
     for (const watcher of this.dirs.values()) watcher.close()
     this.dirs.clear()

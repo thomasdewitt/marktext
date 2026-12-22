@@ -22,15 +22,12 @@ export const sweep = (name) => {
       },
       preferences: { autoSave: false }
     })
-    // Every question is answered with "cancel", and nothing opens outside the app.
-    await t.app.evaluate(({ dialog, shell, app }) => {
+    // Every question is answered with "cancel", (What would open outside the app is caught by the harness.)
+    await t.app.evaluate(({ dialog, app }) => {
       dialog.showSaveDialog = async () => ({ canceled: true, filePath: undefined })
       dialog.showOpenDialog = async () => ({ canceled: true, filePaths: [] })
       dialog.showMessageBox = async (_win, options = {}) => ({ response: options.cancelId ?? 0, checkboxChecked: false })
       dialog.showErrorBox = () => {}
-      shell.openExternal = async () => {}
-      shell.openPath = async () => ''
-      shell.showItemInFolder = () => {}
       app.quit = () => {}
     })
   })
@@ -129,6 +126,8 @@ export const sweep = (name) => {
       if (name && front !== at(name)) await reopen(name)
       if (!name && (await t.store('editor', (s) => s.tabs.length))) await closeAll()
     }
+    // No command sends the writer to a web page (the original project's were out of date).
+    assert.deepEqual(await t.win.evaluate(() => window.mtOutside.filter((target) => /^https?:/.test(target))), [])
   })
 
   test('afterwards a document opens, takes typing and saves', async () => {

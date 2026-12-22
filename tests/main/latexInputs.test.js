@@ -73,6 +73,12 @@ describe('InputWatch', () => {
     await told([at('plot.pdf')])
   })
 
+  it('says nothing of an event with no change behind it', async () => {
+    watch.note(at('a.tex')) // as macOS reports a change from before the watch
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
   it('tells of a file that changed while the build that first read it ran', async () => {
     fs.writeFileSync(at('b.tex'), 'x')
     await watch.update({ found: [at('a.tex'), at('b.tex')], missing: [] }, Date.now() - 5000)

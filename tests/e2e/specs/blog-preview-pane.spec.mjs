@@ -1,5 +1,5 @@
 // The blog preview: a paired markdown file shows its .html page beside the
-// editor, the page reloads in place after a write, a modified click in the
+// editor, a write changes the page in place (or reloads it), a modified click in the
 // page moves the editor's caret there, and the View menu's reveal command
 // scrolls the page to the caret and marks it. A change on disk to the page or
 // a file next to it reloads the page too. (Sync on a page the exporter
@@ -155,27 +155,83 @@ test('an iframe in the page can fetch a file next to its own page', async () => 
   )
 })
 
-test('the page reloads when its revision changes and keeps the same text in view', async () => {
+test('a new revision is put into the page without a reload, and the same text stays in view', async () => {
   await inPage('document.querySelectorAll(".body.markup p")[24].scrollIntoView({ block: "start" }), true')
   await win.waitForTimeout(400) // the preload saves the place after scrolling settles
   const before = await paragraphTop(25)
-  await inPage('window.__beforeReload = true')
+  await inPage('window.__beforeWrite = true')
+  // The plot is running: its page is not loaded again.
+  await inPage('document.getElementById("plot").contentWindow.__running = true')
 
   // A write that adds a paragraph above: the same pixel offset would now show
   // different text.
   fs.writeFileSync(htmlPath, page('<p>A new opening paragraph, written by the save, that pushes everything below it down the page by a line or two.</p>'))
   await setBlogPost({ htmlPath, held: false, revision: 1 })
 
-  await until(async () => (await inPage('window.__beforeReload')) !== true, 'the page reloaded')
-  await until(pageLoaded, 'the reloaded page finished loading')
   await until(async () => (await inPage('document.querySelectorAll(".body.markup p").length')) === PARAGRAPHS + 1, 'new content')
   await win.waitForTimeout(300)
+  assert.equal(await inPage('window.__beforeWrite'), true, 'the page was not loaded again')
+  assert.equal(await inPage('document.getElementById("plot").contentWindow.__running'), true, 'nor was the plot')
   // Paragraph 25 of the markdown is the 26th <p> now.
   const after = await paragraphTop(26)
   assert.ok(Math.abs(after - before) < 4, `paragraph stayed in place (was ${before}, now ${after})`)
   assert.ok((await inPage('window.scrollY')) > 0, 'not back at the top')
   // For a moment after a reload the page holds its place against scrolls that
   // are not the reader's; let that pass before the next test scrolls by script.
+  await win.waitForTimeout(600)
+})
+
+// What the page holds, against the same HTML loaded afresh.
+const pageIs = (html) =>
+  inPage(`(() => {
+    const fresh = new DOMParser().parseFromString(${JSON.stringify(html)}, 'text/html')
+    const now = document.body.cloneNode(true)
+    now.querySelectorAll('[data-from-script]').forEach((el) => el.remove())
+    return now.isEqualNode(fresh.body)
+  })()`)
+
+test('whatever changes in the page, it ends as if it had been loaded again', async () => {
+  let { revision } = await t.store('editor', (s) => ({ ...s.tabs.find((tab) => tab.pathname.endsWith('post.md')).blogPost }))
+  const write = async (html) => {
+    fs.writeFileSync(htmlPath, html)
+    await setBlogPost({ htmlPath, held: false, revision: ++revision })
+    await until(() => pageIs(html), 'the page as written')
+  }
+  // What a script of the site adds is left where it is.
+  await inPage(`(() => {
+    const p = document.querySelectorAll('.body.markup p')[9]
+    const tip = document.createElement('span')
+    tip.dataset.fromScript = ''
+    tip.textContent = 'tip'
+    p.append(tip)
+    window.__beforeWrite = true
+    document.getElementById('plot').contentWindow.__running = true
+    return true
+  })()`)
+  const base = page()
+  const change = (from, to) => {
+    assert.ok(base.includes(from), from)
+    return base.replace(from, to)
+  }
+  const paragraph = (n) => `<p>${sentence(n)}</p>`
+  for (const html of [
+    change('talks about marker10', 'speaks <em>at length</em> of marker10 and <a href="https://example.com">more</a>'),
+    change(`${paragraph(3)}\n${paragraph(4)}\n`, ''),
+    change(paragraph(7), `<ul><li>one</li><li>two</li></ul>\n<blockquote>${paragraph(7)}</blockquote>`),
+    change(paragraph(7), `<ul><li>one</li><li class="x">two and a half</li><li>three</li></ul>`),
+    change(paragraph(1), `${paragraph(40)}\n${paragraph(1)}`),
+    change(paragraph(40), '<table><tbody><tr><td>1</td></tr></tbody></table><!-- a comment --> loose text'),
+    base
+  ]) await write(html)
+  assert.equal(await inPage('window.__beforeWrite'), true, 'never loaded again')
+  assert.equal(await inPage('document.getElementById("plot").contentWindow.__running'), true, 'the plot ran on')
+  assert.equal(await inPage('document.querySelectorAll("[data-from-script]").length'), 1, 'what a script added stays')
+
+  // A new heading is for the scripts that list them: the page is loaded again.
+  await write(change(paragraph(2), `<h2 id="new">New</h2>\n${paragraph(2)}`))
+  await until(async () => (await inPage('window.__beforeWrite')) !== true && pageLoaded(), 'loaded again for a heading')
+  await write(page('<p>A new opening paragraph, written by the save, that pushes everything below it down the page by a line or two.</p>'))
+  await until(async () => (await win.locator('.blog-preview webview').count()) === 1 && pageLoaded(), 'one page on show')
   await win.waitForTimeout(600)
 })
 
@@ -291,17 +347,16 @@ test('a change to a file next to the page reloads it', async () => {
   )
 })
 
-test('a write by MarkText itself reloads the page once', async () => {
+test('a write by MarkText itself is put into the page, and the watcher does not reload it after', async () => {
   await until(pageLoaded, 'page loaded')
+  await win.waitForTimeout(600) // past the reload of the test before
   await inPage('window.__beforeWrite = true')
   fs.writeFileSync(htmlPath, page('<p>Written by a save.</p>'))
   const { revision } = await t.store('editor', (s) => ({ ...s.tabs.find((tab) => tab.pathname.endsWith('post.md')).blogPost }))
   await setBlogPost({ htmlPath, held: false, revision: revision + 1 })
-  await until(async () => (await inPage('window.__beforeWrite')) !== true, 'reloaded after the write')
-  await until(pageLoaded, 'reloaded page loaded')
-  await inPage('window.__afterFirstReload = true')
+  await until(() => inPage('document.body.innerText.includes("Written by a save.")'), 'the page shows the write')
   await win.waitForTimeout(1500) // longer than the watcher's report takes
-  assert.equal(await inPage('window.__afterFirstReload'), true, 'no second reload from the watcher')
+  assert.equal(await inPage('window.__beforeWrite'), true, 'no reload from the watcher')
 })
 
 test('the docked pane has no buttons of its own, and the View menu hides and shows it', async () => {

@@ -6,6 +6,11 @@ let uniqueIdCounter = 0
 
 export const getUniqueId = () => ++uniqueIdCounter
 
+/** Count from the start again: a document has the same ids each time it is rendered. */
+export const resetUniqueIds = () => {
+  uniqueIdCounter = 0
+}
+
 export const escape = function escape (html, encode) {
   if (encode) {
     if (escape.escapeTest.test(html)) {

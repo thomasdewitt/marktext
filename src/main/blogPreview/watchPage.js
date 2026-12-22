@@ -43,10 +43,11 @@ export const watchPage = (contents, htmlPath) => {
   if (!current) contents.once('destroyed', () => stopWatchingPage(contents))
 
   const entry = { dir, timer: null, changedAt: 0 }
+  // Not the note itself, when it is kept beside its page: no page loads it.
   entry.watcher = chokidar.watch(dir, {
     ignoreInitial: true,
     depth: DEPTH,
-    ignored: (p) => p !== dir && /^\.|^node_modules$/.test(path.basename(p))
+    ignored: (p) => p !== dir && /^\.|^node_modules$|\.(md|markdown)$/i.test(path.basename(p))
   })
   entry.watcher.on('all', async (event, file) => {
     if (!['add', 'change', 'unlink'].includes(event)) return

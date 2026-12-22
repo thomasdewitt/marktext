@@ -8,9 +8,11 @@
 <script setup>
 // A blog post's page, in a <webview> (see src/main/blogPreview for how it is
 // served and locked down, and src/preload/blogPreview.js for the script that
-// runs in it). It reloads after every write of the page and whenever the
-// note's unsaved text is there to show (`revision`), and when the page or a
-// file next to it changes on disk (see src/main/blogPreview/watchPage.js).
+// runs in it). After every write of the page, and whenever the note's unsaved
+// text is there to show (`revision`), what changed in it is put into the page
+// on show, whose plots and animations go on (src/preload/patchPage.js). It is
+// loaded again when that cannot be done, and when the page or a file next to
+// it changes on disk (see src/main/blogPreview/watchPage.js).
 // It reports modified clicks (`go-to-source`, with the words around the
 // place clicked) and shows the place it is asked for (`reveal`); see
 // components/preview/blogSync.js.
@@ -51,6 +53,8 @@ const { t } = useI18n()
 // has put the place right.
 const LOAD_WAIT_MS = 6000
 const READY_WAIT_MS = 1500
+// How long the page may take to answer that it was patched.
+const PATCH_WAIT_MS = 2000
 
 const hostRef = ref(null)
 // The webviews, as { el, ready, attached, settled, timer }: `ready` between
@@ -60,6 +64,10 @@ let front = null // on show
 let back = null // loading behind it
 // A reload was asked for while one was loading behind: another follows it.
 let again = false
+// The patch the page on show is making, as { id, timer }, and whether another is to follow it.
+let patching = null
+let patchAgain = false
+let patches = 0
 let shownPath = null
 // The page's URL; with `?unsaved` it has the note's unsaved text, if any.
 let pageUrl = null
@@ -152,6 +160,8 @@ const onMessage = (view, channel, payload) => {
     notice.notify({ title: '', message: t('blogPreview.notOnPage'), type: 'warning', time: 2500 })
   } else if (channel === 'place') {
     place = payload
+  } else if (channel === 'patched' && patching && payload.id === patching.id) {
+    patchOver(payload.done)
   }
 }
 
@@ -204,6 +214,7 @@ const show = async (pathname) => {
   // Kept while another tab is in front, so the page is current on return.
   window.electron.ipcRenderer.send('mt::blog-preview-watch', pathname)
   dropBack()
+  dropPatch()
   isStale = false
   if (!front) {
     front = createView(urlToShow(), false)
@@ -218,23 +229,52 @@ watch([() => props.htmlPath, () => props.revision], ([path, current], [, previou
   if (path !== shownPath) {
     show(path)
   } else if (current !== previous) {
-    reload()
+    update()
   }
 })
 // Held or no longer held: the page with or without the unsaved text.
 watch(
   () => props.held,
   () => {
-    if (props.htmlPath && props.htmlPath === shownPath) reload()
+    if (props.htmlPath && props.htmlPath === shownPath) update()
   }
 )
 
+const dropPatch = () => {
+  if (patching) clearTimeout(patching.timer)
+  patching = null
+  patchAgain = false
+}
+
+const patchOver = (done) => {
+  const follow = patchAgain
+  dropPatch()
+  if (!done) reload()
+  else if (follow) update()
+}
+
+// The page says something new: only that is changed in the page on show, or,
+// where that is not possible, the page is loaded again.
+const update = () => {
+  if (!front || !pageUrl) return
+  if (!front.ready || back) {
+    reload()
+  } else if (patching) {
+    patchAgain = true
+  } else {
+    loadedAt = Date.now()
+    const id = ++patches
+    patching = { id, timer: setTimeout(() => patchOver(false), PATCH_WAIT_MS) }
+    front.el.send('patch', { id, url: urlToShow() })
+  }
+}
+
 // Reads the page and everything it loads from disk again, behind the page on
-// show (see the top). Called whenever there is something new to show, and by
-// the host for View > Reload Images and Preview (changes made outside
+// show (see the top). Called when the page cannot be patched, and by the host for View > Reload Images and Preview (changes made outside
 // MarkText: the site's stylesheet, a script, data the page draws from).
 const reload = () => {
   if (!front || !pageUrl) return
+  dropPatch()
   loadedAt = Date.now()
   if (!front.ready) {
     isStale = true
@@ -266,6 +306,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   ipc.tearDown()
   dropBack()
+  dropPatch()
   window.electron.ipcRenderer.send('mt::blog-preview-watch', null)
 })
 </script>

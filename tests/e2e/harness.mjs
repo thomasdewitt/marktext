@@ -204,10 +204,38 @@ export const startApp = async ({
     .process()
     .stdout.on('data', (chunk) => String(chunk).split('\n').filter(Boolean).forEach(record))
 
+  // Nothing a test does may open the browser or another program of whoever is
+  // at the machine: not from the main process, nor from a window, which has a
+  // `shell` of its own. What was asked for is kept in `mtOutside`.
+  await app.evaluate(({ shell }) => {
+    globalThis.mtOutside = []
+    shell.openExternal = async (url) => void globalThis.mtOutside.push(url)
+    shell.openPath = async (target) => {
+      globalThis.mtOutside.push(target)
+      return ''
+    }
+    shell.showItemInFolder = (target) => void globalThis.mtOutside.push(target)
+  })
+  const keepInside = (page) =>
+    page
+      .evaluate(() => {
+        if (!window.electron) return
+        window.mtOutside = []
+        const note = (target) => void window.mtOutside.push(target)
+        window.electron.shell = Object.assign(Object.create(window.electron.shell), {
+          openExternal: async (url) => note(url),
+          openPath: async (target) => note(target) || '',
+          showItemInFolder: note
+        })
+      })
+      .catch(() => {}) // a window that closed at once
+  app.on('window', keepInside)
+
   // A failed start must not leave the app running: the spec's `after` has nothing to close.
   let win
   try {
     win = await app.firstWindow()
+    await keepInside(win)
     win.on('console', (message) => record(`[console.${message.type()}] ${message.text()}`))
     win.on('pageerror', (error) => record(`[pageerror] ${error.message}\n${error.stack}`))
     await win.waitForSelector('.editor-container', { timeout: 30000 })
@@ -226,6 +254,7 @@ export const startApp = async ({
     if (open.length) {
       await win.waitForSelector('.text-editor .cm-content', { timeout: 30000 })
     }
+    await keepInside(win) // the page it has now, if it was still loading before
     await settle(win, 150)
   } catch (error) {
     await app.close().catch(() => {})
