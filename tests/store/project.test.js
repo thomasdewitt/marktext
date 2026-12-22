@@ -117,7 +117,7 @@ describe('project store', () => {
     global.window = {
       path,
       fileUtils: {
-        hasMarkdownExtension: (name) => /\.md$/i.test(name),
+        hasDocumentExtension: (name) => /\.(md|tex|bib)$/i.test(name),
         isSamePathSync: (a, b) => a === b,
         pathExistsSync: vi.fn(() => false),
         move: vi.fn(() => Promise.resolve())

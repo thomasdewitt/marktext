@@ -4,6 +4,7 @@ import { isFile, isDirectory, ensureDirSync } from 'common/filesystem'
 import { electronAPI } from '@electron-toolkit/preload'
 import {
   isChildOfDirectory,
+  hasDocumentExtension,
   hasMarkdownExtension,
   MARKDOWN_INCLUSIONS,
   isSamePathSync,
@@ -43,6 +44,7 @@ const fileUtilsAPI = {
   ensureDirSync: (path) => ensureDirSync(path),
   pathExistsSync: (path) => fs.pathExistsSync(path),
   isChildOfDirectory: (dir, child) => isChildOfDirectory(dir, child),
+  hasDocumentExtension: (filename) => hasDocumentExtension(filename),
   hasMarkdownExtension: (filename) => hasMarkdownExtension(filename),
   MARKDOWN_INCLUSIONS,
   isSamePathSync: (pathA, pathB) => isSamePathSync(pathA, pathB),

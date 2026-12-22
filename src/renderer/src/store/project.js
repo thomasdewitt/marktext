@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
 import { addFile, addFiles, unlinkFile, addDirectory, unlinkDirectory, moveEntry } from './treeCtrl'
 import bus from '../bus'
 import { create, paste, rename } from '../util/fileSystem'
-import { PATH_SEPARATOR } from '../config'
 import notice from '../services/notification'
 import { useLayoutStore } from './layout'
 import { useEditorStore } from './editor'
@@ -13,6 +12,15 @@ import { i18n } from '../i18n'
 const t = (key, params) => i18n.global.t(key, params)
 
 const ipc = createIpcRegistry()
+
+// `pathname`, or the first of "name 2.md", "name 3.md", ... that nothing has.
+const freeName = (pathname) => {
+  const extension = window.path.extname(pathname)
+  const stem = extension ? pathname.slice(0, -extension.length) : pathname
+  let candidate = pathname
+  for (let n = 2; window.fileUtils.pathExistsSync(candidate); n++) candidate = `${stem} ${n}${extension}`
+  return candidate
+}
 
 export const useProjectStore = defineStore('project', {
   state: () => ({
@@ -132,37 +140,17 @@ export const useProjectStore = defineStore('project', {
         const { pathname, isDirectory } = this.activeItem
         const editorStore = useEditorStore()
 
-        // Close any open tabs for the file or files in the directory being deleted
-        if (isDirectory) {
-          // If deleting a directory, close all tabs for files within it
-          const normalizedPath = window.path.normalize(pathname)
-          const dirWithSep = normalizedPath.endsWith(window.path.sep)
-            ? normalizedPath
-            : `${normalizedPath}${window.path.sep}`
+        const inIt = (tab) =>
+          tab.pathname &&
+          (window.fileUtils.isSamePathSync(tab.pathname, pathname) ||
+            (isDirectory && window.fileUtils.isChildOfDirectory(pathname, tab.pathname)))
+        // Asked before the file is gone, when paths can still be compared. A tab with
+        // unsaved text stays: that text is nowhere else, the trash included.
+        const closing = editorStore.tabs.filter((tab) => tab.isSaved && inIt(tab)).map((tab) => tab.id)
 
-          editorStore.tabs
-            .filter((tab) => {
-              if (!tab.pathname) return false
-              const tabPath = window.path.normalize(tab.pathname)
-              return tabPath === normalizedPath || tabPath.startsWith(dirWithSep)
-            })
-            .forEach((tab) => {
-              editorStore.FORCE_CLOSE_TAB(tab)
-            })
-        } else {
-          // If deleting a file, close its tab if it's open
-          const openTab = editorStore.tabs.find((tab) =>
-            tab.pathname && window.fileUtils.isSamePathSync(tab.pathname, pathname)
-          )
-          if (openTab) {
-            editorStore.FORCE_CLOSE_TAB(openTab)
-          }
-        }
-
-        // FORCE_CLOSE_TAB above is synchronous from the renderer's perspective,
-        // so trash the item right away. A previous setTimeout(150) here added
-        // a race when several deletes were issued back-to-back.
-        window.electron.ipcRenderer.invoke('mt::fs-trash-item', pathname).catch((err) => {
+        window.electron.ipcRenderer.invoke('mt::fs-trash-item', pathname).then(() => {
+          editorStore.CLOSE_TABS(closing)
+        }).catch((err) => {
           notice.notify({
             title: t('sideBar.project.errorWhileDeleting'),
             type: 'error',
@@ -179,15 +167,15 @@ export const useProjectStore = defineStore('project', {
         const { pathname, isDirectory } = this.activeItem
         const dirname = isDirectory ? pathname : window.path.dirname(pathname)
         if (clipboard && clipboard.src) {
-          clipboard.dest = dirname + PATH_SEPARATOR + window.path.basename(clipboard.src)
-
-          if (window.path.normalize(clipboard.src) === window.path.normalize(clipboard.dest)) {
-            notice.notify({
-              title: t('sideBar.project.pasteForbidden'),
-              type: 'warning',
-              message: t('sideBar.project.pasteSameSource')
-            })
-            return
+          clipboard.dest = window.path.join(dirname, window.path.basename(clipboard.src))
+          if (clipboard.type === 'cut') {
+            if (window.fileUtils.isSamePathSync(clipboard.src, clipboard.dest)) {
+              this.clipboard = null // put back where it was
+              return
+            }
+          } else {
+            // A copy never takes the place of what is there.
+            clipboard.dest = freeName(clipboard.dest)
           }
 
           paste(clipboard)
@@ -230,7 +218,7 @@ export const useProjectStore = defineStore('project', {
       if (!dirname) return
 
       name = name.trim()
-      if (type === 'file' && !window.fileUtils.hasMarkdownExtension(name)) {
+      if (type === 'file' && !window.fileUtils.hasDocumentExtension(name)) {
         name += '.md'
       }
       const fullName = window.path.join(dirname, name)

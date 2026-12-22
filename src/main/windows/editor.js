@@ -9,7 +9,9 @@ import { ensureWindowPosition, zoomIn, zoomOut } from './utils'
 import { TITLE_BAR_HEIGHT, editorWinOptions, isLinux, isOsx } from '../config'
 import { showEditorContextMenu } from '../contextMenu/editor'
 import { t } from '../i18n'
-import { loadMarkdownFile } from '../filesystem/markdown'
+import fsPromises from 'fs/promises'
+import { decodeDocument } from '../filesystem/markdown'
+import { noteContent } from '../filesystem/knownContent'
 
 class EditorWindow extends BaseWindow {
   /**
@@ -248,15 +250,15 @@ class EditorWindow extends BaseWindow {
     // Read the files at the same time, but open their tabs in the order
     // given, not in the order the reads happen to finish.
     const loads = fileList.map(({ filePath }) =>
-      loadMarkdownFile(filePath, eol).then(
-        (doc) => ({ doc }),
-        (error) => ({ error })
-      )
+      fsPromises
+        .readFile(path.resolve(filePath))
+        .then((bytes) => ({ bytes, doc: decodeDocument(bytes, filePath, eol) }))
+        .catch((error) => ({ error }))
     )
 
     fileList.reduce(async (previous, { options, selected }, index) => {
       await previous
-      const { doc, error } = await loads[index]
+      const { bytes, doc, error } = await loads[index]
       if (error) {
         const { message, stack } = error
         log.error(`[ERROR] Cannot open file or directory: ${message}\n\n${stack}`)
@@ -268,9 +270,9 @@ class EditorWindow extends BaseWindow {
           })
         }
       } else if (this.lifecycle === WindowLifecycle.READY) {
-        this._doOpenTab(doc, options, selected)
+        this._doOpenTab(doc, bytes, options, selected)
       } else {
-        this._filesToOpen.push({ doc, options, selected })
+        this._filesToOpen.push({ doc, bytes, options, selected })
       }
     }, Promise.resolve())
   }
@@ -332,6 +334,7 @@ class EditorWindow extends BaseWindow {
    */
   addToOpenedFiles(filePath) {
     const { _openedFiles, browserWindow } = this
+    if (_openedFiles.includes(filePath)) return
     _openedFiles.push(filePath)
     ipcMain.emit('watcher-watch-file', browserWindow, filePath)
   }
@@ -344,15 +347,10 @@ class EditorWindow extends BaseWindow {
    */
   changeOpenedFilePath(pathname, oldPathname) {
     const { _openedFiles, browserWindow } = this
-    const index = _openedFiles.findIndex((p) => p === oldPathname)
-    if (index === -1) {
-      // The old path was not found but add the new one.
-      _openedFiles.push(pathname)
-    } else {
-      _openedFiles[index] = pathname
-    }
+    const index = _openedFiles.indexOf(oldPathname)
+    if (index !== -1) _openedFiles.splice(index, 1)
     ipcMain.emit('watcher-unwatch-file', browserWindow, oldPathname)
-    ipcMain.emit('watcher-watch-file', browserWindow, pathname)
+    this.addToOpenedFiles(pathname)
   }
 
   /**
@@ -381,7 +379,8 @@ class EditorWindow extends BaseWindow {
     for (const pathname of fileList) {
       let score = 0
       if (_openedFiles.some((p) => p === pathname)) {
-        score = -1
+        // Already open there: it comes to the front.
+        score = Infinity
       } else {
         if (isChildOfDirectory(_openedRootDirectory, pathname)) {
           score += 5
@@ -454,16 +453,18 @@ class EditorWindow extends BaseWindow {
    * @param {any} options The tab option for the editor window.
    * @param {boolean} selected Whether the tab should become the selected tab (true if not set).
    */
-  _doOpenTab(rawDocument, options, selected) {
+  _doOpenTab(rawDocument, bytes, options, selected) {
     const { _accessor, _openedFiles, browserWindow } = this
     const { menu: appMenu } = _accessor
     const { pathname } = rawDocument
 
-    // Listen for file changed.
-    ipcMain.emit('watcher-watch-file', browserWindow, pathname)
+    // An open file's tab only comes to the front, with the text it has.
+    if (!_openedFiles.includes(pathname)) {
+      noteContent(this.id, pathname, bytes)
+      this.addToOpenedFiles(pathname)
+    }
 
     appMenu.addRecentlyUsedDocument(pathname)
-    _openedFiles.push(pathname)
     browserWindow.webContents.send('mt::open-new-tab', rawDocument, options, selected)
   }
 
@@ -477,8 +478,8 @@ class EditorWindow extends BaseWindow {
     }
     this._directoryToOpen = null
 
-    for (const { doc, options, selected } of this._filesToOpen) {
-      this._doOpenTab(doc, options, selected)
+    for (const { doc, bytes, options, selected } of this._filesToOpen) {
+      this._doOpenTab(doc, bytes, options, selected)
     }
     this._filesToOpen.length = 0
   }

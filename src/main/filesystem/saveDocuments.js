@@ -19,7 +19,8 @@ import log from 'electron-log'
 import { exists } from 'common/filesystem'
 import { readBlogHtml } from 'common/blogPostFrontMatter'
 import { inTurn } from './inTurn'
-import { writeMarkdownFile } from './markdown'
+import { isChangedOutside, noteContent } from './knownContent'
+import { encodeDocument, writeMarkdownFile } from './markdown'
 import { getPath, getRecommendTitleFromMarkdownString } from '../utils'
 import { safeSend } from '../utils/safeSend'
 import { t } from '../i18n'
@@ -74,7 +75,14 @@ const placeForNewDocument = async (win, file) => {
 const writeDocument = async (win, file, filePath) => {
   const { id, revision, pathname, markdown, options } = file
   try {
+    // Another program wrote the file, and the writer has not heard yet: they
+    // are told instead (the tab's notice), and the next save goes ahead.
+    if (pathname === filePath && (await isChangedOutside(win.id, filePath))) {
+      ipcMain.emit('watcher-report-file', win, filePath)
+      return undefined
+    }
     await writeMarkdownFile(filePath, markdown, options)
+    noteContent(win.id, filePath, encodeDocument(markdown, options))
   } catch (err) {
     log.error('Error while saving:', err)
     safeSend(win, 'mt::tab-save-failure', id, err.message)
@@ -99,8 +107,6 @@ const writeDocument = async (win, file, filePath) => {
   } else if (pathname !== filePath) {
     ipcMain.emit('window-change-file-path', win.id, filePath, pathname)
   }
-  // The watcher ignores the change this save made.
-  ipcMain.emit('window-file-saved', win.id, filePath)
 
   if (pathname !== filePath) {
     safeSend(win, 'mt::set-pathname', { id, pathname: filePath, filename: path.basename(filePath) })
@@ -192,6 +198,11 @@ const moveDocument = async (win, { id, pathname, newPathname }) => {
     await inTurn(pathname, () => fsRename(pathname, newPathname))
   } catch (err) {
     log.error(`Cannot rename "${pathname}" to "${newPathname}".`, err)
+    safeSend(win, 'mt::show-notification', {
+      title: t('sideBar.project.errorWhileMovingFile'),
+      type: 'error',
+      message: err.message
+    })
     return
   }
   ipcMain.emit('window-change-file-path', win.id, newPathname, pathname)

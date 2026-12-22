@@ -9,7 +9,8 @@
 import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction } from '@codemirror/state'
 import { indentUnit } from '@codemirror/language'
 import { Decoration, EditorView, drawSelection, keymap } from '@codemirror/view'
-import { defaultKeymap, history, historyKeymap, indentWithTab, redo, selectAll, undo } from '@codemirror/commands'
+import { copyLineDown, defaultKeymap, deleteLine, history, historyKeymap, indentWithTab, redo, selectAll, undo } from '@codemirror/commands'
+import { diff } from '@codemirror/merge'
 import { find, findExtension, findState, findStep, markMatches, replace } from './find'
 import { lineKeys } from './lineKeys'
 import { pointerWhileTyping } from './pointerWhileTyping'
@@ -172,13 +173,16 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
 
     /**
      * Replace the whole text (the file changed on disk). Not reported as an edit,
-     * and not an undo step: undo goes on to the last thing typed.
+     * and not an undo step: undo goes on to the last thing typed. Only what
+     * differs is replaced, so the caret, the scroll position and the undo
+     * history stay with the text they belong to.
      */
     setText(next) {
-      const head = Math.min(view.state.selection.main.head, next.length)
+      const changes = diff(view.state.doc.toString(), next, { scanLimit: 500, timeout: 200 }).map(
+        ({ fromA, toA, fromB, toB }) => ({ from: fromA, to: toA, insert: next.slice(fromB, toB) })
+      )
       view.dispatch({
-        changes: { from: 0, to: view.state.doc.length, insert: next },
-        selection: { anchor: head },
+        changes,
         annotations: [external.of(true), Transaction.addToHistory.of(false)]
       })
     },
@@ -268,6 +272,8 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
     undo: () => undo(view),
     redo: () => redo(view),
     selectAll: () => selectAll(view),
+    duplicateLines: () => copyLineDown(view),
+    deleteLines: () => deleteLine(view),
 
     // What the find bar asks for (see find.js).
     /** The editor's state, for a language layer's questions about it. */

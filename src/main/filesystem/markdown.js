@@ -83,11 +83,13 @@ export const encodeDocument = (content, options) => {
  * @param {string} preferredEol The preferred EOL.
  * @returns {IMarkdownDocumentRaw} Returns a raw markdown document.
  */
-export const loadMarkdownFile = async (pathname, preferredEol) => {
+export const loadMarkdownFile = async (pathname, preferredEol) =>
+  decodeDocument(await fsPromises.readFile(path.resolve(pathname)), pathname, preferredEol)
+
+/** The document held by a file's bytes, as `loadMarkdownFile` returns it. */
+export const decodeDocument = (buffer, pathname, preferredEol) => {
   // TODO: Use streams to not buffer the file multiple times and only guess
   //       encoding on the first 256/512 bytes.
-
-  let buffer = await fsPromises.readFile(path.resolve(pathname))
 
   const encoding = guessEncoding(buffer)
   const supported = iconv.encodingExists(encoding.encoding)

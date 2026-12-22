@@ -1,3 +1,6 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { chokidarMock } = vi.hoisted(() => ({
@@ -24,12 +27,12 @@ vi.mock('common/filesystem', () => ({
 }))
 
 vi.mock('common/filesystem/paths', () => ({
-  hasMarkdownExtension: (p) => p.endsWith('.md'),
+  hasDocumentExtension: (p) => p.endsWith('.md'),
   checkPathExcludePattern: () => false
 }))
 
 vi.mock('../../src/main/filesystem/markdown', () => ({
-  loadMarkdownFile: vi.fn(async () => ({ markdown: 'x' }))
+  decodeDocument: (bytes) => ({ markdown: bytes.toString() })
 }))
 
 vi.mock('../../src/main/utils', () => ({
@@ -41,7 +44,7 @@ vi.mock('../../src/main/config', () => ({
   isOsx: false
 }))
 
-describe('Watcher ignore logic', () => {
+describe('Watcher', () => {
   let Watcher
   let preferences
 
@@ -64,38 +67,48 @@ describe('Watcher ignore logic', () => {
     vi.useRealTimers()
   })
 
-  it('ignoreChangedEvent + _shouldIgnoreEvent suppress the next change within the window', async () => {
-    const watcher = new Watcher(preferences)
-    watcher.ignoreChangedEvent(1, '/tmp/x.md', 5000)
+  describe('reports an open file', () => {
+    let dir, file, win, noteContent, reportOpenFile
 
-    const shouldIgnore = await watcher._shouldIgnoreEvent(1, '/tmp/x.md', 'file', false)
-    expect(shouldIgnore).toBe(true)
-  })
+    beforeEach(async () => {
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'marktext-watcher-'))
+      file = path.join(dir, 'x.md')
+      win = { id: 1, isDestroyed: () => false, webContents: { isDestroyed: () => false, send: vi.fn() } }
+      ;({ reportOpenFile } = await import('../../src/main/filesystem/watcher'))
+      ;({ noteContent } = await import('../../src/main/filesystem/knownContent'))
+    })
+    afterEach(() => fs.rmSync(dir, { recursive: true, force: true }))
 
-  it('does not suppress events for a different window', async () => {
-    const watcher = new Watcher(preferences)
-    watcher.ignoreChangedEvent(1, '/tmp/x.md', 5000)
+    it('says nothing of what the window wrote itself', async () => {
+      fs.writeFileSync(file, 'ours')
+      noteContent(1, file, Buffer.from('ours'))
+      await reportOpenFile(win, file, 'lf')
+      expect(win.webContents.send).not.toHaveBeenCalled()
+    })
 
-    const shouldIgnore = await watcher._shouldIgnoreEvent(2, '/tmp/x.md', 'file', false)
-    expect(shouldIgnore).toBe(false)
-  })
+    it('tells of another content at once, and once only', async () => {
+      noteContent(1, file, Buffer.from('ours'))
+      fs.writeFileSync(file, 'theirs')
+      await reportOpenFile(win, file, 'lf')
+      await reportOpenFile(win, file, 'lf')
+      expect(win.webContents.send).toHaveBeenCalledTimes(1)
+      expect(win.webContents.send.mock.calls[0][1]).toEqual({
+        type: 'change',
+        change: { pathname: file, data: { markdown: 'theirs' } }
+      })
+    })
 
-  it('does not suppress events for directories', async () => {
-    const watcher = new Watcher(preferences)
-    watcher.ignoreChangedEvent(1, '/tmp/x.md', 5000)
+    it('tells a second window, which did not write it', async () => {
+      fs.writeFileSync(file, 'ours')
+      noteContent(1, file, Buffer.from('ours'))
+      await reportOpenFile({ ...win, id: 2 }, file, 'lf')
+      expect(win.webContents.send).toHaveBeenCalledTimes(1)
+    })
 
-    const shouldIgnore = await watcher._shouldIgnoreEvent(1, '/tmp/x.md', 'dir', false)
-    expect(shouldIgnore).toBe(false)
-  })
-
-  it('stops suppressing once the duration elapses', async () => {
-    const watcher = new Watcher(preferences)
-    // 1 ms duration; wait past it before checking.
-    watcher.ignoreChangedEvent(1, '/tmp/x.md', 1)
-    await new Promise((resolve) => setTimeout(resolve, 10))
-
-    const shouldIgnore = await watcher._shouldIgnoreEvent(1, '/tmp/x.md', 'file', true)
-    expect(shouldIgnore).toBe(false)
+    it('does not mind a file that is gone', async () => {
+      await reportOpenFile(win, file, 'lf')
+      expect(win.webContents.send).not.toHaveBeenCalled()
+    })
   })
 
   it('passes the user polling preference through to chokidar', () => {

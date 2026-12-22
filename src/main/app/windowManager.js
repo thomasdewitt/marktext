@@ -1,10 +1,7 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
 import EventEmitter from 'events'
 import log from 'electron-log'
-import Watcher, {
-  WATCHER_STABILITY_THRESHOLD,
-  WATCHER_STABILITY_POLL_INTERVAL
-} from '../filesystem/watcher'
+import Watcher, { reportOpenFile } from '../filesystem/watcher'
 import { WindowType } from '../windows/base'
 
 class WindowActivityList {
@@ -71,7 +68,7 @@ class WindowManager extends EventEmitter {
     // TODO(need::refactor): Please see #1035.
     this._watcher = new Watcher(preferences)
 
-    this._listenForIpcMain()
+    this._listenForIpcMain(preferences)
   }
 
   /**
@@ -247,8 +244,7 @@ class WindowManager extends EventEmitter {
         } else {
           const len = filePathScores.length
           for (let i = 0; i < len; ++i) {
-            // Update score only if the file is not already opened.
-            if (filePathScores[i].score !== -1 && filePathScores[i].score < scores[i].score) {
+            if (filePathScores[i].score < scores[i].score) {
               filePathScores[i] = scores[i]
             }
           }
@@ -261,10 +257,7 @@ class WindowManager extends EventEmitter {
     for (let i = 0; i < len; ++i) {
       let { id: windowId, score } = filePathScores[i]
 
-      if (score === -1) {
-        // Skip files that already opened.
-        continue
-      } else if (score === 0) {
+      if (score === 0) {
         // There is no best window to open the file(s) in.
         windowId = lastActiveEditorId
       }
@@ -343,8 +336,7 @@ class WindowManager extends EventEmitter {
 
   // --- private --------------------------------
 
-  _listenForIpcMain() {
-
+  _listenForIpcMain(preferences) {
     // Force close a BrowserWindow
     ipcMain.on('mt::close-window', (e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
@@ -420,10 +412,8 @@ class WindowManager extends EventEmitter {
       editor.changeOpenedFilePath(pathname, oldPathname)
     })
 
-    ipcMain.on('window-file-saved', (windowId, pathname) => {
-      // A changed event is emitted earliest after the stability threshold.
-      const duration = WATCHER_STABILITY_THRESHOLD + WATCHER_STABILITY_POLL_INTERVAL * 2
-      this._watcher.ignoreChangedEvent(windowId, pathname, duration)
+    ipcMain.on('watcher-report-file', (win, pathname) => {
+      reportOpenFile(win, pathname, preferences.getPreferredEol()).catch((err) => log.error('Cannot report file:', err))
     })
 
     ipcMain.on('window-close-by-id', (id) => {

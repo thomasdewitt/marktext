@@ -75,7 +75,7 @@ export const onDiskActions = {
         return
       }
 
-      const { id, isSaved, filename } = tab
+      const { id, isSaved, filename, markdown } = tab
       switch (type) {
         case 'unlink': {
           markUnsaved(tab)
@@ -92,8 +92,8 @@ export const onDiskActions = {
         case 'change': {
           // An auto save now would write over what the other program wrote.
           cancelAutoSave(id)
-          const isInFront = id === this.currentFile.id
-          if (isSaved && (isInFront || usePreferencesStore().autoSave)) {
+          // Nothing of the writer's is lost: no question.
+          if (isSaved || markdown === change.data.markdown) {
             this.clearTabNotifications(id, 'file_changed')
             this.loadChange(change)
             return
@@ -107,6 +107,7 @@ export const onDiskActions = {
             exclusiveType: 'file_changed',
             action: (status) => {
               if (status) this.loadChange(change)
+              else if (usePreferencesStore().autoSave) this.AUTO_SAVE_SOON(tab) // the writer's text it is
             }
           })
           break

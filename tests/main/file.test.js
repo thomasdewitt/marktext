@@ -66,7 +66,8 @@ vi.mock('../../src/main/filesystem', () => ({
 }))
 
 vi.mock('../../src/main/filesystem/markdown', () => ({
-  writeMarkdownFile: writeMarkdownFileMock
+  writeMarkdownFile: writeMarkdownFileMock,
+  encodeDocument: (markdown) => Buffer.from(markdown)
 }))
 
 vi.mock('../../src/main/utils', () => ({
@@ -282,7 +283,6 @@ describe('mt::response-file-save-as', () => {
     // Watcher + recent documents must point at the real file.
     expect(ipcEmitMock).toHaveBeenCalledWith('window-add-file-path', 42, '/tmp/notes.md')
     expect(ipcEmitMock).toHaveBeenCalledWith('menu-add-recently-used', '/tmp/notes.md')
-    expect(ipcEmitMock).toHaveBeenCalledWith('window-file-saved', 42, '/tmp/notes.md')
 
     // Tab pathname/filename must be the .md name.
     expect(webContentsSend).toHaveBeenCalledWith('mt::set-pathname', {

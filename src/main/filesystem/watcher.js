@@ -6,14 +6,17 @@ import { exists } from 'common/filesystem'
 import { hasDocumentExtension, checkPathExcludePattern } from 'common/filesystem/paths'
 import { getUniqueId } from '../utils'
 import { safeSend } from '../utils/safeSend'
-import { loadMarkdownFile } from '../filesystem/markdown'
+import { decodeDocument } from '../filesystem/markdown'
+import { forgetContent, isKnownContent, noteContent } from './knownContent'
+import { inTurn } from './inTurn'
 import { isLinux, isOsx } from '../config'
 import { t } from '../i18n'
 
 // TODO(refactor): Please see GH#1035.
 
-export const WATCHER_STABILITY_THRESHOLD = 1000
-export const WATCHER_STABILITY_POLL_INTERVAL = 150
+// A file is read once its size has been still this long.
+const WATCHER_STABILITY_THRESHOLD = 300
+const WATCHER_STABILITY_POLL_INTERVAL = 100
 
 const EVENT_NAME = {
   dir: 'mt::update-object-tree',
@@ -50,7 +53,7 @@ export const isIgnoredBelowRoot = (pathname, watchPath) => {
   return IGNORED_SEGMENT_RE.test(relative)
 }
 
-const add = async (win, pathname, type, endOfLine) => {
+const add = async (win, pathname, type) => {
   let stats
   try {
     stats = await fsPromises.stat(pathname)
@@ -70,20 +73,6 @@ const add = async (win, pathname, type, endOfLine) => {
   }
   if (!isDocument) return
 
-  // An opened file's tab needs the new content; the project tree only lists
-  // the file, so a directory watcher doesn't read it.
-  if (type === 'file') {
-    try {
-      file.data = await loadMarkdownFile(pathname, endOfLine)
-    } catch (err) {
-      safeSend(win, 'mt::show-notification', {
-        title: t('dialog.watcherIoError'),
-        type: 'error',
-        message: err.message
-      })
-      return
-    }
-  }
   safeSend(win, EVENT_NAME[type], {
     type: 'add',
     change: file
@@ -91,53 +80,48 @@ const add = async (win, pathname, type, endOfLine) => {
 }
 
 const unlink = (win, pathname, type) => {
-  const file = { pathname }
+  if (type === 'file') forgetContent(win.id, pathname)
   safeSend(win, EVENT_NAME[type], {
     type: 'unlink',
-    change: file
+    change: { pathname }
   })
 }
 
-const change = async (win, pathname, type, endOfLine) => {
-  const isDocument = hasDocumentExtension(pathname)
-
-  // The project tree only needs to know that the file changed (its headings
-  // in the sidebar are then read again), not what it contains now.
-  if (type === 'dir') {
-    if (isDocument) {
-      safeSend(win, EVENT_NAME.dir, {
-        type: 'change',
-        change: { pathname }
-      })
-    }
-    return
-  }
-
-  if (isDocument) {
-    // HACK: Markdown data should be removed completely in #1034/#1035 and
-    // should be only loaded after user interaction.
-    try {
-      const data = await loadMarkdownFile(pathname, endOfLine)
-      const file = {
-        pathname,
-        data
-      }
-      safeSend(win, 'mt::update-file', {
-        type: 'change',
-        change: file
-      })
-    } catch (err) {
-      // Only notify user about opened files.
-      if (type === 'file') {
-        safeSend(win, 'mt::show-notification', {
-          title: t('dialog.watcherIoError'),
-          type: 'error',
-          message: err.message
-        })
-      }
-    }
-  }
+// The project tree only needs to know that a file changed (its headings in
+// the sidebar are then read again), not what it contains now.
+const change = (win, pathname) => {
+  if (!hasDocumentExtension(pathname)) return
+  safeSend(win, EVENT_NAME.dir, {
+    type: 'change',
+    change: { pathname }
+  })
 }
+
+/**
+ * Tell a window what a file it has open holds now, unless it knows. Not while
+ * a save of the file is being written.
+ */
+export const reportOpenFile = (win, pathname, endOfLine) =>
+  inTurn(pathname, async () => {
+    if (win.isDestroyed()) return
+    const windowId = win.id
+    let data
+    try {
+      const bytes = await fsPromises.readFile(pathname)
+      if (isKnownContent(windowId, pathname, bytes)) return
+      data = decodeDocument(bytes, pathname, endOfLine)
+      noteContent(windowId, pathname, bytes)
+    } catch (err) {
+      if (err.code === 'ENOENT') return // gone again: `unlink` says so
+      safeSend(win, 'mt::show-notification', {
+        title: t('dialog.watcherIoError'),
+        type: 'error',
+        message: err.message
+      })
+      return
+    }
+    safeSend(win, EVENT_NAME.file, { type: 'change', change: { pathname, data } })
+  })
 
 const addDir = (win, pathname, type) => {
   if (type === 'file') return
@@ -175,7 +159,6 @@ class Watcher {
    */
   constructor (preferences) {
     this._preferences = preferences
-    this._ignoreChangeEvents = []
     this.watchers = {}
   }
 
@@ -231,22 +214,16 @@ class Watcher {
     watcher
       .on('add', async pathname => {
         try {
-          if (!await this._shouldIgnoreEvent(win.id, pathname, type, usePolling)) {
-            const { _preferences } = this
-            const eol = _preferences.getPreferredEol()
-            await add(win, pathname, type, eol)
-          }
+          if (type === 'file') await reportOpenFile(win, pathname, this._preferences.getPreferredEol())
+          else await add(win, pathname, type)
         } catch (err) {
           log.error('Watcher add handler failed:', err)
         }
       })
       .on('change', async pathname => {
         try {
-          if (!await this._shouldIgnoreEvent(win.id, pathname, type, usePolling)) {
-            const { _preferences } = this
-            const eol = _preferences.getPreferredEol()
-            await change(win, pathname, type, eol)
-          }
+          if (type === 'file') await reportOpenFile(win, pathname, this._preferences.getPreferredEol())
+          else await change(win, pathname)
         } catch (err) {
           log.error('Watcher change handler failed:', err)
         }
@@ -335,6 +312,7 @@ class Watcher {
       ) {
         w.watcher.close()
         delete this.watchers[id]
+        if (type === 'file') forgetContent(win.id, watchPath)
         break
       }
     }
@@ -360,63 +338,6 @@ class Watcher {
   close () {
     Object.keys(this.watchers).forEach(id => this.watchers[id].close())
     this.watchers = {}
-    this._ignoreChangeEvents = []
-  }
-
-  /**
-   * Ignore the next changed event within a certain time for the current file and window.
-   *
-   * NOTE: Only valid for files and "add"/"change" event!
-   *
-   * @param {number} windowId The window id.
-   * @param {string} pathname The path to ignore.
-   * @param {number} [duration] The duration in ms to ignore the changed event.
-   */
-  ignoreChangedEvent (windowId, pathname, duration = WATCHER_STABILITY_THRESHOLD + (WATCHER_STABILITY_POLL_INTERVAL * 2)) {
-    this._ignoreChangeEvents.push({ windowId, pathname, duration, start: new Date() })
-  }
-
-  /**
-   * Check whether we should ignore the current event because the file may be changed from MarkText itself.
-   *
-   * @param {number} winId
-   * @param {string} pathname
-   * @param {string} type
-   * @param {boolean} usePolling
-   */
-  async _shouldIgnoreEvent (winId, pathname, type, usePolling) {
-    if (type === 'file') {
-      const { _ignoreChangeEvents } = this
-      const currentTime = new Date()
-      for (let i = 0; i < _ignoreChangeEvents.length; ++i) {
-        const { windowId, pathname: pathToIgnore, start, duration } = _ignoreChangeEvents[i]
-        if (windowId === winId && pathToIgnore === pathname) {
-          _ignoreChangeEvents.splice(i, 1)
-          --i
-
-          // Modification origin is the editor and we should ignore the event.
-          if (currentTime - start < duration) {
-            return true
-          }
-
-          // Try to catch cloud drives that emit the change event not immediately or re-sync the change (GH#3044).
-          if (!usePolling) {
-            try {
-              const fileInfo = await fsPromises.stat(pathname)
-              if (fileInfo.mtime - start < duration) {
-                if (global.MARKTEXT_DEBUG_VERBOSE >= 3) {
-                  console.log(`Ignoring file event after "stat": current="${currentTime}", start="${start}", file="${fileInfo.mtime}".`)
-                }
-                return true
-              }
-            } catch (error) {
-              console.error('Failed to "stat" file to determine modification time:', error)
-            }
-          }
-        }
-      }
-    }
-    return false
   }
 }
 

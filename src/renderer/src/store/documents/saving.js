@@ -57,7 +57,11 @@ export const savingActions = {
     send('mt::response-file-save', saveRequest(tab, defaultPath))
   },
 
-  /** Save a tab's document a moment after the last call for it. */
+  /**
+   * Save a tab's document a moment after the last call for it. Not while its
+   * notice stands that another program changed or removed the file: which text
+   * to keep is then for the writer to say, by the notice or by saving.
+   */
   AUTO_SAVE_SOON({ id }) {
     cancelAutoSave(id)
     autoSaveTimers.set(
@@ -65,7 +69,9 @@ export const savingActions = {
       setTimeout(() => {
         autoSaveTimers.delete(id)
         const tab = this.tabs.find((t) => t.id === id)
-        if (tab && !tab.isSaved) this.SAVE(tab)
+        if (!tab || tab.isSaved) return
+        if (tab.notifications.some((notice) => notice.exclusiveType === 'file_changed')) return
+        this.SAVE(tab)
       }, usePreferencesStore().autoSaveDelay)
     )
   },
@@ -83,6 +89,7 @@ export const savingActions = {
       const tab = this.tabs.find((f) => f.id === id)
       if (!tab) return
       if (tab.revision === revision) tab.isSaved = true
+      this.clearTabNotifications(id, 'file_changed')
       this.BUILD_LATEX(tab)
     })
 
@@ -145,9 +152,8 @@ export const savingActions = {
       const replaced = this.tabs.find(
         (t) => t.id !== id && window.fileUtils.isSamePathSync(t.pathname, pathname)
       )
-      if (replaced) this.CLOSE_TAB(replaced)
-
       Object.assign(tab, { filename, pathname })
+      if (replaced) this.CLOSE_TAB(replaced)
       if (id === this.currentFile.id) window.DIRNAME = window.path.dirname(pathname)
       this.BUILD_LATEX(tab)
     })
