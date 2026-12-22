@@ -323,11 +323,11 @@
       "choose": "Choose...",
       "createNote": "Create new .md...",
       "createPage": "Create new .html...",
-      "pairedStatus": "Each save of this note rewrites the article body of this page.",
-      "heldStatus": "Saves of this note leave this page alone until you decide.",
-      "hold": "Hold saves",
-      "resume": "Resume saving to page",
-      "overwriteNow": "Overwrite page from note",
+      "pairedStatus": "Saving this note updates this page.",
+      "heldStatus": "Updates are paused: saving this note does not change this page.",
+      "hold": "Pause updates",
+      "resume": "Resume updates",
+      "overwriteNow": "Update page now, over any hand edits",
       "unsavedNote": "Save \"{name}\" before pairing it with a page.",
       "cancel": "Cancel",
       "open": "Open"
@@ -354,7 +354,7 @@
       "pickAgain": "Pick page...",
       "close": "Close"
     },
-    "heldNotice": "Saves leave the blog page {page} alone. Use File > Open Blog Post... to overwrite it or resume."
+    "heldNotice": "Updates to the blog page {page} are paused. Resume them from File > Open Blog Post..."
   },
   "recent": {
     "noTabsOpen": "You have no tabs open.",
