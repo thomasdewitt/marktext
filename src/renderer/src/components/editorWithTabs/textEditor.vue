@@ -3,14 +3,7 @@
     ref="hostRef"
     class="text-editor"
     :class="{ plain: isPlain }"
-    :style="{
-      '--mtProseFont': editorFontFamily ? `'${editorFontFamily}', sans-serif` : undefined,
-      '--mtCodeFont': codeFontFamily ? `'${codeFontFamily}', Menlo, Consolas, monospace` : undefined,
-      '--mtFontSize': `${fontSize}px`,
-      '--mtCodeFontSize': `${codeFontSize}px`,
-      '--mtColumnWidth': columnWidth,
-      '--mtLineHeight': lineHeight
-    }"
+    :style="look"
   ></div>
 </template>
 
@@ -30,6 +23,7 @@ import { lineNumbers } from '@codemirror/view'
 import { useI18n } from 'vue-i18n'
 import bus from '@/bus'
 import { createEditor, tabWidth } from '@/editor'
+import { frontEditor } from '@/editor/frontEditor'
 import { goToPlace, takeJump } from '@/editor/jump'
 import { languageLayer } from '@/editor/languages'
 import { autoPair } from '@/editor/autoPair'
@@ -43,6 +37,7 @@ import { useEditorStore } from '@/store/editor'
 import { useNavigatorStore } from '@/store/navigator'
 import { usePreferencesStore } from '@/store/preferences'
 import { createIpcRegistry } from '@/util/ipcSubscriptions'
+import { useEditorLook } from './editorLook'
 import { pdfPlaceOfSource, sourceOfPdfClick } from '../preview/latexSync'
 import { pagePlaceOfSource, sourceOfPageClick } from '../preview/blogSync'
 import { pairedPage } from '../preview/previewOf'
@@ -58,12 +53,6 @@ const navigatorStore = useNavigatorStore()
 const ipc = createIpcRegistry()
 const { currentFile } = storeToRefs(editorStore)
 const {
-  editorFontFamily,
-  codeFontFamily,
-  fontSize,
-  codeFontSize,
-  lineHeight,
-  editorLineWidth,
   tabSize,
   sourceCode,
   superSubScript,
@@ -75,11 +64,7 @@ const {
 )
 
 const hostRef = ref(null)
-// The text column as wide as the preference asks ("80ch", "700px", "90%"), plus
-// the padding beside it; the theme's own width when the preference is empty.
-const columnWidth = computed(() =>
-  /^[0-9]+(?:ch|px|%)$/.test(editorLineWidth.value) ? `calc(48px + ${editorLineWidth.value})` : undefined
-)
+const look = useEditorLook()
 let editor = null
 // The tab whose document the editor shows, and its kind.
 let shownId = null
@@ -127,6 +112,14 @@ const layerExtension = () => {
   const extension = layer.value.extension(layerOptions.value)
   const images = kindOfTab(currentFile.value) === 'markdown' ? [imageInput(appImageHost)] : []
   return [extension, typing, followLinks, ...images]
+}
+
+// For the parts of the window that work beside the editor.
+const announce = () => {
+  const language = [tabWidth(tabSize.value)]
+  if (sourceCode.value) language.push(lineNumbers())
+  if (layer.value) language.push(layer.value.extension(layerOptions.value))
+  frontEditor.value = { editor, tabId: shownId, language }
 }
 
 // The headings of the text, in the shape the sidebar lists them (in source
@@ -217,6 +210,7 @@ const show = (tab, text) => {
     reportedMenus = null
     reportMenus(editor.state())
     reportSelectionCount()
+    announce()
   }
   // The file changed on disk, here or while another tab was in front.
   if (editor.text() !== text) {
@@ -396,7 +390,9 @@ const onCaret = (position, state) => {
 // told again when the document gets another path (Save As) or a preference
 // it reads changes.
 watch([layer, sourceCode, layerOptions, autoPairBracket, autoPairMarkdownSyntax, tabSize], () => {
-  if (editor) editor.setLanguage(layerExtension())
+  if (!editor) return
+  editor.setLanguage(layerExtension())
+  if (currentFile.value.id === shownId) announce() // else `show` does, for the tab now coming to the front
 })
 
 // A closed tab's document is not kept.
@@ -470,24 +466,26 @@ onBeforeUnmount(() => {
   for (const [name, handler] of Object.entries(busHandlers)) bus.off(name, handler)
   ipc.tearDown()
   if (summaryTimer) summarize()
+  frontEditor.value = null
   editor.destroy()
   editor = null
 })
 </script>
 
-<style scoped>
+<style>
+/* Not scoped: an old version shown beside the editor (components/diff) is one of these too. */
 .text-editor {
   height: 100%;
 }
 /* A thin scrollbar with no track: the page's edge stays the editor's colour. */
-.text-editor :deep(.cm-scroller)::-webkit-scrollbar {
+.text-editor .cm-scroller::-webkit-scrollbar {
   background: transparent;
 }
-.text-editor :deep(.cm-scroller)::-webkit-scrollbar:vertical {
+.text-editor .cm-scroller::-webkit-scrollbar:vertical {
   width: 8px;
 }
 /* Plain source: everything in the code font, as source code mode shows Markdown. */
-.text-editor.plain :deep(.cm-scroller) {
+.text-editor.plain .cm-scroller {
   font-family: var(--mtCodeFont, 'DejaVu Sans Mono', Menlo, Consolas, monospace);
   font-size: var(--mtCodeFontSize, 0.9em);
 }

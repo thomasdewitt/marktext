@@ -9,8 +9,8 @@
 // pointer has moved away, or DOUBLE_CLICK_MS has passed since the last
 // press), at the first edit or keyboard move, or when the composition ends.
 
-import { StateEffect, StateField } from '@codemirror/state'
-import { ViewPlugin } from '@codemirror/view'
+import { Facet, StateEffect, StateField } from '@codemirror/state'
+import { EditorView, ViewPlugin } from '@codemirror/view'
 
 // Hide markup where the selection is not, in both layers. false: all markup
 // stays on screen, dimmed (formulas are still rendered away from the selection).
@@ -24,14 +24,32 @@ const DOUBLE_CLICK_SLOP_PX = 4
 
 /**
  * Whether an end of the selection, its anchor or its head, is in [from, to],
- * either edge included.
+ * either edge included; or one of the ranges that show their markup anyway.
  *
- * @param {import('@codemirror/state').EditorSelection} selection
+ * @param {ReturnType<typeof revealSelection>} selection
  * @param {number} from
  * @param {number} to
  */
 export const selectionEndIn = (selection, from, to) =>
-  selection.ranges.some(({ anchor, head }) => (from <= head && head <= to) || (from <= anchor && anchor <= to))
+  selection.ranges.some(({ anchor, head }) => (from <= head && head <= to) || (from <= anchor && anchor <= to)) ||
+  (!!selection.also && firstEndingAt(selection.also, from)?.from <= to)
+
+// The first of `ranges`, which are in order, that ends at `pos` or later.
+const firstEndingAt = (ranges, pos) => {
+  let low = 0
+  let high = ranges.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if (ranges[middle].to < pos) low = middle + 1
+    else high = middle
+  }
+  return ranges[low]
+}
+
+/** Ranges whose markup shows wherever the selection is, [{ from, to }] in order: what a comparison marks (../compare.js). */
+export const alsoRevealed = Facet.define({ combine: (values) => (values.length ? values[0] : null) })
+
+const NO_CARET = []
 
 const hold = StateEffect.define() // 'pointer' or 'compose'
 const release = StateEffect.define()
@@ -64,11 +82,17 @@ const held = StateField.define({
 export const revealSelection = (state) => {
   const value = state.field(held, false)
   if (value === undefined) throw new Error('The layers show markup by revealSelection, which needs revealHold in the state')
-  return value === null ? state.selection : value.selection
+  const selection = value === null ? state.selection : value.selection
+  const also = state.facet(alsoRevealed)
+  // Nobody types in a text shown only to be read.
+  const ranges = state.facet(EditorView.editable) ? selection.ranges : NO_CARET
+  return also || ranges === NO_CARET ? { ranges, also } : selection
 }
 
 /** Whether an update changed the selection that decides what is revealed. */
-export const revealChanged = (update) => update.startState.field(held) !== update.state.field(held)
+export const revealChanged = (update) =>
+  update.startState.field(held) !== update.state.field(held) ||
+  update.startState.facet(alsoRevealed) !== update.state.facet(alsoRevealed)
 
 const holder = ViewPlugin.fromClass(
   class {

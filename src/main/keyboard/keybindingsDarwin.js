@@ -94,6 +94,7 @@ export default new Map([
     ['view.toggle-sidebar', 'Command+J'],
     ['view.toggle-toc', 'Command+K'],
     ['view.toggle-tabbar', 'Command+Option+B'],
+    ['view.compare', 'Command+Option+V'],
     ['view.toggle-preview', 'Command+Option+P'],
     ['view.reveal-in-preview', 'Command+Option+G'],
     ['view.toggle-dev-tools', 'Command+Option+I'],

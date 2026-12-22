@@ -35,6 +35,14 @@
   --mtCodeString: #5f7a2e;
   --mtCodeNumber: #9a6a12;
   --mtCodeName: #2f6a8a;
+  --diffNewLine: rgba(84, 130, 53, .13);
+  --diffNewWord: rgba(84, 130, 53, .30);
+  --diffOldLine: rgba(176, 42, 48, .10);
+  --diffOldWord: rgba(176, 42, 48, .24);
+  --diffNewMark: rgba(84, 130, 53, .55);
+  --diffOldMark: rgba(176, 42, 48, .50);
+  --diffNewText: #4a7430;
+  --diffOldText: #a8323a;
   --footnoteBgColor: rgba(43, 31, 21, .04);
   --inputBgColor: rgba(255, 253, 247, .75);
   --focusColor: var(--themeColor);

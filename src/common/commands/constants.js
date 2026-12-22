@@ -96,6 +96,7 @@ const COMMANDS = Object.freeze({
     VIEW_TOGGLE_SIDEBAR: 'view.toggle-sidebar',
     VIEW_TOGGLE_TABBAR: 'view.toggle-tabbar',
     VIEW_TOGGLE_TOC: 'view.toggle-toc',
+    VIEW_COMPARE: 'view.compare',
     VIEW_TOGGLE_PREVIEW: 'view.toggle-preview',
     VIEW_REVEAL_IN_PREVIEW: 'view.reveal-in-preview',
 

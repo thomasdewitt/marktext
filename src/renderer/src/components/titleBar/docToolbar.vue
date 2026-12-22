@@ -15,10 +15,10 @@
     <button
       v-if="hasPreview"
       class="tool"
-      :class="{ on: previewVisible }"
+      :class="{ on: previewShown }"
       data-testid="toggle-preview"
-      :title="previewVisible ? t('docToolbar.hidePreview') : t('docToolbar.showPreview')"
-      @click.stop="setPreviewVisible(!previewVisible)"
+      :title="previewShown ? t('docToolbar.hidePreview') : t('docToolbar.showPreview')"
+      @click.stop="dispatchIpcLocally('mt::preview-toggle')"
     >
       <!-- a window split in two, the right half filled -->
       <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -45,6 +45,20 @@
           stroke-linecap="round"
           stroke-linejoin="round"
         />
+      </svg>
+    </button>
+
+    <button
+      v-if="currentFile.id"
+      class="tool"
+      :class="{ on: comparing }"
+      data-testid="toggle-compare"
+      :title="comparing ? t('diff.close') : t('diff.open')"
+      @click.stop="dispatchIpcLocally('mt::compare-toggle')"
+    >
+      <!-- plus over minus -->
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 2.2v6.6M4.7 5.5h6.6M4.7 12.8h6.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
       </svg>
     </button>
 
@@ -84,6 +98,7 @@ import { goToPlace } from '@/editor/jump'
 import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 import { dispatchIpcLocally } from '@/util/ipcSubscriptions'
+import { comparing } from '../diff/diffState'
 import { previewOf } from '../preview/previewOf'
 import { previewDetached, previewVisible, setPreviewDetached, setPreviewVisible } from '../preview/paneState'
 
@@ -114,6 +129,7 @@ const problem = computed(() => {
   return { label: String(state.errors.length), title: `${where}${first.message}`, error: first }
 })
 
+const previewShown = computed(() => previewVisible.value && (previewDetached.value || !comparing.value))
 const previewShownApart = computed(() => previewVisible.value && previewDetached.value)
 
 // Into a window of its own (shown, if it was hidden), or back beside the editor.

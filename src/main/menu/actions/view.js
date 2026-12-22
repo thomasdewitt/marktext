@@ -67,6 +67,13 @@ export const togglePreview = (win) => {
   }
 }
 
+// Compare the document in front with a committed version (renderer/src/components/diff).
+export const toggleComparison = (win) => {
+  if (win && win.webContents) {
+    win.webContents.send('mt::compare-toggle')
+  }
+}
+
 // Scroll the preview to where the caret is.
 export const revealInPreview = (win) => {
   if (win && win.webContents) {
@@ -89,6 +96,7 @@ export const loadViewCommands = (commandManager) => {
   commandManager.add(COMMANDS.VIEW_TOGGLE_SIDEBAR, toggleSidebar)
   commandManager.add(COMMANDS.VIEW_TOGGLE_TABBAR, toggleTabBar)
   commandManager.add(COMMANDS.VIEW_TOGGLE_TOC, showTableOfContents)
+  commandManager.add(COMMANDS.VIEW_COMPARE, toggleComparison)
   commandManager.add(COMMANDS.VIEW_TOGGLE_PREVIEW, togglePreview)
   commandManager.add(COMMANDS.VIEW_REVEAL_IN_PREVIEW, revealInPreview)
 

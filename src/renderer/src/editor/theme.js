@@ -26,6 +26,10 @@
 //   mt-flash             the line or word a jump landed on, for a moment
 //   mt-code-keyword mt-code-string mt-code-comment mt-code-number mt-code-name
 //                        code in a named language (languages/code.js)
+//   mt-diff-new mt-diff-old (lines) mt-diff-new-word mt-diff-old-word
+//                        what differs from another version (compare.js)
+//   mt-diff-gap          the room of lines only the other version has (a widget);
+//                        mt-diff-level, room that marks no difference
 //   mt-bracket           a bracket beside the caret and its partner, in code
 //                        and math (languages/brackets.js)
 //   mt-bracket-unmatched one with no partner, or the wrong one
@@ -84,6 +88,15 @@ export const theme = EditorView.theme({
   // With the leading of the lines around it, about 1em between paragraphs.
   '.mt-gap': {
     lineHeight: 0.4
+  },
+
+  // Drawn over a source line's own band.
+  '.cm-line.mt-diff-new': { backgroundImage: 'linear-gradient(var(--diffNewLine), var(--diffNewLine))' },
+  '.cm-line.mt-diff-old': { backgroundImage: 'linear-gradient(var(--diffOldLine), var(--diffOldLine))' },
+  '.mt-diff-new-word': { backgroundColor: 'var(--diffNewWord)', borderRadius: '2px' },
+  '.mt-diff-old-word': { backgroundColor: 'var(--diffOldWord)', borderRadius: '2px' },
+  '.mt-diff-gap': {
+    background: 'repeating-linear-gradient(-45deg, transparent 0 5px, var(--editorColor10) 5px 6px)'
   },
 
   '.mt-source': {

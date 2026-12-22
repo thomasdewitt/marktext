@@ -100,6 +100,7 @@ MarkText key bindings for Linux. Please see [general key bindings](KEYBINDINGS.m
 
 | Id                      | Default                                       | Description                              |
 | ----------------------- | --------------------------------------------- | ---------------------------------------- |
+| `view.compare`           | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd> | Compare with a committed version |
 | `view.command-palette`  | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> | Toggle command palette                   |
 | `view.source-code-mode` | <kbd>Ctrl</kbd>+<kbd>E</kbd>                  | Switch to source code mode               |
 | `view.toggle-sidebar`   | <kbd>Ctrl</kbd>+<kbd>J</kbd>                  | Toggle sidebar                           |

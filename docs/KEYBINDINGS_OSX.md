@@ -108,6 +108,7 @@ MarkText key bindings for macOS. Please see [general key bindings](KEYBINDINGS.m
 
 | Id                      | Default                                           | Description                              |
 | ----------------------- | ------------------------------------------------- | ---------------------------------------- |
+| `view.compare`           | <kbd>Command</kbd>+<kbd>Option</kbd>+<kbd>V</kbd> | Compare with a committed version |
 | `view.command-palette`  | <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>  | Toggle command palette                   |
 | `view.source-code-mode` | <kbd>Command</kbd>+<kbd>Option</kbd>+<kbd>S</kbd> | Switch to source code mode               |
 | `view.toggle-sidebar`   | <kbd>Command</kbd>+<kbd>J</kbd>                   | Toggle sidebar                           |

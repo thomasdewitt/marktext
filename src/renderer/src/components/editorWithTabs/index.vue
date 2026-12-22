@@ -5,6 +5,7 @@
       <div class="editor-side">
         <text-editor></text-editor>
         <editor-search></editor-search>
+        <div id="over-the-editor"></div>
       </div>
       <!-- The preview of the document in front, when it is shown beside the
            editor. Mounted with the first document that has one and then
@@ -21,6 +22,8 @@
           @sync="onSync"
         ></preview-pane>
       </template>
+      <!-- The document compared with a committed version, in the preview's place. -->
+      <diff-pane v-if="comparingShown" class="docked-diff" :style="{ width: `${comparePaneWidth(containerWidth)}px` }"></diff-pane>
       <!-- While dragging, the page would swallow the mouse events. -->
       <div v-if="dragging" class="preview-drag-cover"></div>
     </div>
@@ -29,13 +32,14 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import Tabs from './tabs.vue'
 import TextEditor from './textEditor.vue'
 import EditorSearch from '../search'
 import TabNotifications from './notifications.vue'
 import PreviewPane from '../preview/PreviewPane.vue'
+import { comparePaneWidth, comparing } from '../diff/diffState'
 import { previewOf } from '../preview/previewOf'
 import {
   previewDetached,
@@ -59,6 +63,10 @@ defineProps({
 
 const { currentFile } = storeToRefs(useEditorStore())
 
+// Loaded when it is first asked for.
+const DiffPane = defineAsyncComponent(() => import('../diff/DiffPane.vue'))
+const comparingShown = computed(() => comparing.value && !!currentFile.value.id)
+
 // --- The preview --------------------------------------------------------------
 //
 // The document in front may have a preview (see preview/previewOf.js). It is
@@ -67,7 +75,7 @@ const { currentFile } = storeToRefs(useEditorStore())
 // (preview/paneState.js).
 
 const preview = computed(() => previewOf(currentFile.value))
-const docked = computed(() => !!preview.value && previewVisible.value && !previewDetached.value)
+const docked = computed(() => !!preview.value && previewVisible.value && !previewDetached.value && !comparingShown.value)
 const inWindow = computed(() => previewVisible.value && previewDetached.value)
 const paneMounted = ref(false)
 watch(docked, (show) => { if (show) paneMounted.value = true }, { immediate: true })
@@ -100,6 +108,7 @@ const onSync = (payload) => {
 // first if it is hidden: the pane keeps the request until it has loaded.
 const reveal = (target) => {
   if (!previewVisible.value) setPreviewVisible(true)
+  if (!previewDetached.value) comparing.value = false
   // After the watcher above has asked for the window, if this opens it.
   if (previewDetached.value) nextTick(() => send('mt::preview-window-send', { type: 'reveal', target }))
   else if (paneRef.value) paneRef.value.reveal(target)
@@ -150,11 +159,22 @@ const startDrag = () => {
   window.addEventListener('mouseup', onUp)
 }
 
+const togglePreview = () => {
+  // Behind the comparison, it is asked for, not put away.
+  if (comparingShown.value && !previewDetached.value) {
+    comparing.value = false
+    setPreviewVisible(true)
+  } else {
+    setPreviewVisible(!previewVisible.value)
+  }
+}
+
 const ipc = createIpcRegistry()
 
 onMounted(() => {
   resizeObserver.observe(containerRef.value)
-  ipc.subscribe('mt::preview-toggle', () => setPreviewVisible(!previewVisible.value))
+  ipc.subscribe('mt::preview-toggle', togglePreview)
+  ipc.subscribe('mt::compare-toggle', () => { comparing.value = !comparing.value })
   ipc.subscribe('mt::preview-event', onWindowEvent)
   bus.on('preview:reveal', reveal)
   bus.on('invalidate-image-cache', reload)
@@ -192,6 +212,10 @@ onBeforeUnmount(() => {
   min-width: 0;
   height: 100%;
   overflow: hidden;
+}
+.docked-diff {
+  flex: none;
+  border-left: 1px solid var(--editorColor10);
 }
 .docked-preview {
   flex: none; /* its width is set by the split */

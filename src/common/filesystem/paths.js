@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { isFile, isFile2, isSymbolicLink } from './index'
 import { minimatch } from 'minimatch'
-import { MARKDOWN_EXTENSIONS, hasDocumentExtension, hasMarkdownExtension } from './documentKind'
+import { DOCUMENT_EXTENSIONS, MARKDOWN_EXTENSIONS, hasDocumentExtension, hasMarkdownExtension } from './documentKind'
 
 export {
   DOCUMENT_EXTENSIONS,
@@ -13,7 +13,7 @@ export {
   hasMarkdownExtension
 } from './documentKind'
 
-export const MARKDOWN_INCLUSIONS = Object.freeze(MARKDOWN_EXTENSIONS.map((x) => '*.' + x))
+export const DOCUMENT_INCLUSIONS = Object.freeze(DOCUMENT_EXTENSIONS.map((x) => '*.' + x))
 
 export const IMAGE_EXTENSIONS = Object.freeze(['jpeg', 'jpg', 'png', 'gif', 'svg', 'webp'])
 

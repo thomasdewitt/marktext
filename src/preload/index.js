@@ -6,7 +6,7 @@ import {
   isChildOfDirectory,
   hasDocumentExtension,
   hasMarkdownExtension,
-  MARKDOWN_INCLUSIONS,
+  DOCUMENT_INCLUSIONS,
   isSamePathSync,
   isImageFile
 } from 'common/filesystem/paths'
@@ -46,7 +46,7 @@ const fileUtilsAPI = {
   isChildOfDirectory: (dir, child) => isChildOfDirectory(dir, child),
   hasDocumentExtension: (filename) => hasDocumentExtension(filename),
   hasMarkdownExtension: (filename) => hasMarkdownExtension(filename),
-  MARKDOWN_INCLUSIONS,
+  DOCUMENT_INCLUSIONS,
   isSamePathSync: (pathA, pathB) => isSamePathSync(pathA, pathB),
   isImageFile: (filepath) => isImageFile(filepath)
 }

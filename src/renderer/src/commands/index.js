@@ -549,6 +549,12 @@ const commands = [
     }
   },
   {
+    id: 'view.compare',
+    execute: async () => {
+      dispatchIpcLocally('mt::compare-toggle')
+    }
+  },
+  {
     id: 'view.toggle-preview',
     execute: async () => {
       dispatchIpcLocally('mt::preview-toggle')

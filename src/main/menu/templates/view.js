@@ -51,6 +51,12 @@ export default function (keybindings) {
     }, {
       type: 'separator'
     }, {
+      label: t('menu.view.compare'),
+      accelerator: keybindings.getAccelerator('view.compare'),
+      click (_, focusedWindow) {
+        actions.toggleComparison(focusedWindow)
+      }
+    }, {
       label: t('menu.view.togglePreview'),
       accelerator: keybindings.getAccelerator('view.toggle-preview'),
       click (_, focusedWindow) {

@@ -16,6 +16,7 @@ import EditorWindow from '../windows/editor'
 import SettingWindow from '../windows/setting'
 import { setLanguage } from '../i18n'
 import { guardBlogPreviewGuest, prepareBlogPreviewWebview, setupBlogPreview } from '../blogPreview'
+import { setupGit } from '../git'
 import { setupLatex } from '../latex'
 import { setupPreviewWindows } from '../preview'
 
@@ -145,6 +146,7 @@ class App {
     const { _args: args, _openFilesCache } = this
     const { preferences } = this._accessor
     setupBlogPreview()
+    setupGit()
     setupLatex()
     setupPreviewWindows(this._accessor)
 

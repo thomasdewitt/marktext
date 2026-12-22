@@ -120,16 +120,18 @@ export const tabWidth = (size) => [EditorState.tabSize.of(size), indentUnit.of('
  *   Cmd (macOS) or Ctrl held, with the place clicked: "show me this in the preview". Such a click does
  *   nothing else.
  * @param {() => void} [options.onScroll] Called when the text is scrolled.
+ * @param {boolean} [options.readOnly] A text to read and copy from, with no caret.
  */
-export const createEditor = ({ parent, text = '', language = null, onChange, onCaret, onModClick, onScroll }) => {
+export const createEditor = ({ parent, text = '', language = null, onChange, onCaret, onModClick, onScroll, readOnly = false }) => {
   const languageSlot = new Compartment()
+  const comparisonSlot = new Compartment()
   let flashTimer = null
 
   const makeState = (doc, languageLayer) =>
     EditorState.create({
       doc,
       extensions: [
-        history(),
+        readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : history(),
         drawSelection(),
         EditorView.lineWrapping,
         lineKeys,
@@ -151,6 +153,7 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
           }
         }),
         languageSlot.of(languageLayer || []),
+        comparisonSlot.of([]),
         EditorView.updateListener.of((update) => {
           if (onChange && update.docChanged && update.transactions.some((tr) => !tr.annotation(external))) {
             onChange()
@@ -191,6 +194,11 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
       view.dispatch({ effects: languageSlot.reconfigure(next || []) })
     },
 
+    /** What marks the differences to another version (compare.js, which sets it), or [] for none. */
+    setComparison(next) {
+      view.dispatch({ effects: comparisonSlot.reconfigure(next) })
+    },
+
     /**
      * Show another document in this editor, with a fresh undo history.
      * To come back to the one showing now, take a `snapshot()` first.
@@ -205,6 +213,8 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
       // Without the tint of a jump, which would never fade in a document put away.
       clearTimeout(flashTimer)
       if (view.state.field(flashField).size) view.dispatch({ effects: setFlash.of(null) })
+      // Compared or not is for whoever shows it again to say.
+      view.dispatch({ effects: comparisonSlot.reconfigure([]) })
       return { state: view.state, scroll: view.scrollSnapshot() }
     },
 

@@ -98,6 +98,7 @@ export default new Map([
     ['view.toggle-sidebar', 'Ctrl+J'],
     ['view.toggle-toc', 'Ctrl+K'],
     ['view.toggle-tabbar', 'Ctrl+Shift+B'],
+    ['view.compare', 'Ctrl+Alt+V'],
     ['view.toggle-preview', 'Ctrl+Alt+P'],
     ['view.reveal-in-preview', 'Ctrl+Alt+G'],
     ['view.toggle-dev-tools', 'Ctrl+Alt+I'],

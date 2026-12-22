@@ -239,8 +239,8 @@ const search = () => {
     noIgnore: searchNoIgnore.value,
     followSymlinks: searchFollowSymlinks.value,
 
-    // Only search markdown files
-    inclusions: window.fileUtils.MARKDOWN_INCLUSIONS
+    // Only the files the editor opens
+    inclusions: window.fileUtils.DOCUMENT_INCLUSIONS
   })
 
   searching

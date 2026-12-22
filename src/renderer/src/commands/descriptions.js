@@ -4,6 +4,7 @@ import { t, i18n } from '../i18n'
 const KEYS = {
   'file.line-ending': 'commands.file.changeLineEnding',
   'file.close': 'commands.file.closeTab',
+  'view.compare': 'menu.view.compare',
   'view.toggle-preview': 'menu.view.togglePreview',
   'view.reveal-in-preview': 'menu.view.revealInPreview'
 }

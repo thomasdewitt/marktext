@@ -119,7 +119,8 @@
       "togglePreview": "Toggle Preview",
       "revealInPreview": "Show Caret in Preview",
       "showDeveloperTools": "Show Developer Tools",
-      "reloadWindow": "Reload Window"
+      "reloadWindow": "Reload Window",
+      "compare": "Compare with Commit"
     },
     "format": {
       "format": "Format",
@@ -791,5 +792,19 @@
   },
   "templates": {
     "refereeReport": "Referee Report"
+  },
+  "diff": {
+    "open": "Compare with a commit",
+    "close": "Close the comparison",
+    "oldVersion": "Old version",
+    "newVersion": "New version",
+    "latest": "Latest",
+    "currentText": "Current text",
+    "same": "No differences",
+    "previous": "Previous change",
+    "next": "Next change",
+    "noGit": "Git is not installed",
+    "noRepository": "This file is not in a Git repository",
+    "notCommitted": "This file has not been committed yet"
   }
 }
