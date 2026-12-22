@@ -13,6 +13,8 @@ export const defaultFileState = {
   // Goes up with every change to what a save would write, so that the news of
   // a finished save can tell whether it wrote the latest (documents/saving.js).
   revision: 0,
+  // The last report of a change of its file the tab has heard (main's knownContent.js).
+  diskReport: 0,
   // Full path to the file or empty. If the value is empty the file doesn't exist on disk.
   pathname: '',
   // The blog page this note is paired with: null, or { htmlPath, held, revision }

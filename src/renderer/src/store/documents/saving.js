@@ -31,6 +31,19 @@ export const cancelAutoSave = (tabId) => {
   autoSaveTimers.delete(tabId)
 }
 
+/** Whether the tab's notice stands that another program changed or removed its file. */
+export const isAskedAboutDisk = (tab) => tab.notifications.some((notice) => notice.exclusiveType === 'file_changed')
+
+// An auto save within this time of the last edit does for the previews what
+// their own wait after an edit would.
+const SOON_MS = 1000
+
+/** Whether an edit of the tab is saved on its own a moment later. */
+export const isSavedSoon = (tab) => {
+  const { autoSave, autoSaveDelay } = usePreferencesStore()
+  return !!tab.pathname && autoSave && autoSaveDelay <= SOON_MS && !isAskedAboutDisk(tab)
+}
+
 /** The folder a document without a file is saved to: the sidebar's selected one, else the open folder, else ''. */
 const folderForNewFiles = () => {
   const { activeItem, projectTree } = useProjectStore()
@@ -42,19 +55,19 @@ const folderForNewFiles = () => {
 }
 
 /** A tab's document as the main process takes it to be saved. */
-const saveRequest = (tab, defaultPath = folderForNewFiles()) => {
-  const { id, revision, filename, pathname, markdown, encoding, lineEnding, adjustLineEndingOnSave } = tab
+const saveRequest = (tab, defaultPath = folderForNewFiles(), automatic = false) => {
+  const { id, revision, filename, pathname, markdown, encoding, lineEnding, adjustLineEndingOnSave, diskReport } = tab
   const options = deepClone({ encoding, lineEnding, adjustLineEndingOnSave })
-  return { id, revision, filename, pathname, markdown, options, defaultPath }
+  return { id, revision, filename, pathname, markdown, options, defaultPath, automatic, diskReport }
 }
 
 const send = (channel, request) => window.electron.ipcRenderer.send(channel, request)
 
 export const savingActions = {
   /** Save a tab's document as it is now. `defaultPath` is where one without a file goes. */
-  SAVE(tab, defaultPath) {
+  SAVE(tab, defaultPath, automatic = false) {
     cancelAutoSave(tab.id)
-    send('mt::response-file-save', saveRequest(tab, defaultPath))
+    send('mt::response-file-save', saveRequest(tab, defaultPath, automatic))
   },
 
   /**
@@ -70,8 +83,8 @@ export const savingActions = {
         autoSaveTimers.delete(id)
         const tab = this.tabs.find((t) => t.id === id)
         if (!tab || tab.isSaved) return
-        if (tab.notifications.some((notice) => notice.exclusiveType === 'file_changed')) return
-        this.SAVE(tab)
+        if (isAskedAboutDisk(tab)) return
+        this.SAVE(tab, undefined, true)
       }, usePreferencesStore().autoSaveDelay)
     )
   },
@@ -85,12 +98,12 @@ export const savingActions = {
       if (this.currentFile.id) send('mt::response-file-save-as', saveRequest(this.currentFile))
     })
 
-    ipc.subscribe('mt::tab-saved', (_, { id, revision }) => {
+    ipc.subscribe('mt::tab-saved', (_, { id, revision, automatic }) => {
       const tab = this.tabs.find((f) => f.id === id)
       if (!tab) return
       if (tab.revision === revision) tab.isSaved = true
       this.clearTabNotifications(id, 'file_changed')
-      this.BUILD_LATEX(tab)
+      this.BUILD_LATEX(tab, { automatic })
     })
 
     ipc.subscribe('mt::tab-save-failure', (_, tabId, msg) => {
@@ -107,6 +120,7 @@ export const savingActions = {
       }
 
       tab.isSaved = false
+      this.BUILD_LATEX(tab) // which waited for the save
       this.pushTabNotification({
         tabId,
         msg: i18n.global.t('store.editor.errorWhileSaving', { msg }),

@@ -4,14 +4,18 @@ import log from 'electron-log'
 import bus from '../../bus'
 import { i18n } from '../../i18n'
 import notice from '../../services/notification'
+import { mergeText } from '../../util/mergeText'
 import { createDocumentState } from '../help'
 import { usePreferencesStore } from '../preferences'
 import { ipc } from './ipc'
-import { cancelAutoSave, markUnsaved } from './saving'
+import { cancelAutoSave, isAskedAboutDisk, markUnsaved } from './saving'
 
 export const onDiskActions = {
-  /** Take a tab's document from disk, as `change.data` has it. */
-  loadChange({ data, pathname }) {
+  /**
+   * Take a tab's document from disk, as `change.data` has it. `merged` is the
+   * text to show instead when the writer's unsaved changes were taken into it.
+   */
+  loadChange({ data, pathname, saving, report = 0 }, merged = data.markdown) {
     const tab = this.tabs.find((t) => window.fileUtils.isSamePathSync(t.pathname, pathname))
     if (!tab) {
       // The tab may be closed in the meanwhile.
@@ -29,7 +33,9 @@ export const onDiskActions = {
     // The tab stays the one it was, with its notices and what is known of its
     // page and PDF. The revision goes up like for any other change of the text.
     const { id, notifications, blogPost, latex, revision } = tab
-    Object.assign(tab, createDocumentState({ ...data, pathname }, id), {
+    Object.assign(tab, createDocumentState({ ...data, markdown: merged, pathname }, id), {
+      isSaved: merged === data.markdown,
+      diskReport: report,
       notifications,
       blogPost,
       latex,
@@ -38,6 +44,8 @@ export const onDiskActions = {
     // The reloaded text may name another page, or none (e.g. after pairing
     // from the Open Blog Post dialog wrote the key into the file).
     this.BLOG_POST_ATTACH(tab)
+    // The page it was paired with before is brought up to date.
+    if (blogPost && tab.blogPost === blogPost) this.BLOG_POST_FOLLOW_DISK(tab, data.markdown)
 
     // A LaTeX file changed by another program is built like a saved one.
     this.BUILD_LATEX(tab)
@@ -48,6 +56,12 @@ export const onDiskActions = {
     if (tab.id === this.currentFile.id) {
       this.currentFile = tab
       bus.emit('file-changed', { id: tab.id, markdown: tab.markdown })
+    }
+
+    if (!tab.isSaved) {
+      this.BLOG_POST_SHOW_SOON(tab)
+      if (saving) this.SAVE(tab) // the save this change put off
+      else if (usePreferencesStore().autoSave) this.AUTO_SAVE_SOON(tab)
     }
   },
 
@@ -98,7 +112,17 @@ export const onDiskActions = {
             this.loadChange(change)
             return
           }
+          // Both wrote, in different places: the text has both. Not while a
+          // question stands, whose answer decides what theirs is compared to.
+          if (typeof change.base === 'string' && !isAskedAboutDisk(tab)) {
+            const merged = mergeText(change.base, markdown, change.data.markdown)
+            if (merged !== null) {
+              this.loadChange(change, merged)
+              return
+            }
+          }
 
+          tab.diskReport = change.report ?? 0
           markUnsaved(tab)
           this.pushTabNotification({
             tabId: id,
@@ -110,6 +134,7 @@ export const onDiskActions = {
               else if (usePreferencesStore().autoSave) this.AUTO_SAVE_SOON(tab) // the writer's text it is
             }
           })
+          this.BUILD_LATEX_SOON(tab) // which may have waited for a save
           break
         }
         default:

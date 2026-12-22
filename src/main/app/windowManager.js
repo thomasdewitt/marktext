@@ -412,8 +412,8 @@ class WindowManager extends EventEmitter {
       editor.changeOpenedFilePath(pathname, oldPathname)
     })
 
-    ipcMain.on('watcher-report-file', (win, pathname) => {
-      reportOpenFile(win, pathname, preferences.getPreferredEol()).catch((err) => log.error('Cannot report file:', err))
+    ipcMain.on('watcher-report-file', (win, pathname, saving) => {
+      reportOpenFile(win, pathname, preferences.getPreferredEol(), saving).catch((err) => log.error('Cannot report file:', err))
     })
 
     ipcMain.on('window-close-by-id', (id) => {

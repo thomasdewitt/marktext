@@ -175,6 +175,51 @@ describe('auto save', () => {
   })
 })
 
+describe('a file changed by another program', () => {
+  const data = (markdown) => ({ markdown, filename: 'a.md', encoding: { encoding: 'utf8', isBom: false }, lineEnding: 'lf', adjustLineEndingOnSave: false })
+  const changed = (base, markdown, saving = false) =>
+    fromMain('mt::update-file', { type: 'change', change: { pathname: '/notes/a.md', base, data: data(markdown), saving } })
+  const BASE = 'one\n\ntwo\n\nthree\n'
+
+  it('is taken as it is when nothing is unsaved', () => {
+    const tab = open('/notes/a.md', BASE)
+    changed(BASE, 'other\n')
+    expect([tab.markdown, tab.isSaved, tab.notifications.length]).toEqual(['other\n', true, 0])
+  })
+
+  it('is merged with unsaved changes elsewhere in the text, which stay unsaved until saved', () => {
+    preferences.autoSave = true
+    const tab = open('/notes/a.md', BASE)
+    type(tab, 'one, mine\n\ntwo\n\nthree\n')
+    changed(BASE, 'one\n\ntwo\n\nthree, theirs\n')
+    const both = 'one, mine\n\ntwo\n\nthree, theirs\n'
+    expect([tab.markdown, tab.isSaved, tab.notifications.length]).toEqual([both, false, 0])
+    expect(sent('mt::response-file-save')).toHaveLength(0)
+    vi.advanceTimersByTime(1000)
+    expect(sent('mt::response-file-save').at(-1)[0].markdown).toBe(both)
+  })
+
+  it('that put off a save is merged and then saved, without auto save too', () => {
+    const tab = open('/notes/a.md', BASE)
+    type(tab, 'one, mine\n\ntwo\n\nthree\n')
+    changed(BASE, 'one\n\ntwo\n\nthree, theirs\n', true)
+    expect(sent('mt::response-file-save')).toHaveLength(1)
+  })
+
+  it('asks when both changed the same line, and merges nothing until answered', () => {
+    preferences.autoSave = true
+    const tab = open('/notes/a.md', BASE)
+    const mine = 'one, mine\n\ntwo\n\nthree\n'
+    type(tab, mine)
+    changed(BASE, 'one, theirs\n\ntwo\n\nthree\n')
+    expect([tab.markdown, tab.isSaved, tab.notifications.length]).toEqual([mine, false, 1])
+    changed('one, theirs\n\ntwo\n\nthree\n', 'one, theirs\n\ntwo\n\nthree, theirs\n')
+    expect([tab.markdown, tab.notifications.length]).toEqual([mine, 1])
+    vi.advanceTimersByTime(5000)
+    expect(sent('mt::response-file-save')).toHaveLength(0)
+  })
+})
+
 describe('a new note named for today', () => {
   beforeEach(() => {
     project.projectTree = { pathname: '/notes' }

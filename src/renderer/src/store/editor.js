@@ -22,7 +22,7 @@ import { blogPostActions } from './documents/blogPost'
 import { cancelLiveBuild, latexActions } from './documents/latex'
 import { notificationActions } from './documents/notifications'
 import { onDiskActions } from './documents/onDisk'
-import { cancelAutoSave, markUnsaved, savingActions } from './documents/saving'
+import { cancelAutoSave, isSavedSoon, markUnsaved, savingActions } from './documents/saving'
 
 // The open documents. Here are the tabs: opening, showing, ordering and closing
 // them, and the news of the editor and the menus about the one in front. The
@@ -272,6 +272,11 @@ export const useEditorStore = defineStore('editor', {
       // from what is left, once per document.
       const roots = new Set(closing.filter((tab) => !tab.isSaved && tab.latex && tab.latex.root).map((tab) => tab.latex.root))
       for (const root of roots) this.BUILD_LATEX(this.tabs.find((tab) => tab.latex && tab.latex.root === root))
+
+      // A document without a tab left is not watched any more.
+      const rootsLeft = new Set(this.tabs.map((tab) => tab.latex && tab.latex.root))
+      const rootsGone = new Set(closing.map((tab) => tab.latex && tab.latex.root).filter((root) => root && !rootsLeft.has(root)))
+      for (const root of rootsGone) window.electron.ipcRenderer.send('mt::latex-unwatch', root)
 
       if (!isFrontClosing) return
       if (next) {
@@ -528,7 +533,8 @@ export const useEditorStore = defineStore('editor', {
 
       if (changed) {
         markUnsaved(tab)
-        this.BUILD_LATEX_SOON(tab)
+        // Saved in a moment, it is built then.
+        if (!isSavedSoon(tab)) this.BUILD_LATEX_SOON(tab)
         this.BLOG_POST_SHOW_SOON(tab)
         if (tab.pathname && usePreferencesStore().autoSave) this.AUTO_SAVE_SOON(tab)
       }

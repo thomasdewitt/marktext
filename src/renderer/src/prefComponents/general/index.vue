@@ -14,7 +14,7 @@
         <range
           :description="t('preferences.general.autoSave.delayDescription')"
           :value="autoSaveDelay"
-          :min="1000"
+          :min="100"
           :max="10000"
           unit="ms"
           :step="100"

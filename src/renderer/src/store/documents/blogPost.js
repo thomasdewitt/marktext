@@ -5,6 +5,7 @@ import bus from '../../bus'
 import { i18n } from '../../i18n'
 import { usePreferencesStore } from '../preferences'
 import {
+  cancelShowUnsaved,
   pairedPagePath,
   rememberSaved,
   savedMarkdown,
@@ -44,10 +45,17 @@ export const blogPostActions = {
     this.BLOG_POST_SYNC(tab.id, 'check')
   },
 
+  /** Another program wrote the tab's note, which now holds `markdown`: its page follows as after a save. */
+  BLOG_POST_FOLLOW_DISK(tab, markdown) {
+    if (!tab.blogPost) return
+    rememberSaved(tab.id, markdown)
+    if (!tab.blogPost.held) this.BLOG_POST_SYNC(tab.id, 'save')
+  },
+
   LISTEN_FOR_BLOG_POST() {
     // The main process wrote a note that names a page (any save route).
     // `markdown` is null when the saved text names no page.
-    ipc.subscribe('mt::blog-post-note-saved', (_, { id, pathname, markdown }) => {
+    ipc.subscribe('mt::blog-post-note-saved', (_, { id, pathname, markdown, automatic }) => {
       const tab = this.tabs.find((t) => t.id === id)
       if (!tab) return
       const htmlPath = markdown === null ? null : pairedPagePath(pathname, markdown)
@@ -61,20 +69,22 @@ export const blogPostActions = {
         return
       }
       rememberSaved(id, markdown)
+      if (markdown === tab.markdown) cancelShowUnsaved(id)
       if (!tab.blogPost || tab.blogPost.htmlPath !== htmlPath) {
         tab.blogPost = { htmlPath, held: false, revision: 0 }
       }
       if (!tab.blogPost.held) {
-        this.BLOG_POST_SYNC(id, 'save')
+        this.BLOG_POST_SYNC(id, 'save', { automatic })
       }
     })
   },
 
   /**
    * Check or update the tab's page from the note as last saved.
+   * `automatic`: it was auto save that saved the note.
    * mode: 'check' | 'save' | 'overwrite' (see main/filesystem/blogPostSync.js).
    */
-  async BLOG_POST_SYNC(tabId, mode) {
+  async BLOG_POST_SYNC(tabId, mode, { automatic = false } = {}) {
     const tab = this.tabs.find((t) => t.id === tabId)
     if (!tab || !tab.blogPost) return
     const { htmlPath } = tab.blogPost
@@ -93,6 +103,9 @@ export const blogPostActions = {
 
     // The tab may have been closed or re-paired while the page was read.
     if (!tab.blogPost || tab.blogPost.htmlPath !== htmlPath) return
+
+    // Half a page's name, saved while it is being typed, is no reason to ask.
+    if (automatic && result.status === 'missing') return
 
     const { t } = i18n.global
     const page = pageLabel(htmlPath)

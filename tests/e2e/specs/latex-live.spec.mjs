@@ -86,6 +86,7 @@ before(async () => {
   t = await startApp({
     open: ['paper/main.tex'],
     files: { 'paper/main.tex': MAIN, 'paper/sections/two.tex': TWO },
+    preferences: { autoSave: false },
     size: { width: 1400, height: 900 }
   })
   win = t.win

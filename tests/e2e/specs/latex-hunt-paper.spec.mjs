@@ -40,7 +40,7 @@ before(async () => {
   if (!present) return
   original = fs.readFileSync(path.join(PAPER, 'main.tex'))
   const started = Date.now()
-  t = await startApp({ open: ['main.tex'], files: sources() })
+  t = await startApp({ open: ['main.tex'], files: sources(), preferences: { autoSave: false } })
   opened = Date.now() - started
   win = t.win
 })

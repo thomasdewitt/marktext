@@ -50,8 +50,7 @@ export const rememberSaved = (tabId, markdown) => lastSaved.set(tabId, markdown)
 export const savedMarkdown = (tabId) => lastSaved.get(tabId)
 
 export const forgetTab = (tabId) => {
-  clearTimeout(liveTimers.get(tabId))
-  liveTimers.delete(tabId)
+  cancelShowUnsaved(tabId)
   dropUnsaved(tabId)
   lastSaved.delete(tabId)
   lastTitle.delete(tabId)
@@ -79,6 +78,12 @@ export const LIVE_PAGE_DELAY_MS = 1000
 const liveTimers = new Map()
 const liveRenders = new Map()
 const liveShown = new Map()
+
+/** The tab's text is saved: it needs no showing as unsaved. */
+export const cancelShowUnsaved = (tabId) => {
+  clearTimeout(liveTimers.get(tabId))
+  liveTimers.delete(tabId)
+}
 
 /**
  * Stop showing a tab's unsaved text, and drop the renders under way: its

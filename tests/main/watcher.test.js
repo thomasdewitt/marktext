@@ -94,8 +94,30 @@ describe('Watcher', () => {
       expect(win.webContents.send).toHaveBeenCalledTimes(1)
       expect(win.webContents.send.mock.calls[0][1]).toEqual({
         type: 'change',
-        change: { pathname: file, data: { markdown: 'theirs' } }
+        change: { pathname: file, data: { markdown: 'theirs' }, base: 'ours', saving: false, report: expect.any(Number) }
       })
+    })
+
+    it('waits for the text of a file that was only emptied to be written', async () => {
+      noteContent(1, file, Buffer.from('ours'))
+      fs.writeFileSync(file, '')
+      const report = reportOpenFile(win, file, 'lf')
+      setTimeout(() => fs.writeFileSync(file, 'theirs'), 50)
+      await report
+      expect(win.webContents.send.mock.calls[0][1].change.data.markdown).toBe('theirs')
+    })
+
+    it('knows of a save made before its news arrived', async () => {
+      const { isReportedSince } = await import('../../src/main/filesystem/knownContent')
+      noteContent(1, file, Buffer.from('ours'))
+      expect(isReportedSince(1, file, 0)).toBe(false)
+      fs.writeFileSync(file, 'theirs')
+      await reportOpenFile(win, file, 'lf')
+      const { report } = win.webContents.send.mock.calls[0][1].change
+      expect(isReportedSince(1, file, 0)).toBe(true)
+      expect(isReportedSince(1, file, report)).toBe(false)
+      noteContent(1, file, Buffer.from('ours again'))
+      expect(isReportedSince(1, file, report)).toBe(false)
     })
 
     it('tells a second window, which did not write it', async () => {

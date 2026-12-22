@@ -32,21 +32,29 @@ export const latexActions = {
         tab.latex = afterBuild(tab.latex, result)
       }
     })
+
+    // A file the document reads changed on disk. One open in a tab is built
+    // from there, once the tab has its new text.
+    ipc.subscribe('mt::latex-input-changed', (_, { root, files }) => {
+      const isOpen = (file) => this.tabs.some((tab) => tab.pathname && window.fileUtils.isSamePathSync(tab.pathname, file))
+      if (files.every(isOpen)) return
+      this.BUILD_LATEX(this.tabs.find((tab) => tab.latex && tab.latex.root === root))
+    })
   },
 
   /**
    * Build the LaTeX document a tab's text goes into, from what the editor
    * holds now (see latexBuilds.js). Nothing happens for a tab that no
-   * LaTeX document reads.
+   * LaTeX document reads. `automatic`: it was auto save that saved the text.
    */
-  BUILD_LATEX(tab) {
+  BUILD_LATEX(tab, { automatic = false } = {}) {
     if (!tab) return
     cancelLiveBuild(tab.id)
     const targets = tabsToBuild(this.tabs, tab)
     if (!targets.length) return
     const unsaved = unsavedInputs(this.tabs)
     for (const target of targets) {
-      window.electron.ipcRenderer.invoke('mt::latex-build', { tabId: target.id, pathname: target.pathname, unsaved })
+      window.electron.ipcRenderer.invoke('mt::latex-build', { tabId: target.id, pathname: target.pathname, unsaved, automatic })
     }
   },
 

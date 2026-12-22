@@ -11,7 +11,7 @@ import { showEditorContextMenu } from '../contextMenu/editor'
 import { t } from '../i18n'
 import fsPromises from 'fs/promises'
 import { decodeDocument } from '../filesystem/markdown'
-import { noteContent } from '../filesystem/knownContent'
+import { moveContent, noteContent } from '../filesystem/knownContent'
 
 class EditorWindow extends BaseWindow {
   /**
@@ -349,6 +349,7 @@ class EditorWindow extends BaseWindow {
     const { _openedFiles, browserWindow } = this
     const index = _openedFiles.indexOf(oldPathname)
     if (index !== -1) _openedFiles.splice(index, 1)
+    moveContent(this.id, oldPathname, pathname)
     ipcMain.emit('watcher-unwatch-file', browserWindow, oldPathname)
     this.addToOpenedFiles(pathname)
   }

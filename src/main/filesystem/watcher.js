@@ -7,16 +7,23 @@ import { hasDocumentExtension, checkPathExcludePattern } from 'common/filesystem
 import { getUniqueId } from '../utils'
 import { safeSend } from '../utils/safeSend'
 import { decodeDocument } from '../filesystem/markdown'
-import { forgetContent, isKnownContent, noteContent } from './knownContent'
+import { forgetContent, forgetWindow, isKnownContent, knownContent, noteReport } from './knownContent'
 import { inTurn } from './inTurn'
 import { isLinux, isOsx } from '../config'
 import { t } from '../i18n'
 
 // TODO(refactor): Please see GH#1035.
 
-// A file is read once its size has been still this long.
-const WATCHER_STABILITY_THRESHOLD = 300
-const WATCHER_STABILITY_POLL_INTERVAL = 100
+// A file is read once its size has been still this long. An open document is
+// shown soon: one read too early is read again when the rest arrives. The
+// sidebar is in no hurry.
+const SETTLED = {
+  file: { stabilityThreshold: 60, pollInterval: 20 },
+  dir: { stabilityThreshold: 300, pollInterval: 100 }
+}
+// Many programs empty a file before writing it. One found empty that was not
+// is looked at again after this long.
+const EMPTIED_MS = 200
 
 const EVENT_NAME = {
   dir: 'mt::update-object-tree',
@@ -99,18 +106,30 @@ const change = (win, pathname) => {
 
 /**
  * Tell a window what a file it has open holds now, unless it knows. Not while
- * a save of the file is being written.
+ * a save of the file is being written. `change` carries the document as it is
+ * now, as `base` the text the window knew before (null if none), and the
+ * number of this report, which the tab's saves bring back.
+ *
+ * @param {boolean} [saving] The writer's save was put off for this change.
  */
-export const reportOpenFile = (win, pathname, endOfLine) =>
+export const reportOpenFile = (win, pathname, endOfLine, saving = false) =>
   inTurn(pathname, async () => {
     if (win.isDestroyed()) return
     const windowId = win.id
+    const before = knownContent(windowId, pathname)
     let data
+    let base = null
+    let report
     try {
-      const bytes = await fsPromises.readFile(pathname)
+      let bytes = await fsPromises.readFile(pathname)
+      if (!bytes.length && before?.length) {
+        await new Promise((resolve) => setTimeout(resolve, EMPTIED_MS))
+        bytes = await fsPromises.readFile(pathname)
+      }
       if (isKnownContent(windowId, pathname, bytes)) return
       data = decodeDocument(bytes, pathname, endOfLine)
-      noteContent(windowId, pathname, bytes)
+      if (before) base = decodeDocument(before, pathname, endOfLine).markdown
+      report = noteReport(windowId, pathname, bytes)
     } catch (err) {
       if (err.code === 'ENOENT') return // gone again: `unlink` says so
       safeSend(win, 'mt::show-notification', {
@@ -120,7 +139,7 @@ export const reportOpenFile = (win, pathname, endOfLine) =>
       })
       return
     }
-    safeSend(win, EVENT_NAME.file, { type: 'change', change: { pathname, data } })
+    safeSend(win, EVENT_NAME.file, { type: 'change', change: { pathname, data, base, saving, report } })
   })
 
 const addDir = (win, pathname, type) => {
@@ -198,10 +217,7 @@ class Watcher {
       depth: type === 'file' ? (isOsx ? 1 : 0) : undefined,
 
       // Please see GH#1043
-      awaitWriteFinish: {
-        stabilityThreshold: WATCHER_STABILITY_THRESHOLD,
-        pollInterval: WATCHER_STABILITY_POLL_INTERVAL
-      },
+      awaitWriteFinish: SETTLED[type],
 
       // Settings options
       usePolling
@@ -320,6 +336,7 @@ class Watcher {
 
   // Remove all watchers from the given window id.
   unwatchByWindowId (windowId) {
+    forgetWindow(windowId)
     const watchers = []
     const watchIds = []
     for (const id of Object.keys(this.watchers)) {

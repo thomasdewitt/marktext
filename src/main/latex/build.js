@@ -14,7 +14,9 @@
 //   - the one on show (shown.js), which a preview draws. A build is put on
 //     show unless it is of unsaved text and has more errors than the build
 //     on show: half a command, typed a second ago, does not take the page
-//     away. A build of the saved text is always shown, errors and all.
+//     away. A build of the saved text is always shown, errors and all,
+//     except of a text only auto save put there: that is a pause, not a
+//     decision.
 //   - the one beside the `.tex`, written only after a run of the saved text
 //     without errors: the PDF in the writing folder is always the last good
 //     build of what is on disk.
@@ -196,9 +198,9 @@ export class LatexBuilder {
     this.cache = cache
     this.latexmk = latexmk
     this.env = buildEnv(env, platform)
-    // By root document: { running, queued, unsaved, asked, shownErrors, child, startedAt, lastMs }.
+    // By root document: { running, queued, unsaved, automatic, asked, shownErrors, child, startedAt, lastMs }.
     // `running` and `queued` are promises, `unsaved` is what the next build
-    // to start compiles and `asked` the number of the request that gave it,
+    // to start compiles (`automatic` as in `build`) and `asked` the number of the request that gave it,
     // `shownErrors` how many errors the build on show had (null until this
     // builder has shown one), `child` and `startedAt` the latexmk now running
     // and when it began, `lastMs` how long the last finished run took, `ownFigures` the
@@ -218,6 +220,8 @@ export class LatexBuilder {
    * @param {string} texPath
    * @param {Array<{pathname: string, text: string, options: object}>} [unsaved]
    *   The open files with unsaved changes (see sourceCopy.js).
+   * @param {object} [options]
+   * @param {boolean} [options.automatic] The text was saved by auto save.
    * @returns {Promise<{
    *   ok: boolean,            no errors
    *   root: string,           the document compiled
@@ -235,14 +239,14 @@ export class LatexBuilder {
    *   when latexmk cannot be started, 'TIMEOUT' when a run takes too long.
    *   A run stopped to give way to newer text answers with that text's build.
    */
-  async build(texPath, unsaved = []) {
+  async build(texPath, unsaved = [], { automatic = false } = {}) {
     const asked = ++this.requests
     const root = await findRoot(texPath, ioWith(unsaved))
     if (!root) throw fail('NO_ROOT', `No root document found for ${texPath}`)
 
     let state = this.states.get(root)
     if (!state) {
-      state = { running: null, queued: null, unsaved: [], asked: 0, shownErrors: null, child: null, startedAt: 0, lastMs: 0, ownFigures: undefined }
+      state = { running: null, queued: null, unsaved: [], automatic: false, asked: 0, shownErrors: null, child: null, startedAt: 0, lastMs: 0, ownFigures: undefined }
       this.states.set(root, state)
     }
     // Finding the root reads files, so two requests made one after the other
@@ -250,6 +254,7 @@ export class LatexBuilder {
     if (asked > state.asked) {
       state.asked = asked
       state.unsaved = unsaved
+      state.automatic = automatic
     }
     if (!state.running) return this.start(root, state)
     if (!state.queued) {
@@ -287,7 +292,7 @@ export class LatexBuilder {
 
   async run(root, state) {
     const started = Date.now()
-    const { unsaved } = state
+    const { unsaved, automatic } = state
     const cwd = path.dirname(root)
     const name = path.basename(root, path.extname(root))
     const buildDir = await useBuildDir(root, this.cache)
@@ -367,7 +372,7 @@ export class LatexBuilder {
     let shownAt = await mtime(shownPdf)
     const show =
       builtAt !== null &&
-      (shownAt === null || source.saved || state.shownErrors === null || errors.length <= state.shownErrors)
+      (shownAt === null || (source.saved && !automatic) || state.shownErrors === null || errors.length <= state.shownErrors)
     if (show) {
       // A run that found nothing to do leaves the PDF that is already on show.
       if (shownAt === null || shownAt < builtAt) {

@@ -3,13 +3,16 @@
 //
 // The renderer owns the documents. A request carries a document as
 //
-//   { id, revision, filename, pathname, markdown, options, defaultPath }
+//   { id, revision, filename, pathname, markdown, options, defaultPath,
+//     automatic, diskReport }
 //
 // `pathname` is empty for one that has no file yet; `options` is its encoding
 // and line endings; `defaultPath` is the folder a new file goes to. `revision`
 // numbers the state of the text the request was made from, and comes back in
 // `mt::tab-saved`, so that the renderer can tell a tab whose text is on disk
-// from one that was edited while the file was being written. The news of a
+// from one that was edited while the file was being written. `automatic` is
+// true for an auto save, and comes back too. `diskReport` is the last report of
+// a change on disk the tab has heard (knownContent.js). The news of a
 // file's new place, `mt::set-pathname`, says nothing about its text.
 
 import path from 'path'
@@ -19,7 +22,7 @@ import log from 'electron-log'
 import { exists } from 'common/filesystem'
 import { readBlogHtml } from 'common/blogPostFrontMatter'
 import { inTurn } from './inTurn'
-import { isChangedOutside, noteContent } from './knownContent'
+import { isChangedOutside, isReportedSince, noteContent } from './knownContent'
 import { encodeDocument, writeMarkdownFile } from './markdown'
 import { getPath, getRecommendTitleFromMarkdownString } from '../utils'
 import { safeSend } from '../utils/safeSend'
@@ -73,12 +76,16 @@ const placeForNewDocument = async (win, file) => {
  * failed (which the renderer is told).
  */
 const writeDocument = async (win, file, filePath) => {
-  const { id, revision, pathname, markdown, options } = file
+  const { id, revision, pathname, markdown, options, automatic, diskReport = 0 } = file
   try {
+    // News of another program's change is on its way to the tab, which merges
+    // or asks when it arrives, and saves then.
+    if (pathname === filePath && isReportedSince(win.id, filePath, diskReport)) return undefined
     // Another program wrote the file, and the writer has not heard yet: they
-    // are told instead (the tab's notice), and the next save goes ahead.
+    // are told instead. The renderer merges the two and saves again, or asks
+    // (the tab's notice), and then the next save goes ahead.
     if (pathname === filePath && (await isChangedOutside(win.id, filePath))) {
-      ipcMain.emit('watcher-report-file', win, filePath)
+      ipcMain.emit('watcher-report-file', win, filePath, true)
       return undefined
     }
     await writeMarkdownFile(filePath, markdown, options)
@@ -98,7 +105,8 @@ const writeDocument = async (win, file, filePath) => {
   safeSend(win, 'mt::blog-post-note-saved', {
     id,
     pathname: filePath,
-    markdown: readBlogHtml(markdown) ? markdown : null
+    markdown: readBlogHtml(markdown) ? markdown : null,
+    automatic
   })
 
   if (!pathname) {
@@ -111,7 +119,7 @@ const writeDocument = async (win, file, filePath) => {
   if (pathname !== filePath) {
     safeSend(win, 'mt::set-pathname', { id, pathname: filePath, filename: path.basename(filePath) })
   }
-  safeSend(win, 'mt::tab-saved', { id, revision })
+  safeSend(win, 'mt::tab-saved', { id, revision, automatic })
   return id
 }
 

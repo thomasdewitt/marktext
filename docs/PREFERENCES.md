@@ -6,8 +6,8 @@ Preferences can be controlled and modified in the settings window or via the `pr
 
 | Key                    | Type    | Default Value | Description                                                                                                                                                |
 | ---------------------- | ------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| autoSave               | Boolean | false         | Automatically save the content being edited. option value: true, false                                                                                     |
-| autoSaveDelay          | Number  | 5000          | The delay in milliseconds after a changed file is saved automatically? 1000 ~10000                                                                         |
+| autoSave               | Boolean | true          | Automatically save the content being edited. option value: true, false                                                                                     |
+| autoSaveDelay          | Number  | 500           | How long after the last edit, in milliseconds, a file is saved automatically. 100 ~ 10000                                                                        |
 | titleBarStyle          | String  | custom        | The title bar style on Linux and Window: `custom` or `native`                                                                                              |
 | openFilesInNewWindow   | Boolean | false         | true, false                                                                                                                                                |
 | openFolderInNewWindow  | Boolean | false         | true, false                                                                                                                                                |

@@ -169,7 +169,7 @@ before(async () => {
   t = await startApp({
     open: ['blog/post.md'],
     files: { 'blog/post.md': NOTE, 'site/post/index.html': PAGE },
-    preferences: { footnote: true },
+    preferences: { footnote: true, autoSave: false },
     size: { width: 1400, height: 850 }
   })
   win = t.win

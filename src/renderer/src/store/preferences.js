@@ -7,8 +7,8 @@ const ipc = createIpcRegistry()
 
 export const usePreferencesStore = defineStore('preferences', {
   state: () => ({
-    autoSave: false,
-    autoSaveDelay: 5000,
+    autoSave: true,
+    autoSaveDelay: 500,
     titleBarStyle: 'custom',
     openFilesInNewWindow: false,
     openFolderInNewWindow: false,
