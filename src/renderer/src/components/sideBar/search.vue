@@ -363,11 +363,7 @@ const cancelSearcher = () => {
 
 watch(showSideBar, (value, oldValue) => {
   if (rightColumn.value === 'search') {
-    if (value && !oldValue) {
-      handleFindInFolder(false)
-    } else {
-      bus.emit('search-blur')
-    }
+    if (value && !oldValue) handleFindInFolder(false)
   }
 })
 

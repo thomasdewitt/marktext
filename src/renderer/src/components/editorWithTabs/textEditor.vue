@@ -26,6 +26,7 @@
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { lineNumbers } from '@codemirror/view'
 import { useI18n } from 'vue-i18n'
 import bus from '@/bus'
 import { createEditor, tabWidth } from '@/editor'
@@ -117,10 +118,11 @@ const followLinks = linkHost.of({
   goToLine: (line) => editor.goTo({ line, column: Infinity }, { top: HEADING_TOP_GAP })
 })
 // The layer as the editor takes it, with pairs and tab width; for plain
-// source just those. A Markdown tab also takes dropped and pasted images
+// source just those, and line numbers in source code mode. A Markdown tab also takes dropped and pasted images
 // (with what the app knows about files and the clipboard).
 const layerExtension = () => {
   const typing = [pairing(), tabWidth(tabSize.value)]
+  if (sourceCode.value) typing.push(lineNumbers())
   if (!layer.value) return typing
   const extension = layer.value.extension(layerOptions.value)
   const images = kindOfTab(currentFile.value) === 'markdown' ? [imageInput(appImageHost)] : []
@@ -162,6 +164,8 @@ const summarize = () => {
   headingLines = toc.map((heading) => heading.line)
   editorStore.LISTEN_FOR_CONTENT_CHANGE({ id: shownId, markdown: text, wordCount: wordCount(text), toc })
   reportHeadingInView()
+  // The find bar's count follows the text while the bar is open.
+  if (searching && isInFront()) editorStore.SEARCH(editor.findState())
 }
 
 // The sidebar marks the heading the reader is at. That is the section the
@@ -203,6 +207,10 @@ const show = (tab, text) => {
     } else {
       editor.open(text, layerExtension())
     }
+    // The find bar stays as it is from tab to tab: this one shows the matches of
+    // its search, or none if it was closed since this tab was last in front.
+    if (searching) editor.markMatches(searching.value, searching.opt)
+    else if (editor.findState().value) editor.markMatches('')
     summarize()
     // Putting another document in the view moves no caret, so nothing else says
     // that the menus and the selection count are now this tab's.
@@ -313,7 +321,10 @@ const revealInPreview = (caret) => {
 
 // --- The find bar (components/search) ----------------------------------------------
 
+// What the bar searches for: { value, opt }, or null when there is nothing.
+let searching = null
 const onSearch = ({ value, opt }) => {
+  searching = value ? { value, opt } : null
   if (!isInFront()) return
   editorStore.SEARCH(editor.find(value, opt))
   // The bar was closed: typing goes on in the text, at the match last selected.
@@ -382,7 +393,7 @@ const onCaret = (position, state) => {
 // The layer changes with the kind of document and source code mode, and is
 // told again when the document gets another path (Save As) or a preference
 // it reads changes.
-watch([layer, layerOptions, autoPairBracket, autoPairMarkdownSyntax, tabSize], () => {
+watch([layer, sourceCode, layerOptions, autoPairBracket, autoPairMarkdownSyntax, tabSize], () => {
   if (editor) editor.setLanguage(layerExtension())
 })
 

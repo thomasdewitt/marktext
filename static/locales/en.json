@@ -177,6 +177,7 @@
     }
   },
   "search": {
+    "close": "Close search",
     "searchPlaceholder": "Search",
     "caseSensitive": "Case Sensitive",
     "wholeWord": "Select whole word",

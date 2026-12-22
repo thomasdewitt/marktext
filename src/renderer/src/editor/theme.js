@@ -66,6 +66,16 @@ export const theme = EditorView.theme({
   // The space beside the text is each line's own, so that a selection running
   // over a wrapped line is drawn from the text's edge and not from the page's.
   '.cm-line': { padding: '0 24px' },
+  // Line numbers (source code mode) stand right beside the text column, and the
+  // two are centred together.
+  '.cm-gutters.cm-gutters-before': {
+    marginLeft: 'auto',
+    border: 'none',
+    backgroundColor: 'var(--editorBgColor)',
+    color: 'var(--editorColor40)'
+  },
+  '.cm-gutters ~ .cm-content': { marginLeft: '0' },
+  '.cm-lineNumbers .cm-gutterElement': { padding: '0 0 0 12px' },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--editorColor)' },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': {
     background: 'var(--selectionColor)'
@@ -157,7 +167,8 @@ export const theme = EditorView.theme({
   // Matches of the find bar's search, and the one selected.
   '.cm-searchMatch': { backgroundColor: 'rgba(255, 196, 0, 0.3)' },
   '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'rgba(255, 150, 0, 0.6)' },
-  '.cm-panels': { display: 'none' },
+  // The search panel, which is empty (see find.js).
+  '.cm-panels.cm-panels-bottom': { height: '0', border: 'none' },
   '@keyframes mt-flash': {
     from: { backgroundColor: 'rgba(255, 196, 0, 0.3)' },
     to: { backgroundColor: 'rgba(255, 196, 0, 0)' }

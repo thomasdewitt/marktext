@@ -41,7 +41,7 @@ const replaceOne = async () => {
   await t.settle()
 }
 const closeBar = async () => {
-  await t.press('Escape')
+  await win.locator('.search-bar .close-search').click()
   await t.settle()
 }
 

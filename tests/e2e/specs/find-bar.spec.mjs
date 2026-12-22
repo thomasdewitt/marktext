@@ -15,9 +15,14 @@ const DOCUMENT = [...FILLER.slice(0, 40), 'Here stands an unusual zebra.', ...FI
 
 let t
 let win
+const front = async (name) => {
+  await t.store('editor', (s, name) => s.UPDATE_CURRENT_FILE(s.tabs.find((tab) => tab.filename === name)), name)
+  await t.settle()
+}
 before(async () => {
-  t = await startApp({ files: { 'find.md': DOCUMENT }, open: ['find.md'] })
+  t = await startApp({ files: { 'find.md': DOCUMENT, 'other.md': 'One banana, two bananas.\n' }, open: ['other.md', 'find.md'] })
   win = t.win
+  await front('find.md')
 })
 after(() => t?.close())
 
@@ -32,6 +37,7 @@ const openFindBar = async () => {
   )
 }
 const field = () => win.locator('.search-bar input').first()
+const closeBar = () => win.locator('.search-bar .close-search').click()
 const counter = async () => (await win.locator('.search-bar .search-result').textContent()).trim()
 const MATCHES = '.text-editor .cm-searchMatch'
 
@@ -63,7 +69,7 @@ test('typing a phrase searches once, for the phrase, not for each prefix of it',
   assert.equal(await win.locator(MATCHES).count(), 1)
   // "a" alone matches hundreds of places; none of them was ever marked.
   assert.equal(await win.evaluate(() => window.__mostMatches), 1)
-  await win.keyboard.press('Escape')
+  await closeBar()
 })
 
 test('Enter straight after typing goes to the first match after the caret, then on to the next', async () => {
@@ -77,7 +83,7 @@ test('Enter straight after typing goes to the first match after the caret, then 
   await until(async () => (await counter()) === '1 / 60', 'first match')
   await win.keyboard.press('Enter')
   await until(async () => (await counter()) === '2 / 60', 'second match')
-  await win.keyboard.press('Escape')
+  await closeBar()
 })
 
 // Where on screen `word` is, once its line is scrolled into view.
@@ -109,7 +115,7 @@ test('selected text opens the find bar already searched for', async () => {
   // And the count stays once everything has settled.
   await win.waitForTimeout(600)
   assert.equal(await counter(), '1 / 1')
-  await win.keyboard.press('Escape')
+  await closeBar()
 })
 
 test('a key released in the editor as the focus leaves it raises no error', async () => {
@@ -141,9 +147,67 @@ test('the counter sits beside a long search phrase, not on top of it', async () 
     input.x + input.width <= controls.x + 1,
     `field ends at ${input.x + input.width}, counter starts at ${controls.x}`
   )
-  await win.keyboard.press('Escape')
+  await closeBar()
 })
 
 test('no renderer errors', () => {
+  assert.deepEqual(t.errors(), [])
+})
+
+test('stepping to a match, down or up, brings it to the middle of the view', async () => {
+  await t.view((view) => {
+    view.dispatch({ selection: { anchor: 0 } })
+    view.focus()
+  })
+  await openFindBar()
+  await field().fill('banana')
+  // How far down the view the selected match is: 0 at the top, 1 at the bottom.
+  const place = async () => {
+    await t.settle()
+    return win.evaluate(() => {
+      const match = document.querySelector('.text-editor .cm-searchMatch-selected').getBoundingClientRect()
+      const view = document.querySelector('.text-editor .cm-scroller').getBoundingClientRect()
+      return ((match.top + match.bottom) / 2 - view.top) / view.height
+    })
+  }
+  const isMiddle = (at) => assert.ok(at > 0.4 && at < 0.6, `the match is ${at} of the way down`)
+  // To the middle of the document, so that there is text to scroll to on both sides.
+  for (let number = 1; number <= 30; number++) {
+    await win.keyboard.press('Enter')
+    await until(async () => (await counter()) === `${number} / 60`, `match ${number}`)
+  }
+  isMiddle(await place())
+  for (let number = 29; number >= 20; number--) {
+    await win.locator('.search-bar .search .button.right').click()
+    await until(async () => (await counter()) === `${number} / 60`, `back to match ${number}`)
+  }
+  isMiddle(await place())
+  await closeBar()
+})
+
+test('only the × closes the bar: Escape, clicks, typing and another tab leave it, and its count keeps up', async () => {
+  const bar = win.locator('.search-bar')
+  const countIs = (matches) => until(async () => (await counter()).endsWith(`/ ${matches}`), `${matches} matches counted`)
+  await t.editor().click()
+  await openFindBar()
+  await field().fill('banana')
+  await countIs(60)
+  await win.keyboard.press('Escape')
+  await t.caretAtEndOf('zebra.')
+  await t.settle()
+  assert.ok(await bar.isVisible(), 'open after Escape and a click in the text')
+
+  await t.type(' banana')
+  await countIs(61)
+  await front('other.md')
+  await countIs(2)
+  assert.equal(await field().inputValue(), 'banana')
+  assert.equal(await win.locator(MATCHES).count(), 2)
+
+  await closeBar()
+  assert.ok(!(await bar.isVisible()))
+  assert.equal(await win.locator(MATCHES).count(), 0)
+  await front('find.md')
+  assert.equal(await win.locator(MATCHES).count(), 0, 'no marks left in the tab the search began in')
   assert.deepEqual(t.errors(), [])
 })

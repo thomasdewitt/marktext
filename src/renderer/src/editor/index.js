@@ -10,7 +10,7 @@ import { Annotation, Compartment, EditorState, StateEffect, StateField, Transact
 import { indentUnit } from '@codemirror/language'
 import { Decoration, EditorView, drawSelection, keymap } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, selectAll, undo } from '@codemirror/commands'
-import { find, findExtension, findState, findStep, replace } from './find'
+import { find, findExtension, findState, findStep, markMatches, replace } from './find'
 import { lineKeys } from './lineKeys'
 import { theme } from './theme'
 import { toOffset, toPosition } from './positions'
@@ -274,6 +274,7 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
     /** The selected text; '' with nothing selected. */
     selectedText: () => view.state.sliceDoc(view.state.selection.main.from, view.state.selection.main.to),
     find: (value, options) => find(view, value, options),
+    markMatches: (value, options) => markMatches(view, value, options),
     findStep: (direction) => findStep(view, direction),
     replace: (replacement, options) => replace(view, replacement, options),
     findState: () => findState(view),

@@ -66,6 +66,7 @@ Use `npm ci`, not `npm install`, so the lockfile's exact versions are what gets 
 - After a file is reloaded from disk, undo goes on to the last thing typed; it does not bring back the text from before the reload.
 - Cmd/Ctrl+click in the text shows that place in the preview, and in the preview puts the caret at that character.
 - A window opened for a file starts with the sidebar closed; opened for nothing or for a folder, open.
+- Only its × closes the find bar: Escape, a click in the text and a change of tab leave it open, and the tab in front shows the matches.
 - A saved tab whose file changes on disk reloads without asking.
 - New untitled notes get `M-D-YY` filenames; dated notes sort newest first.
 - `<iframe>` survives sanitization in exports, for interactive plots in blog posts.

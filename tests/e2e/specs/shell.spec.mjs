@@ -74,7 +74,7 @@ test('the find bar counts the matches', async () => {
   await until(async () => (await win.locator('.search-bar .search-result').textContent()).trim() === '1 / 3', 'match count shown')
   await win.keyboard.press('Enter')
   await until(async () => (await win.locator('.search-bar .search-result').textContent()).trim() === '2 / 3', 'next match')
-  await win.keyboard.press('Escape')
+  await win.locator('.search-bar .close-search').click()
 })
 
 test('Replace opens with the search field focused, so typing does not go into the document', async () => {
@@ -84,7 +84,7 @@ test('Replace opens with the search field focused, so typing does not go into th
   await until(() => win.evaluate(() => document.activeElement?.closest('.search-bar') !== null), 'search field focused')
   await win.keyboard.type('nested')
   assert.equal(await t.markdown(), before)
-  await win.keyboard.press('Escape')
+  await win.locator('.search-bar .close-search').click()
 })
 
 test('many open tabs scroll in their strip instead of stretching the editor off screen', async () => {

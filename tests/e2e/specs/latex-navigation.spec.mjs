@@ -78,7 +78,7 @@ test('the find bar counts the matches, steps through them and replaces', async (
   await until(async () => (await tab()).text.includes('\\section{Fog}'), 'the selected match was replaced')
   assert.equal((await tab()).text, MAIN.replace('\\section{Clouds}', '\\section{Fog}'))
 
-  await win.keyboard.press('Escape')
+  await win.locator('.search-bar .close-search').click()
   await until(async () => (await content().locator('.cm-searchMatch').count()) === 0, 'the marks go with the bar')
   await win.keyboard.press('ControlOrMeta+z')
   await until(async () => (await tab()).text === MAIN, 'undo takes the replacement back')

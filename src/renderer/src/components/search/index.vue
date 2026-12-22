@@ -1,5 +1,5 @@
 <template>
-  <div v-show="showSearch" class="search-bar" @click.stop="noop">
+  <div v-show="showSearch" class="search-bar">
     <div class="left-arrow" @click="toggleSearchType">
       <svg class="icon" aria-hidden="true" :class="{ 'arrow-right': type === 'search' }">
         <use xlink:href="#icon-arrowdown"></use>
@@ -102,11 +102,16 @@
         </div>
       </section>
     </div>
+    <button class="button close-search" :title="t('search.close')" :aria-label="t('search.close')" @click="closeSearch">
+      <svg class="icon" aria-hidden="true">
+        <use xlink:href="#icon-close-small"></use>
+      </svg>
+    </button>
   </div>
 </template>
 
 <script setup>
-import { ref, watch, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import bus from '../../bus'
 import { selectedPhrase } from '@/editor/selection'
 import FindCaseIcon from '@/assets/icons/searchIcons/iconCase.svg'
@@ -142,14 +147,6 @@ const isSearchPending = ref(false)
 const { currentFile } = storeToRefs(editorStore)
 const searchMatches = computed(() => currentFile.value?.searchMatches)
 
-watch(searchMatches, (newValue, oldValue) => {
-  if (!newValue || !oldValue) return
-  const { value } = newValue
-  if (value && value !== oldValue.value) {
-    searchValue.value = value
-  }
-})
-
 const highlightIndex = computed(() => {
   if (searchMatches.value) {
     return searchMatches.value.index
@@ -171,9 +168,6 @@ onMounted(() => {
   bus.on('replace', listenReplace)
   bus.on('findNext', listenFindNext)
   bus.on('findPrev', listenFindPrev)
-  document.addEventListener('click', docClick)
-  document.addEventListener('keyup', docKeyup)
-  bus.on('search-blur', blurSearch)
 })
 
 onBeforeUnmount(() => {
@@ -181,9 +175,6 @@ onBeforeUnmount(() => {
   bus.off('replace', listenReplace)
   bus.off('findNext', listenFindNext)
   bus.off('findPrev', listenFindPrev)
-  document.removeEventListener('click', docClick)
-  document.removeEventListener('keyup', docKeyup)
-  bus.off('search-blur', blurSearch)
 })
 
 const toggleCtrl = (ctrl) => {
@@ -213,6 +204,8 @@ const listenFind = () => {
   type.value = 'search'
   nextTick(() => {
     search.value.focus()
+    // What is in the field already gives way to what is typed.
+    search.value.select()
     if (searchValue.value) {
       searchFn()
     }
@@ -226,6 +219,7 @@ const listenReplace = () => {
   // Type the search term first, as with Find; otherwise the keys go to the document.
   nextTick(() => {
     search.value.focus()
+    search.value.select()
     if (searchValue.value) {
       searchFn()
     }
@@ -240,27 +234,14 @@ const listenFindPrev = () => {
   find('prev')
 }
 
-const docKeyup = (event) => {
-  if (event.key === 'Escape') {
-    emptySearch(true)
-  }
-}
-
-const docClick = () => {
-  if (!showSearch.value) return
-  emptySearch(true)
-}
-
-const blurSearch = () => {
-  emptySearch(true)
-}
-
-const emptySearch = (selectHighlight = false) => {
+// The × is the only thing that closes the bar: it stays through clicks and
+// typing in the text, Escape, and a change of tab.
+const closeSearch = () => {
   cancelPendingSearch()
   showSearch.value = false
   searchValue.value = ''
   replaceValue.value = ''
-  bus.emit('searchValue', { value: searchValue.value, opt: { selectHighlight } })
+  bus.emit('searchValue', { value: searchValue.value, opt: { selectHighlight: true } })
 }
 
 const toggleSearchType = () => {
@@ -350,14 +331,12 @@ const replace = (isSingle = true) => {
     }
   })
 }
-
-const noop = () => {}
 </script>
 
 <style scoped>
 .search-bar {
   position: absolute;
-  width: 400px;
+  width: 428px;
   padding: 0;
   top: 0;
   right: 20px;
@@ -374,6 +353,7 @@ const noop = () => {}
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  color: var(--sideBarIconColor);
 }
 .search-bar .left-arrow:hover {
   background: var(--floatHoverColor);
@@ -393,7 +373,7 @@ const noop = () => {}
 .replace {
   height: 28px;
   display: flex;
-  padding: 4px 10px 0 4px;
+  padding: 4px 0 0 4px;
   margin-bottom: 5px;
 }
 
@@ -414,6 +394,10 @@ const noop = () => {}
   &.right {
     margin-left: 10px;
   }
+}
+.search-bar .close-search {
+  flex-shrink: 0;
+  margin: 4px 4px 0 0;
 }
 .button.active {
   color: var(--themeColor);
