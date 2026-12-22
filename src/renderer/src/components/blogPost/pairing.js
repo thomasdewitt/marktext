@@ -6,7 +6,7 @@
 
 import log from 'electron-log'
 import ExportHtml from '@/export/exportHtml'
-import { readBlogHtml } from 'main_renderer/filesystem/blogPostFrontMatter'
+import { readBlogHtml } from 'common/blogPostFrontMatter'
 
 const invoke = (channel, ...args) => window.electron.ipcRenderer.invoke(channel, ...args)
 

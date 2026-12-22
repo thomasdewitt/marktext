@@ -9,7 +9,7 @@ import fsPromises from 'fs/promises'
 import { atomicWriteFile } from './index'
 import { loadMarkdownFile, writeMarkdownFile } from './markdown'
 import { applyPostAssets, findSiblingPostAssets } from './blogPostAssets'
-import { readBlogHtml, writeBlogHtml } from './blogPostFrontMatter'
+import { readBlogHtml, writeBlogHtml } from 'common/blogPostFrontMatter'
 import { locateBody, isUntouched, writeBody, markBody, articleTitleOf } from './blogPostPage'
 import { diffBodies } from './blogPostDiff'
 

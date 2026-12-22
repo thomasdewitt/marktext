@@ -27,23 +27,20 @@ import { LatexBuilder } from './build'
 import { pruneBuildDirs } from './buildDir'
 import { builtTextOf } from './shown'
 import { pdfToSource, sourceToPdf } from './synctex'
+import { safeSend } from '../utils/safeSend'
 
 let builder = null
-
-const send = (win, ...args) => {
-  if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) win.webContents.send(...args)
-}
 
 /** Build the document `texPath` belongs to and tell `win` how it went. */
 const buildLatex = async (win, tabId, texPath, unsaved) => {
   if (!builder) builder = new LatexBuilder()
-  send(win, 'mt::latex-build-started', { tabId })
+  safeSend(win, 'mt::latex-build-started', { tabId })
   try {
     const result = await builder.build(texPath, unsaved)
-    send(win, 'mt::latex-built', { tabId, pathname: texPath, ...result })
+    safeSend(win, 'mt::latex-built', { tabId, pathname: texPath, ...result })
   } catch (error) {
     if (!error.code) log.error('LaTeX build:', error)
-    send(win, 'mt::latex-built', { tabId, pathname: texPath, failure: { code: error.code || 'ERROR', message: error.message } })
+    safeSend(win, 'mt::latex-built', { tabId, pathname: texPath, failure: { code: error.code || 'ERROR', message: error.message } })
   }
 }
 

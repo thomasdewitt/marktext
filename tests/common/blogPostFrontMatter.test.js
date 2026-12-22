@@ -3,7 +3,7 @@ import {
   formatScalar,
   readBlogHtml,
   writeBlogHtml
-} from '../../src/main/filesystem/blogPostFrontMatter'
+} from '../../src/common/blogPostFrontMatter'
 import { extractFrontmatter, resolveBlogPost } from '../../src/common/blogPostTemplate'
 import { Lexer } from '../../src/common/marked'
 

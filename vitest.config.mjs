@@ -12,8 +12,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src/renderer/src'),
-      common: resolve(__dirname, 'src/common'),
-      main_renderer: resolve(__dirname, 'src/main')
+      common: resolve(__dirname, 'src/common')
     },
     extensions: ['.mjs', '.js', '.json', '.vue']
   }

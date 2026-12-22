@@ -16,7 +16,7 @@ import { writeMarkdownFile } from '../../filesystem/markdown'
 import { getPath, getRecommendTitleFromMarkdownString } from '../../utils'
 import { t } from '../../i18n'
 import { applyPostAssets, findSiblingPostAssets } from '../../filesystem/blogPostAssets'
-import { readBlogHtml } from '../../filesystem/blogPostFrontMatter'
+import { readBlogHtml } from 'common/blogPostFrontMatter'
 import { createNote, createPage, pairNote, readNote, syncPage } from '../../filesystem/blogPostSync'
 
 // TODO(refactor): "save" and "save as" should be moved to the editor window (editor.js) and

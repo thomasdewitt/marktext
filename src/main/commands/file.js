@@ -1,4 +1,4 @@
-import { COMMANDS } from './index'
+import COMMANDS from 'common/commands/constants'
 
 const openQuickOpenDialog = win => {
   if (win && win.webContents) {

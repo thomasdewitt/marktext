@@ -5,6 +5,7 @@ import chokidar from 'chokidar'
 import { exists } from 'common/filesystem'
 import { hasDocumentExtension, checkPathExcludePattern } from 'common/filesystem/paths'
 import { getUniqueId } from '../utils'
+import { safeSend } from '../utils/safeSend'
 import { loadMarkdownFile } from '../filesystem/markdown'
 import { isLinux, isOsx } from '../config'
 import { t } from '../i18n'
@@ -47,13 +48,6 @@ export const isIgnoredBelowRoot = (pathname, watchPath) => {
     return false
   }
   return IGNORED_SEGMENT_RE.test(relative)
-}
-
-// Guard against sending IPC to a destroyed window (race with async watcher callbacks)
-const safeSend = (win, ...args) => {
-  if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
-    win.webContents.send(...args)
-  }
 }
 
 const add = async (win, pathname, type, endOfLine) => {
