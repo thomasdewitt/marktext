@@ -105,8 +105,9 @@ test('a reload keeps the caret in its paragraph and what can be undone', async (
   await t.settle()
   await t.type('!')
   assert.match(await t.markdown(), /Paragraph number 100\. typed!\n/)
-  await t.press('Control+z')
-  await t.press('Control+z')
+  const undo = process.platform === 'darwin' ? 'Meta+z' : 'Control+z'
+  await t.press(undo)
+  await t.press(undo)
   const text = await t.markdown()
   assert.match(text, /^A new first line/)
   assert.match(text, /Paragraph number 100\.\n/)

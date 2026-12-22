@@ -135,7 +135,9 @@ export const createEditor = ({ parent, text = '', language = null, onChange, onC
         drawSelection(),
         EditorView.lineWrapping,
         lineKeys,
-        pointerWhileTyping,
+        // macOS hides it itself, and the class restyles every element of the page,
+        // which held up the first key by some 50 ms with a PDF beside the text.
+        process.platform === 'darwin' ? [] : pointerWhileTyping,
         settledScroll,
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         theme,

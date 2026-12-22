@@ -36,6 +36,7 @@ Things that have cost time in specs:
 - Wait with `t.settle()` (the page has stopped changing: no DOM mutation, scroll or markdown change) or `until(check)`, not a fixed sleep. `settle` cannot see a timer that has not fired yet, such as a float shown after a hover delay: wait for that by its selector.
 
 - Playwright's `keyboard.press('Control+z')` and other accelerators do not reach the app's menu shortcuts. Send them with `webContents.sendInputEvent`, or send what the menu item sends (`webContents.send('mt::editor-edit-action', 'undo')`); see `tests/e2e/specs/inline.helpers.mjs` and `shell.spec.mjs`.
+- A composition (`Input.imeSetComposition`) is committed when its window loses the focus, so on macOS, where each app that starts takes the focus, a composing test can now and then find its text twice. Run that spec alone before looking for a bug.
 - After a click that opens or switches a file, the editor takes the keyboard focus a moment later. Wait for it before typing into anything else.
 - Auto save is on unless the spec's `preferences` say `autoSave: false`: text typed is on disk, and in the page and the PDF beside the document, half a second later.
 - The file watcher reports a change of an open file about a tenth of a second late (it waits for writes to settle), one in the sidebar about half a second.

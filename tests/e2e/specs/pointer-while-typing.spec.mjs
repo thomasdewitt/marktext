@@ -23,7 +23,8 @@ const pointAtText = async (dx = 0) => {
   await win.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2)
 }
 
-test('typing hides the pointer and moving the mouse brings it back', async () => {
+// On macOS the system hides the pointer, which leaves the style as it is.
+test('typing hides the pointer and moving the mouse brings it back', { skip: process.platform === 'darwin' }, async () => {
   await t.caretAtEndOf('after.')
   await pointAtText()
   await t.settle()

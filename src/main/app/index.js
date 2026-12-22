@@ -10,6 +10,7 @@ import parseArgs from '../cli/parser'
 import { normalizeAndResolvePath } from '../filesystem'
 import { normalizeMarkdownPath } from '../filesystem/markdown'
 import { registerKeyboardListeners } from '../keyboard'
+import { safeSend } from '../utils/safeSend'
 import { dockMenu } from '../menu/templates'
 import { WindowType, windowBackgroundColor } from '../windows/base'
 import EditorWindow from '../windows/editor'
@@ -580,7 +581,8 @@ class App {
       const win = BrowserWindow.fromWebContents(e.sender)
       const { keybindings } = this._accessor
       // Convert map to object
-      win.webContents.send('mt::keybindings-response', Object.fromEntries(keybindings.keys))
+      // The window can be gone by now: closed just after it opened.
+      safeSend(win, 'mt::keybindings-response', Object.fromEntries(keybindings.keys))
     })
 
     ipcMain.handle('mt::keybinding-get-pref-keybindings', () => {
