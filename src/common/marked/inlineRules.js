@@ -1,4 +1,5 @@
 import { block } from './blockRules'
+import { INLINE_MATH } from './inlineMath'
 import { edit, noop } from './utils'
 
 /* eslint-disable no-useless-escape */
@@ -39,7 +40,7 @@ const inline = {
   // TODO: make math optional GH#740
   // Single-line display math `$$...$$` — must be tried before `math`.
   displayMath: /^\$\$([^$]*?[^$\\])\$\$(?!\$)/,
-  math: /^\$([^$]*?[^\$\\])\$(?!\$)/,
+  math: INLINE_MATH,
   // LaTeX-style equation reference in prose: \eqref{key} / \ref{key}
   eqRef: /^(\\eqref|\\ref)\{([^{}\s]+)\}/,
 

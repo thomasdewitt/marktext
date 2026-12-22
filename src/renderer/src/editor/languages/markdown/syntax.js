@@ -2,7 +2,9 @@
 // @codemirror/lang-markdown), plus what MarkText's files hold beyond that,
 // read the way the export reads it (src/common/marked/):
 //
-//   $…$            InlineMath          the next $ closes it, if no $ follows that one;
+//   $…$            InlineMath          the next $ closes it, if no $ follows that one
+//                                      and it does not look like the start of
+//                                      another formula (common/marked/inlineMath.js);
 //                                      a $ right after another $ opens nothing
 //   $$…$$          InlineDisplayMath   on one line inside a paragraph
 //   $$ … $$        DisplayMath         a block between two lines that are just $$
@@ -22,6 +24,7 @@
 
 import { Language } from '@codemirror/language'
 import { markdownLanguage } from '@codemirror/lang-markdown'
+import { INLINE_MATH } from 'common/marked/inlineMath'
 
 const DOLLAR = 36
 const BACKSLASH = 92
@@ -174,12 +177,12 @@ const InlineMath = {
           cx.elt('InlineMathMark', pos + close, pos + close + 2)
         ]))
       }
-      const close = text.indexOf('$', 1)
-      // Muya's rule: some TeX, not only backslashes, and the closing $ not doubled.
-      if (close < 2 || text.charCodeAt(close + 1) === DOLLAR || !/[^\\]/.test(text.slice(1, close))) return -1
-      return cx.addElement(cx.elt('InlineMath', pos, pos + close + 1, [
+      const found = INLINE_MATH.exec(text)
+      if (!found) return -1
+      const end = pos + found[0].length
+      return cx.addElement(cx.elt('InlineMath', pos, end, [
         cx.elt('InlineMathMark', pos, pos + 1),
-        cx.elt('InlineMathMark', pos + close, pos + close + 1)
+        cx.elt('InlineMathMark', end - 1, end)
       ]))
     },
     after: 'Escape'

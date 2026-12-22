@@ -43,7 +43,6 @@ describe('Markdown parser', () => {
 
   it('reads inline math as Muya does: the next $ closes, unless another $ follows it', () => {
     expect(named('a $x^2$ b', 'InlineMath')).toEqual(['$x^2$'])
-    expect(named('costs $5 and $6', 'InlineMath')).toEqual(['$5 and $'])
     expect(named('a $x$$ b', 'InlineMath')).toEqual([])
     expect(named('a $\\$ b', 'InlineMath')).toEqual([])
     expect(named('a \\$x$ b', 'InlineMath')).toEqual([])
@@ -57,6 +56,18 @@ describe('Markdown parser', () => {
     expect(named('a \\\\$$x$ b', 'InlineMath')).toEqual([])
     // Code wins over math.
     expect(named('`$x$`', 'InlineMath')).toEqual([])
+  })
+
+  it('leaves a $ that is not closed yet as text, up to the next formula', () => {
+    expect(named('with $F(0)=0. If we zoom such that $\\Delta x = x$, then $1\\ge H>0$:', 'InlineMath')).toEqual(['$\\Delta x = x$', '$1\\ge H>0$'])
+    expect(named('with F(0)=0$. If $x$, then', 'InlineMath')).toEqual(['$x$'])
+    expect(named('a $x and ($y$) b', 'InlineMath')).toEqual(['$y$'])
+    expect(named('a $x and\n$y$ b', 'InlineMath')).toEqual(['$y$'])
+    expect(named('costs $5 and $6', 'InlineMath')).toEqual([])
+    // A space inside still closes when the $ could not open another formula,
+    // which is also how `$x + $` reads while it is being typed.
+    expect(named('a $ x $ b, $x + $, $y = $', 'InlineMath')).toEqual(['$ x $', '$x + $', '$y = $'])
+    expect(named('the $n$th and $C^*$-algebra', 'InlineMath')).toEqual(['$n$', '$C^*$'])
   })
 
   it('reads footnote references and definitions, a definition taking the lines indented under it', () => {

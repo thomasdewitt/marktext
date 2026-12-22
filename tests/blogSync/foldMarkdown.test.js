@@ -58,6 +58,12 @@ describe('foldMarkdown', () => {
     expect(fold('costs \\$5 and \\$6')).toBe('costs 5 and 6')
   })
 
+  it('reads a $ that is not closed yet as text, as the page does', () => {
+    const math = (md) => foldMarkdown(md).spans.filter((s) => s.kind === 'math').map((s) => md.slice(s.start, s.end))
+    expect(math('with $F(0)=0. If we zoom such that $x = y$, then ($z$)')).toEqual(math('with F(0)=0. If we zoom such that $x = y$, then ($z$)'))
+    expect(math('with $F(0)=0. If we zoom such that $x = y$, then ($z$)')).toHaveLength(2)
+  })
+
   it('gives display math with a \\label an equation number, and an \\eqref its number', () => {
     const md = '$$\nE = mc^2 \\label{eq:1}\n$$\n\nSee $\\eqref{eq:1}$.'
     expect(fold(md)).toBe('e mc2 ¤ see ¤')

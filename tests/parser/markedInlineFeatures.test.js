@@ -108,6 +108,17 @@ describe('marked inline and extension features', () => {
     expect(inline('a $x^2$ and $$y$$ b')).toBe('<p>a [M:x^2] and [D:y] b</p>')
   })
 
+  it('leaves a $ that is not closed yet as text, as the editor reads it', () => {
+    const renderer = new Renderer()
+    renderer.inlineMath = (math, display) => `[${display ? 'D' : 'M'}:${math}]`
+    const inline = (text) => marked(text, { math: true, renderer }).trim()
+
+    expect(inline('with $F(0)=0. If we zoom such that $x = y$, then $z$:')).toBe('<p>with $F(0)=0. If we zoom such that [M:x = y], then [M:z]:</p>')
+    expect(inline('a $x and ($y$) b')).toBe('<p>a $x and ([M:y]) b</p>')
+    expect(inline('costs $5 and $6')).toBe('<p>costs $5 and $6</p>')
+    expect(inline('a $ x $ b, $y = $')).toBe('<p>a [M: x ] b, [M:y = ]</p>')
+  })
+
   it('renders a link immediately following inline math', () => {
     const html = marked('$E=mc^2$[Wikipedia](https://en.wikipedia.org/)', { math: true })
 

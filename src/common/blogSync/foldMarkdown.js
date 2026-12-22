@@ -25,6 +25,7 @@
 // nothing outside src/common.
 
 import { foldChar, foldLatex, PLACEHOLDER } from '../latex/syncMatch'
+import { INLINE_MATH } from '../marked/inlineMath'
 
 const ENTITIES = {
   amp: '&',
@@ -75,7 +76,6 @@ const TASK = /^\[[ xX]\](?=[ \t])/
 
 // Inline constructs, tried at the character that starts them.
 const INLINE_DISPLAY_MATH = /^\$\$([^$]*?[^$\\])\$\$(?!\$)/
-const INLINE_MATH = /^\$([^$]*?[^$\\])\$(?!\$)/
 const IMAGE = /^!\[(?:\\.|[^\]\\])*\](?:\((?:[^()\s]|\([^)]*\))*(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)|\[[^\]]*\])/
 const FOOTNOTE_REF = /^\[\^([^^[\]\s]+?)\]/
 const DESTINATION = /^\(\s*(?:<[^>]*>|(?:[^()\s]|\([^)]*\))*)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/
