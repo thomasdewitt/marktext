@@ -148,14 +148,26 @@ const commit = () => {
   summaryTimer = setTimeout(summarize, SUMMARY_DELAY_MS)
 }
 
+// What was read from a text, kept with it: going back to a tab whose text has
+// not changed reads nothing again (a tenth of a second for a megabyte).
+const readings = new WeakMap()
+const readingOf = (doc, text) => {
+  let reading = readings.get(doc)
+  if (!reading || reading.kind !== shownKind) {
+    reading = { kind: shownKind, toc: headings(text), words: wordCount(text) }
+    readings.set(doc, reading)
+  }
+  return reading
+}
+
 const summarize = () => {
   clearTimeout(summaryTimer)
   summaryTimer = null
   if (!shownId) return
   const text = editor.text()
-  const toc = headings(text)
+  const { toc, words } = readingOf(editor.state().doc, text)
   headingLines = toc.map((heading) => heading.line)
-  editorStore.LISTEN_FOR_CONTENT_CHANGE({ id: shownId, markdown: text, wordCount: wordCount(text), toc })
+  editorStore.LISTEN_FOR_CONTENT_CHANGE({ id: shownId, markdown: text, wordCount: words, toc })
   reportHeadingInView()
   // The find bar's count follows the text while the bar is open.
   if (searching && isInFront()) editorStore.SEARCH(editor.findState())

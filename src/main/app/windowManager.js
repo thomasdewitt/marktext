@@ -438,6 +438,8 @@ class WindowManager extends EventEmitter {
       }
       if (Object.keys(prefs).length > 0) {
         for (const { browserWindow } of this._windows.values()) {
+          // A setting can come from a window as it closes.
+          if (browserWindow.isDestroyed() || browserWindow.webContents.isDestroyed()) continue
           browserWindow.webContents.send('mt::user-preference', prefs)
         }
       }

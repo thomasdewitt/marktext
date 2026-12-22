@@ -74,8 +74,8 @@
         <text-box
           :description="t('preferences.general.sidebar.excludePatterns')"
           :notes="t('preferences.general.sidebar.excludePatternsNotes')"
-          :input="projectPaths.join(',')"
-          :on-change="(value) => onSelectChange('treePathExcludePatterns', value.split(','))"
+          :input="projectPaths.join(', ')"
+          :on-change="(value) => onSelectChange('treePathExcludePatterns', value.split(',').map((pattern) => pattern.trim()).filter(Boolean))"
           more="https://github.com/isaacs/minimatch"
         ></text-box>
 

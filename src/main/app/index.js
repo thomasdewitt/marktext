@@ -422,10 +422,12 @@ class App {
   }
 
   _openSettingsWindow(category) {
-    const settingWins = this._windowManager.getWindowsByType(WindowType.SETTINGS)
-    if (settingWins.length >= 1) {
-      // A setting window is already created
-      const browserSettingWindow = settingWins[0].win.browserWindow
+    // One that is just being closed is no longer there to show.
+    const browserSettingWindow = this._windowManager
+      .getWindowsByType(WindowType.SETTINGS)
+      .map(({ win }) => win.browserWindow)
+      .find((win) => win && !win.isDestroyed() && !win.webContents.isDestroyed())
+    if (browserSettingWindow) {
       browserSettingWindow.webContents.send('settings::change-tab', category)
       if (isLinux) {
         browserSettingWindow.focus()

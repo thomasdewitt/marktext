@@ -12,6 +12,8 @@
       size="small"
       clearable
       @input="handleInput"
+      @focus="focused = true"
+      @blur="focused = false"
     >
     </el-input>
     <div v-if="notes" class="notes">
@@ -21,7 +23,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { InfoFilled } from '@element-plus/icons-vue'
 
 const props = defineProps({
@@ -49,13 +51,16 @@ const props = defineProps({
 })
 
 let inputTimer = null
+let waiting = null // what was typed and not reported yet
 const inputText = ref(props.input)
 const invalidInput = ref(false)
+const focused = ref(false)
 
 watch(
   () => props.input,
   (value, oldValue) => {
-    if (value !== oldValue) {
+    // Not under the writer's hands: `a,` is stored as `a`, and is on its way to `a, b`.
+    if (value !== oldValue && !focused.value) {
       inputText.value = value
     }
   }
@@ -81,12 +86,24 @@ const handleInput = (value) => {
       return
     }
 
-    inputTimer = setTimeout(() => {
-      inputTimer = null
-      props.onChange(value)
-    }, props.emitTime)
+    waiting = value
+    inputTimer = setTimeout(report, props.emitTime)
   }
 }
+
+const report = () => {
+  clearTimeout(inputTimer)
+  inputTimer = null
+  if (waiting === null) return
+  const value = waiting
+  waiting = null
+  props.onChange(value)
+}
+
+// Going to another page, or closing the window, right after typing keeps it.
+onBeforeUnmount(report)
+window.addEventListener('beforeunload', report)
+onBeforeUnmount(() => window.removeEventListener('beforeunload', report))
 </script>
 
 <style>

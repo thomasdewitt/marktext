@@ -1,7 +1,7 @@
 import marked from 'common/marked'
 import Prism from 'prismjs'
 import katex from 'katex'
-import 'katex/dist/contrib/mhchem.min.js'
+import 'katex/contrib/mhchem'
 import githubMarkdownCss from 'github-markdown-css/github-markdown.css?inline'
 import exportStyle from './exportStyle.css?inline'
 import highlightCss from 'prismjs/themes/prism.css?inline'

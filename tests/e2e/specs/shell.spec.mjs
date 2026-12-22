@@ -67,6 +67,26 @@ test('the preference search finds a setting and opens its page', async () => {
   }
 })
 
+test('folder exclude patterns are kept without the spaces between them, also when the window closes at once', async () => {
+  const opened = t.app.waitForEvent('window')
+  await t.app.evaluate(({ ipcMain }) => ipcMain.emit('app-create-settings-window', 'general'))
+  const prefs = await opened
+  const patterns = () => t.store('preferences', (s) => [...s.treePathExcludePatterns])
+  try {
+    const box = prefs.locator('.pref-text-box-item input').first()
+    await box.click()
+    await box.pressSequentially('build,')
+    await until(async () => (await patterns()).join() === 'build', 'the first pattern')
+    assert.equal(await box.inputValue(), 'build,')
+    await box.pressSequentially(' *.tmp')
+  } finally {
+    // As the writer closes it: `prefs.close()` would skip the page's goodbye.
+    await t.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().sort((a, b) => b.id - a.id)[0].close())
+    await until(() => prefs.isClosed(), 'the preferences closed')
+  }
+  await until(async () => (await patterns()).join('|') === 'build|*.tmp', 'both patterns')
+})
+
 test('the find bar counts the matches', async () => {
   await t.editor().click()
   await fromMenu('mt::editor-edit-action', 'find')

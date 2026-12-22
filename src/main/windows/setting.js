@@ -1,5 +1,5 @@
 import path from 'path'
-import { BrowserWindow, ipcMain } from 'electron'
+import { BrowserWindow } from 'electron'
 import { enable as remoteEnable } from '@electron/remote/main'
 import { electronLocalshortcut } from '@hfelix/electron-localshortcut'
 import BaseWindow, { WindowLifecycle, WindowType, windowBackgroundColor } from './base'
@@ -78,16 +78,15 @@ class SettingWindow extends BaseWindow {
       send('mt::window-active-status', { status: false })
     })
 
-    win.on('close', (event) => {
+    // It closes by itself, not by `destroy()`: its page still reports a setting
+    // typed a moment before (prefComponents/common/textBox).
+    win.on('close', () => {
       this.emit('window-close')
-
-      event.preventDefault()
-      ipcMain.emit('window-close-by-id', win.id)
     })
-
-    // The window is now destroyed.
     win.on('closed', () => {
-      this.emit('window-closed')
+      appMenu.removeWindowMenu(this.id)
+      this.browserWindow = null
+      this.destroy()
     })
 
     this.lifecycle = WindowLifecycle.LOADING
