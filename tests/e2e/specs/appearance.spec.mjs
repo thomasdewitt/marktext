@@ -39,6 +39,10 @@ const checked = (t) =>
       .map((item) => item.id)
   )
 
+// The page can have its colours a moment before the menu has its mark.
+const untilChecked = (t, id) =>
+  until(async () => (await checked(t)).join() === id, `only ${id} is marked in the menu`)
+
 test('a saved theme that is gone lands on following the system', async () => {
   const t = await startApp({ project: false, preferences: { theme: 'one-dark', autoSwitchTheme: 0 } })
   try {
@@ -78,19 +82,19 @@ test('the Theme menu keeps to one, and back to the system', async () => {
     await clickMenu(t, 'appearance-dark')
     await until(async () => (await pageColour(t.win)) === DARK, 'Sienna Dark')
     assert.deepEqual(await native(t), { source: 'dark', dark: true, window: DARK })
-    assert.deepEqual(await checked(t), ['appearance-dark'])
+    await untilChecked(t, 'appearance-dark')
     assert.equal(await t.store('preferences', (s) => s.appearance), 'dark')
 
     await clickMenu(t, 'appearance-light')
     await until(async () => (await pageColour(t.win)) === LIGHT, 'Sienna Light')
     assert.deepEqual(await native(t), { source: 'light', dark: false, window: LIGHT })
-    assert.deepEqual(await checked(t), ['appearance-light'])
+    await untilChecked(t, 'appearance-light')
 
     await clickMenu(t, 'appearance-system')
     await until(async () => (await native(t)).source === 'system', 'following the system')
     const { dark } = await native(t)
     await until(async () => (await pageColour(t.win)) === (dark ? DARK : LIGHT), 'the system\'s colours')
-    assert.deepEqual(await checked(t), ['appearance-system'])
+    await untilChecked(t, 'appearance-system')
 
     const saved = JSON.parse(fs.readFileSync(path.join(t.userData, 'preferences.json'), 'utf8'))
     assert.equal(saved.appearance, 'system')

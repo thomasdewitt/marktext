@@ -6,6 +6,7 @@
       :modal="true"
       custom-class="ag-dialog-table"
       width="500px"
+      @open-auto-focus="focusInput"
       @close="handleDialogClose"
     >
       <template #title>
@@ -17,12 +18,10 @@
               type="text"
               class="search"
               :placeholder="placeholderText"
-              @keydown="handleBeforeInput"
-              @keyup="handleInput"
+              @keydown="handleKey"
             />
           </div>
-          <loading v-if="searcherBusy"></loading>
-          <transition v-else name="fade">
+          <transition name="fade">
             <ul v-if="availableCommands.length" class="commands">
               <li
                 v-for="(item, index) of availableCommands"
@@ -51,12 +50,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, nextTick, onBeforeUpdate, computed } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount, nextTick, onBeforeUpdate, computed } from 'vue'
 import { useCommandCenterStore } from '@/store/commandCenter'
 import log from 'electron-log'
 import bus from '../../bus'
-import loading from '../loading'
 import { useI18n } from 'vue-i18n'
+import { rank } from '@/util/fuzzy'
 const searchInput = ref(null)
 let commandItems = []
 
@@ -76,7 +75,6 @@ const placeholderText = ref('')
 const query = ref('')
 const selectedCommandIndex = ref(-1)
 const availableCommands = ref([])
-const searcherBusy = ref(false)
 
 const commandCenterStore = useCommandCenterStore()
 
@@ -94,17 +92,12 @@ const handleShow = (command) => {
       placeholderText.value = currentCommand.value.placeholder || defaultPlaceholderText.value
       query.value = ''
       showCommandPalette.value = true
-      bus.emit('editor-blur')
       nextTick(() => {
         // Scroll selected entry into view.
         const items = commandItems
         const selIndex = selectedCommandIndex.value
         if (items && items.length > 0 && selIndex >= 0 && items[selIndex]) {
           items[selIndex].scrollIntoView({ block: 'end' })
-        }
-
-        if (searchInput.value) {
-          searchInput.value.focus()
         }
       })
     })
@@ -116,6 +109,9 @@ const handleShow = (command) => {
     })
 }
 
+// Element Plus gives the focus to the dialog itself right after this event.
+const focusInput = () => setTimeout(() => searchInput.value?.focus())
+
 const handleDialogClose = () => {
   // Reset all settings
   selectedCommandIndex.value = -1
@@ -125,11 +121,20 @@ const handleDialogClose = () => {
     currentCommand.value.unload()
   }
   currentCommand.value = null
+  // Back to the text, unless what was run put the cursor somewhere else.
+  const focused = document.activeElement
+  if (!focused || focused === document.body || focused === searchInput.value) bus.emit('editor-focus')
 }
 
-const handleBeforeInput = (event) => {
+const handleKey = (event) => {
+  if (event.isComposing) return
   const items = commandItems
   switch (event.key) {
+    case 'Enter': {
+      event.preventDefault()
+      search()
+      break
+    }
     case 'ArrowUp': {
       event.preventDefault()
       event.stopPropagation()
@@ -161,36 +166,10 @@ const handleBeforeInput = (event) => {
   }
 }
 
-const handleInput = (event) => {
-  if (event.isComposing) {
-    return
-  }
-  // NOTE: We're using keyup to catch "enter" key but `ctrlKey` etc doesn't work here.
-  switch (event.key) {
-    case 'Control':
-    case 'Alt':
-    case 'Meta':
-    case 'Shift':
-    case 'Escape':
-    case 'PageDown':
-    case 'PageUp':
-    case 'ArrowUp':
-    case 'ArrowDown':
-    case 'ArrowLeft':
-    case 'ArrowRight': {
-      // No-op
-      break
-    }
-    case 'Enter': {
-      search()
-      break
-    }
-    default: {
-      updateCommands()
-      break
-    }
-  }
-}
+// The list follows what is in the field however it got there.
+watch(query, () => {
+  if (currentCommand.value) updateCommands()
+}, { flush: 'sync' })
 
 const search = (commandId = null) => {
   if (commandId) {
@@ -213,36 +192,10 @@ const search = (commandId = null) => {
 const updateCommands = () => {
   const queryString = query.value.trim()
 
-  // Allow to handle search result by command (e.g. quick search).
-  if (currentCommand.value.search) {
-    searcherBusy.value = true
-    currentCommand.value
-      .search(queryString)
-      .then((result) => {
-        searcherBusy.value = false
-        availableCommands.value = result || []
-        selectedCommandIndex.value = availableCommands.value.length ? 0 : -1
-      })
-      .catch((error) => {
-        // The query was cancel or restarted if `message` is null.
-        if (error && error.message) {
-          searcherBusy.value = false
-          availableCommands.value = []
-          selectedCommandIndex.value = -1
-          log.error(error)
-        }
-      })
-    return
-  }
-
-  // Default handler
-  if (!queryString) {
-    availableCommands.value = currentCommand.value.subcommands
-  } else {
-    availableCommands.value = currentCommand.value.subcommands.filter(
-      (c) => c.description.toLowerCase().indexOf(queryString.toLowerCase()) !== -1
-    )
-  }
+  const { search: ownSearch, subcommands } = currentCommand.value
+  availableCommands.value = ownSearch
+    ? ownSearch(queryString)
+    : rank(queryString, subcommands, (command) => command.description)
   selectedCommandIndex.value = availableCommands.value.length ? 0 : -1
 }
 
@@ -275,24 +228,20 @@ const executeCommand = (commandId) => {
   }
 }
 
+// Translated anew while it is open.
+const handleLanguageChanged = () => {
+  if (!showCommandPalette.value || !currentCommand.value) return
+  currentCommand.value.run().then(() => updateCommands())
+}
+
 onMounted(() => {
   bus.on('show-command-palette', handleShow)
-
-  // 监听语言变化事件，重新获取命令列表
-  bus.on('language-changed', () => {
-    // 如果命令面板当前是打开状态，重新加载命令
-    if (showCommandPalette.value && currentCommand.value) {
-      currentCommand.value.run().then(() => {
-        availableCommands.value = currentCommand.value.subcommands
-        updateCommands()
-      })
-    }
-  })
+  bus.on('language-changed', handleLanguageChanged)
 })
 
 onBeforeUnmount(() => {
   bus.off('show-command-palette', handleShow)
-  bus.off('language-changed')
+  bus.off('language-changed', handleLanguageChanged)
 })
 </script>
 

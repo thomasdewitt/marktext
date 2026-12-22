@@ -71,34 +71,16 @@
           />
         </div>
         <div class="button-group">
-          <el-tooltip
-            class="item"
-            effect="dark"
-            :content="t('search.replaceAll')"
-            placement="top"
-            :visible-arrow="false"
-            :open-delay="1000"
-          >
-            <button class="button right" @click="replace(false)">
-              <svg class="icon" aria-hidden="true">
-                <use xlink:href="#icon-all-inclusive"></use>
-              </svg>
-            </button>
-          </el-tooltip>
-          <el-tooltip
-            class="item"
-            effect="dark"
-            :content="t('search.replaceSingle')"
-            placement="top"
-            :visible-arrow="false"
-            :open-delay="1000"
-          >
-            <button class="button" @click="replace(true)">
-              <svg class="icon" aria-hidden="true">
-                <use xlink:href="#icon-replace"></use>
-              </svg>
-            </button>
-          </el-tooltip>
+          <button class="button right" :title="t('search.replaceAll')" @click="replace(false)">
+            <svg class="icon" aria-hidden="true">
+              <use xlink:href="#icon-all-inclusive"></use>
+            </svg>
+          </button>
+          <button class="button" :title="t('search.replaceSingle')" @click="replace(true)">
+            <svg class="icon" aria-hidden="true">
+              <use xlink:href="#icon-replace"></use>
+            </svg>
+          </button>
         </div>
       </section>
     </div>

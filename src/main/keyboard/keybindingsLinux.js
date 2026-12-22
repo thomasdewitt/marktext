@@ -41,7 +41,6 @@ export default new Map([
     ['edit.paste-as-plaintext', 'Ctrl+Shift+V'],
     ['edit.select-all', 'Ctrl+A'],
     ['edit.duplicate', 'Ctrl+Shift+E'],
-    ['edit.create-paragraph', 'Ctrl+Shift+N'],
     ['edit.delete-paragraph', 'Ctrl+Shift+D'],
     ['edit.find', 'Ctrl+F'],
     ['edit.find-next', 'F3'],
@@ -96,8 +95,6 @@ export default new Map([
     // View menu
     ['view.command-palette', 'Ctrl+Shift+P'],
     ['view.source-code-mode', 'Ctrl+E'],
-    ['view.typewriter-mode', 'Ctrl+Shift+G'],
-    ['view.focus-mode', 'Ctrl+Shift+J'],
     ['view.toggle-sidebar', 'Ctrl+J'],
     ['view.toggle-toc', 'Ctrl+K'],
     ['view.toggle-tabbar', 'Ctrl+Shift+B'],

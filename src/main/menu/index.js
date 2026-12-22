@@ -180,13 +180,6 @@ class AppMenu {
     const sourceCodeModeMenuItem = menu.getMenuItemById('sourceCodeModeMenuItem')
     sourceCodeModeMenuItem.checked = isSourceMode
 
-    if (isSourceMode) {
-      const typewriterModeMenuItem = menu.getMenuItemById('typewriterModeMenuItem')
-      const focusModeMenuItem = menu.getMenuItemById('focusModeMenuItem')
-      typewriterModeMenuItem.enabled = false
-      focusModeMenuItem.enabled = false
-    }
-
     const { _keybindings } = this
     _keybindings.registerEditorKeyHandlers(window)
 
@@ -277,8 +270,6 @@ class AppMenu {
 
       // all other menu items are set automatically
       updateMenuItem(oldMenu, newMenu, 'sourceCodeModeMenuItem')
-      updateMenuItem(oldMenu, newMenu, 'typewriterModeMenuItem')
-      updateMenuItem(oldMenu, newMenu, 'focusModeMenuItem')
       updateMenuItem(oldMenu, newMenu, 'sideBarMenuItem')
       updateMenuItem(oldMenu, newMenu, 'tabBarMenuItem')
 
@@ -337,9 +328,10 @@ class AppMenu {
         return
       }
 
-      themeMenus.submenu.items.forEach((item) => {
-        item.checked = item.id === `appearance-${appearance}`
-      })
+      // Assigning `checked` to a radio item checks it whatever the value, and
+      // unchecks the others.
+      const item = menu.getMenuItemById(`appearance-${appearance}`)
+      if (item) item.checked = true
     })
   }
 

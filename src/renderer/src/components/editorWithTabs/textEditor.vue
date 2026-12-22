@@ -347,7 +347,9 @@ const isInFront = () => !!editor && !!currentFile.value && currentFile.value.id 
 const menuActions = {
   undo: () => isInFront() && editor.undo(),
   redo: () => isInFront() && editor.redo(),
-  selectAll: () => isInFront() && editor.selectAll()
+  selectAll: () => isInFront() && editor.selectAll(),
+  duplicate: () => isInFront() && editor.duplicateLines(),
+  deleteParagraph: () => isInFront() && editor.deleteLines()
 }
 
 // A Format or Paragraph menu item, by the name the menu sends. Nothing
@@ -435,6 +437,7 @@ const clipboardActions = {
 }
 
 const busHandlers = {
+  'editor-focus': () => isInFront() && editor.focus(),
   'file-changed': onFileChanged,
   'text-editor:take-jump': takeWaitingJumps,
   'navigator:go-to-heading': onGoToHeading,

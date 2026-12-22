@@ -1,68 +1,55 @@
-import bus from '../bus'
 import { delay } from '@/util'
-import FileSearcher from '@/node/fileSearcher'
+import { rank } from '@/util/fuzzy'
+import bus from '../bus'
 import getCommandDescriptionById from './descriptions'
 import { t } from '../i18n'
 
-const SPECIAL_CHARS = /[\[\]\\^$.\|\?\*\+\(\)\/]{1}/g // eslint-disable-line no-useless-escape
+const MOST_SHOWN = 50
 
-// The quick open command
+const nameStartOf = (path) => Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1
+
+// Quick Open: the files of the open folder, as the sidebar has them, and the
+// open tabs. Before anything is typed it lists the open tabs.
 class QuickOpenCommand {
-  constructor(rootState) {
+  constructor({ editor, project }) {
     this.id = 'file.quick-open'
     this.description = getCommandDescriptionById('file.quick-open')
-    this.placeholder = t('commandPalette.placeholders.searchFileToOpen')
+    this.placeholder = null
     this.shortcut = null
 
     this.subcommands = []
     this.subcommandSelectedIndex = -1
 
-    // Reference to folder and editor and project state.
-    this._editorState = rootState.editor
-    this._folderState = rootState.project
-
-    this._directorySearcher = new FileSearcher()
-    this._cancelFn = null
-  }
-
-  search = async (query) => {
-    // Show opened files when no query given.
-    if (!query) {
-      return this.subcommands
-    }
-
-    const { _cancelFn } = this
-    if (_cancelFn) {
-      _cancelFn()
-      this._cancelFn = null
-    }
-
-    const timeout = delay(300)
-    this._cancelFn = () => {
-      timeout.cancel()
-      this._cancelFn = null
-    }
-
-    await timeout
-    return this._doSearch(query)
+    this._editorState = editor
+    this._projectState = project
+    this._files = []
   }
 
   run = async () => {
-    const { _editorState, _folderState } = this
-    if (!_folderState.projectTree && _editorState.tabs.length === 0) {
-      throw new Error(null)
-    }
+    this.placeholder = t('commandPalette.placeholders.searchFileToOpen')
+    const { tabs, currentFile } = this._editorState
+    const { projectTree } = this._projectState
+    // Nothing to choose from.
+    if (!projectTree && !tabs.length) throw new Error(null)
 
-    this.subcommands = _editorState.tabs
-      .map((t) => t.pathname)
-      // Filter untitled tabs
-      .filter((t) => !!t)
-      .map((pathname) => {
-        const item = { id: pathname }
-        Object.assign(item, this._getPath(pathname))
-        return item
-      })
+    const open = tabs.filter((tab) => tab.pathname)
+    // The tab in front goes last: it is the one place there is no need to go.
+    const others = open.filter((tab) => tab.id !== currentFile.id)
+    const front = open.filter((tab) => tab.id === currentFile.id)
+    this.subcommands = [...others, ...front].map((tab) => this._entry(tab.pathname))
+    this.subcommandSelectedIndex = this.subcommands.length ? 0 : -1
+
+    const paths = new Set(open.map((tab) => tab.pathname))
+    const collect = (folder) => {
+      for (const file of folder.files) if (file.isDocument) paths.add(file.pathname)
+      folder.folders.forEach(collect)
+    }
+    if (projectTree) collect(projectTree)
+    this._files = [...paths].map((pathname) => this._entry(pathname))
   }
+
+  search = (query) =>
+    query ? rank(query, this._files, (file) => file.description, nameStartOf).slice(0, MOST_SHOWN) : this.subcommands
 
   execute = async () => {
     // Timeout to hide the command palette and then show again to prevent issues.
@@ -77,128 +64,18 @@ class QuickOpenCommand {
 
   unload = () => {
     this.subcommands = []
+    this._files = []
   }
 
-  // --- private ------------------------------------------
-
-  _doSearch = (query) => {
-    this._cancelFn = null
-    const { _editorState, _folderState } = this
-    const isRootDirOpened = !!_folderState.projectTree
-    const tabsAvailable = _editorState.tabs.length > 0
-
-    // Only show opened files if no directory is opened.
-    if (!isRootDirOpened && !tabsAvailable) {
-      return []
+  // A file, by its path in the open folder, or its whole path outside it.
+  _entry = (pathname) => {
+    const { projectTree } = this._projectState
+    const isInside = projectTree && window.fileUtils.isChildOfDirectory(projectTree.pathname, pathname)
+    return {
+      id: pathname,
+      title: pathname,
+      description: isInside ? window.path.relative(projectTree.pathname, pathname) : pathname
     }
-
-    const searchResult = []
-    const rootPath = isRootDirOpened ? _folderState.projectTree.pathname : null
-
-    // Add files that are not in the current root directory but opened.
-    if (tabsAvailable) {
-      const re = new RegExp(
-        query.replace(SPECIAL_CHARS, (p) => {
-          if (p === '*') return '.*'
-          return p === '\\' ? '\\\\' : `\\${p}`
-        }),
-        'i'
-      )
-
-      for (const tab of _editorState.tabs) {
-        const { pathname } = tab
-        if (
-          pathname &&
-          re.test(pathname) &&
-          (!rootPath || !window.fileUtils.isChildOfDirectory(rootPath, pathname))
-        ) {
-          searchResult.push(pathname)
-        }
-      }
-    }
-
-    if (!isRootDirOpened) {
-      return searchResult.map((pathname) => {
-        return {
-          id: pathname,
-          description: pathname,
-          title: pathname
-        }
-      })
-    }
-
-    // Search root directory on disk.
-    return new Promise((resolve, reject) => {
-      let canceled = false
-      const promises = this._directorySearcher
-        .search([rootPath], '', {
-          didMatch: (result) => {
-            if (canceled) return
-            searchResult.push(result)
-          },
-          didSearchPaths: (numPathsFound) => {
-            // Cancel when more than 30 files were found. User should specify the search query.
-            if (!canceled && numPathsFound > 30) {
-              canceled = true
-              if (promises.cancel) {
-                promises.cancel()
-              }
-            }
-          },
-
-          // Only search markdown files that contain the query string.
-          inclusions: this._getInclusions(query)
-        })
-        .then(() => {
-          this._cancelFn = null
-          resolve(
-            searchResult.map((pathname) => {
-              const item = { id: pathname }
-              Object.assign(item, this._getPath(pathname))
-              return item
-            })
-          )
-        })
-        .catch((error) => {
-          this._cancelFn = null
-          reject(error)
-        })
-
-      this._cancelFn = () => {
-        this._cancelFn = null
-        canceled = true
-        if (promises.cancel) {
-          promises.cancel()
-        }
-      }
-    })
-  }
-
-  _getInclusions = (query) => {
-    // NOTE: This will fail on `foo.m` because we search for `foo.m.md`.
-    if (window.fileUtils.hasMarkdownExtension(query)) {
-      return [`*${query}`]
-    }
-
-    const inclusions = []
-    for (let i = 0; i < window.fileUtils.MARKDOWN_INCLUSIONS.length; ++i) {
-      inclusions[i] = `*${query}` + window.fileUtils.MARKDOWN_INCLUSIONS[i]
-    }
-    return inclusions
-  }
-
-  _getPath = (pathname) => {
-    const rootPath = this._folderState.projectTree.pathname
-    if (!window.fileUtils.isChildOfDirectory(rootPath, pathname)) {
-      return { title: pathname, description: pathname }
-    }
-
-    const p = window.path.relative(rootPath, pathname)
-    const item = { description: p }
-    if (p.length > 50) {
-      item.title = p
-    }
-    return item
   }
 }
 

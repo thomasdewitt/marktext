@@ -1,9 +1,6 @@
 import { COMMANDS } from '../../commands'
 import { ipcMain } from 'electron'
 
-const typewriterModeMenuItemId = 'typewriterModeMenuItem'
-const focusModeMenuItemId = 'focusModeMenuItem'
-
 const toggleTypeMode = (win, type) => {
   if (win && win.webContents) {
     win.webContents.send('mt::toggle-view-mode-entry', type)
@@ -40,10 +37,6 @@ export const showCommandPalette = (win) => {
   }
 }
 
-export const toggleFocusMode = (win) => {
-  toggleTypeMode(win, 'focus')
-}
-
 export const toggleSourceCodeMode = (win) => {
   toggleTypeMode(win, 'sourceCode')
 }
@@ -64,10 +57,6 @@ export const showTabBar = (win) => {
 // file unfolds into its headings.
 export const showTableOfContents = (win) => {
   setLayout(win, 'rightColumn', 'files')
-}
-
-export const toggleTypewriterMode = (win) => {
-  toggleTypeMode(win, 'typewriter')
 }
 
 // The preview of the document in front: a blog post's page or a LaTeX
@@ -95,7 +84,6 @@ export const reloadImageCache = (win) => {
 
 export const loadViewCommands = (commandManager) => {
   commandManager.add(COMMANDS.VIEW_COMMAND_PALETTE, showCommandPalette)
-  commandManager.add(COMMANDS.VIEW_FOCUS_MODE, toggleFocusMode)
   commandManager.add(COMMANDS.VIEW_FORCE_RELOAD_IMAGES, reloadImageCache)
   commandManager.add(COMMANDS.VIEW_SOURCE_CODE_MODE, toggleSourceCodeMode)
   commandManager.add(COMMANDS.VIEW_TOGGLE_SIDEBAR, toggleSidebar)
@@ -103,7 +91,6 @@ export const loadViewCommands = (commandManager) => {
   commandManager.add(COMMANDS.VIEW_TOGGLE_TOC, showTableOfContents)
   commandManager.add(COMMANDS.VIEW_TOGGLE_PREVIEW, togglePreview)
   commandManager.add(COMMANDS.VIEW_REVEAL_IN_PREVIEW, revealInPreview)
-  commandManager.add(COMMANDS.VIEW_TYPEWRITER_MODE, toggleTypewriterMode)
 
   commandManager.add(COMMANDS.VIEW_DEV_RELOAD, debugReloadWindow)
   commandManager.add(COMMANDS.VIEW_TOGGLE_DEV_TOOLS, debugToggleDevTools)
@@ -120,10 +107,6 @@ export const loadViewCommands = (commandManager) => {
  * @param {*} changes Array of changed view settings (e.g. [ {showSideBar: true} ]).
  */
 export const viewLayoutChanged = (applicationMenu, changes) => {
-  const disableMenuByName = (id, value) => {
-    const menuItem = applicationMenu.getMenuItemById(id)
-    menuItem.enabled = value
-  }
   const changeMenuByName = (id, value) => {
     const menuItem = applicationMenu.getMenuItemById(id)
     menuItem.checked = value
@@ -140,14 +123,6 @@ export const viewLayoutChanged = (applicationMenu, changes) => {
         break
       case 'sourceCode':
         changeMenuByName('sourceCodeModeMenuItem', value)
-        disableMenuByName(focusModeMenuItemId, !value)
-        disableMenuByName(typewriterModeMenuItemId, !value)
-        break
-      case 'typewriter':
-        changeMenuByName(typewriterModeMenuItemId, value)
-        break
-      case 'focus':
-        changeMenuByName(focusModeMenuItemId, value)
         break
     }
   }

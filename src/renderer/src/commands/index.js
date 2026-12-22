@@ -156,12 +156,6 @@ const commands = [
     }
   },
   {
-    id: 'edit.create-paragraph',
-    execute: async () => {
-      focusEditorAndExecute(() => bus.emit('createParagraph', 'createParagraph'))
-    }
-  },
-  {
     id: 'edit.delete-paragraph',
     execute: async () => {
       focusEditorAndExecute(() => bus.emit('deleteParagraph', 'deleteParagraph'))
@@ -540,18 +534,6 @@ const commands = [
     id: 'view.source-code-mode',
     execute: async () => {
       bus.emit('view:toggle-view-entry', 'sourceCode')
-    }
-  },
-  {
-    id: 'view.typewriter-mode',
-    execute: async () => {
-      focusEditorAndExecute(() => bus.emit('view:toggle-view-entry', 'typewriter'))
-    }
-  },
-  {
-    id: 'view.focus-mode',
-    execute: async () => {
-      focusEditorAndExecute(() => bus.emit('view:toggle-view-entry', 'focus'))
     }
   },
   {

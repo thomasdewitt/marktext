@@ -22,24 +22,6 @@ export default function (keybindings) {
         actions.toggleSourceCodeMode(focusedWindow)
       }
     }, {
-      id: 'typewriterModeMenuItem',
-      label: t('menu.view.typewriterMode'),
-      accelerator: keybindings.getAccelerator('view.typewriter-mode'),
-      type: 'checkbox',
-      checked: false,
-      click (item, focusedWindow) {
-        actions.toggleTypewriterMode(focusedWindow)
-      }
-    }, {
-      id: 'focusModeMenuItem',
-      label: t('menu.view.focusMode'),
-      accelerator: keybindings.getAccelerator('view.focus-mode'),
-      type: 'checkbox',
-      checked: false,
-      click (item, focusedWindow) {
-        actions.toggleFocusMode(focusedWindow)
-      }
-    }, {
       type: 'separator'
     }, {
       label: t('menu.view.toggleSidebar'),

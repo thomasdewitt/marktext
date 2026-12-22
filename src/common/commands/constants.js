@@ -2,7 +2,6 @@ const COMMANDS = Object.freeze({
     EDIT_COPY: 'edit.copy',
     EDIT_COPY_AS_HTML: 'edit.copy-as-html',
     EDIT_COPY_AS_MARKDOWN: 'edit.copy-as-markdown',
-    EDIT_CREATE_PARAGRAPH: 'edit.create-paragraph',
     EDIT_CUT: 'edit.cut',
     EDIT_DELETE_PARAGRAPH: 'edit.delete-paragraph',
     EDIT_DUPLICATE: 'edit.duplicate',
@@ -91,7 +90,6 @@ const COMMANDS = Object.freeze({
 
     VIEW_COMMAND_PALETTE: 'view.command-palette',
     VIEW_DEV_RELOAD: 'view.dev-reload',
-    VIEW_FOCUS_MODE: 'view.focus-mode',
     VIEW_FORCE_RELOAD_IMAGES: 'view.reload-images',
     VIEW_SOURCE_CODE_MODE: 'view.source-code-mode',
     VIEW_TOGGLE_DEV_TOOLS: 'view.toggle-dev-tools',
@@ -100,7 +98,6 @@ const COMMANDS = Object.freeze({
     VIEW_TOGGLE_TOC: 'view.toggle-toc',
     VIEW_TOGGLE_PREVIEW: 'view.toggle-preview',
     VIEW_REVEAL_IN_PREVIEW: 'view.reveal-in-preview',
-    VIEW_TYPEWRITER_MODE: 'view.typewriter-mode',
 
     WINDOW_MINIMIZE: 'window.minimize',
     WINDOW_TOGGLE_ALWAYS_ON_TOP: 'window.toggle-always-on-top',

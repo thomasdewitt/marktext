@@ -6,16 +6,11 @@ import {
   getCOPY_AS_MARKDOWN,
   getCOPY_AS_HTML,
   getPASTE_AS_PLAIN_TEXT,
-  SEPARATOR,
-  getINSERT_BEFORE,
-  getINSERT_AFTER
+  SEPARATOR
 } from './menuItems'
 
 // 动态获取菜单项以确保翻译正确
 const getContextItems = () => [
-  getINSERT_BEFORE(),
-  getINSERT_AFTER(),
-  SEPARATOR,
   getCUT(),
   getCOPY(),
   getPASTE(),
@@ -43,13 +38,13 @@ export const showEditorContextMenu = (win, event, params) => {
     const menu = new Menu()
 
     const contextItems = getContextItems()
-    const copyItems = [contextItems[3], contextItems[4], contextItems[8], contextItems[7]] // CUT, COPY, COPY_AS_HTML, COPY_AS_MARKDOWN
+    const copyItems = [contextItems[0], contextItems[1], contextItems[5], contextItems[4]] // CUT, COPY, COPY_AS_HTML, COPY_AS_MARKDOWN
     copyItems.forEach(item => {
       item.enabled = canCopy
     })
     contextItems.forEach(item => {
       menu.append(new MenuItem(item))
     })
-    menu.popup([{ window: win, x: event.clientX, y: event.clientY }])
+    menu.popup({ window: win })
   }
 }

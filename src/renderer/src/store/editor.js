@@ -128,24 +128,12 @@ export const useEditorStore = defineStore('editor', {
       const projectStore = useProjectStore()
       const mainStore = useMainStore()
 
-      // Delay load runtime commands and initialize commands.
-      setTimeout(() => {
-        bus.emit('cmd::register-command', new FileEncodingCommand(this))
-        bus.emit(
-          'cmd::register-command',
-          new QuickOpenCommand({
-            editor: this,
-            preferences: preferencesStore,
-            project: projectStore
-          })
-        )
-        bus.emit('cmd::register-command', new LineEndingCommand(this))
-
-        setTimeout(() => {
-          window.electron.ipcRenderer.send('mt::request-keybindings')
-          bus.emit('cmd::sort-commands')
-        }, 100)
-      }, 400)
+      // At once: their shortcuts can be pressed as soon as there is a window.
+      bus.emit('cmd::register-command', new FileEncodingCommand(this))
+      bus.emit('cmd::register-command', new QuickOpenCommand({ editor: this, project: projectStore }))
+      bus.emit('cmd::register-command', new LineEndingCommand(this))
+      bus.emit('cmd::sort-commands')
+      window.electron.ipcRenderer.send('mt::request-keybindings')
 
       ipc.subscribe('mt::bootstrap-editor', (_, config) => {
         const {
@@ -273,7 +261,10 @@ export const useEditorStore = defineStore('editor', {
           // The navigator showed this file's headings from the tab; from now on
           // it has to read them from disk again.
           useNavigatorStore().forgetHeadings(tab.pathname)
-          window.electron.ipcRenderer.send('mt::window-tab-closed', tab.pathname)
+          // Another tab can have the same file, after a Save As onto it.
+          if (!this.tabs.some((other) => other.pathname === tab.pathname)) {
+            window.electron.ipcRenderer.send('mt::window-tab-closed', tab.pathname)
+          }
         }
       }
 
@@ -667,9 +658,6 @@ export const useEditorStore = defineStore('editor', {
       })
       ipc.subscribe('mt::cm-paste-as-plain-text', () => {
         bus.emit('pasteAsPlainText', 'pasteAsPlainText')
-      })
-      ipc.subscribe('mt::cm-insert-paragraph', (_, location) => {
-        bus.emit('insertParagraph', location)
       })
     },
 

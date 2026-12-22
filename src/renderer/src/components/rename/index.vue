@@ -6,6 +6,7 @@
       :modal="true"
       custom-class="ag-dialog-table"
       width="410px"
+      @open-auto-focus="focusInput"
     >
       <template #title>
         <div class="search-wrapper">
@@ -15,7 +16,7 @@
               v-model="tempName"
               type="text"
               class="search"
-              @keyup.enter="confirm"
+              @keydown.enter="(event) => event.isComposing || confirm()"
             />
             <svg class="icon" aria-hidden="true" @click="confirm">
               <use xlink:href="#icon-markdown" />
@@ -28,7 +29,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import bus from '../../bus'
 import { useEditorStore } from '@/store/editor'
 
@@ -43,12 +44,16 @@ const filename = computed(() => editorStore.currentFile.filename)
 const handleRename = () => {
   showRename.value = true
   tempName.value = filename.value
-  nextTick(() => {
-    if (search.value) {
-      search.value.focus()
-    }
-  })
 }
+
+// Element Plus gives the focus to the dialog itself right after this event.
+// The name is selected without its extension, ready to be typed over.
+const focusInput = () =>
+  setTimeout(() => {
+    const extension = window.path.extname(tempName.value)
+    search.value?.focus()
+    search.value?.setSelectionRange(0, tempName.value.length - extension.length)
+  })
 
 const confirm = () => {
   editorStore.RENAME(tempName.value)

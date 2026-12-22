@@ -31,10 +31,6 @@ export const editorDuplicate = (win) => {
   edit(win, 'duplicate')
 }
 
-export const editorCreateParagraph = (win) => {
-  edit(win, 'createParagraph')
-}
-
 export const editorDeleteParagraph = (win) => {
   edit(win, 'deleteParagraph')
 }
@@ -99,7 +95,6 @@ export const loadEditCommands = (commandManager) => {
   commandManager.add(COMMANDS.EDIT_COPY, nativeCopy)
   commandManager.add(COMMANDS.EDIT_COPY_AS_HTML, editorCopyAsHtml)
   commandManager.add(COMMANDS.EDIT_COPY_AS_MARKDOWN, editorCopyAsMarkdown)
-  commandManager.add(COMMANDS.EDIT_CREATE_PARAGRAPH, editorCreateParagraph)
   commandManager.add(COMMANDS.EDIT_CUT, nativeCut)
   commandManager.add(COMMANDS.EDIT_DELETE_PARAGRAPH, editorDeleteParagraph)
   commandManager.add(COMMANDS.EDIT_DUPLICATE, editorDuplicate)
