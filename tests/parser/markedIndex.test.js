@@ -17,16 +17,16 @@ describe('marked index entry', () => {
     })
 
     expect(html).toContain('<p>An error occurred:</p><pre>')
-    expect(html).toContain('Please%20report%20this')
+    expect(html).toContain('boom')
   })
 
-  it('throws and appends report hint when silent=false', () => {
+  it('throws the error when silent=false', () => {
     expect(() =>
       marked('$$\na+b\n$$', {
         mathRenderer: () => {
           throw new Error('boom')
         }
       })
-    ).toThrow('Please report this')
+    ).toThrow('boom')
   })
 })

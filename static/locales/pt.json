@@ -81,21 +81,9 @@
       "bringAllToFront": "Trazer Todas para Frente",
       "alwaysOnTop": "Sempre no Topo"
     },
-    "help": {
-      "help": "Ajuda",
-      "markdownReference": "Referência Markdown",
-      "changelog": "Histórico de Mudanças",
-      "askQuestion": "Fazer Pergunta",
-      "reportBug": "Reportar Bug",
-      "viewSource": "Ver Código Fonte",
-      "license": "Licença",
-      "about": "Sobre",
-      "checkUpdates": "Verificar Atualizações"
-    },
     "marktext": {
       "title": "MarkText",
       "about": "Sobre MarkText",
-      "checkUpdates": "Verificar Atualizações...",
       "preferences": "Preferências",
       "services": "Serviços",
       "hide": "Ocultar MarkText",
@@ -472,7 +460,6 @@
         "invalidKeybinding": "Combinação de teclas inválida",
         "placeholder": "Pressione teclas..."
       },
-      "online": "Online",
       "saveError": "Erro ao salvar atalhos de teclado",
       "shortcutInUse": "Atalho em uso",
       "shortcutInUseMessage": "Este atalho já está atribuído a outro comando",
@@ -518,7 +505,6 @@
       "exportFile": "Exportar Arquivo",
       "exportFilePdf": "Exportar como PDF",
       "zoom": "Zoom",
-      "checkUpdate": "Verificar Atualizações",
       "lineEnding": "Final de linha",
       "close": "Fechar"
     },
@@ -621,10 +607,6 @@
       "switchToNinth": "Alternar para Nona",
       "switchToTenth": "Alternar para Décima"
     },
-    "docs": {
-      "userGuide": "Guia do Usuário",
-      "markdownSyntax": "Sintaxe Markdown"
-    },
     "utils": {
       "noUpdateResourceFile": "Nenhum arquivo de recurso de atualização",
       "todoUpdateCheck": "Verificar atualizações"
@@ -653,7 +635,6 @@
     "copyError": "Erro de cópia",
     "initializationFailed": "Falha na inicialização",
     "otherInstanceDetected": "Outra instância do MarkText já está em execução",
-    "report": "Reportar",
     "startupError": "Erro de inicialização",
     "terminatedDueToError": "Terminado devido a erro",
     "unexpectedErrorWithMessage": "Erro inesperado com mensagem",

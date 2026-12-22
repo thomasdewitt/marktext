@@ -14,11 +14,6 @@ export default function (keybindings) {
         showAboutDialog(focusedWindow)
       }
     }, {
-      label: t('menu.marktext.checkUpdates'),
-      click (menuItem, focusedWindow) {
-        actions.checkUpdates(focusedWindow)
-      }
-    }, {
       label: t('menu.marktext.preferences'),
       accelerator: keybindings.getAccelerator('file.preferences'),
       click () {

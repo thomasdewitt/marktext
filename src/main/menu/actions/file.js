@@ -6,7 +6,7 @@ import log from 'electron-log'
 import { isDirectory, isFile } from 'common/filesystem'
 import { DOCUMENT_EXTENSIONS, LATEX_EXTENSIONS, MARKDOWN_EXTENSIONS, isDocumentFile } from 'common/filesystem/paths'
 import { findTemplate, templatePath } from 'common/templates'
-import { checkUpdates, userSetting } from './marktext'
+import { userSetting } from './marktext'
 import { showTabBar } from './view'
 import { COMMANDS } from '../../commands'
 import { EXTENSION_HASN } from '../../config'
@@ -396,7 +396,6 @@ export const clearRecentlyUsed = () => {
 // --- Commands -------------------------------------------------------------
 
 export const loadFileCommands = (commandManager) => {
-  commandManager.add(COMMANDS.FILE_CHECK_UPDATE, checkUpdates)
   commandManager.add(COMMANDS.FILE_CLOSE_TAB, closeTab)
   commandManager.add(COMMANDS.FILE_CLOSE_WINDOW, closeWindow)
   commandManager.add(COMMANDS.FILE_EXPORT_FILE, exportFile)

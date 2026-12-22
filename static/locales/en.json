@@ -84,21 +84,9 @@
       "bringAllToFront": "Bring All to Front",
       "alwaysOnTop": "Always on Top"
     },
-    "help": {
-      "help": "Help",
-      "markdownReference": "Markdown Reference",
-      "changelog": "Changelog",
-      "askQuestion": "Ask Question",
-      "reportBug": "Report Bug",
-      "viewSource": "View Source",
-      "license": "License",
-      "about": "About",
-      "checkUpdates": "Check for Updates"
-    },
     "marktext": {
       "title": "MarkText",
       "about": "About MarkText",
-      "checkUpdates": "Check for Updates...",
       "preferences": "Preferences",
       "services": "Services",
       "hide": "Hide MarkText",
@@ -528,7 +516,6 @@
         "invalidKeybinding": "Invalid key combination",
         "placeholder": "Press keys..."
       },
-      "online": "Online",
       "saveError": "Error saving keybindings",
       "shortcutInUse": "Shortcut in use",
       "shortcutInUseMessage": "This shortcut is already assigned to another command",
@@ -582,7 +569,6 @@
       "exportFile": "Export File",
       "exportFilePdf": "Export as PDF",
       "zoom": "Zoom",
-      "checkUpdate": "Check for Updates",
       "lineEnding": "Line Ending",
       "close": "Close"
     },
@@ -685,10 +671,6 @@
       "switchToNinth": "Switch to Ninth",
       "switchToTenth": "Switch to Tenth"
     },
-    "docs": {
-      "userGuide": "User Guide",
-      "markdownSyntax": "Markdown Syntax"
-    },
     "utils": {
       "noUpdateResourceFile": "No update resource file",
       "todoUpdateCheck": "Check for updates"
@@ -724,7 +706,6 @@
     "copyError": "Copy error",
     "initializationFailed": "Initialization failed",
     "otherInstanceDetected": "Another instance of MarkText is already running",
-    "report": "Report",
     "startupError": "Startup error",
     "terminatedDueToError": "Terminated due to error",
     "unexpectedErrorWithMessage": "Unexpected error with message",

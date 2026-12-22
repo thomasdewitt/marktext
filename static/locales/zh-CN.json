@@ -81,21 +81,9 @@
       "bringAllToFront": "将所有窗口置于前台",
       "alwaysOnTop": "总是在最前面"
     },
-    "help": {
-      "help": "帮助",
-      "markdownReference": "Markdown 参考",
-      "changelog": "更新日志",
-      "askQuestion": "提问",
-      "reportBug": "报告错误",
-      "viewSource": "查看源码",
-      "license": "许可证",
-      "about": "关于",
-      "checkUpdates": "检查更新"
-    },
     "marktext": {
       "title": "MarkText",
       "about": "关于 MarkText",
-      "checkUpdates": "检查更新…",
       "preferences": "偏好设置",
       "services": "服务",
       "hide": "隐藏 MarkText",
@@ -467,7 +455,6 @@
         "invalidKeybinding": "无效的组合键",
         "placeholder": "按键…"
       },
-      "online": "在线",
       "saveError": "保存快捷键时出错",
       "shortcutInUse": "快捷键正在使用",
       "shortcutInUseMessage": "此快捷键已分配给另一个命令",
@@ -522,7 +509,6 @@
       "exportFile": "导出文件",
       "exportFilePdf": "导出为 PDF",
       "zoom": "缩放",
-      "checkUpdate": "检查更新",
       "changeLineEnding": "更改行结束符"
     },
     "edit": {
@@ -624,10 +610,6 @@
       "switchToNinth": "切换到第九个",
       "switchToTenth": "切换到第十个"
     },
-    "docs": {
-      "userGuide": "用户指南",
-      "markdownSyntax": "Markdown 语法"
-    },
     "utils": {
       "noUpdateResourceFile": "没有更新资源文件",
       "todoUpdateCheck": "检查更新"
@@ -656,7 +638,6 @@
     "copyError": "复制错误",
     "initializationFailed": "初始化失败",
     "otherInstanceDetected": "检测到 MarkText 的另一个实例正在运行",
-    "report": "报告",
     "startupError": "启动错误",
     "terminatedDueToError": "由于错误而终止",
     "unexpectedErrorWithMessage": "意外错误消息",

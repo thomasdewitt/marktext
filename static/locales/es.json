@@ -81,21 +81,9 @@
       "bringAllToFront": "Traer al Frente",
       "alwaysOnTop": "Siempre Encima"
     },
-    "help": {
-      "help": "Ayuda",
-      "markdownReference": "Referencia de Markdown",
-      "changelog": "Registro de Cambios",
-      "askQuestion": "Hacer Pregunta",
-      "reportBug": "Reportar Error",
-      "viewSource": "Ver Código Fuente",
-      "license": "Licencia",
-      "about": "Acerca de",
-      "checkUpdates": "Buscar Actualizaciones"
-    },
     "marktext": {
       "title": "MarkText",
       "about": "Acerca de MarkText",
-      "checkUpdates": "Buscar Actualizaciones...",
       "preferences": "Preferencias",
       "services": "Servicios",
       "hide": "Ocultar MarkText",
@@ -472,7 +460,6 @@
         "invalidKeybinding": "Combinación de teclas inválida",
         "placeholder": "Presiona teclas..."
       },
-      "online": "En línea",
       "saveError": "Error al guardar atajos de teclado",
       "shortcutInUse": "Atajo en uso",
       "shortcutInUseMessage": "Este atajo ya está asignado a otro comando",
@@ -518,7 +505,6 @@
       "exportFile": "Exportar Archivo",
       "exportFilePdf": "Exportar como PDF",
       "zoom": "Zoom",
-      "checkUpdate": "Buscar Actualizaciones",
       "lineEnding": "Final de línea",
       "close": "Cerrar"
     },
@@ -621,10 +607,6 @@
       "switchToNinth": "Cambiar al Noveno",
       "switchToTenth": "Cambiar al Décimo"
     },
-    "docs": {
-      "userGuide": "Guía del Usuario",
-      "markdownSyntax": "Sintaxis de Markdown"
-    },
     "utils": {
       "noUpdateResourceFile": "No hay archivo de recurso de actualización",
       "todoUpdateCheck": "Buscar actualizaciones"
@@ -653,7 +635,6 @@
     "copyError": "Error de copia",
     "initializationFailed": "Falló la inicialización",
     "otherInstanceDetected": "Otra instancia de MarkText ya está ejecutándose",
-    "report": "Reportar",
     "startupError": "Error de inicio",
     "terminatedDueToError": "Terminado debido a error",
     "unexpectedErrorWithMessage": "Error inesperado con mensaje",

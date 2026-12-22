@@ -1,5 +1,6 @@
 import { app } from 'electron'
 import * as actions from '../actions/file'
+import { showAboutDialog } from '../actions/help'
 import { userSetting } from '../actions/marktext'
 import { isOsx } from '../../config'
 import { t } from '../../i18n'
@@ -188,6 +189,13 @@ export default function (keybindings, userPreference, recentlyUsedFiles) {
       visible: !isOsx,
       click() {
         userSetting()
+      }
+    },
+    {
+      label: t('menu.marktext.about'),
+      visible: !isOsx, // there it is in the app's own menu
+      click(menuItem, browserWindow) {
+        showAboutDialog(browserWindow)
       }
     },
     {

@@ -9,7 +9,6 @@
 import { app, clipboard, crashReporter, dialog, ipcMain } from 'electron'
 import os from 'os'
 import log from 'electron-log'
-import { createAndOpenGitHubIssueUrl } from './utils/createGitHubIssue'
 import { t } from './i18n'
 
 const EXIT_ON_ERROR = !!process.env.MARKTEXT_EXIT_ON_ERROR
@@ -59,7 +58,7 @@ const handleError = async (title, error, type) => {
     // Blocking message box
     const { response } = await dialog.showMessageBox({
       type: 'error',
-      buttons: [t('common.ok'), t('error.copyError'), t('error.report')],
+      buttons: [t('common.ok'), t('error.copyError')],
       defaultId: 0,
       noLink: true,
       message: title,
@@ -69,27 +68,6 @@ const handleError = async (title, error, type) => {
     switch (response) {
       case 1: {
         clipboard.writeText(`${title}\n${stack}`)
-        break
-      }
-      case 2: {
-        const issueTitle = message ? t('error.unexpectedErrorWithMessage', { message }) : title
-        createAndOpenGitHubIssueUrl(
-          issueTitle,
-          `### Description
-
-${title}.
-
-<!-- Please describe, how the bug occurred -->
-
-### Stack Trace
-
-\`\`\`\n${stack}\n\`\`\`
-
-### Version
-
-MarkText: ${MARKTEXT_VERSION_STRING}
-Operating system: ${getOSInformation()}`
-        )
         break
       }
     }

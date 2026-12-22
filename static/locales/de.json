@@ -81,21 +81,9 @@
       "bringAllToFront": "Alle nach vorne bringen",
       "alwaysOnTop": "Immer im Vordergrund"
     },
-    "help": {
-      "help": "Hilfe",
-      "markdownReference": "Markdown-Referenz",
-      "changelog": "Änderungsprotokoll",
-      "askQuestion": "Frage stellen",
-      "reportBug": "Fehler melden",
-      "viewSource": "Quellcode anzeigen",
-      "license": "Lizenz",
-      "about": "Über",
-      "checkUpdates": "Updates prüfen"
-    },
     "marktext": {
       "title": "MarkText",
       "about": "Über MarkText",
-      "checkUpdates": "Nach Updates suchen...",
       "preferences": "Einstellungen",
       "services": "Dienste",
       "hide": "MarkText ausblenden",
@@ -472,7 +460,6 @@
         "invalidKeybinding": "Ungültiges Tastenkürzel",
         "placeholder": "Tasten drücken..."
       },
-      "online": "Online",
       "saveError": "Fehler beim Speichern der Tastenkürzel",
       "shortcutInUse": "Tastenkürzel wird verwendet",
       "shortcutInUseMessage": "Dieses Tastenkürzel ist bereits einem anderen Befehl zugewiesen",
@@ -518,7 +505,6 @@
       "exportFile": "Datei exportieren",
       "exportFilePdf": "Als PDF exportieren",
       "zoom": "Zoom",
-      "checkUpdate": "Nach Updates suchen",
       "lineEnding": "Zeilenende",
       "close": "Schließen"
     },
@@ -621,10 +607,6 @@
       "switchToNinth": "Zum neunten wechseln",
       "switchToTenth": "Zum zehnten wechseln"
     },
-    "docs": {
-      "userGuide": "Benutzerhandbuch",
-      "markdownSyntax": "Markdown-Syntax"
-    },
     "utils": {
       "noUpdateResourceFile": "Keine Update-Ressourcendatei",
       "todoUpdateCheck": "Update-Überprüfung"
@@ -653,7 +635,6 @@
     "copyError": "Kopierfehler",
     "initializationFailed": "Initialisierung fehlgeschlagen",
     "otherInstanceDetected": "Eine andere Instanz von MarkText läuft bereits",
-    "report": "Melden",
     "startupError": "Startfehler",
     "terminatedDueToError": "Aufgrund eines Fehlers beendet",
     "unexpectedErrorWithMessage": "Unerwartete Fehlermeldung",

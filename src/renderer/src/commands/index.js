@@ -2,7 +2,6 @@
 import { getCurrentWindow } from '@electron/remote'
 import bus from '../bus'
 import { delay, isOsx } from '@/util'
-import { isUpdatable } from './utils'
 import getCommandDescriptionById from './descriptions'
 import { t } from '../i18n'
 import { dispatchIpcLocally } from '../util/ipcSubscriptions'
@@ -582,23 +581,6 @@ const commands = [
       window.electron.ipcRenderer.send('mt::app-try-quit')
     }
   },
-  {
-    id: 'docs.user-guide',
-    execute: async () => {
-      window.electron.shell.openExternal(
-        'https://github.com/marktext/marktext/blob/master/docs/README.md'
-      )
-    }
-  },
-  {
-    id: 'docs.markdown-syntax',
-    execute: async () => {
-      window.electron.shell.openExternal(
-        'https://github.com/marktext/marktext/blob/master/docs/MARKDOWN_SYNTAX.md'
-      )
-    }
-  },
-
   // --------------------------------------------------------------------------
   // Misc
 
@@ -618,15 +600,6 @@ const commands = [
 
 // --------------------------------------------------------------------------
 // etc
-
-if (isUpdatable()) {
-  commands.push({
-    id: 'file.check-update',
-    execute: async () => {
-      window.electron.ipcRenderer.send('mt::check-for-update')
-    }
-  })
-}
 
 if (isOsx) {
   commands.push({

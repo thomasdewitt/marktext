@@ -4,7 +4,6 @@
     <section class="keybindings">
       <div class="text">
         {{ t('preferences.keybindings.description') }}
-        <a class="link" @click="openKeybindingWiki">{{ t('preferences.keybindings.online') }}</a>.
       </div>
       <el-table :data="keybindingList" style="width: 100%">
         <el-table-column prop="description" :label="t('preferences.keybindings.table.description')"> </el-table-column>
@@ -114,12 +113,6 @@ onUnmounted(() => {
   keybindingList.value = []
   keybindingConfigurator.value = null
 })
-
-const openKeybindingWiki = () => {
-  window.electron.shell.openExternal(
-    'https://github.com/marktext/marktext/blob/master/docs/KEYBINDINGS.md'
-  )
-}
 
 const saveKeybindings = () => {
   if (keybindingConfigurator.value && keybindingList.value.length > 0) {

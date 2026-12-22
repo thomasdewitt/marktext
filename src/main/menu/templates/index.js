@@ -1,7 +1,6 @@
 import edit from './edit'
 import prefEdit from './prefEdit'
 import file from './file'
-import help from './help'
 import marktext from './marktext'
 import view from './view'
 import window from './window'
@@ -18,8 +17,7 @@ export { default as dockMenu } from './dock'
 export const configSettingMenu = (keybindings) => {
   return [
     ...(process.platform === 'darwin' ? [marktext(keybindings)] : []),
-    prefEdit(keybindings),
-    help()
+    prefEdit(keybindings)
   ]
 }
 
@@ -39,7 +37,6 @@ export default function (keybindings, preferences, recentlyUsedFiles) {
     format(keybindings),
     window(keybindings),
     theme(preferences),
-    view(keybindings),
-    help()
+    view(keybindings)
   ]
 }

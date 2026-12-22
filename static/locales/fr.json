@@ -81,21 +81,9 @@
       "bringAllToFront": "Tout amener au premier plan",
       "alwaysOnTop": "Toujours au premier plan"
     },
-    "help": {
-      "help": "Aide",
-      "markdownReference": "Référence Markdown",
-      "changelog": "Journal des modifications",
-      "askQuestion": "Poser une question",
-      "reportBug": "Signaler un bug",
-      "viewSource": "Voir le code source",
-      "license": "Licence",
-      "about": "À propos",
-      "checkUpdates": "Vérifier les mises à jour"
-    },
     "marktext": {
       "title": "MarkText",
       "about": "À propos de MarkText",
-      "checkUpdates": "Vérifier les mises à jour...",
       "preferences": "Préférences",
       "services": "Services",
       "hide": "Masquer MarkText",
@@ -472,7 +460,6 @@
         "invalidKeybinding": "Raccourci clavier invalide",
         "placeholder": "Appuyez sur les touches..."
       },
-      "online": "En ligne",
       "saveError": "Erreur lors de l'enregistrement des raccourcis clavier",
       "shortcutInUse": "Raccourci en cours d'utilisation",
       "shortcutInUseMessage": "Ce raccourci est déjà assigné à une autre commande",
@@ -518,7 +505,6 @@
       "exportFile": "Exporter un fichier",
       "exportFilePdf": "Exporter en PDF",
       "zoom": "Zoom",
-      "checkUpdate": "Vérifier les mises à jour",
       "lineEnding": "Fin de ligne",
       "close": "Fermer"
     },
@@ -621,10 +607,6 @@
       "switchToNinth": "Basculer vers le neuvième",
       "switchToTenth": "Basculer vers le dixième"
     },
-    "docs": {
-      "userGuide": "Guide utilisateur",
-      "markdownSyntax": "Syntaxe Markdown"
-    },
     "utils": {
       "noUpdateResourceFile": "Aucun fichier de ressource de mise à jour",
       "todoUpdateCheck": "Vérification de mise à jour"
@@ -653,7 +635,6 @@
     "copyError": "Erreur de copie",
     "initializationFailed": "Échec de l'initialisation",
     "otherInstanceDetected": "Une autre instance de MarkText détectée en cours d'exécution",
-    "report": "Signaler",
     "startupError": "Erreur de démarrage",
     "terminatedDueToError": "Terminé en raison d'une erreur",
     "unexpectedErrorWithMessage": "Message d'erreur inattendue",

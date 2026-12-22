@@ -84,7 +84,6 @@ vi.mock('fs-extra', () => ({
 }))
 
 vi.mock('../../src/main/menu/actions/marktext', () => ({
-  checkUpdates: vi.fn(),
   userSetting: vi.fn()
 }))
 

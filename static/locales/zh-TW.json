@@ -81,21 +81,9 @@
       "bringAllToFront": "將全部移到前面",
       "alwaysOnTop": "總是在最上層"
     },
-    "help": {
-      "help": "說明",
-      "markdownReference": "Markdown 參考",
-      "changelog": "更新日誌",
-      "askQuestion": "提問",
-      "reportBug": "回報錯誤",
-      "viewSource": "檢視原始碼",
-      "license": "授權條款",
-      "about": "關於",
-      "checkUpdates": "檢查更新"
-    },
     "marktext": {
       "title": "關於",
       "about": "關於 MarkText",
-      "checkUpdates": "檢查更新…",
       "preferences": "偏好設定",
       "services": "服務",
       "hide": "隱藏 MarkText",
@@ -472,7 +460,6 @@
         "invalidKeybinding": "無效的按鍵組合",
         "placeholder": "按下按鍵…"
       },
-      "online": "線上",
       "saveError": "儲存按鍵綁定時發生錯誤",
       "shortcutInUse": "快捷鍵使用中",
       "shortcutInUseMessage": "此快捷鍵已指派給另一個命令",
@@ -518,7 +505,6 @@
       "exportFile": "匯出檔案",
       "exportFilePdf": "匯出為 PDF",
       "zoom": "縮放",
-      "checkUpdate": "檢查更新",
       "lineEnding": "行尾字元",
       "close": "關閉"
     },
@@ -621,10 +607,6 @@
       "switchToNinth": "切換到第九個",
       "switchToTenth": "切換到第十個"
     },
-    "docs": {
-      "userGuide": "使用者指南",
-      "markdownSyntax": "Markdown 語法"
-    },
     "utils": {
       "noUpdateResourceFile": "沒有更新資源檔案",
       "todoUpdateCheck": "檢查更新"
@@ -653,7 +635,6 @@
     "copyError": "複製錯誤",
     "initializationFailed": "初始化失敗",
     "otherInstanceDetected": "偵測到另一個 MarkText 實例正在執行",
-    "report": "回報",
     "startupError": "啟動錯誤",
     "terminatedDueToError": "因錯誤而終止",
     "unexpectedErrorWithMessage": "意外錯誤訊息",
